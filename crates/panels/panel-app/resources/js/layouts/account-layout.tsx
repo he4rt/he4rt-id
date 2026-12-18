@@ -1,5 +1,5 @@
 import './account-layout.css';
-import { Alert } from '@heroui/react';
+import { StatusAlert } from '@/components/feedback/status-alert';
 import { usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
@@ -32,12 +32,9 @@ export function AccountLayout({ title, description, children, footer }: AccountL
                         {title}
                     </h1>
                     {typeof status === 'string' ? (
-                        <Alert role="status" status="success" className="mt-3">
-                            <Alert.Indicator />
-                            <Alert.Content>
-                                <Alert.Description>{status}</Alert.Description>
-                            </Alert.Content>
-                        </Alert>
+                        <StatusAlert status="success" className="mt-3">
+                            {status}
+                        </StatusAlert>
                     ) : (
                         <p className="mt-2 text-base leading-relaxed text-pretty text-foreground/70">{description}</p>
                     )}

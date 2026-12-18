@@ -1,4 +1,4 @@
-import { buttonVariants } from '@heroui/react';
+import { buttonVariants } from '@/components/ui/button';
 import { Link } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
 

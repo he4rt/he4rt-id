@@ -1,4 +1,6 @@
-import { Alert, Avatar } from '@heroui/react';
+import { StatusAlert } from '@/components/feedback/status-alert';
+import { PageHeader } from '@/components/layouts/page-header';
+import { Avatar } from '@/components/ui/avatar';
 import { Link, usePage } from '@inertiajs/react';
 import { LayoutDashboard, ShieldCheck, ShieldUser, UserRound } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -73,14 +75,11 @@ export function PanelLayout({ account, title, children }: PanelProps) {
                 <LogoutForm />
             </header>
             <main className="mx-auto w-full min-w-0 max-w-5xl px-5 py-8 sm:p-10 lg:py-14 xl:px-16">
-                <h1 className="mb-7 text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
+                <PageHeader title={title} className="mb-7" />
                 {typeof status === 'string' && (
-                    <Alert role="status" status="success" className="mb-5">
-                        <Alert.Indicator />
-                        <Alert.Content>
-                            <Alert.Description>{status}</Alert.Description>
-                        </Alert.Content>
-                    </Alert>
+                    <StatusAlert status="success" className="mb-5">
+                        {status}
+                    </StatusAlert>
                 )}
                 {children}
             </main>

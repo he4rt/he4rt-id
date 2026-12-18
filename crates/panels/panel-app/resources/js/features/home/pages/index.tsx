@@ -1,4 +1,4 @@
-import { Card } from '@heroui/react';
+import { Card } from '@/components/ui/card';
 import { Link } from '@inertiajs/react';
 import { ArrowUpRight, CalendarDays, ShieldCheck, UserRound } from 'lucide-react';
 import { LayersArt } from '../../../components/layers-art';
