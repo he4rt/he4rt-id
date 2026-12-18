@@ -4,8 +4,9 @@ import { Typography } from '@/components/ui/typography';
 import { PanelLayout } from '../../../../layouts/panel-layout';
 import { panelUrls } from '../../../../lib/urls';
 import { TeamForm } from '../components/team-form';
-import { TeamMembers } from '../components/team-members';
-import { TeamOperation } from '../components/team-operation';
+import { TeamMembers } from '@/components/forms/team-members';
+import { ConfirmVisit } from '@/components/overlays/confirm-visit';
+import { Button } from '@/components/ui/button';
 import type { TeamPage } from '../types';
 import { teamUrls } from '../urls';
 
@@ -38,16 +39,28 @@ export default function ShowTeam({ account, team, canManage, members, flags }: T
                     )}
                 </FormSection>
                 {(canManage || flags.memberDirectory) && (
-                    <TeamMembers team={team} members={members} canManage={canManage} />
+                    <TeamMembers
+                        teamName={team.name}
+                        members={members}
+                        actions={
+                            canManage
+                                ? { members: teamUrls.members(team.id), ownership: teamUrls.ownership(team.id) }
+                                : undefined
+                        }
+                    />
                 )}
                 {canManage ? (
                     <FormSection
                         title="Excluir equipe"
                         description="Todos os membros perderão o acesso. As contas pessoais serão mantidas."
                     >
-                        <TeamOperation
-                            url={panelUrls.team(team.id)}
-                            label="Excluir equipe"
+                        <ConfirmVisit
+                            method="delete"
+                            destructive
+                            action={panelUrls.team(team.id)}
+                            trigger={<Button variant="danger-soft">Excluir equipe</Button>}
+                            title="Excluir equipe?"
+                            confirmLabel="Excluir equipe"
                             description={`A equipe ${team.name} será excluída para todos. Esta ação não pode ser desfeita.`}
                         />
                     </FormSection>
@@ -56,9 +69,13 @@ export default function ShowTeam({ account, team, canManage, members, flags }: T
                         title="Sair da equipe"
                         description="Você precisará ser adicionado novamente para recuperar o acesso."
                     >
-                        <TeamOperation
-                            url={teamUrls.leave(team.id)}
-                            label="Sair da equipe"
+                        <ConfirmVisit
+                            method="delete"
+                            destructive
+                            action={teamUrls.leave(team.id)}
+                            trigger={<Button variant="danger-soft">Sair da equipe</Button>}
+                            title="Sair da equipe?"
+                            confirmLabel="Sair da equipe"
                             description={`Você perderá o acesso à equipe ${team.name}.`}
                         />
                     </FormSection>

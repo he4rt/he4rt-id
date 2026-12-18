@@ -61,3 +61,5 @@ Em geral, comece pelas variantes prontas. Se a composição pedir outra estrutur
 ### Identidade de equipe
 
 [`TeamFields` e `TeamAvatar`](../resources/stories/forms/team-fields.stories.tsx) compartilham nome, identificador e cor entre os painéis. O formulário sugere o identificador até a primeira edição manual. A prévia usa o mesmo avatar do menu.
+
+[`TeamMembers` e `ConfirmVisit`](../resources/stories/forms/team-members.stories.tsx) exibem o diretório e as confirmações de gestão. Sem as URLs de ação, o diretório é somente leitura. As páginas fornecem os destinos e as políticas do domínio verificam as permissões no servidor.

@@ -2,13 +2,13 @@ import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import { ConfirmDialog, type ConfirmDialogProps } from '@/components/overlays/confirm-dialog';
 
-type TeamActionProps = Omit<ConfirmDialogProps, 'onConfirm' | 'errorMessage'> & {
+type ConfirmVisitProps = Omit<ConfirmDialogProps, 'onConfirm' | 'errorMessage'> & {
     action: string;
     method: 'post' | 'delete';
-    userId?: number;
+    data?: Record<string, number | string>;
 };
 
-export function TeamAction({ action, method, userId, ...dialog }: TeamActionProps) {
+export function ConfirmVisit({ action, method, data, ...dialog }: ConfirmVisitProps) {
     const [error, setError] = useState<string>();
 
     function submit() {
@@ -17,15 +17,15 @@ export function TeamAction({ action, method, userId, ...dialog }: TeamActionProp
             const failed = () => reject(new Error('A ação não foi concluída.'));
             router.visit(action, {
                 method,
-                data: userId === undefined ? {} : { user_id: userId },
+                data,
                 preserveState: true,
-                preserveScroll: userId !== undefined,
+                preserveScroll: Boolean(data),
                 onSuccess: () => {
                     router.flushAll();
                     resolve();
                 },
                 onError: (errors) => {
-                    setError(errors.user_id);
+                    setError(Object.values(errors)[0]);
                     failed();
                 },
                 onHttpException: failed,
