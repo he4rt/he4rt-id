@@ -2490,8 +2490,11 @@ name = "panel-admin"
 version = "0.1.0"
 dependencies = [
  "accounts",
+ "feature-flags",
  "laravel-rust",
  "laravel-rust-starter",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -3030,6 +3033,8 @@ dependencies = [
 name = "server"
 version = "0.1.0"
 dependencies = [
+ "accounts",
+ "laravel-rust",
  "laravel-rust-starter",
  "mimalloc",
  "panel-admin",

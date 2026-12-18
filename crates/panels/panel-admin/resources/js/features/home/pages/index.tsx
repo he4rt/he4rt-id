@@ -1,5 +1,6 @@
 import { Card, buttonVariants } from '@heroui/react';
-import { ArrowLeft, Users } from 'lucide-react';
+import { Link } from '@inertiajs/react';
+import { ArrowLeft, Flag, Users } from 'lucide-react';
 import { homeUrls } from '../urls';
 import type { HomeProps } from '../types';
 
@@ -23,6 +24,14 @@ export default function Home({ accounts, name }: HomeProps) {
                     {accounts.toLocaleString('pt-BR')}
                 </Card.Content>
             </Card>
+            <Link
+                prefetch
+                href={homeUrls.featureFlags()}
+                className={buttonVariants({ variant: 'secondary', className: 'mt-6' })}
+            >
+                <Flag className="size-4" aria-hidden="true" />
+                Gerenciar feature flags
+            </Link>
         </main>
     );
 }

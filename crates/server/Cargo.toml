@@ -19,3 +19,7 @@ app = { workspace = true }
 mimalloc = "0.1"
 panel-admin = { path = "../panels/panel-admin", optional = true }
 panel-app = { path = "../panels/panel-app", optional = true }
+
+[dev-dependencies]
+accounts = { workspace = true }
+laravel-rust = { workspace = true, features = ["inertia"] }

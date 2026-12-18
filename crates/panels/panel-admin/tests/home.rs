@@ -1,14 +1,8 @@
-use accounts::User;
-use laravel::testing::prelude::*;
-use panel_admin::PanelAdminServiceProvider;
+mod common;
 
-fn create() -> Application {
-    app::testing::configure()
-        .with_providers(|providers| {
-            providers.add(PanelAdminServiceProvider);
-        })
-        .create()
-}
+use accounts::User;
+use common::create;
+use laravel::testing::prelude::*;
 
 #[laravel::test(app = create)]
 async fn a_guest_cannot_open_the_panel(app: Application) {

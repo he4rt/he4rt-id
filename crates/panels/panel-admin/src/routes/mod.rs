@@ -1,4 +1,5 @@
 mod home;
+mod setup;
 
 use laravel::auth::Authenticate;
 use laravel::inertia;
@@ -14,5 +15,6 @@ pub fn routes(route: &mut Router) {
         .middleware(require_admin)
         .group(|route| {
             home::routes(route);
+            setup::feature_flags::routes(route);
         });
 }
