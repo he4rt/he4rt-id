@@ -14,7 +14,7 @@ Define each flag where the behavior lives. Use Laravel's `#[flag]` and give it a
 
 ## Scope and enforcement
 
-- Choose one scope per flag. Use no parameter for a global value and `&User` for an individual account. Use `Option<&User>` only when all guests should share a stored decision.
+- Choose one scope per flag. Use no parameter for a global value, `&Team` for a team and `&User` for an individual account. Use the stable `team|<id>` key from `Team::feature_key`. Resolve the current team through membership before checking the flag. Use `Option<&User>` only when all guests should share a stored decision.
 - Add another scope only with a real owner, a stable `HasFeatures` key and explicit access rules. A missing assignment runs the definition. There is no implicit fallback between users, teams and global values.
 - Enforce availability on the server, including direct writes. Use `RequireFeature` for a whole route group. Keep authorization in policies and business invariants in the domain. A rollout cannot grant access.
 - Pass only the resolved values a page uses in its typed `flags` prop. Avoid evaluating an entire scope for shared Inertia props.

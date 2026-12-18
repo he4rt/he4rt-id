@@ -9,7 +9,7 @@ export default function FeatureFlags({ changes, ...props }: FeatureFlagsProps) {
         <>
             <PageHeader
                 title="Feature flags"
-                description="Controle recursos para todos ou para uma conta. Ao restaurar o padrão, o próximo acesso recalcula a flag."
+                description="Controle recursos para todos, uma conta ou uma equipe. Ao restaurar o padrão, o próximo acesso recalcula a flag."
             />
             <FlagList {...props} />
             <RecentChanges changes={changes} />

@@ -14,21 +14,26 @@ import { flagUrls } from '../urls';
 import type { FeatureFlagsProps } from '../types';
 import { FlagRow } from './flag-row';
 
+const lookupProps = ['target', 'team', 'selectedUser', 'selectedTeam', 'flags', 'status'];
+
 export function FlagList({
     flags,
     target,
+    team,
     selectedUser,
+    selectedTeam,
     status,
-}: Pick<FeatureFlagsProps, 'flags' | 'target' | 'selectedUser' | 'status'>) {
+}: Pick<FeatureFlagsProps, 'flags' | 'target' | 'team' | 'selectedUser' | 'selectedTeam' | 'status'>) {
     const [query, setQuery] = useState('');
     const search = query.trim().toLowerCase();
     const matches = flags.filter((flag) => flag.name.toLowerCase().includes(search));
     const groups = Map.groupBy(matches, (flag) => flag.name.split('.')[0]);
     const account = selectedUser && `${selectedUser.name} · ${selectedUser.email} (#${selectedUser.id})`;
+    const teamLabel = selectedTeam && `${selectedTeam.name} · #${selectedTeam.id}`;
 
     return (
         <>
-            <div className="mt-6 grid items-start gap-4 md:grid-cols-[2fr_3fr]">
+            <div className="mt-6 grid items-start gap-4 xl:grid-cols-[1fr_2.5fr]">
                 <SearchField value={query} onChange={setQuery} className="min-w-0">
                     <Label>Filtrar por nome</Label>
                     <SearchField.Group className="min-h-10">
@@ -38,46 +43,56 @@ export function FlagList({
                     </SearchField.Group>
                 </SearchField>
                 <Form
-                    key={target}
+                    key={JSON.stringify([target, team])}
                     action={flagUrls.index()}
                     className="min-w-0"
                     options={{
-                        only: ['target', 'selectedUser', 'flags', 'status'],
+                        only: lookupProps,
                         preserveScroll: true,
                         preserveState: true,
                     }}
                 >
                     {({ processing }) => (
                         <>
-                            <div className="flex items-end gap-2">
-                                <TextField name="target" defaultValue={target} className="min-w-0 flex-1">
+                            <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+                                <TextField name="target" defaultValue={target} className="min-w-0">
                                     <Label>Usuário</Label>
                                     <Input
                                         className="w-full text-base md:text-sm"
                                         placeholder="E-mail completo ou ID"
                                     />
                                 </TextField>
+                                <TextField name="team" defaultValue={team} className="min-w-0">
+                                    <Label>Equipe</Label>
+                                    <Input className="w-full text-base md:text-sm" placeholder="Slug da equipe" />
+                                </TextField>
                                 <SubmitButton processing={processing}>Buscar</SubmitButton>
                             </div>
-                            <div className="mt-1 flex min-h-5 gap-2 text-sm" role="status">
-                                <Typography.Paragraph
-                                    size="sm"
-                                    className="min-w-0"
-                                    truncate
-                                    title={account ?? undefined}
-                                >
-                                    {account ??
-                                        (target
-                                            ? 'Usuário não encontrado.'
-                                            : 'Busque uma conta para editar flags individuais.')}
-                                </Typography.Paragraph>
-                                {target && (
+                            <div className="mt-2 flex min-h-10 items-start justify-between gap-2" role="status">
+                                <div className="min-w-0">
+                                    {!target && !team && (
+                                        <Typography.Paragraph size="sm" color="muted">
+                                            Busque um usuário ou uma equipe para editar as flags correspondentes.
+                                        </Typography.Paragraph>
+                                    )}
+                                    {target && (
+                                        <Typography.Paragraph size="sm" truncate title={account ?? undefined}>
+                                            {account ?? 'Usuário não encontrado.'}
+                                        </Typography.Paragraph>
+                                    )}
+                                    {team && (
+                                        <Typography.Paragraph size="sm" truncate title={teamLabel ?? undefined}>
+                                            {teamLabel ?? 'Equipe não encontrada.'}
+                                        </Typography.Paragraph>
+                                    )}
+                                </div>
+                                {(target || team) && (
                                     <Link
                                         prefetch
                                         href={flagUrls.index()}
                                         preserveScroll
                                         preserveState
-                                        only={['target', 'selectedUser', 'flags', 'status']}
+                                        only={lookupProps}
                                         className={linkVariants().base({ className: 'text-accent underline' })}
                                     >
                                         Limpar
@@ -112,7 +127,12 @@ export function FlagList({
                     </Typography.Heading>
                     <Card className="divide-y divide-border gap-0 border border-border p-0 shadow-none">
                         {group.map((flag) => (
-                            <FlagRow key={flag.name} flag={flag} userId={selectedUser?.id} />
+                            <FlagRow
+                                key={flag.name}
+                                flag={flag}
+                                selectedUser={selectedUser}
+                                selectedTeam={selectedTeam}
+                            />
                         ))}
                     </Card>
                 </section>

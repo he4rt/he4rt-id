@@ -3,10 +3,11 @@ use feature_flags::queries::recent_changes;
 use laravel::db::{self, col};
 use laravel::feature::{self, Global, HasFeatures};
 use std::collections::HashMap;
+use teams::Team;
 
 use super::data::{Flag, FlagsPage, Scope};
 
-pub async fn list_flags(target: Option<String>) -> laravel::Result<FlagsPage> {
+pub async fn list_flags(target: Option<String>, team: Option<String>) -> laravel::Result<FlagsPage> {
     feature_flags::ensure_auditable_store()?;
     let target = target.unwrap_or_default().trim().to_lowercase();
     let user = match target.parse::<u64>() {
@@ -17,22 +18,32 @@ pub async fn list_flags(target: Option<String>) -> laravel::Result<FlagsPage> {
         _ => None,
     };
 
+    let slug = team.unwrap_or_default().trim().to_lowercase();
+    let team = if (1..=63).contains(&slug.len()) {
+        Team::query().filter(Team::slug.eq(&slug)).first().await?
+    } else {
+        None
+    };
+
     Ok(FlagsPage {
-        flags: stored_flags(user.as_ref()).await?,
+        flags: stored_flags(user.as_ref(), team.as_ref()).await?,
         target,
         selected_user: user.map(Into::into),
+        team: slug,
+        selected_team: team.map(Into::into),
         changes: recent_changes().await?.into_iter().map(Into::into).collect(),
     })
 }
 
-async fn stored_flags(user: Option<&User>) -> laravel::Result<Vec<Flag>> {
-    // Evaluating an unset flag here would enroll the user in an experiment just by viewing this page.
+async fn stored_flags(user: Option<&User>, team: Option<&Team>) -> laravel::Result<Vec<Flag>> {
+    // Evaluating an unset flag would enroll its target just by viewing this page.
     let definitions = feature::defined().collect::<Vec<_>>();
     let names = definitions.iter().map(|flag| flag.name()).collect::<Vec<_>>();
     let global_key = Global.feature_key();
     let user_key = user.map(HasFeatures::feature_key);
+    let team_key = team.map(HasFeatures::feature_key);
     let mut scopes = vec![global_key.as_str()];
-    if let Some(key) = &user_key {
+    for key in [user_key.as_ref(), team_key.as_ref()].into_iter().flatten() {
         scopes.push(key.as_str());
     }
     let rows: Vec<(String, String, String)> = db::table(laravel::config().features.table.as_str())
@@ -51,6 +62,8 @@ async fn stored_flags(user: Option<&User>) -> laravel::Result<Vec<Flag>> {
             (Scope::Global("Global · Todos"), Some(&global_key))
         } else if flag.is_for::<User>() {
             (Scope::User("Usuário"), user_key.as_ref())
+        } else if flag.is_for::<Team>() {
+            (Scope::Team("Equipe"), team_key.as_ref())
         } else {
             (Scope::Unsupported("Outro escopo"), None)
         };

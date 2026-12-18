@@ -27,7 +27,7 @@ Abra [localhost:8000](http://localhost:8000) e crie uma conta. Para trocar a por
 | `/app/account/security` | Usuários autenticados | Alterar a senha e encerrar as outras sessões |
 | `POST /app/logout` | Usuários autenticados | Sair |
 | `/admin` | Administradores | Total de contas cadastradas |
-| `/admin/setup/feature-flags` | Administradores | Gerenciar flags globais e por usuário e consultar o histórico |
+| `/admin/setup/feature-flags` | Administradores | Gerenciar flags globais, por equipe e por usuário e consultar o histórico |
 | `/up` | Todos | Verificar se a aplicação responde |
 
 Quem tenta abrir uma página protegida volta a ela depois do login. Usuários já autenticados que abrem as telas de acesso seguem para `/app`.
@@ -76,11 +76,13 @@ Cada painel consome os domínios diretamente. Ao incluir o primeiro provedor ext
 
 Em uma instalação existente, rode `cargo laravel migrate` antes de abrir a nova versão. A administração usa `FEATURE_STORE=database` na conexão padrão para gravar a mudança e o histórico na mesma transação.
 
-Abra **Administração → Gerenciar feature flags**. O painel lista as definições compiladas no binário. Para mudar uma flag individual, busque a conta pelo ID ou pelo e-mail completo.
+Abra **Administração → Gerenciar feature flags**. O painel lista as definições compiladas no binário. Para mudar uma flag individual, busque a conta pelo ID ou pelo e-mail completo. Para uma equipe, pesquise o identificador exato. Cada flag tem um escopo fixo. As escolhas da equipe continuam vinculadas ao ID mesmo após a troca do identificador.
 
 | Flag | Escopo | Padrão | Efeito |
 | --- | --- | --- | --- |
 | `accounts.registration` | Global | Ativa | Ao desativar, os links de cadastro somem e as requisições GET e POST para `/register` retornam 404 para visitantes. O login continua disponível. |
+| `accounts.two_factor` | Global | Inativa | Exige verificação após o login com senha nos dois painéis. |
+| `teams.member_directory` | Equipe | Inativa | Exibe a lista de membros com nome e e-mail aos participantes da equipe. O proprietário mantém o acesso para administrar a equipe. |
 | `panel_app.compact_dashboard` | Usuário | Inativa | Ao ativar, a conta selecionada vê uma versão compacta de `/app`. |
 
 A primeira avaliação grava o resultado. **Restaurar padrão** apaga o valor daquele escopo e a próxima avaliação executa a definição de novo. Consultar a conta no admin preserva essa escolha. O histórico mostra as 25 alterações administrativas mais recentes, sem o conteúdo das variantes.

@@ -3,7 +3,7 @@ mod data;
 mod models;
 pub mod queries;
 
-pub use data::ChangeFlag;
+pub use data::{ChangeFlag, FlagTarget};
 pub use models::FlagChange;
 
 // The flag write and its audit record must commit on the same connection.

@@ -5,6 +5,7 @@ use common::create;
 use laravel::feature::flag;
 use laravel::testing::prelude::*;
 use serde_json::json;
+use teams::Team;
 
 const FLAGS: &str = "/admin/setup/feature-flags";
 
@@ -72,6 +73,108 @@ async fn looking_up_a_user_does_not_assign_any_flags(app: Application) -> larave
     app.assert_database_count("features", 1).await;
     app.assert_database_has("features", json!({ "name": "accounts.two_factor" }))
         .await;
+    Ok(())
+}
+
+#[laravel::test(app = create)]
+async fn looking_up_a_team_by_slug_never_assigns_a_flag(app: Application) -> laravel::Result<()> {
+    let admin = User::factory().admin().create().await?;
+    let team = Team::factory()
+        .state(|team, _| team.slug("equipe-azul"))
+        .create()
+        .await?;
+    let verified = json!({ "two_factor": { "verified_user": admin.id } });
+    app.get(format!("{FLAGS}?team=EQUIPE-AZUL&target={}", admin.id))
+        .acting_as(&admin)
+        .with_session(&verified)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .equals("team", "equipe-azul")
+        .equals(
+            "selectedTeam",
+            json!({"id": team.id, "name": team.name, "slug": team.slug}),
+        )
+        .equals("selectedUser.id", admin.id)
+        .missing("selectedTeam.ownerId")
+        .contains(
+            "flags",
+            json!({"name": "teams.member_directory", "scope": {"value": "team", "label": "Equipe"}, "rich": false}),
+        );
+    for slug in ["equipe", "inexistente"] {
+        app.get(format!("{FLAGS}?team={slug}"))
+            .acting_as(&admin)
+            .with_session(&verified)
+            .await
+            .assert_ok()
+            .assert_inertia()
+            .equals("selectedTeam", None::<u64>);
+    }
+    app.assert_database_count("features", 0).await;
+    app.assert_database_count("flag_changes", 0).await;
+    Ok(())
+}
+
+#[laravel::test(app = create)]
+async fn a_team_assignment_uses_its_id_and_redirects_to_the_current_slug(app: Application) -> laravel::Result<()> {
+    let admin = User::factory().admin().create().await?;
+    let team = Team::factory().create().await?;
+    let other = Team::factory().create().await?;
+    let url = format!("{FLAGS}?target={}&team={}", admin.id, team.slug);
+    app.post(format!("{FLAGS}?target={}&team={}", admin.id, other.slug))
+        .acting_as(&admin)
+        .form([
+            ("name", "teams.member_directory"),
+            ("operation", "activate"),
+            ("team_id", &team.id.to_string()),
+        ])
+        .await
+        .assert_redirect_to(&url);
+    app.get(&url)
+        .acting_as(&admin)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .contains(
+            "flags",
+            json!({"name": "teams.member_directory", "scope": {"value": "team", "label": "Equipe"}, "rich": false, "value": true}),
+        )
+        .has_count("changes", 1)
+        .equals("changes.0.teamId", team.id)
+        .equals("changes.0.actorId", admin.id)
+        .equals("changes.0.userId", None::<u64>)
+        .equals("changes.0.operation", "activate")
+        .missing("changes.0.value");
+    app.get(format!("{FLAGS}?team={}", other.slug))
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .contains(
+            "flags",
+            json!({"name": "teams.member_directory", "scope": {"value": "team", "label": "Equipe"}, "rich": false}),
+        );
+    Ok(())
+}
+
+#[laravel::test(app = create)]
+async fn missing_unknown_and_ambiguous_team_targets_are_rejected(app: Application) -> laravel::Result<()> {
+    let admin = User::factory().admin().create().await?;
+    let team = Team::factory().create().await?;
+    for (name, team_id, user_id) in [
+        ("teams.member_directory", None, None),
+        ("teams.member_directory", Some(team.id + 100), None),
+        ("teams.member_directory", Some(team.id), Some(admin.id)),
+        ("accounts.registration", Some(team.id), None),
+    ] {
+        app.post(FLAGS)
+            .acting_as(&admin)
+            .with_session(json!({ "two_factor": { "verified_user": admin.id } }))
+            .json(json!({ "name": name, "team_id": team_id, "user_id": user_id, "operation": "activate" }))
+            .await
+            .assert_invalid(&["team_id"]);
+    }
+    app.assert_database_count("features", 0).await;
+    app.assert_database_count("flag_changes", 0).await;
     Ok(())
 }
 

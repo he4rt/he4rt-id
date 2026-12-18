@@ -7,17 +7,23 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { TextField } from '@/components/ui/text-field';
 import { Form, router } from '@inertiajs/react';
-import type { FeatureFlag } from '../types';
+import type { FeatureFlag, FeatureFlagsProps } from '../types';
 import { flagUrls } from '../urls';
 
 const descriptions: Record<string, string> = {
     'accounts.registration': 'Permite novos cadastros públicos. Ativa por padrão.',
+    'accounts.two_factor': 'Exige um autenticador ou chave de acesso ao entrar com senha. Inativa por padrão.',
     'panel_app.compact_dashboard': 'Exibe a versão compacta do painel. Inativa por padrão.',
+    'teams.member_directory': 'Mostra os membros da equipe para participantes. Inativa por padrão.',
 };
 
-export function FlagRow({ flag, userId }: { flag: FeatureFlag; userId?: number }) {
+type FlagRowProps = { flag: FeatureFlag } & Pick<FeatureFlagsProps, 'selectedUser' | 'selectedTeam'>;
+
+export function FlagRow({ flag, selectedUser, selectedTeam }: FlagRowProps) {
     const [operation, setOperation] = useState('');
-    const targetId = flag.scope.value === 'user' ? userId : undefined;
+    const userId = selectedUser?.id;
+    const teamId = selectedTeam?.id;
+    const targetId = flag.scope.value === 'team' ? teamId : flag.scope.value === 'user' ? userId : undefined;
     const available = flag.scope.value === 'global' || targetId !== undefined;
     const isDefault = flag.value === undefined;
     const active = !isDefault && flag.value !== false;
@@ -51,12 +57,13 @@ export function FlagRow({ flag, userId }: { flag: FeatureFlag; userId?: number }
                     }}
                     aria-label={flag.name}
                     method="post"
-                    action={flagUrls.index()}
+                    action={flagUrls.change(userId, selectedTeam?.slug)}
                     options={{ preserveScroll: true }}
                     transform={({ operation, value }) => ({
                         name: flag.name,
                         operation,
-                        ...(targetId !== undefined && { user_id: targetId }),
+                        ...(flag.scope.value === 'user' && { user_id: userId }),
+                        ...(flag.scope.value === 'team' && { team_id: teamId }),
                         ...(operation === 'variant' && { value }),
                     })}
                     onSuccess={() => router.flushAll()}
@@ -136,16 +143,18 @@ export function FlagRow({ flag, userId }: { flag: FeatureFlag; userId?: number }
                                 </div>
                             </div>
                             <ErrorMessage role="alert" className="block min-h-5 text-sm">
-                                {errors.name || errors.user_id || errors.operation}
+                                {errors.name || errors.user_id || errors.team_id || errors.operation}
                             </ErrorMessage>
                         </>
                     )}
                 </Form>
             ) : (
                 <Typography.Paragraph className="mt-3 mb-4" size="sm" weight="medium">
-                    {flag.scope.value === 'user'
-                        ? 'Selecione um usuário para consultar ou editar esta flag.'
-                        : 'Este escopo não permite edição pelo painel.'}
+                    {flag.scope.value === 'team'
+                        ? 'Busque uma equipe pelo slug para consultar ou editar esta flag.'
+                        : flag.scope.value === 'user'
+                          ? 'Selecione um usuário para consultar ou editar esta flag.'
+                          : 'Este escopo não permite edição pelo painel.'}
                 </Typography.Paragraph>
             )}
         </article>

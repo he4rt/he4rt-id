@@ -1,5 +1,5 @@
 import { Typography } from '@/components/ui/typography';
-import type { FeatureFlagsProps } from '../types';
+import type { FeatureFlagsProps, FlagChange } from '../types';
 
 const actions: Record<string, string> = {
     activate: 'Ativou',
@@ -9,6 +9,12 @@ const actions: Record<string, string> = {
 };
 
 const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+
+function target({ teamId, userId }: FlagChange) {
+    if (teamId !== null) return `Equipe #${teamId}`;
+    if (userId !== null) return `Usuário #${userId}`;
+    return 'Global';
+}
 
 export function RecentChanges({ changes }: Pick<FeatureFlagsProps, 'changes'>) {
     return (
@@ -31,7 +37,7 @@ export function RecentChanges({ changes }: Pick<FeatureFlagsProps, 'changes'>) {
                             </Typography.Code>
                             <Typography.Paragraph size="sm" color="muted">
                                 Admin #{change.actorId} · {actions[change.operation] ?? change.operation} ·{' '}
-                                {change.userId === null ? 'Global' : `Usuário #${change.userId}`}
+                                {target(change)}
                             </Typography.Paragraph>
                         </div>
                         <time dateTime={change.createdAt} className="shrink-0 text-muted tabular-nums">
