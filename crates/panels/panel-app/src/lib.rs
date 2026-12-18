@@ -1,4 +1,5 @@
 pub mod features;
+pub mod flags;
 mod routes;
 mod shared;
 
