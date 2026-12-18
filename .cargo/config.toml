@@ -1,0 +1,4 @@
+include = [{ path = "config.local.toml", optional = true }]
+
+[alias]
+laravel = "run --quiet --"

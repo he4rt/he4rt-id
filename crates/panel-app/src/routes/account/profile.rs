@@ -1,0 +1,15 @@
+use laravel::http::middleware::Throttle;
+use laravel::prelude::*;
+
+use crate::features::account::profile::handlers::{passwords, profiles};
+
+pub fn routes(route: &mut Router) {
+    route.get("/account/profile", profiles::edit);
+    route.get("/account/security", passwords::edit);
+    route
+        .middleware(Throttle::per_minute(8).bucket("account-changes"))
+        .group(|route| {
+            route.put("/account/profile", profiles::update);
+            route.put("/account/security", passwords::update);
+        });
+}

@@ -1,0 +1,24 @@
+@import 'tailwindcss';
+@import '@heroui/styles';
+@import '@fontsource-variable/inter';
+
+@source '../js';
+@source '../../crates/*/resources/js';
+
+@source not '../../src';
+@source not '../../crates/*/src';
+@source not '../../storage';
+@source not '../../target';
+
+@theme {
+    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+    color: var(--foreground);
+    background: var(--background);
+}
+
+body:has(.account-layout) {
+    background: var(--surface);
+}

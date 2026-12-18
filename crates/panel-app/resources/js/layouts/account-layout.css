@@ -1,0 +1,85 @@
+:root:has(.account-layout) {
+    view-transition-name: none;
+    --account-ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Only the outgoing form becomes a snapshot. The new fields stay interactive. */
+.account-panel[data-leaving] {
+    view-transition-name: account-form;
+}
+
+:root:has(.account-layout)::view-transition,
+::view-transition-group(account-form),
+::view-transition-image-pair(account-form),
+::view-transition-old(account-form) {
+    pointer-events: none;
+}
+
+::view-transition-group(account-form) {
+    animation: none;
+}
+
+::view-transition-old(account-form) {
+    animation: account-exit 120ms var(--account-ease) both;
+}
+
+@keyframes account-exit {
+    to {
+        opacity: 0;
+        transform: translateX(var(--account-exit, -8px));
+    }
+}
+
+.account-content:not(:focus-within) {
+    transition:
+        opacity 200ms var(--account-ease),
+        transform 200ms var(--account-ease);
+
+    @starting-style {
+        opacity: 0;
+        transform: var(--account-entry, translateY(8px));
+    }
+}
+
+:root:active-view-transition {
+    --account-entry: translateX(14px);
+}
+
+:root:active-view-transition-type(account-back) {
+    --account-entry: translateX(-14px);
+    --account-exit: 8px;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .account-arrow {
+        transition: transform 120ms var(--account-ease);
+    }
+
+    .account-submit:hover .account-arrow {
+        transform: translateX(3px);
+        transition-duration: 160ms;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root:has(.account-layout) {
+        --account-entry: none;
+        --account-exit: 0px;
+    }
+
+    ::view-transition-old(account-form) {
+        animation-duration: 100ms;
+    }
+
+    .account-content:not(:focus-within) {
+        transition: opacity 100ms var(--account-ease);
+    }
+}
+
+:root:active-view-transition-type(account-instant) .account-content {
+    transition: none;
+}
+
+:root:active-view-transition-type(account-instant)::view-transition-old(account-form) {
+    animation-duration: 0s;
+}

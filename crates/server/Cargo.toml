@@ -1,0 +1,21 @@
+[package]
+name = "server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "laravel-rust-starter"
+path = "src/main.rs"
+
+[features]
+default = ["panel-app", "panel-admin"]
+panel-app = ["dep:panel-app"]
+panel-admin = ["dep:panel-admin"]
+
+[dependencies]
+app = { workspace = true }
+mimalloc = "0.1"
+panel-admin = { path = "../panel-admin", optional = true }
+panel-app = { path = "../panel-app", optional = true }
