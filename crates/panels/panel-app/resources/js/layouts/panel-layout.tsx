@@ -4,18 +4,24 @@ import { StatusAlert } from '@/components/feedback/status-alert';
 import { PageHeader } from '@/components/layouts/page-header';
 import { Avatar } from '@/components/ui/avatar';
 import { Link, usePage } from '@inertiajs/react';
-import { LayoutDashboard, ShieldCheck, ShieldUser, UserRound } from 'lucide-react';
+import { LayoutDashboard, ShieldCheck, ShieldUser, UserRound, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { AppName } from '../components/app-name';
+import { TeamSwitcher } from '../components/team-switcher';
 import { LogoutForm } from '../components/logout-form';
 import type { Account } from '../lib/types';
 import { panelUrls } from '../lib/urls';
 
-const sections = [
-    { label: 'Visão geral', href: panelUrls.home(), icon: LayoutDashboard },
-    { label: 'Meu perfil', href: panelUrls.profile(), icon: UserRound },
-    { label: 'Segurança', href: panelUrls.security(), icon: ShieldCheck },
-];
+function navigation(account: Account) {
+    return [
+        { label: 'Visão geral', href: panelUrls.home(), icon: LayoutDashboard },
+        ...(account.currentTeam
+            ? [{ label: 'Equipe', href: panelUrls.team(account.currentTeam.id), icon: Users }]
+            : []),
+        { label: 'Meu perfil', href: panelUrls.profile(), icon: UserRound },
+        { label: 'Segurança', href: panelUrls.security(), icon: ShieldCheck },
+    ];
+}
 
 type PanelProps = {
     account: Account;
@@ -35,11 +41,14 @@ export function PanelLayout({ account, title, children }: PanelProps) {
                 <div className="min-w-0 flex-1 lg:flex-none lg:px-3">
                     <AppName href={panelUrls.home()} />
                 </div>
+                <div className="order-last w-full min-w-0 lg:order-none lg:mt-3">
+                    <TeamSwitcher account={account} />
+                </div>
                 <nav
                     aria-label="Menu principal"
-                    className="order-last flex w-full flex-wrap gap-1 text-sm font-medium lg:order-none lg:mt-8 lg:flex-col"
+                    className="order-last flex w-full flex-wrap gap-1 text-sm font-medium lg:order-none lg:mt-2 lg:flex-col"
                 >
-                    {sections.map(({ label, href, icon: Icon }) => (
+                    {navigation(account).map(({ label, href, icon: Icon }) => (
                         <Link
                             key={href}
                             href={href}
@@ -47,7 +56,7 @@ export function PanelLayout({ account, title, children }: PanelProps) {
                             aria-current={href === current ? 'page' : undefined}
                             className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-1 text-xs whitespace-nowrap text-foreground/75 transition-colors hover:bg-default/60 aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent-soft-foreground sm:gap-3 sm:px-4 sm:text-sm lg:flex-none lg:justify-start"
                         >
-                            <Icon aria-hidden="true" className="hidden size-4 min-[365px]:block" />
+                            <Icon aria-hidden="true" className="hidden size-4 sm:block" />
                             {label}
                         </Link>
                     ))}

@@ -49,14 +49,19 @@ async fn registration_starts_a_session_and_logout_ends_it(app: Application) {
             ("password_confirmation", "private-example"),
         ])
         .await;
-    registration.assert_redirect_to("/app").assert_authenticated();
+    registration
+        .assert_redirect_to("/app/teams/create")
+        .assert_authenticated();
 
-    app.get("/app")
+    app.get("/app/teams/create")
         .with_cookies_from(&registration)
         .await
         .assert_ok()
         .assert_see(r#""clearHistory":true"#)
         .assert_inertia()
+        .component("teams/create")
+        .has_count("account.teams", 0)
+        .equals("account.currentTeam", None::<u64>)
         .equals("account.name", "Ana Silva")
         .equals("account.canAdmin", false)
         .equals("account.email", "ana@example.com");

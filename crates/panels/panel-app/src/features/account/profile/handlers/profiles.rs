@@ -6,9 +6,12 @@ use laravel::prelude::*;
 use super::super::requests::UpdateProfile;
 use crate::shared::data::Account;
 
-pub async fn edit(Authenticated(user): Authenticated<User>) -> laravel::Result<Page> {
+pub async fn edit(
+    Authenticated(user): Authenticated<User>,
+    session: laravel::session::Session,
+) -> laravel::Result<Page> {
     head::merge(Head::new().title("Meu perfil"));
-    let account = Account::from_user(user).await?;
+    let account = Account::from_user(user, &session).await?;
     Ok(inertia::render("profile/edit", props! { account }))
 }
 

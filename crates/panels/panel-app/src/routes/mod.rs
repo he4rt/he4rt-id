@@ -24,7 +24,10 @@ pub fn routes(route: &mut Router) {
                 route
                     .middleware(crate::shared::two_factor::require_verification)
                     .group(|route| {
-                        home::routes(route);
+                        route
+                            .middleware(crate::shared::middleware::require_team)
+                            .group(home::routes);
+                        account::teams::routes(route);
                         account::profile::routes(route);
                     });
                 route.fallback(async || laravel::abort(404));

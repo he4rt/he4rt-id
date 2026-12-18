@@ -1,8 +1,31 @@
 use accounts::{User, UserPolicy, flags};
 use laravel::auth::Authorizable;
 use laravel::feature;
+use laravel::session::Session;
 use laravel::time::Timestamp;
 use serde::Serialize;
+use teams::Team;
+
+use super::middleware::CURRENT_TEAM;
+
+#[derive(Clone, Serialize)]
+pub struct TeamSummary {
+    id: u64,
+    name: String,
+    slug: String,
+    color: String,
+}
+
+impl From<Team> for TeamSummary {
+    fn from(team: Team) -> Self {
+        Self {
+            id: team.id,
+            name: team.name,
+            slug: team.slug,
+            color: team.color,
+        }
+    }
+}
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -11,11 +34,26 @@ pub struct Account {
     email: String,
     created_at: Timestamp,
     can_admin: bool,
+    teams: Vec<TeamSummary>,
+    current_team: Option<TeamSummary>,
 }
 
 impl Account {
-    pub async fn from_user(user: User) -> laravel::Result<Self> {
+    pub async fn from_user(user: User, session: &Session) -> laravel::Result<Self> {
+        let teams: Vec<TeamSummary> = teams::queries::for_user(&user)
+            .await?
+            .into_iter()
+            .map(Into::into)
+            .collect();
+        let selected = session.get::<u64>(CURRENT_TEAM);
+        let current_team = teams
+            .iter()
+            .find(|team| Some(team.id) == selected)
+            .or_else(|| teams.first())
+            .cloned();
         Ok(Self {
+            teams,
+            current_team,
             can_admin: user.can(UserPolicy::access_admin, ()).await?,
             name: user.name,
             email: user.email,

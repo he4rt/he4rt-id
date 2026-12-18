@@ -3,6 +3,7 @@ mod common;
 use accounts::User;
 use common::create;
 use laravel::testing::prelude::*;
+use teams::Team;
 
 const PROFILE: &str = "/app/account/profile";
 const SECURITY: &str = "/app/account/security";
@@ -21,6 +22,8 @@ async fn only_members_can_view_or_change_account_settings(app: Application) -> l
             .component(component)
             .equals("account.email", &user.email)
             .equals("account.canAdmin", false)
+            .equals("account.currentTeam", None::<u64>)
+            .has_count("account.teams", 0)
             .missing("account.password")
             .missing("account.rememberToken");
     }
@@ -122,6 +125,7 @@ async fn password_changes_require_the_current_password_and_confirmation(app: App
 #[laravel::test(app = create)]
 async fn changing_a_password_preserves_only_the_current_session(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
+    Team::factory().for_(Team::owner, &user).create().await?;
     let credentials = [("email", user.email.as_str()), ("password", "password")];
     let other = app.post("/login").form(credentials).await;
     let current = app.post("/login").form(credentials).await;

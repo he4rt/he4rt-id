@@ -4,6 +4,7 @@ use accounts::User;
 use common::create;
 use laravel::feature;
 use laravel::testing::prelude::*;
+use teams::Team;
 
 #[laravel::test(app = create)]
 async fn the_entire_app_prefix_requires_a_session(app: Application) {
@@ -20,6 +21,7 @@ async fn the_entire_app_prefix_requires_a_session(app: Application) {
 #[laravel::test(app = create)]
 async fn the_home_shares_only_the_public_fields_of_the_current_account(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
+    let team = Team::factory().for_(Team::owner, &user).create().await?;
 
     app.get("/app")
         .acting_as(&user)
@@ -30,6 +32,15 @@ async fn the_home_shares_only_the_public_fields_of_the_current_account(app: Appl
         .equals("flags.compactDashboard", false)
         .missing("flags.registrationEnabled")
         .equals("account.name", &user.name)
+        .has_count("account.teams", 1)
+        .equals("account.teams.0.id", team.id)
+        .equals("account.currentTeam.id", team.id)
+        .equals("account.currentTeam.name", &team.name)
+        .equals("account.currentTeam.slug", &team.slug)
+        .equals("account.currentTeam.color", &team.color)
+        .missing("account.currentTeam.owner_id")
+        .missing("account.currentTeam.owner")
+        .missing("account.teams.0.members")
         .equals("account.email", &user.email)
         .has("account.createdAt")
         .equals("account.canAdmin", false)
@@ -59,6 +70,7 @@ async fn compact_dashboard_is_scoped_to_the_current_user(app: Application) -> la
     feature::fake_using(panel_app::flags::compact_dashboard, move |user| user.id == selected.id);
 
     for (user, compact) in [(&selected, true), (&other, false)] {
+        Team::factory().for_(Team::owner, user).create().await?;
         app.get("/app")
             .acting_as(user)
             .await

@@ -6,7 +6,7 @@ use laravel::model::create;
 use laravel::prelude::*;
 
 use super::super::requests::CreateRegistration;
-use crate::features::home;
+use crate::features::account::teams;
 
 pub async fn create() -> Page {
     head::merge(Head::new().title("Criar conta"));
@@ -25,5 +25,5 @@ pub async fn store(
     if crate::shared::two_factor::after_password(&user, &session, None).await? {
         return Ok(redirect!(crate::features::account::two_factor::show));
     }
-    Ok(redirect!(home::show))
+    Ok(redirect!(teams::create))
 }

@@ -3,6 +3,7 @@ use laravel::feature;
 use laravel::testing::{TestResponse, prelude::*};
 use panel_app::PanelAppServiceProvider;
 use serde_json::Value;
+use teams::Team;
 use totp_rs::TOTP;
 use webauthn_authenticator_rs::prelude::{Url, WebauthnAuthenticator};
 use webauthn_authenticator_rs::softpasskey::SoftPasskey;
@@ -156,6 +157,7 @@ async fn authenticator_setup_requires_proof_and_future_sign_ins_require_a_fresh_
     app.freeze_time();
     feature::fake(flags::two_factor, true);
     let user = User::factory().create().await?;
+    Team::factory().for_(Team::owner, &user).create().await?;
     let login = password_login(&app, &user).await;
     login.assert_redirect_to(PAGE);
     let setup = app.post(TOTP_OPTIONS).with_cookies_from(&login).json(json!({})).await;
@@ -239,6 +241,7 @@ async fn passkeys_support_optional_enrollment_and_primary_login_with_either_flag
     app: Application,
 ) -> laravel::Result<()> {
     let user = User::factory().create().await?;
+    Team::factory().for_(Team::owner, &user).create().await?;
     let mut key = enroll(&app, &user).await?;
     for required in [false, true] {
         feature::fake(flags::two_factor, required);
@@ -271,6 +274,7 @@ async fn passkeys_support_optional_enrollment_and_primary_login_with_either_flag
 #[laravel::test(app = create)]
 async fn a_password_login_can_be_completed_with_an_existing_passkey(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
+    Team::factory().for_(Team::owner, &user).create().await?;
     let mut key = enroll(&app, &user).await?;
     feature::fake(flags::two_factor, true);
     let login = password_login(&app, &user).await;
@@ -518,5 +522,57 @@ async fn password_changes_revoke_browser_trust_and_pending_users_cannot_edit_acc
         .form([("email", user.email.as_str()), ("password", "changed-password")])
         .await
         .assert_redirect_to(PAGE);
+    Ok(())
+}
+
+#[laravel::test(app = create)]
+async fn new_accounts_must_complete_verification_before_team_onboarding(app: Application) -> laravel::Result<()> {
+    app.freeze_time();
+    feature::fake(flags::two_factor, true);
+    let registration = app
+        .post("/register")
+        .form([
+            ("name", "Ari Souza"),
+            ("email", "ari@example.org"),
+            ("password", "private-example"),
+            ("password_confirmation", "private-example"),
+        ])
+        .await;
+    registration.assert_redirect_to(PAGE);
+    app.get("/app/teams/create")
+        .with_cookies_from(&registration)
+        .await
+        .assert_redirect_to(PAGE);
+    app.post("/app/teams")
+        .with_cookies_from(&registration)
+        .form([("name", "Oficina"), ("slug", "oficina"), ("color", "teal")])
+        .await
+        .assert_redirect_to(PAGE);
+    app.assert_database_count("teams", 0).await;
+
+    let setup = app
+        .post(TOTP_OPTIONS)
+        .with_cookies_from(&registration)
+        .json(json!({}))
+        .await;
+    setup.assert_ok();
+    let totp = TOTP::from_url(setup.json()["uri"].as_str().unwrap())?;
+    let verified = app
+        .post(TOTP_VERIFY)
+        .with_cookies_from(&setup)
+        .json(json!({ "code": code(&totp), "remember": false }))
+        .await;
+    verified.assert_ok().assert_json_path("redirect", "/app");
+    app.get("/app")
+        .with_cookies_from(&verified)
+        .await
+        .assert_redirect_to("/app/teams/create");
+    app.get("/app/teams/create")
+        .with_cookies_from(&verified)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("teams/create")
+        .has_count("account.teams", 0);
     Ok(())
 }

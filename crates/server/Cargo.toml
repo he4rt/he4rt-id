@@ -23,3 +23,4 @@ panel-app = { path = "../panels/panel-app", optional = true }
 [dev-dependencies]
 accounts = { workspace = true }
 laravel-rust = { workspace = true, features = ["inertia"] }
+teams = { workspace = true }

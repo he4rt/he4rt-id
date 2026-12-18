@@ -4052,6 +4052,7 @@ dependencies = [
  "mimalloc",
  "panel-admin",
  "panel-app",
+ "teams",
 ]
 
 [[package]]

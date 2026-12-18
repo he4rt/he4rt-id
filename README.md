@@ -22,7 +22,10 @@ Abra [localhost:8000](http://localhost:8000) e crie uma conta. Para trocar a por
 | `/` | Todos | Entrada e atalho para o painel |
 | `/login` e `/register` | Visitantes | Iniciar sessão e criar conta |
 | `/forgot-password` e `/reset-password/{token}` | Visitantes | Solicitar um link e redefinir a senha |
-| `/app` | Usuários autenticados | Resumo da conta e atalhos |
+| `/app` | Membros de uma equipe | Resumo e atalhos da equipe ativa |
+| `/app/teams/create` | Usuários autenticados | Criar a primeira equipe ou outra equipe |
+| `/app/teams/{team}` | Membros da equipe ativa | Identidade, participantes e gestão da equipe |
+| `/app/two-factor` | Usuários com sessão | Cadastrar ou verificar os fatores de acesso |
 | `/app/account/profile` | Usuários autenticados | Editar nome e e-mail com a senha atual |
 | `/app/account/security` | Usuários autenticados | Alterar a senha e encerrar as outras sessões |
 | `POST /app/logout` | Usuários autenticados | Sair |
@@ -31,7 +34,17 @@ Abra [localhost:8000](http://localhost:8000) e crie uma conta. Para trocar a por
 | `/admin/setup/feature-flags` | Administradores | Gerenciar flags globais, por equipe e por usuário e consultar o histórico |
 | `/up` | Todos | Verificar se a aplicação responde |
 
-Quem tenta abrir uma página protegida volta a ela depois do login. Usuários já autenticados que abrem as telas de acesso seguem para `/app`.
+O login com senha retoma a página solicitada quando não há etapas pendentes. Após a verificação, o painel abre em `/app`. Usuários já autenticados que abrem as telas de acesso seguem para `/app`.
+
+### Equipes
+
+Depois do cadastro e da verificação de acesso, quem ainda não pertence a uma equipe escolhe nome, identificador único e uma das seis cores. A primeira equipe abre o painel. O seletor no menu permite alternar entre equipes e criar outras. A seleção vale para a sessão atual. Ao perder o acesso, a conta segue para outra equipe disponível ou para a criação da primeira equipe.
+
+Em **Equipe**, o proprietário edita os dados, adiciona contas existentes por e-mail com acesso imediato, remove membros, transfere a propriedade para outro membro ou exclui a equipe. A transferência mantém o antigo proprietário como membro. Participantes podem sair. A exclusão da equipe mantém as contas. Para excluir uma conta proprietária, transfira ou exclua suas equipes primeiro.
+
+O admin global abre **Administração → Equipes** para buscar pelo nome, identificador ou e-mail do proprietário. Pode criar equipes para outras contas e administrar todas as equipes. Essa permissão não adiciona o administrador às equipes no painel do usuário.
+
+Para adicionar uma página de equipe, siga o grupo com `require_team` em `panel-app/src/routes`. Resolva a equipe com `teams::queries::current`, confira a política do recurso e filtre leituras e alterações pelo ID da equipe. Inclua esse ID nas chaves de cache. Perfil, segurança e credenciais pertencem à conta e continuam disponíveis sem equipe.
 
 ### Passkeys e verificação em duas etapas
 
