@@ -8,6 +8,27 @@ import { designTheme } from './scripts/design/vite';
 export default defineConfig(({ isSsrBuild }) => ({
     lint: {
         ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**', 'target/**', 'storybook-static/**'],
+        rules: {
+            'no-restricted-imports': [
+                'error',
+                {
+                    patterns: [
+                        {
+                            group: [
+                                '@heroui/*',
+                                'react-aria',
+                                'react-aria/*',
+                                'react-aria-components',
+                                'react-aria-components/*',
+                                '@react-aria/*',
+                            ],
+                            message: 'Import primitives from @/components/ui instead.',
+                        },
+                    ],
+                },
+            ],
+        },
+        overrides: [{ files: ['resources/js/components/ui/**'], rules: { 'no-restricted-imports': 'off' } }],
         options: { denyWarnings: true, typeAware: true, typeCheck: true },
     },
     fmt: {
