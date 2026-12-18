@@ -113,16 +113,19 @@ rounded:
 
 ## Motion & Micro-interaction
 
-Dê retorno imediato ao pressionar um controle. Ao abrir um diálogo, direcione o foco para dentro dele. Ao fechar, devolva o foco ao controle de origem quando ele ainda existir. Com redução de movimento ativa, preserve o feedback de estado sem deslocamento animado.
+Dê retorno imediato ao pressionar um controle. Em telas de toque, garanta alvos de pelo menos 44 px e mantenha o zoom disponível. Abra menus pelo teclado sem animar o conteúdo. Ao abrir um diálogo, direcione o foco para dentro dele. Ao fechar, devolva o foco ao controle de origem quando ele ainda existir. Com redução de movimento ativa, preserve o feedback de estado sem deslocamento animado.
 
 ```yaml
 motion:
   state-change:
     duration: 120ms
-    timingFunction: ease-out
+    timingFunction: "cubic-bezier(0.23, 1, 0.32, 1)"
+  press:
+    duration: 100ms
+    timingFunction: "cubic-bezier(0.23, 1, 0.32, 1)"
   surface-enter:
     duration: 180ms
-    timingFunction: ease-out
+    timingFunction: "cubic-bezier(0.23, 1, 0.32, 1)"
 ```
 
 ## Voice & Content Strategy

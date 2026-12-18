@@ -8,7 +8,7 @@ import { Header } from '@/components/ui/header';
 import { Menu } from '@/components/ui/menu';
 import { MenuItem } from '@/components/ui/menu-item';
 import { MenuSection } from '@/components/ui/menu-section';
-import { Typography } from '@/components/ui/typography';
+import { Typography, typographyVariants } from '@/components/ui/typography';
 import type { AccountPage } from '../lib/types';
 import { panelUrls } from '../lib/urls';
 
@@ -49,10 +49,21 @@ export function TeamSwitcher({ account: { teams, currentTeam } }: AccountPage) {
             >
                 <TeamAvatar team={currentTeam} />
                 <span className="grid min-w-0 flex-1 gap-0.5 text-left">
-                    <span className="truncate font-semibold" title={currentTeam.name}>
+                    <span
+                        className={typographyVariants({ type: 'body-sm', weight: 'semibold', truncate: true }).base()}
+                        title={currentTeam.name}
+                    >
                         {currentTeam.name}
                     </span>
-                    <span className="truncate text-xs font-normal text-muted" title={currentTeam.slug}>
+                    <span
+                        className={typographyVariants({
+                            type: 'body-xs',
+                            weight: 'normal',
+                            color: 'muted',
+                            truncate: true,
+                        }).base()}
+                        title={currentTeam.slug}
+                    >
                         {currentTeam.slug}
                     </span>
                 </span>
@@ -60,7 +71,7 @@ export function TeamSwitcher({ account: { teams, currentTeam } }: AccountPage) {
             </Button>
             <Dropdown.Popover
                 placement="bottom start"
-                className="max-h-[min(28rem,60dvh)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto"
+                className="max-h-[min(28rem,60dvh)] w-[max(16rem,var(--trigger-width))] max-w-[calc(100vw-2rem)] overflow-y-auto"
             >
                 <Menu aria-label="Equipes" onAction={choose}>
                     <MenuSection>

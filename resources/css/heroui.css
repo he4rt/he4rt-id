@@ -60,6 +60,10 @@
         --danger-foreground: var(--ds-components-button-danger-dark-text-color);
     }
 
+    :is(button, a, [role='button'], [role='menuitem']) {
+        touch-action: manipulation;
+    }
+
     body {
         color: var(--foreground);
         background: var(--background);
@@ -139,6 +143,48 @@
         letter-spacing: var(--tracking-tight);
     }
 
+    @media (pointer: coarse) {
+        .button--icon-only {
+            min-width: 2.75rem;
+        }
+
+        :is(.button, .menu-item, .dropdown__trigger) {
+            min-height: 2.75rem;
+        }
+
+        :is(input:not([type='radio'], [type='checkbox']), textarea, select) {
+            font-size: max(16px, var(--ds-typography-body-font-size));
+        }
+    }
+
+    :root:has([data-focus-visible='true'])
+        :is(
+            .dropdown__popover,
+            .popover,
+            .modal__container,
+            .modal__backdrop,
+            .alert-dialog__container,
+            .alert-dialog__backdrop,
+            .drawer__content,
+            .drawer__backdrop
+        ):is([data-entering], [data-exiting]) {
+        animation: none;
+    }
+
+    :is(.button, .toggle-button, .dropdown__trigger):focus-visible {
+        transition: none;
+        transform: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        :root :is(.dropdown__popover, .popover):is([data-entering], [data-exiting]) {
+            animation: none;
+        }
+        :root :is(.button, .toggle-button, .dropdown__trigger)[data-pressed] {
+            transform: none;
+        }
+    }
+
     @media (prefers-reduced-motion: no-preference) {
         .button,
         .toggle-button {
@@ -146,7 +192,12 @@
             transition-timing-function: var(--ds-motion-state-change-timing-function);
         }
 
-        :is(.modal__container, .alert-dialog__container, .popover)[data-entering='true'] {
+        :is(.button, .toggle-button)[data-pressed='true'] {
+            transition-duration: var(--ds-motion-press-duration);
+            transition-timing-function: var(--ds-motion-press-timing-function);
+        }
+
+        :is(.dropdown__popover, .popover)[data-entering='true'] {
             animation-duration: var(--ds-motion-surface-enter-duration);
             animation-timing-function: var(--ds-motion-surface-enter-timing-function);
         }

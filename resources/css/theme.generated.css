@@ -51,9 +51,11 @@
     --ds-spacing-comfortable: 24px;
     --ds-spacing-compact: 16px;
     --ds-motion-state-change-duration: 120ms;
-    --ds-motion-state-change-timing-function: ease-out;
+    --ds-motion-state-change-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+    --ds-motion-press-duration: 100ms;
+    --ds-motion-press-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
     --ds-motion-surface-enter-duration: 180ms;
-    --ds-motion-surface-enter-timing-function: ease-out;
+    --ds-motion-surface-enter-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
     --ds-components-team-blue-background-color: #1d4ed8;
     --ds-components-team-blue-text-color: #ffffff;
     --ds-components-team-violet-background-color: #6d28d9;
