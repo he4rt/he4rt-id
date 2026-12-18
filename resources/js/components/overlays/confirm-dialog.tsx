@@ -1,4 +1,3 @@
-import { ErrorMessage } from '@/components/ui/error-message';
 import { Typography } from '@/components/ui/typography';
 import { AlertDialog } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
@@ -70,9 +69,9 @@ export function ConfirmDialog({
                                 {description}
                             </Typography.Paragraph>
                             {failed && (
-                                <ErrorMessage role="alert" className="mt-3 block text-sm wrap-anywhere">
+                                <Typography.Paragraph role="alert" size="sm" className="mt-3 text-danger wrap-anywhere">
                                     {errorMessage}
-                                </ErrorMessage>
+                                </Typography.Paragraph>
                             )}
                         </AlertDialog.Body>
                         <AlertDialog.Footer>
