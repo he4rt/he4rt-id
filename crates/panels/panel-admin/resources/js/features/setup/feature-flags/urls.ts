@@ -1,4 +1,3 @@
-export const flagUrls = {
-    home: () => '/admin',
-    index: () => '/admin/setup/feature-flags',
-};
+import { adminUrls } from '../../../lib/urls';
+
+export const flagUrls = { index: adminUrls.featureFlags };
