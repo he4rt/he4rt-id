@@ -1244,6 +1244,7 @@ dependencies = [
  "laravel-rust-starter",
  "serde",
  "serde_json",
+ "teams",
 ]
 
 [[package]]
@@ -3157,6 +3158,7 @@ dependencies = [
  "laravel-rust-starter",
  "serde",
  "serde_json",
+ "teams",
 ]
 
 [[package]]
@@ -3169,6 +3171,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.11.3",
+ "teams",
  "totp-rs",
  "webauthn-authenticator-rs",
 ]
@@ -4303,6 +4306,16 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.10",
+]
+
+[[package]]
+name = "teams"
+version = "0.1.0"
+dependencies = [
+ "accounts",
+ "laravel-rust",
+ "laravel-rust-starter",
+ "serde",
 ]
 
 [[package]]

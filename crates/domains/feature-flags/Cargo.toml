@@ -10,6 +10,7 @@ accounts = { workspace = true }
 laravel-rust = { workspace = true, features = ["database"] }
 serde = { workspace = true }
 serde_json = { workspace = true }
+teams = { workspace = true }
 
 [dev-dependencies]
 app = { workspace = true }
