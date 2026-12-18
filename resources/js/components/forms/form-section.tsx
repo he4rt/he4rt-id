@@ -1,3 +1,4 @@
+import { Typography } from '@/components/ui/typography';
 import { type ReactNode, useId } from 'react';
 import { Card } from '@/components/ui/card';
 
@@ -17,18 +18,10 @@ export function FormSection({ title, description, children }: FormSectionProps) 
             className="ds-panel-padding gap-6 border border-border shadow-none xl:grid xl:grid-cols-[1fr_1.45fr] xl:gap-12"
         >
             <Card.Header className="min-w-0 gap-1.5 wrap-anywhere">
-                <Card.Title
-                    id={titleId}
-                    render={(props) => <h2 {...props} />}
-                    className="text-lg font-semibold tracking-tight"
-                >
+                <Typography.Heading level={2} id={titleId}>
                     {title}
-                </Card.Title>
-                {description && (
-                    <Card.Description className="text-sm leading-relaxed text-foreground/70">
-                        {description}
-                    </Card.Description>
-                )}
+                </Typography.Heading>
+                {description && <Card.Description>{description}</Card.Description>}
             </Card.Header>
             <Card.Content className="min-w-0">{children}</Card.Content>
         </Card>

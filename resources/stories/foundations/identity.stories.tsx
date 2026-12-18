@@ -6,7 +6,9 @@ import { expect } from 'storybook/test';
 import { PageHeader } from '@/components/layouts/page-header';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Surface } from '@/components/ui/surface';
 import { Switch } from '@/components/ui/switch';
+import { Typography } from '@/components/ui/typography';
 import { StatusBadge } from '@/components/data-display/status-badge';
 
 const meta = { title: 'Fundamentos/Identidade visual' } satisfies Meta;
@@ -42,7 +44,7 @@ function Preferences() {
                         </StatusBadge>
                     </span>
                 </div>
-                <Card.Title className="text-xl font-semibold tracking-tight">Notificações</Card.Title>
+                <Typography.Heading level={2}>Notificações</Typography.Heading>
             </Card.Header>
             <Card.Content>
                 <Switch isSelected={enabled} onChange={setEnabled} className="w-full">
@@ -78,29 +80,39 @@ export const Overview: Story = {
                 description="Alterne o modo de cor e a densidade na barra do Storybook para comparar os dois painéis. As preferências abaixo valem apenas para esta prévia."
             />
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div className="ds-panel-padding flex flex-col justify-between gap-8 rounded-2xl bg-accent text-accent-foreground">
-                    <div className="flex items-center gap-2 text-sm font-medium">
+                <Surface className="ds-panel-padding flex flex-col justify-between gap-8 rounded-2xl bg-accent text-accent-foreground">
+                    <Typography.Paragraph
+                        size="sm"
+                        weight="medium"
+                        className="flex items-center gap-2 text-accent-foreground"
+                    >
                         <Layers aria-hidden="true" className="size-5" />
                         Tipografia
-                    </div>
-                    <p className="text-7xl font-semibold tracking-tight">
+                    </Typography.Paragraph>
+                    <Typography.Paragraph weight="semibold" className="text-7xl tracking-tight text-accent-foreground">
                         Aa <span className="font-normal tabular-nums">01</span>
-                    </p>
+                    </Typography.Paragraph>
                     <div>
-                        <p className="ds-page-title">Título da página</p>
-                        <p className="mt-1">Texto de leitura e instruções do painel.</p>
+                        <Typography.Heading level={2} className="text-accent-foreground">
+                            Título da seção
+                        </Typography.Heading>
+                        <Typography.Paragraph className="mt-1 text-accent-foreground">
+                            Texto de leitura e instruções do painel.
+                        </Typography.Paragraph>
                     </div>
-                </div>
+                </Surface>
                 <Preferences />
             </div>
             <section className="grid gap-4">
-                <h2 className="text-xl font-semibold tracking-tight">Cores por função</h2>
+                <Typography.Heading level={2}>Cores por função</Typography.Heading>
                 <ul className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4">
                     {palette.map(([name, token, color]) => (
                         <li key={token} className="min-w-0">
                             <div className={`mb-2 h-16 rounded-xl border border-foreground/10 ${color}`} />
-                            <p className="text-sm font-medium">{name}</p>
-                            <code className="text-xs text-muted">--{token}</code>
+                            <Typography.Paragraph size="sm" weight="medium">
+                                {name}
+                            </Typography.Paragraph>
+                            <Typography.Code color="muted">--{token}</Typography.Code>
                         </li>
                     ))}
                 </ul>
@@ -130,11 +142,13 @@ export const Density: Story = {
         <div className="grid gap-4 sm:grid-cols-2">
             {['comfortable', 'compact'].map((density) => (
                 <section key={density} data-density={density} className="ds-panel-padding rounded-2xl bg-accent-soft">
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface p-4">
-                        <p className="font-medium">{density === 'comfortable' ? 'Aplicação' : 'Administração'}</p>
+                    <Surface className="flex flex-wrap items-center justify-between gap-2 rounded-xl p-4">
+                        <Typography.Paragraph weight="medium">
+                            {density === 'comfortable' ? 'Aplicação' : 'Administração'}
+                        </Typography.Paragraph>
                         <ArrowRight aria-hidden="true" className="size-4 text-muted" />
-                        <code className="text-sm text-muted">{density}</code>
-                    </div>
+                        <Typography.Code color="muted">{density}</Typography.Code>
+                    </Surface>
                 </section>
             ))}
         </div>

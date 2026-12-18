@@ -1,3 +1,4 @@
+import { Typography } from '@/components/ui/typography';
 import { EmptyState as HeroEmptyState } from '@/components/ui/empty-state';
 import { Inbox, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -16,10 +17,24 @@ export function EmptyState({ title, description, action, icon: Icon = Inbox }: E
                 <Icon aria-hidden="true" className="size-6" />
             </span>
             <div className="w-full max-w-sm" role="status">
-                <p className="line-clamp-2 text-base font-semibold text-foreground wrap-anywhere" title={title}>
+                <Typography.Paragraph
+                    weight="semibold"
+                    align="center"
+                    className="line-clamp-2 wrap-anywhere"
+                    title={title}
+                >
                     {title}
-                </p>
-                {description && <p className="mt-1 text-balance whitespace-pre-line wrap-anywhere">{description}</p>}
+                </Typography.Paragraph>
+                {description && (
+                    <Typography.Paragraph
+                        align="center"
+                        size="sm"
+                        color="muted"
+                        className="mt-1 text-balance whitespace-pre-line wrap-anywhere"
+                    >
+                        {description}
+                    </Typography.Paragraph>
+                )}
             </div>
             {action}
         </HeroEmptyState>

@@ -8,10 +8,12 @@ const source = readFileSync(designPath, 'utf8');
 
 await test('resolves edited references, typography, spacing and motion into CSS', () => {
     const edited = source
+        .replace('fontSize: 1.125rem', 'fontSize: 1.25rem')
         .replace(/^  compact: .+$/m, '  compact: 19px')
         .replace(/^    fontFamily: .+$/m, '    fontFamily: "Example Sans"')
         .replace(/^    duration: .+$/m, '    duration: 75ms');
     const css = renderTheme(edited);
+    assert.match(css, /--ds-typography-section-title-font-size: 1.25rem;/);
     assert.match(css, /--ds-components-panel-content-compact-padding: 19px;/);
     assert.match(css, /--ds-typography-body-font-family: "Example Sans";/);
     assert.match(css, /--ds-motion-state-change-duration: 75ms;/);

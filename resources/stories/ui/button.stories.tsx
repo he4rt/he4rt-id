@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { Typography } from '@/components/ui/typography';
 
 const variants = ['primary', 'secondary', 'tertiary', 'outline', 'ghost', 'danger', 'danger-soft'] as const;
 interface Args {
@@ -31,7 +32,9 @@ export const Variants: Story = {
         <div className="flex flex-col items-start gap-5">
             {variants.map((variant) => (
                 <div className="flex flex-wrap items-center gap-3" key={variant}>
-                    <code className="w-full text-sm text-muted md:w-28">{variant}</code>
+                    <Typography.Code color="muted" className="w-full md:w-28">
+                        {variant}
+                    </Typography.Code>
                     {(['sm', 'md', 'lg'] as const).map((size) => (
                         <Button key={size} size={size} variant={variant} isDisabled={isDisabled}>
                             {label}

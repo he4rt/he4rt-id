@@ -1,5 +1,6 @@
 import type { DataTableColumn } from '@/components/data-display/data-table';
 import { StatusBadge } from '@/components/data-display/status-badge';
+import { Typography } from '@/components/ui/typography';
 
 export interface Account {
     id: string;
@@ -43,16 +44,21 @@ export const columns: DataTableColumn<Account>[] = [
         sortValue: ({ name }) => name,
         render: ({ name, email }) => (
             <div className="max-w-56">
-                <p className="truncate font-medium" title={name}>
+                <Typography.Paragraph size="sm" weight="medium" truncate title={name}>
                     {name}
-                </p>
-                <p className="truncate text-xs text-muted" title={email}>
+                </Typography.Paragraph>
+                <Typography.Paragraph size="xs" color="muted" truncate title={email}>
                     {email}
-                </p>
+                </Typography.Paragraph>
             </div>
         ),
     },
-    { id: 'role', label: 'Permissão', sortValue: ({ role }) => role, render: ({ role }) => role },
+    {
+        id: 'role',
+        label: 'Permissão',
+        sortValue: ({ role }) => role,
+        render: ({ role }) => <Typography.Paragraph size="sm">{role}</Typography.Paragraph>,
+    },
     {
         id: 'status',
         label: 'Situação',
@@ -63,7 +69,11 @@ export const columns: DataTableColumn<Account>[] = [
         id: 'sessions',
         label: 'Acessos',
         sortValue: ({ sessions }) => sessions,
-        render: ({ sessions }) => <span className="tabular-nums">{sessions}</span>,
+        render: ({ sessions }) => (
+            <Typography.Paragraph size="sm" className="tabular-nums">
+                {sessions}
+            </Typography.Paragraph>
+        ),
     },
 ];
 

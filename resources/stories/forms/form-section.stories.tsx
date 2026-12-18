@@ -7,6 +7,7 @@ import { FormSection } from '@/components/forms/form-section';
 import { MoneyInput } from '@/components/forms/money-input';
 import { SubmitButton } from '@/components/forms/submit-button';
 import { TextInput } from '@/components/forms/text-input';
+import { Typography } from '@/components/ui/typography';
 
 const meta = {
     title: 'Formulários/FormSection',
@@ -68,9 +69,9 @@ export const Profile: Story = {
                         prefix={<Mail aria-hidden="true" className="size-4" />}
                     />
                     <SubmitButton className="w-full sm:w-auto">Salvar alterações</SubmitButton>
-                    <p className="mt-2 min-h-5 text-sm text-muted" role="status">
+                    <Typography.Paragraph size="sm" color="muted" className="mt-2 min-h-5" role="status">
                         {saved && 'Alterações salvas na simulação.'}
-                    </p>
+                    </Typography.Paragraph>
                 </Form>
             </FormSection>
         );

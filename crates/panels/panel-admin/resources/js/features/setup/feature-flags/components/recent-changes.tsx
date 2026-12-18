@@ -1,3 +1,4 @@
+import { Typography } from '@/components/ui/typography';
 import type { FeatureFlagsProps } from '../types';
 
 const actions: Record<string, string> = {
@@ -12,8 +13,12 @@ const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeSt
 export function RecentChanges({ changes }: Pick<FeatureFlagsProps, 'changes'>) {
     return (
         <section className="mt-8">
-            <h2 className="font-semibold">Alterações recentes</h2>
-            {!changes.length && <p className="mt-2 text-sm text-muted">Nenhuma alteração registrada.</p>}
+            <Typography.Heading level={2}>Alterações recentes</Typography.Heading>
+            {!changes.length && (
+                <Typography.Paragraph className="mt-2" size="sm" color="muted">
+                    Nenhuma alteração registrada.
+                </Typography.Paragraph>
+            )}
             <ul className="mt-2 divide-y divide-border">
                 {changes.map((change) => (
                     <li
@@ -21,13 +26,13 @@ export function RecentChanges({ changes }: Pick<FeatureFlagsProps, 'changes'>) {
                         className="flex flex-col gap-1 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"
                     >
                         <div className="min-w-0">
-                            <p className="truncate font-mono" title={change.name}>
+                            <Typography.Code truncate className="w-fit max-w-full" title={change.name}>
                                 {change.name}
-                            </p>
-                            <p className="text-muted">
+                            </Typography.Code>
+                            <Typography.Paragraph size="sm" color="muted">
                                 Admin #{change.actorId} · {actions[change.operation] ?? change.operation} ·{' '}
                                 {change.userId === null ? 'Global' : `Usuário #${change.userId}`}
-                            </p>
+                            </Typography.Paragraph>
                         </div>
                         <time dateTime={change.createdAt} className="shrink-0 text-muted tabular-nums">
                             {dateFormat.format(new Date(change.createdAt))}

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
 import { Alert } from '@/components/ui/alert';
+import { Avatar } from '@/components/ui/avatar';
 import { Label } from '@/components/ui/label';
 import { Meter } from '@/components/ui/meter';
 import { ProgressBar } from '@/components/ui/progress-bar';
@@ -9,7 +10,9 @@ import { ProgressCircle } from '@/components/ui/progress-circle';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Slider } from '@/components/ui/slider';
 import { Spinner } from '@/components/ui/spinner';
+import { Surface } from '@/components/ui/surface';
 import { Switch } from '@/components/ui/switch';
+import { Typography } from '@/components/ui/typography';
 
 const meta = { title: 'Primitivos/Feedback' } satisfies Meta;
 export default meta;
@@ -96,7 +99,7 @@ export const Loading: Story = {
                         Simular carregamento
                     </Switch.Content>
                 </Switch>
-                <div className="flex h-20 items-center gap-3 rounded-lg bg-surface p-4" aria-busy={loading}>
+                <Surface className="flex h-20 items-center gap-3 rounded-lg p-4" aria-busy={loading}>
                     {loading ? (
                         <>
                             <Skeleton className="size-10 shrink-0 rounded-full" />
@@ -108,14 +111,18 @@ export const Loading: Story = {
                         </>
                     ) : (
                         <>
-                            <span className="grid size-10 place-items-center rounded-full bg-default text-sm">LM</span>
+                            <Avatar>
+                                <Avatar.Fallback>LM</Avatar.Fallback>
+                            </Avatar>
                             <div className="grid">
-                                <span className="font-medium">Lia Martins</span>
-                                <span className="text-sm text-muted">Editora</span>
+                                <Typography.Paragraph weight="medium">Lia Martins</Typography.Paragraph>
+                                <Typography.Paragraph size="sm" color="muted">
+                                    Editora
+                                </Typography.Paragraph>
                             </div>
                         </>
                     )}
-                </div>
+                </Surface>
             </div>
         );
     },

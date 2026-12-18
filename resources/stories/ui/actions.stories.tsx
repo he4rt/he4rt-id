@@ -10,6 +10,8 @@ import { ToggleButton } from '@/components/ui/toggle-button';
 import { ToggleButtonGroup } from '@/components/ui/toggle-button-group';
 import { Toolbar } from '@/components/ui/toolbar';
 import { Separator } from '@/components/ui/separator';
+import { Surface } from '@/components/ui/surface';
+import { Typography } from '@/components/ui/typography';
 
 const meta = { title: 'Primitivos/Ações' } satisfies Meta;
 export default meta;
@@ -43,10 +45,10 @@ export const Dismiss: Story = {
         return (
             <div className="min-h-20">
                 {visible ? (
-                    <div className="flex max-w-sm items-center justify-between gap-3 rounded-lg bg-surface p-4 text-sm">
-                        Use as setas para navegar entre as abas.
+                    <Surface className="flex max-w-sm items-center justify-between gap-3 rounded-lg p-4">
+                        <Typography.Paragraph size="sm">Use as setas para navegar entre as abas.</Typography.Paragraph>
                         <CloseButton aria-label="Dispensar dica" onPress={() => setVisible(false)} />
-                    </div>
+                    </Surface>
                 ) : (
                     <Button variant="outline" onPress={() => setVisible(true)}>
                         Mostrar dica
@@ -80,7 +82,7 @@ export const Formatting: Story = {
     render: function Editor() {
         const [styles, setStyles] = useState(new Set<Key>(['bold']));
         return (
-            <div className="grid max-w-md gap-4 rounded-lg bg-surface p-5">
+            <Surface className="grid max-w-md gap-4 rounded-lg p-5">
                 <Toolbar aria-label="Formatação">
                     <ToggleButtonGroup
                         aria-label="Estilo"
@@ -110,18 +112,15 @@ export const Formatting: Story = {
                         <RotateCcw />
                     </Button>
                 </Toolbar>
-                <p
-                    className={[
-                        styles.has('bold') && 'font-bold',
-                        styles.has('italic') && 'italic',
-                        styles.has('underline') && 'underline',
-                    ]
+                <Typography.Paragraph
+                    weight={styles.has('bold') ? 'bold' : 'normal'}
+                    className={[styles.has('italic') && 'italic', styles.has('underline') && 'underline']
                         .filter(Boolean)
                         .join(' ')}
                 >
                     Relatório de atividades
-                </p>
-            </div>
+                </Typography.Paragraph>
+            </Surface>
         );
     },
 };

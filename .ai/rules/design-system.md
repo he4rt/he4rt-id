@@ -1,5 +1,7 @@
 # Design system
 
+Read [DESIGN.md](../../DESIGN.md) before any UI change. Apply its tokens and component guidance to both panels, shared components and stories.
+
 ## Theme
 
 - Edit [DESIGN.md](../../DESIGN.md) at the root. Keep the Google format, the canonical headings and the YAML blocks. Write product guidance and examples in Brazilian Portuguese.
@@ -9,6 +11,9 @@
 - Set the panel's default `data-theme` and `data-density` on its root HTML element. Portals need the same theme. Scope panel exceptions with `data-panel` and document the reason in DESIGN.md.
 
 ## Components
+
+- Use `Typography.Heading` with an explicit semantic level for titles, `Typography.Paragraph` for prose and `Typography.Code` for code. Never write native heading elements in JSX. Keep specialized accessible slots such as dialog titles, labels and descriptions.
+- Use shared UI controls and Inertia navigation or forms wherever applicable. Extend the shared component first when a variant is missing.
 
 - Import from the specific public module under `@/components`. Load the `heroui-react` skill before using HeroUI. Keep direct HeroUI and React Aria imports in `resources/js/components/ui`.
 - Keep primitives thin. Expose the native compound API, types and variants where available. Use headless controls only when the styled component cannot express the interaction or layout. Preserve labels, keyboard behavior, focus and disabled states.

@@ -1,3 +1,5 @@
+import { ErrorMessage } from '@/components/ui/error-message';
+import { Typography } from '@/components/ui/typography';
 import { useState } from 'react';
 import { StatusBadge } from '@/components/data-display/status-badge';
 import { SubmitButton } from '@/components/forms/submit-button';
@@ -25,16 +27,20 @@ export function FlagRow({ flag, userId }: { flag: FeatureFlag; userId?: number }
     return (
         <article className="ds-panel-padding min-w-0 pb-1">
             <div className="flex items-center gap-2">
-                <h3 className="min-w-0 truncate font-mono text-sm font-semibold" title={flag.name}>
+                <Typography.Heading level={3} className="min-w-0 font-mono" truncate title={flag.name}>
                     {flag.name}
-                </h3>
+                </Typography.Heading>
                 {available && (
                     <StatusBadge status={active ? 'success' : 'default'}>
                         {isDefault ? 'Padrão' : active ? 'Ativa' : 'Inativa'}
                     </StatusBadge>
                 )}
             </div>
-            {description && <p className="mt-1 text-sm text-muted">{description}</p>}
+            {description && (
+                <Typography.Paragraph className="mt-1" size="sm" color="muted">
+                    {description}
+                </Typography.Paragraph>
+            )}
             {available ? (
                 <Form
                     key={targetId}
@@ -82,15 +88,15 @@ export function FlagRow({ flag, userId }: { flag: FeatureFlag; userId?: number }
                                 </div>
                             )}
                             {flag.rich && (
-                                <p role="alert" className="min-h-5 text-sm text-danger">
+                                <ErrorMessage role="alert" className="block min-h-5 text-sm">
                                     {errors.value}
-                                </p>
+                                </ErrorMessage>
                             )}
                             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                                <span className="text-sm font-medium">
+                                <Typography.Paragraph size="sm" weight="medium">
                                     {flag.scope.label}
                                     {targetId !== undefined && ` #${targetId}`}
-                                </span>
+                                </Typography.Paragraph>
                                 <div className="flex flex-wrap gap-1">
                                     {!flag.rich && (
                                         <SubmitButton
@@ -129,18 +135,18 @@ export function FlagRow({ flag, userId }: { flag: FeatureFlag; userId?: number }
                                     </SubmitButton>
                                 </div>
                             </div>
-                            <p role="alert" className="min-h-5 text-sm text-danger">
+                            <ErrorMessage role="alert" className="block min-h-5 text-sm">
                                 {errors.name || errors.user_id || errors.operation}
-                            </p>
+                            </ErrorMessage>
                         </>
                     )}
                 </Form>
             ) : (
-                <p className="mt-3 mb-4 text-sm font-medium">
+                <Typography.Paragraph className="mt-3 mb-4" size="sm" weight="medium">
                     {flag.scope.value === 'user'
                         ? 'Selecione um usuário para consultar ou editar esta flag.'
                         : 'Este escopo não permite edição pelo painel.'}
-                </p>
+                </Typography.Paragraph>
             )}
         </article>
     );

@@ -1,3 +1,5 @@
+import { ErrorMessage } from '@/components/ui/error-message';
+import { Typography } from '@/components/ui/typography';
 import { AlertDialog } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -60,13 +62,17 @@ export function ConfirmDialog({
                             </AlertDialog.Heading>
                         </AlertDialog.Header>
                         <AlertDialog.Body>
-                            <p id={descriptionId} className="whitespace-pre-line wrap-anywhere">
+                            <Typography.Paragraph
+                                size="sm"
+                                id={descriptionId}
+                                className="whitespace-pre-line wrap-anywhere"
+                            >
                                 {description}
-                            </p>
+                            </Typography.Paragraph>
                             {failed && (
-                                <p role="alert" className="mt-3 text-danger wrap-anywhere">
+                                <ErrorMessage role="alert" className="mt-3 block text-sm wrap-anywhere">
                                     {errorMessage}
-                                </p>
+                                </ErrorMessage>
                             )}
                         </AlertDialog.Body>
                         <AlertDialog.Footer>

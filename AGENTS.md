@@ -9,6 +9,7 @@ The rules of this project are in `.ai/rules`, one file for each area. Before you
 1. Open @.ai/rules/index.md. It maps file globs to rule files.
 2. Read every rule file whose globs cover the paths in scope.
 3. Run `grep -rin 'keyword' .ai/rules` to catch what a path match alone misses.
+4. Before any UI work, read and follow the root [DESIGN.md](DESIGN.md) and [design system rules](.ai/rules/design-system.md).
 
 Do not write code until you have read every matching rule, and follow them all. This applies to subagents too: tell each one to read `.ai/rules/index.md` first.
 

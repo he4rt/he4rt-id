@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Typography } from '@/components/ui/typography';
 import { Bell, Check, Clock, Pause } from 'lucide-react';
 import { useState } from 'react';
 
@@ -108,11 +109,18 @@ export const Directory: Story = {
                             {ordered.map((member) => (
                                 <Table.Row key={member.name} id={member.name}>
                                     <Table.Cell>
-                                        <div className="max-w-52 truncate" title={member.name}>
+                                        <Typography.Paragraph
+                                            size="sm"
+                                            truncate
+                                            className="max-w-52"
+                                            title={member.name}
+                                        >
                                             {member.name}
-                                        </div>
+                                        </Typography.Paragraph>
                                     </Table.Cell>
-                                    <Table.Cell>{member.team}</Table.Cell>
+                                    <Table.Cell>
+                                        <Typography.Paragraph size="sm">{member.team}</Typography.Paragraph>
+                                    </Table.Cell>
                                     <Table.Cell>
                                         <Chip color={member.active ? 'success' : 'warning'} size="sm">
                                             {member.active ? 'Ativo' : 'Pendente'}

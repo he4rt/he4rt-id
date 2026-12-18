@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { expect } from 'storybook/test';
 import { Button } from '@/components/ui/button';
 import { Description } from '@/components/ui/description';
+import { EmptyState } from '@/components/ui/empty-state';
 import { FieldError } from '@/components/ui/field-error';
 import { Fieldset } from '@/components/ui/fieldset';
 import { Form } from '@/components/ui/form';
@@ -15,6 +16,7 @@ import { NumberField } from '@/components/ui/number-field';
 import { SearchField } from '@/components/ui/search-field';
 import { TextArea } from '@/components/ui/text-area';
 import { TextField } from '@/components/ui/text-field';
+import { Typography } from '@/components/ui/typography';
 
 const meta = { title: 'Primitivos/Formulários' } satisfies Meta;
 export default meta;
@@ -60,7 +62,9 @@ export const Profile: Story = {
                         </Button>
                     </Fieldset.Actions>
                 </Fieldset>
-                <output className="min-h-6 text-sm">{status}</output>
+                <Typography.Paragraph size="sm" className="min-h-6">
+                    <output>{status}</output>
+                </Typography.Paragraph>
             </Form>
         );
     },
@@ -134,9 +138,9 @@ export const Pin: Story = {
                         <InputOTP.Slot index={5} />
                     </InputOTP.Group>
                 </InputOTP>
-                <output className="text-sm text-muted">
-                    {pin.length === 6 ? 'Código completo.' : 'Digite ou cole os seis dígitos.'}
-                </output>
+                <Typography.Paragraph size="sm" color="muted">
+                    <output>{pin.length === 6 ? 'Código completo.' : 'Digite ou cole os seis dígitos.'}</output>
+                </Typography.Paragraph>
             </div>
         );
     },
@@ -171,17 +175,17 @@ export const Search: Story = {
                         <SearchField.ClearButton aria-label="Limpar busca" />
                     </SearchField.Group>
                 </SearchField>
-                <div aria-live="polite" className="min-h-32 text-sm">
+                <div aria-live="polite" className="min-h-32">
                     {matches.length ? (
                         <ul className="divide-y divide-border">
                             {matches.map((name) => (
                                 <li key={name} className="py-2">
-                                    {name}
+                                    <Typography.Paragraph size="sm">{name}</Typography.Paragraph>
                                 </li>
                             ))}
                         </ul>
                     ) : (
-                        'Nenhuma pessoa encontrada.'
+                        <EmptyState>Nenhuma pessoa encontrada.</EmptyState>
                     )}
                 </div>
             </div>

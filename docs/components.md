@@ -1,5 +1,7 @@
 # Catálogo de componentes
 
+Leia [DESIGN.md](../DESIGN.md) antes de alterar qualquer tela. Use `Typography.Heading` com `level` explícito, `Typography.Paragraph` e `Typography.Code`. Para campos, diálogos e cartões, preserve os componentes semânticos da UI base. O lint bloqueia títulos e controles HTML escritos diretamente no JSX.
+
 Execute `npm run storybook` e abra [Identidade visual](http://127.0.0.1:6006/?path=/story/fundamentos-identidade-visual--overview). Use a barra superior para alternar cor e densidade. Procure o nome de um componente na busca. Os exemplos incluem controles editáveis, código e inspeção de acessibilidade.
 
 ## Componentes prontos

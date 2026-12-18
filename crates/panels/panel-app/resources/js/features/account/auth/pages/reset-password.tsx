@@ -1,3 +1,4 @@
+import { Input } from '@/components/ui/input';
 import { AccountLayout } from '../../../../layouts/account-layout';
 import { panelUrls } from '../../../../lib/urls';
 import { AuthField, NewPasswordFields } from '../../../../components/auth-field';
@@ -36,7 +37,7 @@ export default function ResetPassword({ link }: { link: ResetLink | null }) {
             }
         >
             <AuthForm action={authUrls.resetPassword()} submit="Salvar nova senha">
-                <input type="hidden" name="token" value={link.token} />
+                <Input type="hidden" name="token" value={link.token} />
                 <AuthField name="email" label="E-mail" autoComplete="username" value={link.email} readOnly />
                 <NewPasswordFields />
             </AuthForm>

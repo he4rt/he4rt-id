@@ -5,6 +5,8 @@ import { expect } from 'storybook/test';
 
 import { EmptyState } from '@/components/feedback/empty-state';
 import { Button } from '@/components/ui/button';
+import { Surface } from '@/components/ui/surface';
+import { Typography } from '@/components/ui/typography';
 
 const meta = {
     title: 'Padrões/EmptyState',
@@ -22,7 +24,7 @@ export const Reset: Story = {
     render: function Filters() {
         const [filtered, setFiltered] = useState(true);
         return (
-            <div className="min-h-64 rounded-xl border border-border bg-surface">
+            <Surface className="min-h-64 rounded-xl border border-border">
                 {filtered ? (
                     <EmptyState
                         icon={SearchX}
@@ -36,15 +38,15 @@ export const Reset: Story = {
                     />
                 ) : (
                     <div className="flex flex-wrap items-center justify-between gap-4 p-5">
-                        <div className="flex items-center gap-2">
+                        <Typography.Paragraph className="flex items-center gap-2">
                             <Users aria-hidden="true" className="size-5" />7 contas cadastradas
-                        </div>
+                        </Typography.Paragraph>
                         <Button variant="outline" onPress={() => setFiltered(true)}>
                             Ver suspensas
                         </Button>
                     </div>
                 )}
-            </div>
+            </Surface>
         );
     },
     play: async ({ canvas, userEvent }) => {

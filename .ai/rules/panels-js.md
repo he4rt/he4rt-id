@@ -53,7 +53,7 @@ Use the application name shared by the server. Follow [design-system.md](design-
 
 - An internal link is an Inertia `<Link>` with `prefetch`. A GET page never writes.
 - Never prefetch a non-GET link, an external URL, the other panel, or a URL that is not an Inertia page (a file, a download, JSON).
-- A link to the other panel is a plain `<a>`, because the other bundle must load.
+- Use `Link` from `@/components/ui/link` for a full navigation to the other panel so its bundle loads.
 - After an action that changes a prefetched page, call `router.flush(url)` or `router.flushAll()`.
 - One user intent is one request. The data of the first paint comes as a prop or a deferred prop, never from a fetch in a mount effect.
 - A filter or a refresh reloads only its props (`only: [...]`), and the old data stays on screen until the new data arrives.

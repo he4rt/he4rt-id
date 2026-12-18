@@ -10,6 +10,7 @@ import { DisclosureGroup } from '@/components/ui/disclosure-group';
 import { Link } from '@/components/ui/link';
 import { Pagination } from '@/components/ui/pagination';
 import { Tabs } from '@/components/ui/tabs';
+import { Typography } from '@/components/ui/typography';
 
 const meta = { title: 'Primitivos/Navegação' } satisfies Meta;
 export default meta;
@@ -38,7 +39,9 @@ export const Questions: Story = {
                         </Accordion.Trigger>
                     </Accordion.Heading>
                     <Accordion.Panel>
-                        <Accordion.Body>{detail}</Accordion.Body>
+                        <Accordion.Body>
+                            <Typography.Paragraph size="sm">{detail}</Typography.Paragraph>
+                        </Accordion.Body>
                     </Accordion.Panel>
                 </Accordion.Item>
             ))}
@@ -58,7 +61,9 @@ export const Expand: Story = {
                         </Button>
                     </Disclosure.Heading>
                     <Disclosure.Content>
-                        <Disclosure.Body className="p-3 text-sm">{detail}</Disclosure.Body>
+                        <Disclosure.Body className="p-3">
+                            <Typography.Paragraph size="sm">{detail}</Typography.Paragraph>
+                        </Disclosure.Body>
                     </Disclosure.Content>
                 </Disclosure>
             ))}
@@ -121,9 +126,11 @@ export const Pages: Story = {
                         </Pagination.Item>
                     </Pagination.Content>
                 </Pagination>
-                <output className="text-sm text-muted">
-                    Mostrando pessoas {page * 10 - 9} a {page * 10} de 30
-                </output>
+                <Typography.Paragraph size="sm" color="muted">
+                    <output>
+                        Mostrando pessoas {page * 10 - 9} a {page * 10} de 30
+                    </output>
+                </Typography.Paragraph>
             </div>
         );
     },
@@ -143,13 +150,13 @@ export const Account: Story = {
                 </Tabs.List>
             </Tabs.ListContainer>
             <Tabs.Panel id="Conta" className="pt-4">
-                Lia Martins · Editora
+                <Typography.Paragraph>Lia Martins · Editora</Typography.Paragraph>
             </Tabs.Panel>
             <Tabs.Panel id="Segurança" className="pt-4">
-                Verificação em duas etapas ativa
+                <Typography.Paragraph>Verificação em duas etapas ativa</Typography.Paragraph>
             </Tabs.Panel>
             <Tabs.Panel id="Sessões" className="pt-4">
-                Dois dispositivos conectados
+                <Typography.Paragraph>Dois dispositivos conectados</Typography.Paragraph>
             </Tabs.Panel>
         </Tabs>
     ),

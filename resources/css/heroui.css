@@ -79,7 +79,39 @@
         padding: var(--panel-padding);
     }
 
-    .ds-page-title {
+    .typography--h2 {
+        font-size: var(--ds-typography-section-title-font-size);
+        line-height: var(--ds-typography-section-title-line-height);
+        font-weight: var(--ds-typography-section-title-font-weight);
+    }
+
+    .typography--h3,
+    .typography--h4,
+    .typography--h5,
+    .typography--h6 {
+        font-size: var(--ds-typography-item-title-font-size);
+        line-height: var(--ds-typography-item-title-line-height);
+        font-weight: var(--ds-typography-item-title-font-weight);
+    }
+
+    .typography--body {
+        font-size: var(--ds-typography-body-font-size);
+        line-height: var(--ds-typography-body-line-height);
+    }
+
+    .typography--body-sm,
+    .typography--code {
+        font-size: var(--ds-typography-body-sm-font-size);
+        line-height: var(--ds-typography-body-sm-line-height);
+    }
+
+    .typography--body-xs {
+        font-size: var(--ds-typography-body-xs-font-size);
+        line-height: var(--ds-typography-body-xs-line-height);
+    }
+
+    .typography--h1,
+    .ds-display {
         font-family: var(--ds-typography-page-title-font-family), ui-sans-serif, system-ui, sans-serif;
         font-size: clamp(1.5rem, 5vw, var(--ds-typography-page-title-font-size));
         font-weight: var(--ds-typography-page-title-font-weight);

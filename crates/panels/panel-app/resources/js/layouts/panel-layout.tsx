@@ -1,3 +1,5 @@
+import { Link as NativeLink } from '@/components/ui/link';
+import { Typography } from '@/components/ui/typography';
 import { StatusAlert } from '@/components/feedback/status-alert';
 import { PageHeader } from '@/components/layouts/page-header';
 import { Avatar } from '@/components/ui/avatar';
@@ -50,13 +52,13 @@ export function PanelLayout({ account, title, children }: PanelProps) {
                         </Link>
                     ))}
                     {account.canAdmin && (
-                        <a
+                        <NativeLink
                             href={panelUrls.admin()}
-                            className="flex min-h-11 w-full items-center justify-center gap-3 rounded-xl px-4 text-foreground/75 hover:bg-default/60 lg:justify-start"
+                            className="flex min-h-11 w-full items-center justify-center gap-3 rounded-xl px-4 text-foreground/75 hover:bg-default/60 hover:no-underline lg:justify-start"
                         >
                             <ShieldUser aria-hidden="true" className="size-4" />
                             Administração
-                        </a>
+                        </NativeLink>
                     )}
                 </nav>
                 <div className="hidden min-w-0 items-center gap-3 border-t border-border px-3 pt-5 lg:mt-auto lg:flex">
@@ -64,12 +66,12 @@ export function PanelLayout({ account, title, children }: PanelProps) {
                         <Avatar.Fallback>{Array.from(account.name)[0]?.toUpperCase()}</Avatar.Fallback>
                     </Avatar>
                     <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold" title={account.name}>
+                        <Typography.Paragraph truncate size="sm" weight="semibold" title={account.name}>
                             {account.name}
-                        </p>
-                        <p className="truncate text-xs text-muted" title={account.email}>
+                        </Typography.Paragraph>
+                        <Typography.Paragraph truncate size="xs" color="muted" title={account.email}>
                             {account.email}
-                        </p>
+                        </Typography.Paragraph>
                     </div>
                 </div>
                 <LogoutForm />

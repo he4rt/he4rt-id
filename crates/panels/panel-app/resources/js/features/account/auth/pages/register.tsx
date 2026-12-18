@@ -1,3 +1,4 @@
+import { Typography } from '@/components/ui/typography';
 import { AccountLayout } from '../../../../layouts/account-layout';
 import { panelUrls } from '../../../../lib/urls';
 import { AuthField, NewPasswordFields } from '../../../../components/auth-field';
@@ -10,12 +11,12 @@ export default function Register() {
             title="Criar conta"
             description="Preencha seus dados para começar."
             footer={
-                <p>
+                <Typography.Paragraph size="sm" align="center" color="muted">
                     Já tem conta?{' '}
                     <AuthLink href={panelUrls.login()} back>
                         Entrar
                     </AuthLink>
-                </p>
+                </Typography.Paragraph>
             }
         >
             <AuthForm action={panelUrls.register()} submit="Criar conta">

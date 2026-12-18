@@ -1,3 +1,4 @@
+import { Typography } from '@/components/ui/typography';
 import './account-layout.css';
 import { StatusAlert } from '@/components/feedback/status-alert';
 import { usePage } from '@inertiajs/react';
@@ -25,18 +26,17 @@ export function AccountLayout({ title, description, children, footer }: AccountL
             </header>
             <main className="account-panel flex min-w-0 flex-1 items-center justify-center px-6 py-10 sm:px-12">
                 <div className="account-content w-full min-w-0 max-w-sm">
-                    <h1
-                        tabIndex={-1}
-                        className="text-3xl leading-tight font-semibold tracking-tight outline-none sm:text-4xl"
-                    >
+                    <Typography.Heading level={1} tabIndex={-1} className="outline-none">
                         {title}
-                    </h1>
+                    </Typography.Heading>
                     {typeof status === 'string' ? (
                         <StatusAlert status="success" className="mt-3">
                             {status}
                         </StatusAlert>
                     ) : (
-                        <p className="mt-2 text-base leading-relaxed text-pretty text-foreground/70">{description}</p>
+                        <Typography.Paragraph color="muted" className="mt-2 text-pretty">
+                            {description}
+                        </Typography.Paragraph>
                     )}
                     <div className="mt-8">{children}</div>
                     {footer && <div className="mt-5 text-center text-sm text-foreground/75">{footer}</div>}

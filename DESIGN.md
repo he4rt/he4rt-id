@@ -46,7 +46,9 @@ colors:
 
 ## Typography
 
-Use a fonte da aplicação para títulos e conteúdo. Use algarismos tabulares em valores que são comparados entre linhas. Mantenha os títulos curtos e permita a quebra de linha em telas estreitas.
+Use `Typography` do design system para o texto da interface. Use `Typography.Heading` com nível 1 para o título da página, 2 para seções e 3 para os itens de uma seção. Escolha o nível pela hierarquia do conteúdo. Nunca escreva títulos HTML diretamente no JSX, inclusive em funções de renderização e exemplos.
+
+Use `Typography.Paragraph` para o texto principal, `size="sm"` para descrições e `size="xs"` para legendas. Use `color="muted"` para texto secundário, `Typography.Code` para código e algarismos tabulares para comparar valores. Mantenha os títulos curtos e permita a quebra de linha em telas estreitas.
 
 ```yaml
 typography:
@@ -60,6 +62,20 @@ typography:
     fontSize: 1.875rem
     fontWeight: 600
     lineHeight: 1.2
+  section-title:
+    fontSize: 1.125rem
+    fontWeight: 600
+    lineHeight: 1.5
+  item-title:
+    fontSize: 1rem
+    fontWeight: 600
+    lineHeight: 1.5
+  body-sm:
+    fontSize: 0.875rem
+    lineHeight: 1.5
+  body-xs:
+    fontSize: 0.75rem
+    lineHeight: 1.5
 ```
 
 ## Layout
@@ -105,6 +121,8 @@ motion:
 Escreva em português do Brasil. Nomeie a ação com verbo e objeto, como “Salvar alterações”. Em caso de erro, indique o que aconteceu e como corrigir. Antes de mudar uma configuração global, deixe claro quem será afetado.
 
 ## Components
+
+Antes de criar uma tela, consulte o catálogo. Use as composições compartilhadas e os componentes de `@/components/ui` sempre que atenderem à tarefa. Use as partes próprias de cada componente para rótulos, ajuda, erros e títulos de diálogos. Preserve os elementos semânticos de navegação, estrutura e dados.
 
 ### Ações
 

@@ -1,3 +1,5 @@
+import { Link as NativeLink } from '@/components/ui/link';
+import { Typography } from '@/components/ui/typography';
 import { Link } from '@inertiajs/react';
 import { Layers, Menu, PanelLeftClose, PanelLeftOpen, type LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -33,7 +35,6 @@ function SidebarLink({
     const Icon = item.icon;
     const props = {
         href: item.href,
-        onClick: close,
         title: item.label,
         'aria-current': item.href === current ? ('page' as const) : undefined,
         className: `flex min-h-11 min-w-0 items-center gap-3 rounded-xl px-3 text-sm font-medium text-foreground/80 outline-offset-2 transition-colors hover:bg-default/70 focus-visible:outline-2 focus-visible:outline-focus aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent-soft-foreground motion-reduce:transition-none ${collapsed ? 'justify-center' : ''}`,
@@ -44,7 +45,11 @@ function SidebarLink({
             </>
         ),
     };
-    return item.native ? <a {...props} /> : <Link {...props} prefetch />;
+    return item.native ? (
+        <NativeLink {...props} onPress={close} className={`${props.className} w-full hover:no-underline`} />
+    ) : (
+        <Link {...props} onClick={close} prefetch />
+    );
 }
 
 function Brand({ name, label, collapsed }: Pick<PanelSidebarProps, 'name' | 'label'> & { collapsed?: boolean }) {
@@ -57,12 +62,12 @@ function Brand({ name, label, collapsed }: Pick<PanelSidebarProps, 'name' | 'lab
                 <Layers aria-hidden="true" className="size-5" />
             </span>
             <div className={collapsed ? 'sr-only' : 'min-w-0'}>
-                <p className="truncate text-base font-semibold tracking-tight" title={name}>
+                <Typography.Paragraph weight="semibold" truncate className="tracking-tight" title={name}>
                     {name}
-                </p>
-                <p className="truncate text-xs text-muted" title={label}>
+                </Typography.Paragraph>
+                <Typography.Paragraph size="xs" color="muted" truncate title={label}>
                     {label}
-                </p>
+                </Typography.Paragraph>
             </div>
         </div>
     );

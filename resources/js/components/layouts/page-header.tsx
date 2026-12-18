@@ -1,3 +1,4 @@
+import { Typography } from '@/components/ui/typography';
 import type { ReactNode } from 'react';
 
 export interface PageHeaderProps {
@@ -15,17 +16,21 @@ export function PageHeader({ eyebrow, title, description, actions, className }: 
         >
             <div className="min-w-0">
                 {eyebrow && (
-                    <p className="mb-1 truncate text-sm text-muted" title={eyebrow}>
+                    <Typography.Paragraph size="sm" color="muted" truncate className="mb-1" title={eyebrow}>
                         {eyebrow}
-                    </p>
+                    </Typography.Paragraph>
                 )}
-                <h1 className="ds-page-title line-clamp-2 wrap-anywhere" title={title}>
+                <Typography.Heading level={1} className="line-clamp-2 wrap-anywhere" title={title}>
                     {title}
-                </h1>
+                </Typography.Heading>
                 {description && (
-                    <p className="mt-2 max-w-prose text-sm text-pretty whitespace-pre-line text-muted wrap-anywhere">
+                    <Typography.Paragraph
+                        size="sm"
+                        color="muted"
+                        className="mt-2 max-w-prose text-pretty whitespace-pre-line wrap-anywhere"
+                    >
                         {description}
-                    </p>
+                    </Typography.Paragraph>
                 )}
             </div>
             {actions && <div className="flex max-w-full flex-wrap items-center gap-2 sm:shrink-0">{actions}</div>}

@@ -1,3 +1,6 @@
+import { SearchField } from '@/components/ui/search-field';
+import { linkVariants } from '@/components/ui/link';
+import { Typography } from '@/components/ui/typography';
 import { StatusAlert } from '@/components/feedback/status-alert';
 import { EmptyState } from '@/components/feedback/empty-state';
 import { SubmitButton } from '@/components/forms/submit-button';
@@ -26,10 +29,14 @@ export function FlagList({
     return (
         <>
             <div className="mt-6 grid items-start gap-4 md:grid-cols-[2fr_3fr]">
-                <TextField value={query} onChange={setQuery} type="search" className="min-w-0">
+                <SearchField value={query} onChange={setQuery} className="min-w-0">
                     <Label>Filtrar por nome</Label>
-                    <Input className="w-full text-base md:text-sm" placeholder="Nome da flag" />
-                </TextField>
+                    <SearchField.Group className="min-h-10">
+                        <SearchField.SearchIcon />
+                        <SearchField.Input className="min-w-0 text-base md:text-sm" placeholder="Nome da flag" />
+                        <SearchField.ClearButton aria-label="Limpar filtro" />
+                    </SearchField.Group>
+                </SearchField>
                 <Form
                     key={target}
                     action={flagUrls.index()}
@@ -53,12 +60,17 @@ export function FlagList({
                                 <SubmitButton processing={processing}>Buscar</SubmitButton>
                             </div>
                             <div className="mt-1 flex min-h-5 gap-2 text-sm" role="status">
-                                <span className="min-w-0 truncate" title={account ?? undefined}>
+                                <Typography.Paragraph
+                                    size="sm"
+                                    className="min-w-0"
+                                    truncate
+                                    title={account ?? undefined}
+                                >
                                     {account ??
                                         (target
                                             ? 'Usuário não encontrado.'
                                             : 'Busque uma conta para editar flags individuais.')}
-                                </span>
+                                </Typography.Paragraph>
                                 {target && (
                                     <Link
                                         prefetch
@@ -66,7 +78,7 @@ export function FlagList({
                                         preserveScroll
                                         preserveState
                                         only={['target', 'selectedUser', 'flags', 'status']}
-                                        className="text-accent underline"
+                                        className={linkVariants().base({ className: 'text-accent underline' })}
                                     >
                                         Limpar
                                     </Link>
@@ -95,9 +107,9 @@ export function FlagList({
             )}
             {[...groups].map(([namespace, group]) => (
                 <section key={namespace} className="mb-6">
-                    <h2 className="mb-2 truncate font-semibold" title={namespace}>
+                    <Typography.Heading level={2} className="mb-2" truncate title={namespace}>
                         {namespace}
-                    </h2>
+                    </Typography.Heading>
                     <Card className="divide-y divide-border gap-0 border border-border p-0 shadow-none">
                         {group.map((flag) => (
                             <FlagRow key={flag.name} flag={flag} userId={selectedUser?.id} />

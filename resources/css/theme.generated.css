@@ -30,6 +30,16 @@
     --ds-typography-page-title-font-weight: 600;
     --ds-typography-page-title-font-size: 1.875rem;
     --ds-typography-page-title-line-height: 1.2;
+    --ds-typography-section-title-font-weight: 600;
+    --ds-typography-section-title-font-size: 1.125rem;
+    --ds-typography-section-title-line-height: 1.5;
+    --ds-typography-item-title-font-weight: 600;
+    --ds-typography-item-title-font-size: 1rem;
+    --ds-typography-item-title-line-height: 1.5;
+    --ds-typography-body-sm-font-size: 0.875rem;
+    --ds-typography-body-sm-line-height: 1.5;
+    --ds-typography-body-xs-font-size: 0.75rem;
+    --ds-typography-body-xs-line-height: 1.5;
     --ds-rounded-base: 8px;
     --ds-rounded-card: 16px;
     --ds-spacing-comfortable: 24px;

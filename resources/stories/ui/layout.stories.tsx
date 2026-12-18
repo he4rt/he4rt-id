@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Bookmark } from 'lucide-react';
 import { useState } from 'react';
+import { expect } from 'storybook/test';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -19,39 +20,52 @@ export const Hierarchy: Story = {
     name: 'Typography · Hierarquia',
     render: () => (
         <article className="grid max-w-xl gap-4">
-            <Typography type="h1">Guia da equipe</Typography>
-            <Typography type="h2">Configuração da conta</Typography>
-            <Typography type="h3">Preferências</Typography>
-            <Typography type="h4">Avisos por e-mail</Typography>
-            <Typography>
+            <Typography.Heading level={1}>Guia da equipe</Typography.Heading>
+            <Typography.Heading level={2}>Configuração da conta</Typography.Heading>
+            <Typography.Heading level={3}>Preferências</Typography.Heading>
+            <Typography.Heading level={4}>Avisos por e-mail</Typography.Heading>
+            <Typography.Paragraph>
                 Escolha as atualizações que deseja receber. É possível mudar a frequência a qualquer momento.
-            </Typography>
-            <Typography color="muted" type="body-sm">
+            </Typography.Paragraph>
+            <Typography.Paragraph color="muted" size="sm">
                 Última edição em 12 de maio
-            </Typography>
-            <Typography type="code">cargo laravel route:list</Typography>
+            </Typography.Paragraph>
+            <Typography.Code>cargo laravel route:list</Typography.Code>
         </article>
     ),
+    play: async ({ canvas }) => {
+        await expect(canvas.getByRole('heading', { level: 1, name: 'Guia da equipe' })).toBeVisible();
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Configuração da conta' })).toBeVisible();
+        await expect(canvas.getByRole('heading', { level: 3, name: 'Preferências' })).toBeVisible();
+        await expect(canvas.getByRole('heading', { level: 4, name: 'Avisos por e-mail' })).toBeVisible();
+        await expect(canvas.getByRole('code')).toHaveTextContent('cargo laravel route:list');
+    },
 };
 export const Keys: Story = {
     name: 'Kbd · Atalhos',
     render: () => (
-        <dl className="grid max-w-xs grid-cols-[1fr_auto] items-center gap-3 text-sm">
-            <dt>Buscar</dt>
+        <dl className="grid max-w-xs grid-cols-[1fr_auto] items-center gap-3">
+            <dt>
+                <Typography.Paragraph size="sm">Buscar</Typography.Paragraph>
+            </dt>
             <dd>
                 <Kbd>
                     <Kbd.Abbr keyValue="command" />
                     <Kbd.Content>K</Kbd.Content>
                 </Kbd>
             </dd>
-            <dt>Salvar</dt>
+            <dt>
+                <Typography.Paragraph size="sm">Salvar</Typography.Paragraph>
+            </dt>
             <dd>
                 <Kbd>
                     <Kbd.Abbr keyValue="ctrl" />
                     <Kbd.Content>S</Kbd.Content>
                 </Kbd>
             </dd>
-            <dt>Fechar</dt>
+            <dt>
+                <Typography.Paragraph size="sm">Fechar</Typography.Paragraph>
+            </dt>
             <dd>
                 <Kbd>
                     <Kbd.Content>Esc</Kbd.Content>
@@ -73,7 +87,11 @@ export const Article: Story = {
                     <Card.Title>Convites para a equipe</Card.Title>
                     <Card.Description>Leitura de 3 minutos</Card.Description>
                 </Card.Header>
-                <Card.Content>Conheça os perfis de acesso e escolha quem pode publicar em nome da equipe.</Card.Content>
+                <Card.Content>
+                    <Typography.Paragraph>
+                        Conheça os perfis de acesso e escolha quem pode publicar em nome da equipe.
+                    </Typography.Paragraph>
+                </Card.Content>
                 <Card.Footer>
                     <Button variant="secondary" aria-pressed={saved} onPress={() => setSaved(!saved)}>
                         <Bookmark fill={saved ? 'currentColor' : 'none'} />
@@ -90,13 +108,16 @@ export const Levels: Story = {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {(['default', 'secondary', 'tertiary'] as const).map((variant) => (
                 <Surface key={variant} className="grid gap-3 rounded-lg p-5" variant={variant}>
-                    <h3 className="font-semibold">Equipe</h3>
+                    <Typography.Heading level={3}>Equipe</Typography.Heading>
                     <Separator />
-                    <div className="flex h-5 items-center gap-3 text-sm">
-                        4 pessoas
-                        <Separator orientation="vertical" />2 projetos
+                    <div className="flex h-5 items-center gap-3">
+                        <Typography.Paragraph size="sm">4 pessoas</Typography.Paragraph>
+                        <Separator orientation="vertical" />
+                        <Typography.Paragraph size="sm">2 projetos</Typography.Paragraph>
                     </div>
-                    <code className="text-xs text-muted">{variant}</code>
+                    <Typography.Code color="muted" className="justify-self-start">
+                        {variant}
+                    </Typography.Code>
                 </Surface>
             ))}
         </div>
@@ -120,10 +141,10 @@ export const History: Story = {
             role="region"
             aria-label="Histórico de atividades"
         >
-            <ol className="divide-y divide-border text-sm">
+            <ol className="divide-y divide-border">
                 {activity.map((text) => (
                     <li className="py-4" key={text}>
-                        {text}
+                        <Typography.Paragraph size="sm">{text}</Typography.Paragraph>
                     </li>
                 ))}
             </ol>

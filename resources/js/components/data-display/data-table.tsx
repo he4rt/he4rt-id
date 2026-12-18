@@ -1,3 +1,5 @@
+import { Card } from '@/components/ui/card';
+import { Typography } from '@/components/ui/typography';
 import { EmptyState } from '@/components/feedback/empty-state';
 import { ResultsPagination } from '@/components/navigation/results-pagination';
 import { Button } from '@/components/ui/button';
@@ -71,9 +73,14 @@ export function DataTable<Row extends { id: number | string }>({
     function renderResults() {
         if (!rows) {
             return (
-                <div className="flex min-h-48 items-center justify-center gap-2 text-sm text-muted" role="status">
+                <Typography.Paragraph
+                    size="sm"
+                    color="muted"
+                    className="flex min-h-48 items-center justify-center gap-2"
+                    role="status"
+                >
                     <Spinner size="sm" aria-hidden="true" /> Carregando dados…
-                </div>
+                </Typography.Paragraph>
             );
         }
 
@@ -162,11 +169,14 @@ export function DataTable<Row extends { id: number | string }>({
     }
 
     return (
-        <section className="ds-panel-padding grid min-w-0 grid-cols-1 gap-4 rounded-xl border border-border bg-surface">
+        <Card<'section'>
+            render={(props) => <section {...props} />}
+            className="ds-panel-padding grid min-w-0 grid-cols-1 gap-4 border border-border shadow-none"
+        >
             <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <h2 className="min-w-0 truncate text-lg font-semibold tracking-tight" title={title}>
+                <Typography.Heading level={2} className="min-w-0" truncate title={title}>
                     {title}
-                </h2>
+                </Typography.Heading>
                 {searchText && (
                     <SearchField
                         aria-label={searchLabel}
@@ -189,6 +199,6 @@ export function DataTable<Row extends { id: number | string }>({
                 )}
             </div>
             {renderResults()}
-        </section>
+        </Card>
     );
 }

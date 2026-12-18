@@ -11,6 +11,7 @@ import { Sheet } from '@/components/ui/sheet';
 import { Switch } from '@/components/ui/switch';
 import { Toast, toast } from '@/components/ui/toast';
 import { Tooltip } from '@/components/ui/tooltip';
+import { Typography } from '@/components/ui/typography';
 
 const meta = { title: 'Primitivos/Sobreposições' } satisfies Meta;
 export default meta;
@@ -26,7 +27,9 @@ export const Confirm: Story = {
                     <Button variant="secondary" onPress={() => setRevoked(false)}>
                         Restaurar convite
                     </Button>
-                    <output>Convite revogado.</output>
+                    <Typography.Paragraph>
+                        <output>Convite revogado.</output>
+                    </Typography.Paragraph>
                 </div>
             );
         return (
@@ -40,7 +43,9 @@ export const Confirm: Story = {
                                 <AlertDialog.Heading>Revogar convite?</AlertDialog.Heading>
                             </AlertDialog.Header>
                             <AlertDialog.Body className="overflow-y-auto">
-                                O link enviado para Lia Martins vai perder a validade.
+                                <Typography.Paragraph>
+                                    O link enviado para Lia Martins vai perder a validade.
+                                </Typography.Paragraph>
                             </AlertDialog.Body>
                             <AlertDialog.Footer>
                                 <Button slot="close" variant="tertiary">
@@ -73,8 +78,10 @@ export const Security: Story = {
                             <Modal.Heading>Conta protegida</Modal.Heading>
                         </Modal.Header>
                         <Modal.Body className="overflow-y-auto">
-                            A verificação em duas etapas está ativa. Ao entrar em um novo dispositivo, informe o código
-                            do aplicativo autenticador.
+                            <Typography.Paragraph>
+                                A verificação em duas etapas está ativa. Ao entrar em um novo dispositivo, informe o
+                                código do aplicativo autenticador.
+                            </Typography.Paragraph>
                         </Modal.Body>
                         <Modal.Footer>
                             <Button slot="close">Entendi</Button>
@@ -115,9 +122,9 @@ export const Preferences: Story = {
                                         Resumo semanal
                                     </Switch.Content>
                                 </Switch>
-                                <p className="mt-2 text-sm text-muted">
+                                <Typography.Paragraph size="sm" color="muted" className="mt-2">
                                     Receba as novidades da equipe toda segunda-feira.
-                                </p>
+                                </Typography.Paragraph>
                             </Drawer.Body>
                             <Drawer.Footer>
                                 <Button slot="close">Concluir</Button>
@@ -139,9 +146,9 @@ export const Details: Story = {
             <Popover.Content className="max-h-[70dvh] max-w-64 overflow-y-auto">
                 <Popover.Dialog>
                     <Popover.Heading>Perfil de editor</Popover.Heading>
-                    <p className="mt-2 text-sm text-muted">
+                    <Typography.Paragraph size="sm" color="muted" className="mt-2">
                         Pode criar e editar publicações. Só administradores gerenciam acessos.
-                    </p>
+                    </Typography.Paragraph>
                 </Popover.Dialog>
             </Popover.Content>
         </Popover>
