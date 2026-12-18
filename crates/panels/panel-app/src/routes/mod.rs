@@ -13,12 +13,20 @@ pub fn routes(route: &mut Router) {
         .middleware(inertia::middleware(HandleInertiaRequests))
         .group(|route| {
             landing::routes(route);
-            route.middleware(RedirectIfAuthenticated).group(account::auth::guests);
+            route.middleware(RedirectIfAuthenticated).group(|route| {
+                account::auth::guests(route);
+                account::two_factor::guests(route);
+            });
 
             route.prefix("/app").middleware(Authenticate).group(|route| {
-                home::routes(route);
                 account::auth::authenticated(route);
-                account::profile::routes(route);
+                account::two_factor::routes(route);
+                route
+                    .middleware(crate::shared::two_factor::require_verification)
+                    .group(|route| {
+                        home::routes(route);
+                        account::profile::routes(route);
+                    });
                 route.fallback(async || laravel::abort(404));
             });
 

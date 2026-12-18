@@ -13,10 +13,17 @@ pub async fn create() -> Page {
     inertia::render("auth/register", props! {})
 }
 
-pub async fn store(auth: Auth<User>, Valid(form): Valid<CreateRegistration>) -> laravel::Result<Redirect> {
+pub async fn store(
+    auth: Auth<User>,
+    session: Session,
+    Valid(form): Valid<CreateRegistration>,
+) -> laravel::Result<Redirect> {
     let user = create!(User { ..form }).await?;
     auth.login(&user).await?;
     inertia::clear_history()?;
 
+    if crate::shared::two_factor::after_password(&user, &session, None).await? {
+        return Ok(redirect!(crate::features::account::two_factor::show));
+    }
     Ok(redirect!(home::show))
 }

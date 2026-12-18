@@ -1,3 +1,4 @@
+import { Typography } from '@/components/ui/typography';
 import { AccountLayout } from '../../../../layouts/account-layout';
 import { panelUrls } from '../../../../lib/urls';
 import { AuthField } from '../../../../components/auth-field';
@@ -10,16 +11,16 @@ export default function Login({ flags: { registrationEnabled } }: LoginPage) {
     return (
         <AccountLayout
             title="Entrar"
-            description="Use seu e-mail e senha para acessar o painel."
+            description="Informe seu e-mail e entre com a senha ou uma chave de acesso."
             footer={
                 registrationEnabled && (
-                    <p>
+                    <Typography.Paragraph size="sm" color="muted" align="center">
                         Ainda não tem conta? <AuthLink href={panelUrls.register()}>Criar conta</AuthLink>
-                    </p>
+                    </Typography.Paragraph>
                 )
             }
         >
-            <AuthForm action={panelUrls.login()} submit="Entrar">
+            <AuthForm action={panelUrls.login()} submit="Entrar" allowPasskey>
                 <AuthField name="email" label="E-mail" autoComplete="username" placeholder="voce@exemplo.com" />
                 <AuthField
                     name="password"

@@ -32,6 +32,16 @@ Abra [localhost:8000](http://localhost:8000) e crie uma conta. Para trocar a por
 
 Quem tenta abrir uma página protegida volta a ela depois do login. Usuários já autenticados que abrem as telas de acesso seguem para `/app`.
 
+### Passkeys e verificação em duas etapas
+
+Em Segurança, cadastre uma chave de acesso com biometria, PIN ou uma YubiKey compatível com WebAuthn e verificação do usuário. Para entrar sem senha, preencha o e-mail em `/login` e escolha a chave de acesso. Use HTTPS em produção. Para desenvolvimento, abra o mesmo endereço de `APP_URL`, como `http://localhost:8000`. Use o nome `localhost` em vez do IP. Mantenha sessões no servidor e as tabelas de cache migradas.
+
+A flag global `accounts.two_factor` começa desligada. Ao ativá-la, o acesso com senha exige uma chave cadastrada ou o código de seis dígitos do aplicativo autenticador. O primeiro acesso sem método leva à configuração. Uma chave com verificação do usuário já satisfaz a etapa. Desligar a flag mantém os cadastros e libera o acesso com senha nos dois painéis.
+
+Cada conta aceita uma chave e um autenticador. Para cadastrar o segundo método, valide o primeiro novamente se a prova tiver mais de dez minutos. Com a flag desligada, a senha recente permite cadastrar a primeira chave. Guarde uma alternativa de acesso. Redefinir a senha preserva os fatores e ainda não há códigos de recuperação.
+
+O navegador só fica confiável por escolha do usuário. `TWO_FACTOR_REMEMBER_DAYS` define o prazo de 1 a 400 dias, com padrão de 30. O cookie criptografado e HttpOnly vale para aquela conta após a senha e permanece ao sair. A troca de senha ou de método invalida essa confiança.
+
 ### Recuperação de senha
 
 Com `MAIL_MAILER=log`, o worker mostra o link no terminal. Para rodar sem worker em desenvolvimento, use `QUEUE_CONNECTION=sync`. Para enviar e-mails de verdade, configure um transporte como `MAIL_MAILER=resend`, defina `RESEND_API_KEY` e `MAIL_FROM_ADDRESS` e confira a URL pública em `APP_URL`. Em produção, use HTTPS, `APP_ENV=production`, `APP_DEBUG=false` e mantenha os segredos fora do Git.

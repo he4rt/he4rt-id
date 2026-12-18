@@ -69,7 +69,9 @@ async fn looking_up_a_user_does_not_assign_any_flags(app: Application) -> larave
             .assert_inertia()
             .equals("selectedUser", None::<u64>);
     }
-    app.assert_database_count("features", 0).await;
+    app.assert_database_count("features", 1).await;
+    app.assert_database_has("features", json!({ "name": "accounts.two_factor" }))
+        .await;
     Ok(())
 }
 
@@ -149,7 +151,9 @@ async fn invalid_changes_return_field_errors_without_writing(app: Application) -
             .await
             .assert_redirect_back_with_errors(&[field]);
     }
-    app.assert_database_count("features", 0).await;
+    app.assert_database_count("features", 1).await;
+    app.assert_database_has("features", json!({ "name": "accounts.two_factor" }))
+        .await;
     app.assert_database_count("flag_changes", 0).await;
     Ok(())
 }
