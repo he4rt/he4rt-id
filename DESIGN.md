@@ -1,0 +1,186 @@
+---
+version: alpha
+name: Laravel Rust Starter
+description: Identidade e interação compartilhada entre o painel do usuário e o painel administrativo.
+---
+
+# Laravel Rust Starter
+
+## Overview
+
+Quem entra no app deve reconhecer a mesma aplicação ao abrir a administração. Os dois painéis compartilham marca, tipografia, foco, significado das cores e comportamento dos controles. O espaço disponível e a frequência das tarefas orientam a densidade.
+
+O azul da ação principal usa texto branco no modo claro e texto escuro no modo escuro. Para adaptar o starter a uma marca, comece pelo par de cores da ação e confira os dois modos antes de mudar componentes.
+
+## Colors
+
+Reserve o destaque para a ação principal de cada tarefa. Use superfícies para agrupar informações relacionadas. Toda mensagem de estado precisa de texto compreensível sem depender da cor.
+
+```yaml
+colors:
+  primary: "#1D4ED8"
+  on-primary: "#FFFFFF"
+  primary-dark: "#93B4FF"
+  on-primary-dark: "#0D1E45"
+  light:
+    border: "#E2E2E6"
+    success: "#22C55E"
+    warning: "#F59E0B"
+    muted: "#56565F"
+    danger: "#B42336"
+    background: "#F5F5F5"
+    on-background: "#18181B"
+    surface: "#FFFFFF"
+    on-surface: "#18181B"
+  dark:
+    border: "#39393F"
+    success: "#4ADE80"
+    warning: "#FBBF24"
+    muted: "#B4B4BF"
+    danger: "#FF98A1"
+    background: "#101012"
+    on-background: "#FAFAFA"
+    surface: "#18181B"
+    on-surface: "#FAFAFA"
+```
+
+## Typography
+
+Use a fonte da aplicação para títulos e conteúdo. Use algarismos tabulares em valores que são comparados entre linhas. Mantenha os títulos curtos e permita a quebra de linha em telas estreitas.
+
+```yaml
+typography:
+  body:
+    fontFamily: "Inter Variable"
+    fontSize: 1rem
+    fontWeight: 400
+    lineHeight: 1.5
+  page-title:
+    fontFamily: "Inter Variable"
+    fontSize: 1.875rem
+    fontWeight: 600
+    lineHeight: 1.2
+```
+
+## Layout
+
+Use o espaçamento confortável no resumo da conta e nos formulários de acesso. A administração pode usar o espaçamento compacto em listas e cartões com ações recorrentes. Preserve a área de toque e o espaço para erros nos dois painéis.
+
+```yaml
+spacing:
+  comfortable: 24px
+  compact: 16px
+```
+
+## Elevation & Depth
+
+Agrupe seções com mudança de superfície e bordas discretas. Reserve sombras para elementos flutuantes. Menus e diálogos devem acompanhar o modo de cor da página que os abriu.
+
+## Shapes
+
+Mantenha uma escala comum para campos, cartões e ações. Use formas circulares para avatares e indicadores.
+
+```yaml
+rounded:
+  base: 8px
+  card: 16px
+```
+
+## Motion & Micro-interaction
+
+Dê retorno imediato ao pressionar um controle. Ao abrir um diálogo, direcione o foco para dentro dele. Ao fechar, devolva o foco ao controle de origem quando ele ainda existir. Com redução de movimento ativa, preserve o feedback de estado sem deslocamento animado.
+
+```yaml
+motion:
+  state-change:
+    duration: 120ms
+    timingFunction: ease-out
+  surface-enter:
+    duration: 180ms
+    timingFunction: ease-out
+```
+
+## Voice & Content Strategy
+
+Escreva em português do Brasil. Nomeie a ação com verbo e objeto, como “Salvar alterações”. Em caso de erro, indique o que aconteceu e como corrigir. Antes de mudar uma configuração global, deixe claro quem será afetado.
+
+## Components
+
+### Ações
+
+Mantenha o rótulo e a largura do botão durante o envio. Exiba o progresso da ação acionada e bloqueie o envio duplicado. Em formulários com mais de uma ação, preserve a operação escolhida.
+
+### Campos
+
+Exiba o rótulo acima do controle e a mensagem perto do campo. Ao enviar dados inválidos, coloque o foco no primeiro erro. Preserve entradas não sensíveis.
+
+### Navegação
+
+Mantenha visível a seção atual. A barra lateral pode recolher os rótulos quando o espaço é curto. No celular, abra a navegação sobre o conteúdo e permita fechá-la pelo botão, por toque fora dela ou pela tecla Escape.
+
+### Cartões e listas
+
+O painel escolhe entre as duas densidades. A leitura da informação, a ordem do teclado e a posição relativa das ações permanecem previsíveis. Em listas vazias, explique se faltam dados ou se um filtro escondeu os resultados.
+
+```yaml
+components:
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+  button-primary-dark:
+    backgroundColor: "{colors.primary-dark}"
+    textColor: "{colors.on-primary-dark}"
+  description-light:
+    backgroundColor: "{colors.light.background}"
+    textColor: "{colors.light.muted}"
+  description-dark:
+    backgroundColor: "{colors.dark.background}"
+    textColor: "{colors.dark.muted}"
+  button-danger-light:
+    backgroundColor: "{colors.light.danger}"
+    textColor: "{colors.light.surface}"
+  button-danger-dark:
+    backgroundColor: "{colors.dark.danger}"
+    textColor: "{colors.dark.surface}"
+  separator-light:
+    backgroundColor: "{colors.light.border}"
+  badge-success-light:
+    backgroundColor: "{colors.light.success}"
+    textColor: "{colors.light.on-surface}"
+  badge-warning-light:
+    backgroundColor: "{colors.light.warning}"
+    textColor: "{colors.light.on-surface}"
+  page-light:
+    backgroundColor: "{colors.light.background}"
+    textColor: "{colors.light.on-background}"
+  separator-dark:
+    backgroundColor: "{colors.dark.border}"
+  badge-success-dark:
+    backgroundColor: "{colors.dark.success}"
+    textColor: "{colors.light.on-surface}"
+  badge-warning-dark:
+    backgroundColor: "{colors.dark.warning}"
+    textColor: "{colors.light.on-surface}"
+  page-dark:
+    backgroundColor: "{colors.dark.background}"
+    textColor: "{colors.dark.on-background}"
+  card-light:
+    backgroundColor: "{colors.light.surface}"
+    textColor: "{colors.light.on-surface}"
+    rounded: "{rounded.card}"
+  card-dark:
+    backgroundColor: "{colors.dark.surface}"
+    textColor: "{colors.dark.on-surface}"
+    rounded: "{rounded.card}"
+  panel-content:
+    padding: "{spacing.comfortable}"
+  panel-content-compact:
+    padding: "{spacing.compact}"
+```
+
+## Do's and Don'ts
+
+- Teste os dois modos de cor e as duas densidades no catálogo de componentes.
+- Confira o foco visível, a ordem de navegação, o toque e as mensagens de validação.
+- Use os componentes públicos do design system nos painéis.
+- Evite cores fixas nas páginas e duplicação de controles para mudar apenas o espaçamento.

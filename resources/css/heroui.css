@@ -1,0 +1,102 @@
+@theme inline {
+    --font-sans: var(--ds-typography-body-font-family), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+    :root {
+        --radius: var(--ds-rounded-base);
+        --field-background: var(--surface);
+        --field-foreground: var(--surface-foreground);
+        --overlay: var(--surface);
+        --overlay-foreground: var(--surface-foreground);
+        --focus: var(--accent);
+    }
+
+    :root,
+    [data-density='comfortable'] {
+        --panel-padding: var(--ds-components-panel-content-padding);
+    }
+
+    [data-density='compact'] {
+        --panel-padding: var(--ds-components-panel-content-compact-padding);
+    }
+
+    :root,
+    :root[data-theme='light'] {
+        --accent: var(--ds-components-button-primary-background-color);
+        --accent-foreground: var(--ds-components-button-primary-text-color);
+        --background: var(--ds-components-page-light-background-color);
+        --foreground: var(--ds-components-page-light-text-color);
+        --surface: var(--ds-components-card-light-background-color);
+        --surface-foreground: var(--ds-components-card-light-text-color);
+        --card-radius: var(--ds-components-card-light-rounded);
+        --muted: var(--ds-components-description-light-text-color);
+        --border: var(--ds-components-separator-light-background-color);
+        --separator: var(--border);
+        --success: var(--ds-components-badge-success-light-background-color);
+        --success-foreground: var(--ds-components-badge-success-light-text-color);
+        --warning: var(--ds-components-badge-warning-light-background-color);
+        --warning-foreground: var(--ds-components-badge-warning-light-text-color);
+        --danger: var(--ds-components-button-danger-light-background-color);
+        --danger-foreground: var(--ds-components-button-danger-light-text-color);
+    }
+
+    :root[data-theme='dark'] {
+        --accent: var(--ds-components-button-primary-dark-background-color);
+        --accent-foreground: var(--ds-components-button-primary-dark-text-color);
+        --background: var(--ds-components-page-dark-background-color);
+        --foreground: var(--ds-components-page-dark-text-color);
+        --surface: var(--ds-components-card-dark-background-color);
+        --surface-foreground: var(--ds-components-card-dark-text-color);
+        --card-radius: var(--ds-components-card-dark-rounded);
+        --muted: var(--ds-components-description-dark-text-color);
+        --border: var(--ds-components-separator-dark-background-color);
+        --separator: var(--border);
+        --success: var(--ds-components-badge-success-dark-background-color);
+        --success-foreground: var(--ds-components-badge-success-dark-text-color);
+        --warning: var(--ds-components-badge-warning-dark-background-color);
+        --warning-foreground: var(--ds-components-badge-warning-dark-text-color);
+        --danger: var(--ds-components-button-danger-dark-background-color);
+        --danger-foreground: var(--ds-components-button-danger-dark-text-color);
+    }
+
+    body {
+        color: var(--foreground);
+        background: var(--background);
+        font-family: var(--font-sans);
+        font-size: var(--ds-typography-body-font-size);
+        font-weight: var(--ds-typography-body-font-weight);
+        line-height: var(--ds-typography-body-line-height);
+    }
+}
+
+@layer components {
+    .card {
+        border-radius: var(--card-radius);
+    }
+
+    .ds-panel-padding {
+        padding: var(--panel-padding);
+    }
+
+    .ds-page-title {
+        font-family: var(--ds-typography-page-title-font-family), ui-sans-serif, system-ui, sans-serif;
+        font-size: clamp(1.5rem, 5vw, var(--ds-typography-page-title-font-size));
+        font-weight: var(--ds-typography-page-title-font-weight);
+        line-height: var(--ds-typography-page-title-line-height);
+        letter-spacing: var(--tracking-tight);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .button,
+        .toggle-button {
+            transition-duration: var(--ds-motion-state-change-duration);
+            transition-timing-function: var(--ds-motion-state-change-timing-function);
+        }
+
+        :is(.modal__container, .alert-dialog__container, .popover)[data-entering='true'] {
+            animation-duration: var(--ds-motion-surface-enter-duration);
+            animation-timing-function: var(--ds-motion-surface-enter-timing-function);
+        }
+    }
+}
