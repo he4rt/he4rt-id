@@ -18,8 +18,8 @@
     "include": [
         "resources/js/**/*.ts",
         "resources/js/**/*.tsx",
-        "crates/*/resources/js/**/*.ts",
-        "crates/*/resources/js/**/*.tsx",
+        "crates/panels/panel-*/resources/js/**/*.ts",
+        "crates/panels/panel-*/resources/js/**/*.tsx",
         "vite.config.ts"
     ]
 }

@@ -1,7 +1,7 @@
 [workspace]
-members = ["crates/*"]
-# Makes `cargo run` and `cargo test` at the root cover the binary and the panels.
-default-members = [".", "crates/*"]
+members = ["crates/domains/*", "crates/panels/*", "crates/server"]
+# Makes `cargo run` and `cargo test` at the root cover the whole workspace.
+default-members = [".", "crates/domains/*", "crates/panels/*", "crates/server"]
 resolver = "3"
 
 [workspace.package]
@@ -11,8 +11,9 @@ rust-version = "1.99"
 publish = false
 
 [workspace.dependencies]
+accounts = { path = "crates/domains/accounts" }
 app = { package = "laravel-rust-starter", path = "." }
-laravel-rust = { version = "0.4", default-features = false }
+laravel-rust = { version = "0.4", default-features = false, features = ["database-sqlite"] }
 serde = { version = "1", features = ["derive"] }
 
 [package]
@@ -30,8 +31,8 @@ name = "app"
 postgres = ["laravel-rust/database-postgres"]
 
 [dependencies]
-laravel-rust = { workspace = true, default-features = true, features = ["database-sqlite"] }
-serde = { workspace = true }
+accounts = { workspace = true }
+laravel-rust = { workspace = true, default-features = true }
 
 # Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
 [profile.dev]

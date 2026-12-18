@@ -17,5 +17,5 @@ panel-admin = ["dep:panel-admin"]
 [dependencies]
 app = { workspace = true }
 mimalloc = "0.1"
-panel-admin = { path = "../panel-admin", optional = true }
-panel-app = { path = "../panel-app", optional = true }
+panel-admin = { path = "../panels/panel-admin", optional = true }
+panel-app = { path = "../panels/panel-app", optional = true }

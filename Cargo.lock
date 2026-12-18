@@ -3,6 +3,15 @@
 version = 4
 
 [[package]]
+name = "accounts"
+version = "0.1.0"
+dependencies = [
+ "laravel-rust",
+ "laravel-rust-starter",
+ "serde",
+]
+
+[[package]]
 name = "addr2line"
 version = "0.27.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2094,8 +2103,8 @@ dependencies = [
 name = "laravel-rust-starter"
 version = "0.1.0"
 dependencies = [
+ "accounts",
  "laravel-rust",
- "serde",
 ]
 
 [[package]]
@@ -2469,6 +2478,7 @@ checksum = "7e036b411754132fd6b74e94b74e9a13c5cf606fa93d1885c35860d3060820b1"
 name = "panel-admin"
 version = "0.1.0"
 dependencies = [
+ "accounts",
  "laravel-rust",
  "laravel-rust-starter",
 ]
@@ -2477,6 +2487,7 @@ dependencies = [
 name = "panel-app"
 version = "0.1.0"
 dependencies = [
+ "accounts",
  "laravel-rust",
  "laravel-rust-starter",
  "serde",

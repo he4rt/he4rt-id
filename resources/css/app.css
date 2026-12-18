@@ -3,10 +3,10 @@
 @import '@fontsource-variable/inter';
 
 @source '../js';
-@source '../../crates/*/resources/js';
+@source '../../crates/panels/panel-*/resources/js';
 
 @source not '../../src';
-@source not '../../crates/*/src';
+@source not '../../crates/**/src';
 @source not '../../storage';
 @source not '../../target';
 

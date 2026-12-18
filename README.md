@@ -49,9 +49,10 @@ Atualize o painel para ver o link de administração. Para revogar a permissão,
 ## Adaptar a um novo produto
 
 - Altere `APP_NAME` no `.env` e no `.env.example` do novo projeto. Esse nome alimenta a interface, os títulos de página e o remetente padrão.
-- Personalize o tema em `resources/css/app.css`, a marca em `crates/panel-app/resources/js/components/app-name.tsx`, a ilustração em `layers-art.tsx` e o ícone em `public/favicon.svg`.
-- Troque a entrada pública em `crates/panel-app/resources/js/features/landing/pages/index.tsx`. O menu autenticado fica em `layouts/panel-layout.tsx` e os caminhos compartilhados em `lib/urls.ts` do mesmo painel.
-- Adicione páginas privadas ao grupo `/app` em `crates/panel-app/src/routes/mod.rs`. Use `account/profile` como exemplo de rota, formulário, handler e teste. Coloque regras de negócio em `src/domains`.
+- Personalize o tema em `resources/css/app.css`, a marca em `crates/panels/panel-app/resources/js/components/app-name.tsx`, a ilustração em `layers-art.tsx` e o ícone em `public/favicon.svg`.
+- Troque a entrada pública em `crates/panels/panel-app/resources/js/features/landing/pages/index.tsx`. O menu autenticado fica em `layouts/panel-layout.tsx` e os caminhos compartilhados em `lib/urls.ts` do mesmo painel.
+- Adicione páginas privadas ao grupo `/app` em `crates/panels/panel-app/src/routes/mod.rs`. Use `account/profile` como exemplo de rota, formulário, handler e teste.
+- Para novos domínios, integrações e painéis, siga a [arquitetura do workspace](.ai/rules/architecture.md).
 - Para renomear o pacote e o binário, atualize `Cargo.toml`, `crates/server/Cargo.toml` e `package.json`, mantendo `[lib] name = "app"`. Rode `cargo check` e `npm install --package-lock-only` para atualizar os lockfiles.
 
 ### PostgreSQL opcional

@@ -1,7 +1,6 @@
+use accounts::User;
 use laravel::foundation::ApplicationBuilder;
 use laravel::{Application, model};
-
-use crate::domains::accounts::User;
 
 laravel::db::migrations!(fn migrations = "database/migrations");
 
