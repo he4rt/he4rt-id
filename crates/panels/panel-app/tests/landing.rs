@@ -11,7 +11,9 @@ async fn the_landing_page_renders(app: Application) {
         .assert_ok()
         .assert_inertia()
         .component("landing/index")
-        .equals("signedIn", false);
+        .equals("signedIn", false)
+        .equals("flags.registrationEnabled", true)
+        .missing("flags.compactDashboard");
 }
 
 #[laravel::test(app = create)]

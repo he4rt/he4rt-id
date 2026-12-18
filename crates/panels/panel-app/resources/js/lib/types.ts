@@ -6,3 +6,5 @@ export type Account = {
 };
 
 export type AccountPage = { account: Account };
+
+export type RegistrationFlags = { registrationEnabled: boolean };

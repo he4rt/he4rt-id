@@ -7,11 +7,13 @@ use laravel::rate_limit::Limit;
 
 use super::super::requests::{CreateSession, DeleteSession};
 use crate::features::home;
+use crate::shared::data::RegistrationFlags;
 
 #[laravel::auth::page(login)]
-pub async fn create() -> Page {
+pub async fn create() -> laravel::Result<Page> {
     head::merge(Head::new().title("Entrar"));
-    inertia::render("auth/login", props! {})
+    let flags = RegistrationFlags::resolve().await?;
+    Ok(inertia::render("auth/login", props! { flags }))
 }
 
 pub async fn store(auth: Auth<User>, Valid(form): Valid<CreateSession>) -> laravel::Result<Redirect> {

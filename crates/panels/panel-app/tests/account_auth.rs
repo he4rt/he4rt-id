@@ -3,13 +3,18 @@ mod common;
 use accounts::User;
 use common::create;
 use laravel::auth::ResetPasswordEmail;
-use laravel::mail;
 use laravel::testing::prelude::*;
+use laravel::{feature, mail};
 
 #[laravel::test(app = create)]
 async fn guests_can_open_the_auth_pages(app: Application) {
+    app.get("/login")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("auth/login")
+        .equals("flags.registrationEnabled", true);
     for (path, page) in [
-        ("/login", "auth/login"),
         ("/register", "auth/register"),
         ("/forgot-password", "auth/forgot-password"),
         ("/reset-password/invalid", "auth/reset-password"),
@@ -230,6 +235,64 @@ async fn changing_the_password_revokes_sessions_and_consumes_the_link(app: Appli
         .await
         .assert_redirect_to("/app")
         .assert_authenticated_as(&user);
+
+    Ok(())
+}
+
+#[laravel::test(app = create)]
+async fn closed_registration_blocks_the_form_and_direct_submissions(app: Application) {
+    feature::fake(accounts::flags::registration, false);
+
+    for path in ["/", "/login"] {
+        app.get(path)
+            .await
+            .assert_ok()
+            .assert_inertia()
+            .equals("flags.registrationEnabled", false)
+            .missing("flags.compactDashboard");
+    }
+    app.get("/forgot-password")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .missing("flags");
+    app.get("/register").await.assert_not_found();
+    app.post("/register").await.assert_not_found();
+    app.post("/register")
+        .form([
+            ("name", "Ana Silva"),
+            ("email", "ana@example.com"),
+            ("password", "private-example"),
+            ("password_confirmation", "private-example"),
+        ])
+        .await
+        .assert_not_found()
+        .assert_guest();
+    app.assert_database_count("users", 0).await;
+}
+
+#[laravel::test(app = create)]
+async fn closing_registration_keeps_existing_accounts_accessible(app: Application) -> laravel::Result<()> {
+    feature::fake(accounts::flags::registration, false);
+    let mail = mail::fake();
+    let user = User::factory().create().await?;
+
+    let session = app
+        .post("/login")
+        .form([("email", user.email.as_str()), ("password", "password")])
+        .await;
+    session.assert_authenticated_as(&user);
+    app.post("/app/logout")
+        .with_cookies_from(&session)
+        .await
+        .assert_redirect_to("/login")
+        .assert_guest();
+
+    app.post("/forgot-password")
+        .form([("email", user.email.as_str())])
+        .await
+        .assert_redirect_to("/forgot-password");
+    mail.assert_queued_to::<ResetPasswordEmail>(&user);
 
     Ok(())
 }

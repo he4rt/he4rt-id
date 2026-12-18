@@ -4,16 +4,16 @@ import { ArrowRight } from 'lucide-react';
 
 import { AccountLayout } from '../../../layouts/account-layout';
 import { panelUrls } from '../../../lib/urls';
+import type { LandingPage } from '../types';
 
-export default function Landing({ signedIn }: { signedIn: boolean }) {
+export default function Landing({ signedIn, flags: { registrationEnabled } }: LandingPage) {
+    const guestDescription = registrationEnabled
+        ? 'Entre para acessar seu painel ou crie uma conta para começar.'
+        : 'Entre para acessar seu painel.';
     return (
         <AccountLayout
             title="Boas-vindas"
-            description={
-                signedIn
-                    ? 'Sua sessão está ativa. Continue para o painel da sua conta.'
-                    : 'Entre para acessar seu painel ou crie uma conta para começar.'
-            }
+            description={signedIn ? 'Sua sessão está ativa. Continue para o painel da sua conta.' : guestDescription}
         >
             <div className="flex flex-col gap-3">
                 <Link
@@ -23,7 +23,7 @@ export default function Landing({ signedIn }: { signedIn: boolean }) {
                 >
                     {signedIn ? 'Abrir painel' : 'Entrar'} <ArrowRight aria-hidden="true" className="size-4" />
                 </Link>
-                {!signedIn && (
+                {!signedIn && registrationEnabled && (
                     <Link
                         prefetch
                         href={panelUrls.register()}

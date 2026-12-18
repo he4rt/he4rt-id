@@ -3,17 +3,20 @@ import { panelUrls } from '../../../../lib/urls';
 import { AuthField } from '../../../../components/auth-field';
 import { AuthForm } from '../components/auth-form';
 import { AuthLink } from '../components/auth-link';
+import type { LoginPage } from '../types';
 import { authUrls } from '../urls';
 
-export default function Login() {
+export default function Login({ flags: { registrationEnabled } }: LoginPage) {
     return (
         <AccountLayout
             title="Entrar"
             description="Use seu e-mail e senha para acessar o painel."
             footer={
-                <p>
-                    Ainda não tem conta? <AuthLink href={panelUrls.register()}>Criar conta</AuthLink>
-                </p>
+                registrationEnabled && (
+                    <p>
+                        Ainda não tem conta? <AuthLink href={panelUrls.register()}>Criar conta</AuthLink>
+                    </p>
+                )
             }
         >
             <AuthForm action={panelUrls.login()} submit="Entrar">

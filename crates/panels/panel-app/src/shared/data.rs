@@ -1,5 +1,6 @@
-use accounts::{User, UserPolicy};
+use accounts::{User, UserPolicy, flags};
 use laravel::auth::Authorizable;
+use laravel::feature;
 use laravel::time::Timestamp;
 use serde::Serialize;
 
@@ -19,6 +20,20 @@ impl Account {
             name: user.name,
             email: user.email,
             created_at: user.created_at,
+        })
+    }
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RegistrationFlags {
+    registration_enabled: bool,
+}
+
+impl RegistrationFlags {
+    pub async fn resolve() -> laravel::Result<Self> {
+        Ok(Self {
+            registration_enabled: feature::active(flags::registration).await?,
         })
     }
 }
