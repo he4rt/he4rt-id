@@ -14,6 +14,8 @@ O azul da ação principal usa texto branco no modo claro e texto escuro no modo
 
 ## Colors
 
+As cores de equipe identificam os avatares nos dois painéis. Mostre também o nome e marque a opção selecionada com um ícone.
+
 Reserve o destaque para a ação principal de cada tarefa. Use superfícies para agrupar informações relacionadas. Toda mensagem de estado precisa de texto compreensível sem depender da cor.
 
 ```yaml
@@ -22,6 +24,13 @@ colors:
   on-primary: "#FFFFFF"
   primary-dark: "#93B4FF"
   on-primary-dark: "#0D1E45"
+  team:
+    blue: "{colors.primary}"
+    violet: "#6D28D9"
+    rose: "#BE123C"
+    orange: "#C2410C"
+    green: "#15803D"
+    teal: "#0F766E"
   light:
     border: "#E2E2E6"
     success: "#22C55E"
@@ -142,6 +151,24 @@ O painel escolhe entre as duas densidades. A leitura da informação, a ordem do
 
 ```yaml
 components:
+  team-blue:
+    backgroundColor: "{colors.team.blue}"
+    textColor: "{colors.on-primary}"
+  team-violet:
+    backgroundColor: "{colors.team.violet}"
+    textColor: "{colors.on-primary}"
+  team-rose:
+    backgroundColor: "{colors.team.rose}"
+    textColor: "{colors.on-primary}"
+  team-orange:
+    backgroundColor: "{colors.team.orange}"
+    textColor: "{colors.on-primary}"
+  team-green:
+    backgroundColor: "{colors.team.green}"
+    textColor: "{colors.on-primary}"
+  team-teal:
+    backgroundColor: "{colors.team.teal}"
+    textColor: "{colors.on-primary}"
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"

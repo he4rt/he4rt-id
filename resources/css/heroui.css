@@ -71,6 +71,26 @@
 }
 
 @layer components {
+    .team-color {
+        color: var(--ds-components-team-blue-text-color);
+        background-color: var(--ds-components-team-blue-background-color);
+    }
+    .team-color[data-team-color='violet'] {
+        background-color: var(--ds-components-team-violet-background-color);
+    }
+    .team-color[data-team-color='rose'] {
+        background-color: var(--ds-components-team-rose-background-color);
+    }
+    .team-color[data-team-color='orange'] {
+        background-color: var(--ds-components-team-orange-background-color);
+    }
+    .team-color[data-team-color='green'] {
+        background-color: var(--ds-components-team-green-background-color);
+    }
+    .team-color[data-team-color='teal'] {
+        background-color: var(--ds-components-team-teal-background-color);
+    }
+
     .card {
         border-radius: var(--card-radius);
     }

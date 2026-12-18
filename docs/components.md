@@ -57,3 +57,7 @@ Em geral, comece pelas variantes prontas. Se a composição pedir outra estrutur
 - [Identidade visual](../resources/stories/foundations/identity.stories.tsx) combina paleta, tipografia, espaçamento e preferências.
 - [Equipe](../resources/stories/patterns/dashboard.stories.tsx) combina indicadores, filtros e tabela.
 - [Formulários](../resources/stories/forms) cobrem validação, submissão e preenchimento por teclado.
+
+### Identidade de equipe
+
+[`TeamFields` e `TeamAvatar`](../resources/stories/forms/team-fields.stories.tsx) compartilham nome, identificador e cor entre os painéis. O formulário sugere o identificador até a primeira edição manual. A prévia usa o mesmo avatar do menu.
