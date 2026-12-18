@@ -1,13 +1,13 @@
-# Panels (`crates/panel-*`), Rust side
+# Panels (`crates/panels/panel-*`), Rust side
 
-A panel owns routes, handlers, requests, its own queries, page data and React code. Business rules and changes of state belong to a domain (`.ai/rules/domains.md`). React code has its own file: `.ai/rules/panels-js.md`.
+A panel owns routes, handlers, requests, page-specific queries, page data and React code. Call the [domain](domains.md) through its public API. See [panels-js.md](panels-js.md) for React conventions.
 
 ## Structure
 
-Group by feature, and every feature by its group:
+Group features by purpose.
 
 ```text
-crates/panel-admin/
+crates/panels/panel-admin/
 ├── Cargo.toml
 ├── src/
 │   ├── lib.rs                      PanelAdminServiceProvider
@@ -43,7 +43,7 @@ crates/panel-admin/
 
 ### Groups
 
-Use `account` for authentication and personal settings. Give new features a group that describes the purpose shared by their routes and pages.
+Use `account` for authentication and personal settings. Use `setup` for administrative configuration such as [feature flags](feature-flags.md). Give new features a group that describes the purpose shared by their routes and pages.
 
 ## Handlers
 

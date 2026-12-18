@@ -16,23 +16,15 @@ When two sources disagree, this is the order: `.ai/rules`, then this file, then 
 
 ## Architecture
 
-- Domains (models, actions, policies, business rules) live in `src/domains`. Each panel is a crate in `crates/panel-*`, and `crates/server` joins them in one binary.
-- A panel imports domains. A domain never imports a panel, and a panel never imports another panel.
-- A feature is one slice with the same group and name in the panel's `src/features`, `src/routes`, `resources/js/features` and `tests`. When you plan a feature, suggest its group.
+Follow [architecture.md](.ai/rules/architecture.md) for the workspace layout and dependency directions.
+
+- `src/` holds Laravel application setup and global concerns. `crates/server/` assembles the binary and registers panels.
+- `crates/domains/<domain>/` owns [business behavior](.ai/rules/domains.md), including [events, jobs and workflows](.ai/rules/workflows.md).
+- `crates/integrations/integration-<provider>/` owns [provider clients and adapters](.ai/rules/integrations.md).
+- `crates/panels/panel-<name>/` groups [Rust](.ai/rules/panels.md) and [React](.ai/rules/panels-js.md) by feature. Suggest a group when planning a feature. Shared React code and styles live in `resources/`.
+- Define [feature flags](.ai/rules/feature-flags.md) in the owning crate’s `src/flags.rs`. The admin panel manages them through the `feature-flags` domain.
+- `database/` holds migrations, seeders and schema for all domains. See [tests.md](.ai/rules/tests.md) for package and application tests.
 - `README.md` documents setup, user flows and customization points.
-
-## Project Layout
-
-- `src/domains/` — Business domains: models, actions, policies.
-- `src/app.rs` — Application configuration (`Application::configure()`), migrations, auth, and health checks.
-- `src/routes/` — Use for routes outside the panels, such as public APIs.
-- `src/config/`, `src/console/`, `src/events/`, `src/listeners/` — Configuration, console commands, application events and listeners.
-- `crates/panel-app/` — The user panel at `/app`, the public landing page at `/` and the guest authentication pages.
-- `crates/panel-admin/` — The administrator panel at `/admin`.
-- `crates/server/` — The binary. Registers the panels.
-- `resources/` — Styles and React code that both panels use (alias `@`).
-- `database/migrations/` — Database migrations.
-- `tests/` — Tests of the domains and the API. Each panel has its own `tests/`.
 
 ## Commands
 

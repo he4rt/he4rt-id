@@ -27,8 +27,8 @@ pub struct DeleteUser {}
 
 ## From the request to the action
 
-- One or two values: the handler passes the fields.
-- Three or more: implement `From<Request>` for the struct of the domain, below the request, and pass `input.into()`. The domain never sees a request.
+- Pass one or two values directly from the handler.
+- Group three or more fields in a struct in the domain's `data` module. Implement `From<Request>` for it in the panel, below the request. Pass `input.into()` to the action. The domain never imports the request.
 - A model from the URL stays a separate argument of the action.
 
 ```rust
@@ -51,5 +51,5 @@ pub async fn store(Valid(input): Valid<CreateUser>) -> laravel::Result<Redirect>
 
 - Use the built-in rules first. Do not add a rule for what the type already checks.
 - Put `bail` and the cheap rules before a rule that reads the database: `bail, required, email, unique(User::email)`.
-- A custom rule is a struct that implements `ValidationRule`. A rule about business data lives in `src/domains/<domain>/rules/`. A rule about the form of the input stays beside its request.
+- A custom rule implements `ValidationRule`. Reusable business checks belong in `crates/domains/<domain>/src/rules/`. Keep checks on input format beside the request.
 - A check that needs two fields or the result of the write goes in the action. The handler shows it on a field with `invalid!`.

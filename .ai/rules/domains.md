@@ -1,21 +1,37 @@
 # Domains
 
-A domain owns its tables, business rules and changes of state. It never depends on HTTP, Inertia or panels.
+Give each business domain a crate in `crates/domains/<domain>/`. The domain owns the meaning of its tables, its business rules and its state changes. [Architecture](architecture.md) defines database file locations and package registration.
 
-- Use the `accounts` domain as a starting point. Keep each model, policy and factory together in `models/`. Re-export them from the domain module.
-- Add folders only when they are used. Put a read in `queries/` once multiple callers need it.
-- A domain can call another domain's public actions and queries. It never writes directly to another domain's tables.
+## Public API
 
-## Actions
+- Expose the types and operations callers need through `src/lib.rs`. Keep implementation modules private. Use `accounts` as the reference for model exports and actions.
+- Call another domain's public actions and queries for synchronous work. Never write directly to another domain's tables. Use [events](workflows.md) for independent reactions and [contracts](integrations.md) for interchangeable providers.
+- Keep HTTP requests, redirects, response statuses, Inertia props and vendor payloads outside the domain. Pass the actor, bound models and operation data explicitly.
 
-- One public async function per action. Use the same verb and noun for the file and function, as in `update_profile.rs`.
-- Pass the actor and data explicitly. Group three or more input fields in a struct in `data.rs`.
-- Use a database transaction when multiple writes must succeed together. Return the changed model or `()`. Use typed errors for business refusals.
-- A single write with one caller and no business rules can stay in a handler.
-- Enforce constraints at the database level where possible. Keep the SQLite migrations portable to PostgreSQL.
+## Modules under src/
 
-## Authorization
+Add a module when the domain needs it. Keep small groups of related types in one file. Split them into a directory as responsibilities grow.
 
-- Define permissions in a `#[policy]` block beside the model. Put helpers in a separate impl.
+| Module | Responsibility |
+| --- | --- |
+| `models/` | One file per model with its relationships, scopes, hooks, local enums, policy and factory |
+| `actions/` | One public async function per operation. Match the file and function names, as in `update_profile.rs` and `update_profile` |
+| `queries/` | Named reads shared by multiple callers. Keep page-specific reads in the feature |
+| `rules/` | Reusable business validation. See [validation.md](validation.md) for request checks |
+| `data` | Typed input and output for business operations |
+| `enums` | Enums shared by multiple parts of this domain |
+| `errors` | Typed business refusals that callers can handle |
+| `value_objects` | Values with their own behavior or constraints. Use `db::Embed` when a value such as `Money` spans several model columns |
+| `events`, `listeners`, `jobs`, `workflows/` | Domain events, reactions, queued tasks and durable processes. Follow [workflows.md](workflows.md) |
+| `notifications`, `mail` | Domain notifications and mailables. Keep transport configuration in the application |
+| `flags` | [Feature flags](feature-flags.md) for capabilities owned by this domain |
+| `contracts` | Traits for capabilities the domain consumes |
+| `services` | Services that hold configuration, state or dependencies. Use plain functions for stateless logic |
+
+## Writes and authorization
+
+- A handler may perform a single write with one caller and no business rules. Move decisions and multi-step writes into actions. Return the changed model or `()` and map refusals at the HTTP boundary.
+- Keep invariants in the action or model even when a form validates them. Use a transaction for writes that must succeed together. Enforce constraints in the database where possible. Keep SQLite migrations portable to PostgreSQL.
+- Account for writes that bypass model hooks and events. Query-level updates and deletes, `insert` and `upsert` skip both.
+- Re-export each model, its policy and factory. Put abilities in the model's `#[policy]` block and helpers in a separate impl.
 - Use `UserPolicy::access_admin` for administrator access. Registration and profile input must never grant privileges.
-- Use the database-and-models skill for model, query and migration APIs.

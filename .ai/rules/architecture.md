@@ -1,74 +1,41 @@
 # Architecture
 
-Domains live in `src/`. Each panel is its own crate in `crates/`. A small `server` crate joins them in one binary.
+Build one application in a Cargo workspace. Keep Laravel setup in the root library and group product crates by responsibility.
 
-```text
-              crates/server          main.rs: registers the panels
-               │         │
-       ┌───────▼───┐ ┌───▼─────────┐
-       │ panel-app │ │ panel-admin │  routes, handlers, requests, queries, pages
-       └───────┬───┘ └───┬─────────┘
-               │         │
-            ┌──▼─────────▼──┐
-            │  src/ (`app`) │        domains: models, actions, policies, rules
-            └───────────────┘
-```
+## Workspace dependencies
 
-## Dependencies
-
-| Crate | Path | Can import |
+| Package | Path | Allowed runtime dependencies in this workspace |
 | --- | --- | --- |
-| `app` (package `laravel-rust-starter`) | `src/` | nothing from `crates/` |
-| `panel-app` | `crates/panel-app/` | `app` |
-| `panel-admin` | `crates/panel-admin/` | `app` |
-| `server` | `crates/server/` | `app` and every panel |
+| `laravel-rust-starter` (library `app`) | `src/` | Domains and integrations |
+| `<domain>` | `crates/domains/<domain>/` | Public APIs of other domains and standalone integration clients |
+| `integration-<provider>` | `crates/integrations/integration-<provider>/` | The owning domain when implementing its public contract |
+| `panel-<name>` | `crates/panels/panel-<name>/` | Domains |
+| `server` | `crates/server/` | `app` and enabled panels |
 
-- A domain never imports a panel. Cargo refuses it as a cyclic dependency.
-- A panel never imports another panel. Never add a `panel-*` dependency to a panel's `Cargo.toml`.
-- `main.rs` stays in `crates/server`. The root package cannot hold it: the binary needs the panels, and the panels need the root package.
-- Keep `[lib] name = "app"` in the root package. Laravel finds commands, listeners, jobs, services and config sections of the crate named `app` by itself. A panel calls `app.discover(env!("CARGO_CRATE_NAME"))` in its provider to get the same.
-- `server` has one Cargo feature for each panel, and all of them are on by default. To build only one:
+- Give each domain, integration and panel its own `Cargo.toml` and `src/lib.rs`. Group directories hold packages. Create them only when there is code to own.
+- Import each domain directly by its crate name, such as `accounts`.
+- Keep dependencies acyclic. Panels never depend on other panels. A domain never imports a panel or the root app. See [integrations.md](integrations.md) for the two ways to connect a provider.
+- Keep shared metadata and dependencies in `[workspace.package]` and `[workspace.dependencies]`. Enable only the Laravel features a package needs. Keep Inertia out of domain and integration manifests.
+- List `crates/server` and populated groups in both `members` and `default-members`. Add `crates/integrations/*` with the first integration. Keep the root package in `default-members`. Check workspace and individual package builds.
 
-```shell
-cargo run -p server --no-default-features --features panel-admin
-```
+## Application and registration
 
-## Where a thing goes
-
-| I need to write | Path |
-| --- | --- |
-| A change of state | `src/domains/<domain>/actions/<verb_noun>.rs` |
-| A table as a model, with its policy and factory | `src/domains/<domain>/models/<model>.rs` |
-| A read with two or more callers | `src/domains/<domain>/queries/<verb_noun>.rs` |
-| A read that only one panel shows | `queries.rs` of the feature |
-| An endpoint | `handlers/<resource>.rs` of the feature |
-| The input of an endpoint | `requests.rs` of the feature |
-| The shape of a page's props | `data.rs` of the feature |
-| A page | `crates/panel-<panel>/resources/js/features/<group>/<feature>/pages/<page>.tsx` |
-| Rust code that two features of a panel use | `crates/panel-<panel>/src/shared/` |
-| React code that both panels use | `resources/js/` (alias `@`) |
-| A command, the schedule, config | `src/console/`, `src/config/` |
-
-To find code, start from the name. An action file has the name of its function, so `ls src/domains/*/actions/` lists everything the system can do, and `cargo laravel route:list` shows the handler of each URL.
+- Keep `[lib] name = "app"`. Use `src/app.rs` for application configuration, health checks, migrations, schema, authentication guards and domain or integration providers. Keep auth page discovery in `with_auth` for `panel_app`.
+- Keep shared configuration in `src/config/`, operational commands and the global schedule in `src/console/`, and application-wide events and reactions in `src/events/` and `src/listeners/`. Routes outside panels belong in `src/routes/`.
+- Keep migrations, seeders and schema in the root `database/migrations/`, `database/seeders/` and `database/schema/`. Mount the seeders module from `src/lib.rs` when adding seeders. Use the owning domain's models and factories.
+- Add `src/provider.rs` to a domain or integration when it needs registrations. Export its provider from `src/lib.rs` and register it through `with_providers` in the application. Models, actions and queries alone need no provider.
+- In a package provider, use `app.discover(env!("CARGO_CRATE_NAME"))` in `register` for attributed services, listeners, commands and scheduled tasks. Discover package config sections separately in `config`. Declare all modules so Rust compiles them.
+- Keep the binary in `crates/server/src/main.rs`. Register panel providers there. Give each panel one optional dependency and matching Cargo feature, enabled by default. Preserve single-panel builds such as `cargo run -p server --no-default-features --features panel-admin`.
+- Use `cargo laravel <command>` from the workspace root. The global CLI expects a binary in the root package.
 
 ## Panels
 
-| Panel | Who | URL |
+| Panel | Audience | Routes |
 | --- | --- | --- |
-| `panel-app` | Public landing and guest authentication pages | `/`, `/login`, `/register`, `/forgot-password`, `/reset-password/{token}` |
+| `panel-app` | Public landing and guest authentication | `/`, `/login`, `/register`, `/forgot-password`, `/reset-password/{token}` |
 | `panel-app` | Authenticated users | `/app` |
 | `panel-admin` | Administrators | `/admin` |
 
-- A panel is a crate only when its audience and its routes are different. A new section of a panel is a group, not a crate.
+Create a panel only for a distinct audience and route set. Use a feature group for a new section. Follow [panels.md](panels.md) and [panels-js.md](panels-js.md) for the internal structure.
 
-## Adding a panel
-
-1. Create `crates/panel-<name>` with the structure in `.ai/rules/panels.md`. Copy `lib.rs`, the middleware, the root view and `app.tsx` from `panel-admin`, and change the names.
-2. Add a feature for it to `crates/server/Cargo.toml`, and its provider to `main.rs`.
-3. Add its `app.tsx` to `input` in `vite.config.ts`.
-
-Versions and shared dependencies come from `[workspace.package]` and `[workspace.dependencies]` in the root `Cargo.toml`.
-
-## Commands
-
-Use `cargo laravel <command>` (an alias in `.cargo/config.toml`). The global `laravel` CLI needs the binary in the root package, so here it says "the application has no binary".
+When adding or moving a panel, update the server dependency, the root view's Vite entry, Vite inputs, SSR and refresh paths, TypeScript includes, Tailwind sources and formatter globs together. Keep the customization paths in `README.md` current.

@@ -1,32 +1,29 @@
 # Tests
 
-| What | Where |
+Test each behavior in the package that owns it. Use the root suite when the behavior spans domains or belongs to the application.
+
+| Behavior | Location |
 | --- | --- |
-| An endpoint of a panel | `crates/panel-<panel>/tests/<group>_<feature>.rs` |
-| An action, a query, a policy or a job | `tests/<domain>.rs` |
+| Action, query, policy, job, listener or workflow | `crates/domains/<domain>/tests/` |
+| Provider requests, payload mapping and adapter errors | `crates/integrations/integration-<provider>/tests/` |
+| Panel endpoint | `crates/panels/panel-<panel>/tests/<group>_<feature>.rs` |
+| Behavior across enabled panels | `crates/server/tests/` |
+| Public API, application setup or collaboration across domains | Root `tests/` |
 
-- `cargo test` runs everything. `cargo test -p panel-admin` runs one panel.
-- A panel test builds the app with its own provider. `app::testing` has the domain only:
+## Setup
 
-```rust
-fn create() -> Application {
-    app::testing::configure()
-        .with_providers(|providers| {
-            providers.add(panel_admin::PanelAdminServiceProvider);
-        })
-        .create()
-}
+- Run `cargo test -p <package>` to check a package in isolation and `cargo test --workspace --locked` for the full application.
+- Use a fresh test application for each test that needs Laravel. Keep application helpers and test-only features out of runtime dependencies. Use the root migrations and isolated test database for persisted behavior. Never duplicate schema setup inside a crate.
+- Build panel tests with `app::testing::configure()` and that panel's provider. Share the creation function in `tests/common/mod.rs` when multiple test files use it.
+- Use the owning model's factory and invent test data. Never copy real names, phone numbers, messages or provider payloads.
 
-#[laravel::test(app = create)]
-async fn an_admin_adds_a_user(app: Application) -> laravel::Result<()> {
-    // ...
-}
-```
+## Coverage
 
-- When a panel has more than one test file, put `create` in `tests/common/mod.rs`.
-- For each endpoint, test the guest, the actor without permission, attempts to change another account, the invalid input and the success.
-- Test a business rule on the action. In the panel, test only that the endpoint calls it and shows the result.
-- `assert_inertia().component("users/index")` does not check that the page file exists in a panel. Never create `resources/js/pages`: the assertion would look for every page there and fail. Open the page in a browser before you call it done.
-- Assert the props that the page reads, and `missing(..)` for what must not leave the server, such as `user.phone`.
-- Never copy real messages, names or phone numbers into a test or a factory. Invent them.
-- The rest is in the `testing-laravel-rust-apps` skill.
+- For each endpoint cover guests, denied actors, another account's records, invalid input and success where applicable. Test business decisions directly on the action. Test the response and observable effects through the panel.
+- Assert the props the page reads and use `missing(..)` for private fields. Component assertions alone cannot verify a panel page exists. Check the page in a browser and keep `resources/js/pages` absent.
+- Test integrations against the Laravel HTTP client fake. Check mapping, failures and any idempotency key. Cover invalid signatures, duplicate deliveries and stale callbacks at the webhook boundary.
+- Test jobs, listeners and scheduled operations directly. Fake external effects and assert the resulting state. Keep the fake handle alive for the assertion.
+- Use `workflow::fake()` to check that an endpoint starts the intended workflow. Exercise the actual process with `app.workflow(..)`. Use `run.resume(..)` for decisions and `app.travel(..)` with `run.advance()` for delays.
+- Cover applicable rejection, timeout, early delivery, retry and compensation paths. Verify that completed steps keep their results and retries cannot duplicate a business effect. Follow [workflows.md](workflows.md) for persisted names.
+
+Use the `testing-laravel-rust-apps` skill for framework test APIs.

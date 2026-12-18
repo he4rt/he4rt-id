@@ -1,6 +1,6 @@
 # Panels, React side
 
-These rules cover `crates/panel-*/resources` and the shared `resources/`. The Rust side is in `.ai/rules/panels.md`.
+These rules cover `crates/panels/panel-*/resources` and the shared `resources/`. See [panels.md](panels.md) for Rust conventions.
 
 ## Structure
 
@@ -12,7 +12,7 @@ resources/
     ├── hooks/
     └── lib/pages.ts                 finds a page by its name
 
-crates/panel-app/resources/js/
+crates/panels/panel-app/resources/js/
 ├── app.tsx                          entry of this panel only
 ├── layouts/
 ├── components/ hooks/ lib/          shared by the features of this panel
