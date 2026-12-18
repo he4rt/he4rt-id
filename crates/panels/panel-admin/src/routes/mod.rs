@@ -16,5 +16,6 @@ pub fn routes(route: &mut Router) {
         .group(|route| {
             home::routes(route);
             setup::feature_flags::routes(route);
+            setup::teams::routes(route);
         });
 }

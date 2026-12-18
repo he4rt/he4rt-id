@@ -27,6 +27,7 @@ Abra [localhost:8000](http://localhost:8000) e crie uma conta. Para trocar a por
 | `/app/account/security` | Usuários autenticados | Alterar a senha e encerrar as outras sessões |
 | `POST /app/logout` | Usuários autenticados | Sair |
 | `/admin` | Administradores | Total de contas cadastradas |
+| `/admin/teams` | Administradores | Buscar e criar equipes, administrar membros, transferir a propriedade e excluir equipes |
 | `/admin/setup/feature-flags` | Administradores | Gerenciar flags globais, por equipe e por usuário e consultar o histórico |
 | `/up` | Todos | Verificar se a aplicação responde |
 
@@ -64,6 +65,7 @@ Atualize o painel para ver o link de administração. Para revogar a permissão,
 | `src/` | Configuração do Laravel, autenticação, comandos e rotas externas aos painéis |
 | `database/` | Migrações, seeders e schema de toda a aplicação |
 | `crates/domains/accounts/` | Usuário, factory, política de acesso e ações de conta |
+| `crates/domains/teams/` | Equipes, proprietários, membros e acesso por equipe |
 | `crates/domains/feature-flags/` | Alteração de flags e histórico administrativo |
 | `crates/panels/panel-app/` | Entrada pública, autenticação e painel do usuário |
 | `crates/panels/panel-admin/` | Administração e configurações |
