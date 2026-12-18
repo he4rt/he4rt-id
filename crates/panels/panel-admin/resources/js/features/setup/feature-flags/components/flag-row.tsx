@@ -1,4 +1,9 @@
-import { Button, Chip, Input, Label, TextField } from '@heroui/react';
+import { useState } from 'react';
+import { StatusBadge } from '@/components/data-display/status-badge';
+import { SubmitButton } from '@/components/forms/submit-button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { TextField } from '@/components/ui/text-field';
 import { Form, router } from '@inertiajs/react';
 import type { FeatureFlag } from '../types';
 import { flagUrls } from '../urls';
@@ -9,6 +14,7 @@ const descriptions: Record<string, string> = {
 };
 
 export function FlagRow({ flag, userId }: { flag: FeatureFlag; userId?: number }) {
+    const [operation, setOperation] = useState('');
     const targetId = flag.scope.value === 'user' ? userId : undefined;
     const available = flag.scope.value === 'global' || targetId !== undefined;
     const isDefault = flag.value === undefined;
@@ -17,21 +23,26 @@ export function FlagRow({ flag, userId }: { flag: FeatureFlag; userId?: number }
     const description = Object.hasOwn(descriptions, flag.name) && descriptions[flag.name];
 
     return (
-        <article className="min-w-0 px-4 pt-4 pb-1 sm:px-5 sm:pt-5">
+        <article className="ds-panel-padding min-w-0 pb-1">
             <div className="flex items-center gap-2">
                 <h3 className="min-w-0 truncate font-mono text-sm font-semibold" title={flag.name}>
                     {flag.name}
                 </h3>
                 {available && (
-                    <Chip size="sm" color={active ? 'success' : 'default'}>
+                    <StatusBadge status={active ? 'success' : 'default'}>
                         {isDefault ? 'Padrão' : active ? 'Ativa' : 'Inativa'}
-                    </Chip>
+                    </StatusBadge>
                 )}
             </div>
             {description && <p className="mt-1 text-sm text-muted">{description}</p>}
             {available ? (
                 <Form
                     key={targetId}
+                    onSubmitCapture={({ nativeEvent }) => {
+                        if (nativeEvent instanceof SubmitEvent && nativeEvent.submitter instanceof HTMLButtonElement) {
+                            setOperation(nativeEvent.submitter.value);
+                        }
+                    }}
                     aria-label={flag.name}
                     method="post"
                     action={flagUrls.index()}
@@ -61,9 +72,13 @@ export function FlagRow({ flag, userId }: { flag: FeatureFlag; userId?: number }
                                             placeholder='"controle"'
                                         />
                                     </TextField>
-                                    <Button type="submit" name="operation" value="variant" isDisabled={processing}>
+                                    <SubmitButton
+                                        name="operation"
+                                        value="variant"
+                                        processing={processing && operation === 'variant'}
+                                    >
                                         Aplicar
-                                    </Button>
+                                    </SubmitButton>
                                 </div>
                             )}
                             {flag.rich && (
@@ -78,37 +93,40 @@ export function FlagRow({ flag, userId }: { flag: FeatureFlag; userId?: number }
                                 </span>
                                 <div className="flex flex-wrap gap-1">
                                     {!flag.rich && (
-                                        <Button
+                                        <SubmitButton
                                             size="sm"
-                                            type="submit"
+                                            className="px-5"
                                             variant="secondary"
                                             name="operation"
                                             value="activate"
+                                            processing={processing && operation === 'activate'}
                                             isDisabled={processing || flag.value === true}
                                         >
                                             Ativar
-                                        </Button>
+                                        </SubmitButton>
                                     )}
-                                    <Button
+                                    <SubmitButton
                                         size="sm"
-                                        type="submit"
+                                        className="px-5"
                                         variant="secondary"
                                         name="operation"
                                         value="deactivate"
+                                        processing={processing && operation === 'deactivate'}
                                         isDisabled={processing || flag.value === false}
                                     >
                                         Desativar
-                                    </Button>
-                                    <Button
+                                    </SubmitButton>
+                                    <SubmitButton
                                         size="sm"
-                                        type="submit"
+                                        className="px-5"
                                         variant="ghost"
                                         name="operation"
                                         value="forget"
+                                        processing={processing && operation === 'forget'}
                                         isDisabled={processing || isDefault}
                                     >
                                         Restaurar padrão
-                                    </Button>
+                                    </SubmitButton>
                                 </div>
                             </div>
                             <p role="alert" className="min-h-5 text-sm text-danger">

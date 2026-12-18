@@ -1,4 +1,10 @@
-import { Button, Card, Input, Label, TextField } from '@heroui/react';
+import { StatusAlert } from '@/components/feedback/status-alert';
+import { EmptyState } from '@/components/feedback/empty-state';
+import { SubmitButton } from '@/components/forms/submit-button';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { TextField } from '@/components/ui/text-field';
 import { Form, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import { flagUrls } from '../urls';
@@ -44,9 +50,7 @@ export function FlagList({
                                         placeholder="E-mail completo ou ID"
                                     />
                                 </TextField>
-                                <Button type="submit" isDisabled={processing}>
-                                    Buscar
-                                </Button>
+                                <SubmitButton processing={processing}>Buscar</SubmitButton>
                             </div>
                             <div className="mt-1 flex min-h-5 gap-2 text-sm" role="status">
                                 <span className="min-w-0 truncate" title={account ?? undefined}>
@@ -72,13 +76,22 @@ export function FlagList({
                     )}
                 </Form>
             </div>
-            <p role="status" className="mt-2 mb-3 min-h-5 text-sm text-foreground">
-                {status}
-            </p>
+            <div className="my-1 min-h-8">
+                {status && (
+                    <StatusAlert status="success" className="items-center gap-2 px-2 py-1 shadow-none">
+                        {status}
+                    </StatusAlert>
+                )}
+            </div>
             {!matches.length && (
-                <p role="status" className="py-6 text-muted">
-                    {flags.length ? 'Nenhuma flag corresponde à busca.' : 'Nenhuma flag cadastrada.'}
-                </p>
+                <div role="status">
+                    <EmptyState
+                        title={flags.length ? 'Nenhuma flag corresponde à busca.' : 'Nenhuma flag cadastrada.'}
+                        description={
+                            flags.length ? 'Confira o nome ou remova o filtro para ver todas as flags.' : undefined
+                        }
+                    />
+                </div>
             )}
             {[...groups].map(([namespace, group]) => (
                 <section key={namespace} className="mb-6">
