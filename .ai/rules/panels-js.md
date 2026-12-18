@@ -6,9 +6,9 @@ These rules cover `crates/panels/panel-*/resources` and the shared `resources/`.
 
 ```text
 resources/
-├── css/app.css                      tokens, shared by both panels
+├── css/app.css                      shared stylesheet entry
 └── js/                              alias @, shared by both panels
-    ├── components/                  what HeroUI does not have
+    ├── components/                  shared design system and common UI
     ├── hooks/
     └── lib/pages.ts                 finds a page by its name
 
@@ -24,7 +24,7 @@ crates/panels/panel-app/resources/js/
     └── urls.ts                      URLs of this feature
 ```
 
-- Start in the feature. Move code to the panel when a second feature uses it, and to `resources/js` when the second panel uses it.
+- Start business UI in the feature. Move code to the panel when a second feature uses it, and to `resources/js` when the second panel uses it.
 - A feature never imports from another feature, and a panel never imports from the other panel. Only `@/` crosses panels.
 - A page only composes: it takes props, picks the layout and places components. Put a block with its own state in `components/`.
 - An error page is `features/error/pages/index.tsx` in each panel, and shows the shared `ErrorPage`.
@@ -42,11 +42,7 @@ There is no Wayfinder and no type generator in this stack, so two files in each 
 
 ## Visual system
 
-- Use the application name shared by the server. Keep theme tokens in `resources/css/app.css`.
-- Components come from HeroUI v3 (`@heroui/react`). Load the `heroui-react` skill before you use one. Do not add a second component library, and do not rebuild what HeroUI has.
-- Use tokens through Tailwind (`bg-surface`, `text-muted`, `border-border`, `rounded-lg`). Never write a raw colour, font family or radius in a component. A brand colour is a new value for a HeroUI token in `app.css`.
-- Depth comes from the surface tokens (`background`, `surface`, `overlay`), not from a new shadow.
-- Colour is never the only sign of a state. Add a label or an icon.
+Use the application name shared by the server. Follow [design-system.md](design-system.md) for tokens, shared components and the catalog.
 
 ## Loading
 

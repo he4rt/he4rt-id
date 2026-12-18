@@ -22,6 +22,7 @@ Follow [architecture.md](.ai/rules/architecture.md) for the workspace layout and
 - `crates/domains/<domain>/` owns [business behavior](.ai/rules/domains.md), including [events, jobs and workflows](.ai/rules/workflows.md).
 - `crates/integrations/integration-<provider>/` owns [provider clients and adapters](.ai/rules/integrations.md).
 - `crates/panels/panel-<name>/` groups [Rust](.ai/rules/panels.md) and [React](.ai/rules/panels-js.md) by feature. Suggest a group when planning a feature. Shared React code and styles live in `resources/`.
+- [DESIGN.md](DESIGN.md) defines the global theme. Follow the [design system](.ai/rules/design-system.md) for shared components and panel variations.
 - Define [feature flags](.ai/rules/feature-flags.md) in the owning crate’s `src/flags.rs`. The admin panel manages them through the `feature-flags` domain.
 - `database/` holds migrations, seeders and schema for all domains. See [tests.md](.ai/rules/tests.md) for package and application tests.
 - `README.md` documents setup, user flows and customization points.
@@ -33,6 +34,7 @@ Follow [architecture.md](.ai/rules/architecture.md) for the workspace layout and
 - Run app commands: `cargo laravel <command>` (e.g. `cargo laravel route:list`, `cargo laravel list`, `cargo laravel migrate`). The global `laravel` CLI does not work with this layout.
 - Lint Rust: `cargo clippy --all-targets`
 - Format Rust: `cargo fmt`
+- Preview the component catalog with `npm run storybook`. Check the theme with `npm run design:check` and run browser tests with `npm run test:stories`.
 - Typecheck frontend: `npm run types:check`
 - Lint/format frontend: `npm run check` / `npm run check:fix`
 - Build frontend assets: `npm run build` (or `npm run build:ssr` for SSR)

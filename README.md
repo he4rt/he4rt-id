@@ -77,11 +77,30 @@ A primeira avaliação grava o resultado. **Restaurar padrão** apaga o valor da
 
 Para adicionar uma flag, declare-a em `src/flags.rs` do domínio ou painel responsável. Siga as [regras de feature flags](.ai/rules/feature-flags.md) e os [exemplos do Laravel para Rust](https://laravel.com/rust/docs/feature-flags).
 
+## Design system
+
+A identidade global fica no [DESIGN.md](DESIGN.md), no formato do [Google](https://github.com/google-labs-code/design.md). O [índice de componentes](docs/components.md) reúne os controles, as composições prontas e os exemplos sem estilo. Rode `npm run storybook` e abra [o catálogo](http://127.0.0.1:6006/?path=/story/fundamentos-identidade-visual--overview) sem iniciar o servidor Rust ou conectar ao banco.
+
+### Trocar a marca
+
+1. Edite os blocos YAML do `DESIGN.md`. Comece pelos pares `primary` e `on-primary` dos dois modos. Ao trocar a família tipográfica, carregue os arquivos da nova fonte em `resources/css/app.css`.
+2. Confira o resultado no Storybook. A barra superior alterna entre claro, escuro, confortável e compacto. O Vite atualiza o tema ao salvar. Para comparar um arquivo candidato com a versão atual, use `npm run design:diff -- caminho/para/DESIGN.md`.
+3. Execute `npm run design:build` e `npm run design:check`. Versione `resources/css/theme.generated.css` com o documento. A checagem valida referências, contraste de pares, tokens necessários e divergências do CSS.
+
+O adaptador em `resources/css/heroui.css` liga o tema às variáveis de HeroUI e Tailwind. Novos tokens geram propriedades `--ds-*` e precisam ser associados aos estilos que os consomem. Por padrão, `panel-app` usa espaçamento confortável e `panel-admin` usa o compacto. Altere `data-density` e `data-theme` na raiz de `resources/views/app.html` de cada painel para mudar esses padrões.
+
+### Criar componentes
+
+Use imports específicos como `@/components/ui/button` ou `@/components/forms/text-input`. As partes do HeroUI e as variantes permanecem acessíveis pela API local. Para uma aparência totalmente própria, confira o [exemplo headless](resources/stories/foundations/headless.stories.tsx). Agrupe composições compartilhadas por uso em `resources/js/components`. Mantenha regras de negócio e rotas no painel.
+
+Adicione exemplos em `resources/stories`, incluindo testes de interação para os comportamentos próprios. Instale o navegador uma vez com `npx playwright install chromium --only-shell`. Rode `npm run test:stories` e gere a versão estática do catálogo em `storybook-static/` com `npm run build-storybook`. O catálogo tem uma entrada separada dos painéis.
+
 ## Adaptar a um novo produto
 
 - Altere `APP_NAME` no `.env` e no `.env.example` do novo projeto. Esse nome alimenta a interface, os títulos de página e o remetente padrão.
-- Personalize o tema em `resources/css/app.css`, a marca em `crates/panels/panel-app/resources/js/components/app-name.tsx`, a ilustração em `layers-art.tsx` e o ícone em `public/favicon.svg`.
+- Personalize o tema em `DESIGN.md`, a marca em `crates/panels/panel-app/resources/js/components/app-name.tsx`, a ilustração em `layers-art.tsx` e o ícone em `public/favicon.svg`.
 - Troque a entrada pública em `crates/panels/panel-app/resources/js/features/landing/pages/index.tsx`. O menu autenticado fica em `layouts/panel-layout.tsx` e os caminhos compartilhados em `lib/urls.ts` do mesmo painel.
+- Configure os destinos da barra lateral administrativa em `crates/panels/panel-admin/resources/js/layouts/admin-layout.tsx` e as URLs em `lib/urls.ts`. Use o mesmo layout persistente nas páginas novas para preservar o estado do menu.
 - Adicione páginas privadas ao grupo `/app` em `crates/panels/panel-app/src/routes/mod.rs`. Use `account/profile` como exemplo de rota, formulário, handler e teste.
 - Para novos domínios, integrações e painéis, siga a [arquitetura do workspace](.ai/rules/architecture.md).
 - Para renomear o pacote e o binário, atualize `Cargo.toml`, `crates/server/Cargo.toml` e `package.json`, mantendo `[lib] name = "app"`. Rode `cargo check` e `npm install --package-lock-only` para atualizar os lockfiles.
@@ -97,8 +116,11 @@ cargo laravel route:list
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
+npm run design:check
 npm run types:check
 npm run check
+npm run test:stories
+npm run build-storybook
 npm run build:ssr
 ```
 
