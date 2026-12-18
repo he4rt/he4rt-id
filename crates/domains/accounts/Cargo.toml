@@ -8,6 +8,10 @@ publish.workspace = true
 [dependencies]
 laravel-rust = { workspace = true, features = ["database"] }
 serde = { workspace = true }
+serde_json = { workspace = true }
+totp-rs = { workspace = true }
+webauthn-rs = { workspace = true }
 
 [dev-dependencies]
 app = { workspace = true }
+webauthn-authenticator-rs = { workspace = true }
