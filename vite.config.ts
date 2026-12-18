@@ -8,7 +8,24 @@ import { designTheme } from './scripts/design/vite';
 export default defineConfig(({ isSsrBuild }) => ({
     lint: {
         ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**', 'target/**', 'storybook-static/**'],
+        plugins: ['react', 'typescript', 'oxc', 'unicorn'],
         rules: {
+            'react/forbid-elements': [
+                'error',
+                {
+                    forbid: [
+                        ...['h1', 'h2', 'h3', 'h4', 'h5', 'h6'].map((element) => ({
+                            element,
+                            message: 'Use Typography.Heading with an explicit level.',
+                        })),
+                        { element: 'p', message: 'Use Typography.Paragraph.' },
+                        { element: 'code', message: 'Use Typography.Code.' },
+                        ...['button', 'a', 'input', 'textarea', 'select', 'label', 'form', 'hr', 'table'].map(
+                            (element) => ({ element, message: 'Use a shared UI component or Inertia control.' }),
+                        ),
+                    ],
+                },
+            ],
             'no-restricted-imports': [
                 'error',
                 {
