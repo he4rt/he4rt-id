@@ -13,8 +13,10 @@ publish = false
 [workspace.dependencies]
 accounts = { path = "crates/domains/accounts" }
 app = { package = "laravel-rust-starter", path = "." }
+feature-flags = { path = "crates/domains/feature-flags" }
 laravel-rust = { version = "0.4", default-features = false, features = ["database-sqlite"] }
 serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 
 [package]
 name = "laravel-rust-starter"

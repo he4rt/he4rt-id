@@ -1,0 +1,15 @@
+[package]
+name = "feature-flags"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+accounts = { workspace = true }
+laravel-rust = { workspace = true, features = ["database"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+app = { workspace = true }
