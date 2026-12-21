@@ -4,7 +4,17 @@ Aplicação em português com Laravel para Rust, Inertia, React, TypeScript, Tai
 
 ## He4rt ID local
 
-Para testar cadastro com autenticador, SSO entre Academy e Conf e o console de aplicações, execute `./scripts/he4rt-id up`. Consulte [ambiente, integração e testes](apps/id/README.md) antes de começar. Use apenas contas fictícias. O ambiente tem banco e configuração próprios.
+Siga o [guia do He4rt ID](apps/id/README.md) para [instalar em outra máquina](apps/id/README.md#instalar-em-outra-máquina), [testar o login único entre Academy e Conf](apps/id/README.md#testar-o-login-único) e [conectar um projeto independente](apps/id/README.md#criar-um-projeto-independente). O guia inclui um backend Node executável e o contrato OpenID Connect para outras linguagens.
+
+Para reproduzir os testes locais só com senha, após preparar os certificados, execute na raiz do projeto.
+
+```bash
+./scripts/he4rt-id 2fa off
+./scripts/he4rt-id up
+./scripts/he4rt-id test
+```
+
+Use apenas contas fictícias. O ID tem banco, configuração e processo de inicialização próprios. As instruções seguintes são para o starter convencional.
 
 ## Começar
 

@@ -2,6 +2,8 @@
 
 Os dois produtos executam o mesmo servidor Node em processos separados. Cada um tem seu próprio segredo, retorno HTTPS, cookie de sessão restrito ao host e arquivo SQLite. A Academy guarda aulas concluídas e permite simular a troca de papel. A Conf guarda somente suas palestras favoritas e o papel de participante.
 
+Para criar outro projeto, siga o [passo a passo do Clube](../id/README.md#criar-um-projeto-independente). Ele usa [o mesmo conector OIDC](oidc.mjs) e recebe credenciais próprias no Developers.
+
 ## Usar com o He4rt ID
 
 Na raiz do projeto, inicie o ambiente com `./scripts/he4rt-id up`. O script prepara o banco central, as origens nominais de loopback, os certificados locais e os clientes.
