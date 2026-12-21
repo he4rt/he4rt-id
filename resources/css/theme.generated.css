@@ -1,5 +1,6 @@
 /* Generated from DESIGN.md by npm run design:build. */
 :root {
+    --ds-colors-identity: #b699ff;
     --ds-colors-primary: #1d4ed8;
     --ds-colors-on-primary: #ffffff;
     --ds-colors-primary-dark: #93b4ff;
@@ -68,6 +69,8 @@
     --ds-components-team-green-text-color: #ffffff;
     --ds-components-team-teal-background-color: #0f766e;
     --ds-components-team-teal-text-color: #ffffff;
+    --ds-components-button-identity-background-color: #b699ff;
+    --ds-components-button-identity-text-color: #101012;
     --ds-components-button-primary-background-color: #1d4ed8;
     --ds-components-button-primary-text-color: #ffffff;
     --ds-components-button-primary-dark-background-color: #93b4ff;

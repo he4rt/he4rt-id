@@ -83,3 +83,18 @@
 :root:active-view-transition-type(account-instant)::view-transition-old(account-form) {
     animation-duration: 0s;
 }
+
+:root[data-panel='he4rt-id'] {
+    color-scheme: dark;
+    --accent: var(--ds-components-button-identity-background-color);
+    --accent-foreground: var(--ds-components-button-identity-text-color);
+    --accent-soft-foreground: var(--accent);
+    --field-background: var(--background);
+    --focus: var(--accent);
+}
+
+.identity-layout {
+    background:
+        radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 62%),
+        var(--background);
+}

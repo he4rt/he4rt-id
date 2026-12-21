@@ -6,6 +6,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Description } from '@/components/ui/description';
 import { ErrorMessage } from '@/components/ui/error-message';
 import { Form } from '@/components/ui/form';
+import { useIdentity } from '../../../../hooks/use-identity';
 import { Typography } from '@/components/ui/typography';
 import { PasskeyButton } from '../../../../components/passkey-button';
 import { finishVerification, postVerification, verificationError } from '../../../../lib/verification';
@@ -14,6 +15,7 @@ import { twoFactorUrls } from '../urls';
 import { AuthenticatorCode } from './authenticator-code';
 
 export function ChallengeForm({ canEnroll, registration, rememberDays, totpEnabled, totpEnrolled }: ChallengePage) {
+    const { enabled, query } = useIdentity();
     const [remember, setRemember] = useState(false);
     const [setup, setSetup] = useState<AuthenticatorSetup>();
     const [code, setCode] = useState('');
@@ -24,7 +26,7 @@ export function ChallengeForm({ canEnroll, registration, rememberDays, totpEnabl
     const pending = totpPending || passkeyPending;
     const allowEnrollment = canEnroll;
     const showTotp = totpEnabled && (totpEnrolled || allowEnrollment);
-    const showPasskey = !registration || allowEnrollment;
+    const showPasskey = !enabled && (!registration || allowEnrollment);
     const needsCode = totpEnrolled || Boolean(setup);
 
     useEffect(() => () => request.current?.abort(), []);
@@ -42,10 +44,10 @@ export function ChallengeForm({ canEnroll, registration, rememberDays, totpEnabl
         setError('');
         try {
             if (needsCode) {
-                await finishVerification(twoFactorUrls.verifyTotp(), { code, remember }, signal);
+                await finishVerification(twoFactorUrls.verifyTotp() + query, { code, remember }, signal, query);
                 return;
             }
-            const options = await postVerification<AuthenticatorSetup>(twoFactorUrls.totpOptions(), {}, signal);
+            const options = await postVerification<AuthenticatorSetup>(twoFactorUrls.totpOptions() + query, {}, signal);
             setSetup(options);
         } catch (cause) {
             if (signal.aborted) return;
