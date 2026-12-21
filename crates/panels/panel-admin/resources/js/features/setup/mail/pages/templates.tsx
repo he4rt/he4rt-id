@@ -8,7 +8,7 @@ import { MailPreview } from '../components/mail-preview';
 import { TemplateList } from '../components/template-list';
 import type { TemplatesProps } from '../types';
 
-export default function Templates({ templates, selected, preview }: TemplatesProps) {
+export default function Templates({ templates, selected, preview, unresolved }: TemplatesProps) {
     return (
         <div className="grid min-w-0 gap-6">
             <PageHeader
@@ -31,12 +31,22 @@ export default function Templates({ templates, selected, preview }: TemplatesPro
                                 De {preview.sender}
                             </Typography.Paragraph>
                         </div>
-                        <MailPreview key={selected} html={preview.html} text={preview.text} template />
+                        <MailPreview content={preview} />
                     </Card>
                 ) : (
-                    <StatusAlert status="warning" title="Não foi possível renderizar este modelo">
-                        Confira a sintaxe do modelo e os dados do arquivo .preview.json correspondente.
-                    </StatusAlert>
+                    <div className="grid min-w-0 gap-3">
+                        <StatusAlert status="warning" title="Não foi possível renderizar este modelo">
+                            Confira a sintaxe do modelo e os dados do arquivo .preview.json correspondente.
+                        </StatusAlert>
+                        {unresolved.length > 0 && (
+                            <Card className="ds-panel-padding min-w-0 gap-2 border border-border shadow-none">
+                                <Typography.Heading level={2}>Variáveis detectadas no arquivo</Typography.Heading>
+                                <Typography.Code className="whitespace-normal wrap-anywhere">
+                                    {unresolved.join(', ')}
+                                </Typography.Code>
+                            </Card>
+                        )}
+                    </div>
                 )}
             </div>
         </div>

@@ -10,6 +10,7 @@ async-trait = { workspace = true }
 laravel-rust = { workspace = true, features = ["minijinja"] }
 serde = { workspace = true }
 serde_json = { workspace = true }
+tokio = { workspace = true }
 
 [dev-dependencies]
 app = { workspace = true }

@@ -302,7 +302,26 @@ async fn only_admins_can_preview_discovered_email_templates(app: Application) ->
         inertia
             .equals("selected", name)
             .equals("preview.subject", subject)
-            .missing("preview.token");
+            .missing("preview.token")
+            .equals("preview.to", serde_json::json!([]));
+        let variables = inertia.prop("preview.variables").unwrap().as_array().unwrap();
+        assert_eq!(variables.len(), 2, "{name} {variables:?}");
+        let globals = inertia.prop("preview.globals").unwrap().as_array().unwrap();
+        for key in ["app_name", "app_url", "mail_logo", "mail_text"] {
+            assert!(globals.iter().any(|value| value == key), "{name} {globals:?}");
+        }
+        if name.starts_with("laravel::") {
+            assert_eq!(variables[0]["path"], "minutes");
+            assert!(variables[0]["value"].as_u64().is_some_and(|n| n > 0));
+            assert_eq!(variables[1]["path"], "url");
+            assert_eq!(variables[1]["value"], "https://example.org/preview");
+            assert_eq!(variables[1]["origin"], "mailable");
+        } else {
+            assert_eq!(variables[0]["path"], "body");
+            assert_eq!(variables[1]["path"], "subject");
+            assert_eq!(variables[1]["value"], subject);
+            assert_eq!(variables[1]["origin"], "example");
+        }
         for key in ["preview.html", "preview.text"] {
             let content = inertia.prop(key).and_then(|value| value.as_str()).unwrap();
             assert!(content.to_lowercase().contains(&body.to_lowercase()), "{name} {key}");

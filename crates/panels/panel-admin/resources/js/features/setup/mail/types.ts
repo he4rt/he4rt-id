@@ -56,8 +56,23 @@ export type MailPageProps = {
 };
 export type TestMailProps = { recipient: string; mailer: string };
 
+export type TemplateVariable = {
+    path: string;
+    origin: 'example' | 'generated' | 'mailable';
+    value: unknown;
+};
+
+export type TemplatePreview = Pick<Body, 'html' | 'text' | 'cc' | 'bcc' | 'replyTo'> & {
+    subject: string;
+    sender: string;
+    to: string[];
+    variables: TemplateVariable[];
+    globals: string[];
+};
+
 export type TemplatesProps = {
     templates: { name: string; title: string }[];
     selected: string;
-    preview: { subject: string; sender: string; html: string | null; text: string | null } | null;
+    preview: TemplatePreview | null;
+    unresolved: string[];
 };

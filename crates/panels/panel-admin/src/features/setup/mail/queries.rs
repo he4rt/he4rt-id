@@ -123,14 +123,28 @@ pub fn templates(
     else {
         return Ok(None);
     };
-    let preview = selected.render().ok().map(|mail| Preview {
-        subject: mail.subject().to_owned(),
-        sender: mail.from().to_string(),
-        html: mail.html().map(str::to_owned),
-        text: mail.text().map(str::to_owned),
+    let preview = selected.inspect().ok().map(|inspection| {
+        let mail = inspection.email;
+        Preview {
+            to: mail.to().iter().map(ToString::to_string).collect(),
+            cc: mail.cc().iter().map(ToString::to_string).collect(),
+            bcc: mail.bcc().iter().map(ToString::to_string).collect(),
+            reply_to: mail.reply_to().iter().map(ToString::to_string).collect(),
+            variables: inspection.variables,
+            globals: inspection.globals,
+            subject: mail.subject().to_owned(),
+            sender: mail.from().to_string(),
+            html: mail.html().map(str::to_owned),
+            text: mail.text().map(str::to_owned),
+        }
     });
     Ok(Some(TemplatesPage {
         selected: selected.name.clone(),
+        unresolved: if preview.is_none() {
+            selected.input_names().unwrap_or_default()
+        } else {
+            Vec::new()
+        },
         templates: templates
             .into_iter()
             .map(|template| TemplateItem {

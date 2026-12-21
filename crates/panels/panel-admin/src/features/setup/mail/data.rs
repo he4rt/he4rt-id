@@ -169,6 +169,7 @@ pub struct TemplatesPage {
     pub templates: Vec<TemplateItem>,
     pub selected: String,
     pub preview: Option<Preview>,
+    pub unresolved: Vec<String>,
 }
 
 #[derive(Serialize)]
@@ -178,7 +179,14 @@ pub struct TemplateItem {
 }
 
 #[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Preview {
+    pub to: Vec<String>,
+    pub cc: Vec<String>,
+    pub bcc: Vec<String>,
+    pub reply_to: Vec<String>,
+    pub variables: Vec<better_mail::templates::Variable>,
+    pub globals: Vec<String>,
     pub subject: String,
     pub sender: String,
     pub html: Option<String>,

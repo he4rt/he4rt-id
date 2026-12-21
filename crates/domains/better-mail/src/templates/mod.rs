@@ -1,4 +1,8 @@
 mod examples;
+mod inspection;
+
+pub(crate) use inspection::configure;
+pub use inspection::{Inspection, Origin, Variable};
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -167,6 +171,10 @@ fn insert(
 
 impl Template {
     pub fn render(&self) -> laravel::Result<Email> {
+        Ok(self.inspect()?.email)
+    }
+
+    fn render_with(&self, data: &serde_json::Map<String, serde_json::Value>) -> laravel::Result<Email> {
         match self.name.as_str() {
             RESET => mail::render(ResetPasswordEmail {
                 url: URL.into(),
@@ -174,12 +182,11 @@ impl Template {
             }),
             VERIFY => mail::render(VerificationEmail { url: URL.into() }),
             _ => {
-                let data = examples::data(&self.source, self.example.as_deref())?;
                 let subject = data
                     .get("subject")
                     .and_then(|value| value.as_str())
                     .unwrap_or(&self.title);
-                mail::render(Message::new().subject(subject).view(view(&self.name, &data)))
+                mail::render(Message::new().subject(subject).view(view(&self.name, data)))
             }
         }
     }

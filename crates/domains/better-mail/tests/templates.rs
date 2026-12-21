@@ -1,4 +1,4 @@
-use better_mail::templates::Catalog;
+use better_mail::templates::{Catalog, Origin};
 use laravel::testing::prelude::*;
 use std::fs;
 
@@ -37,17 +37,75 @@ async fn newly_added_views_are_discovered_without_a_registry_or_a_restart(_app: 
 
     fs::write(
         directory.join("receipt.preview.json"),
-        r#"{"subject":"Recibo","order":{"id":25}}"#,
+        r#"{"subject":"Recibo","order":{"id":25,"extra":"oculto"},"other":"oculto"}"#,
     )?;
     let customized = catalog
         .discover()?
         .into_iter()
         .find(|t| t.name == "mail.orders.receipt")
         .unwrap()
-        .render()?;
-    assert_eq!(customized.subject(), "Recibo");
-    assert!(customized.html().unwrap().contains("Marina · 25"));
+        .inspect()?;
+    let variables = customized.variables;
+    assert_eq!(variables.len(), 2);
+    assert_eq!(variables[0].path, "order.id");
+    assert_eq!(variables[0].value, 25);
+    assert_eq!(variables[0].origin, Origin::Example);
+    assert_eq!(variables[1].path, "user.name");
+    assert_eq!(variables[1].value, "Marina");
+    assert_eq!(variables[1].origin, Origin::Generated);
+    assert!(customized.globals.contains(&"app_name".to_owned()));
+    assert_eq!(customized.email.subject(), "Recibo");
+    assert!(customized.email.html().unwrap().contains("Marina · 25"));
     fs::remove_file(directory.join("receipt.html"))?;
     assert_eq!(catalog.discover()?.len(), before);
+    Ok(())
+}
+
+#[laravel::test(app = isolated_views)]
+async fn inspection_discovers_inputs_in_includes_and_ignores_local_names(_app: Application) -> laravel::Result<()> {
+    let directory = laravel::config().app.resource_path("views/mail");
+    fs::create_dir_all(directory.join("partials"))?;
+    fs::write(directory.join("partials/address.html"), "<p>{{ customer.email }}</p>")?;
+    fs::write(
+        directory.join("order.html"),
+        r#"{# {{ ignored }} #}
+        {% set heading = "Pedido" %}{{ heading }}
+        {% for item in items %}{{ item.name }}{% endfor %}
+        {% include "mail.partials.address" %}"#,
+    )?;
+    let catalog = laravel::resolve::<Catalog>().await?;
+    let order = catalog
+        .discover()?
+        .into_iter()
+        .find(|t| t.name == "mail.order")
+        .unwrap()
+        .inspect()?;
+    assert!(order.email.html().unwrap().contains("marina@example.org"));
+    let names: Vec<_> = order.variables.iter().map(|v| v.path.as_str()).collect();
+    assert_eq!(names, ["customer.email", "items"]);
+    assert!(order.globals.is_empty());
+    Ok(())
+}
+
+#[laravel::test(app = isolated_views)]
+async fn malformed_preview_data_does_not_hide_the_inputs_or_affect_another_preview(
+    _app: Application,
+) -> laravel::Result<()> {
+    let directory = laravel::config().app.resource_path("views/mail");
+    fs::create_dir_all(&directory)?;
+    fs::write(
+        directory.join("broken.html"),
+        "{{ app_name }} {{ user.name }} {{ total }}",
+    )?;
+    fs::write(directory.join("broken.preview.json"), "{")?;
+    fs::write(directory.join("simple.html"), "<p>Sem variáveis</p>")?;
+    let catalog = laravel::resolve::<Catalog>().await?;
+    let entries = catalog.discover()?;
+    let broken = entries.iter().find(|t| t.name == "mail.broken").unwrap();
+    assert!(broken.inspect().is_err());
+    assert_eq!(broken.input_names()?, ["total", "user.name"]);
+    let simple = entries.iter().find(|t| t.name == "mail.simple").unwrap().inspect()?;
+    assert!(simple.variables.is_empty());
+    assert!(simple.globals.is_empty());
     Ok(())
 }

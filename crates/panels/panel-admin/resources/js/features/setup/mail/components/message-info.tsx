@@ -3,7 +3,7 @@ import { Typography } from '@/components/ui/typography';
 import type { MailPageProps } from '../types';
 import { MailState, MailTime } from './mail-state';
 
-function Field({ label, value }: { label: string; value?: string | null }) {
+export function EnvelopeField({ label, value }: { label: string; value?: string | null }) {
     if (!value) return null;
     return (
         <div className="grid min-w-0 gap-1 sm:grid-cols-[7rem_minmax(0,1fr)]">
@@ -29,16 +29,19 @@ export function Envelope({ message, provider, externalId, content }: MailPagePro
                 <MailState state={message.state} />
             </div>
             <dl className="grid min-w-0 gap-2">
-                <Field label="De" value={message.sender || 'Indisponível'} />
-                <Field label="Para" value={message.recipients || 'Indisponível'} />
-                <Field label="CC" value={content?.cc.join(', ')} />
-                <Field label="CCO" value={content?.bcc.join(', ')} />
-                <Field label="Responder a" value={content?.replyTo.join(', ')} />
-                <Field label="Provedor" value={provider} />
-                <Field label="ID no provedor" value={externalId} />
-                <Field label="Message-ID" value={content?.messageId} />
-                <Field label="Tags" value={content?.tags.map(([name, value]) => name + ' = ' + value).join(', ')} />
-                <Field
+                <EnvelopeField label="De" value={message.sender || 'Indisponível'} />
+                <EnvelopeField label="Para" value={message.recipients || 'Indisponível'} />
+                <EnvelopeField label="CC" value={content?.cc.join(', ')} />
+                <EnvelopeField label="CCO" value={content?.bcc.join(', ')} />
+                <EnvelopeField label="Responder a" value={content?.replyTo.join(', ')} />
+                <EnvelopeField label="Provedor" value={provider} />
+                <EnvelopeField label="ID no provedor" value={externalId} />
+                <EnvelopeField label="Message-ID" value={content?.messageId} />
+                <EnvelopeField
+                    label="Tags"
+                    value={content?.tags.map(([name, value]) => name + ' = ' + value).join(', ')}
+                />
+                <EnvelopeField
                     label="Autenticação"
                     value={content?.authentication
                         .map(([name, value]) => name.toUpperCase() + ' · ' + value)

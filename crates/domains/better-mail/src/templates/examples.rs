@@ -1,35 +1,55 @@
 use laravel::view::minijinja::Environment;
 use serde_json::{Map, Value, json};
 
-pub(super) fn data(source: &str, example: Option<&str>) -> laravel::Result<Map<String, Value>> {
-    let mut values: Map<String, Value> = example.map(serde_json::from_str).transpose()?.unwrap_or_default();
-    let template = Environment::new();
-    let mut paths: Vec<_> = template
+pub(super) fn paths(source: &str) -> laravel::Result<Vec<String>> {
+    Ok(Environment::new()
         .template_from_str(source)?
         .undeclared_variables(true)
         .into_iter()
-        .collect();
+        .collect())
+}
+
+pub(super) fn global(path: &str) -> bool {
+    matches!(path, "app_name" | "app_url" | "mail_logo" | "mail_text")
+}
+
+pub(super) fn input(path: &str) -> bool {
+    let root = path.split('.').next().unwrap_or_default();
+    !global(root)
+        && !matches!(
+            root,
+            "mail"
+                | "caller"
+                | "loop"
+                | "super"
+                | "route"
+                | "asset"
+                | "url_for"
+                | "now"
+                | "range"
+                | "csrf_token"
+                | "csrf_field"
+                | "session"
+                | "old"
+                | "error"
+                | "feature"
+                | "attributes"
+                | "vendor_asset"
+                | "vite"
+                | "head"
+                | "csp_nonce"
+        )
+}
+
+pub(super) fn populate(values: &mut Map<String, Value>, mut paths: Vec<String>) {
     paths.sort_by_key(|path| std::cmp::Reverse(path.len()));
     for path in paths {
+        if !input(&path) {
+            continue;
+        }
         let mut parts = path.split('.').peekable();
-        let mut target = &mut values;
+        let mut target = &mut *values;
         while let Some(key) = parts.next() {
-            if matches!(
-                key,
-                "app_name"
-                    | "app_url"
-                    | "mail_logo"
-                    | "mail"
-                    | "loop"
-                    | "super"
-                    | "route"
-                    | "asset"
-                    | "url_for"
-                    | "now"
-                    | "range"
-            ) {
-                break;
-            }
             if parts.peek().is_none() {
                 target.entry(key).or_insert_with(|| sample(key));
                 break;
@@ -40,7 +60,6 @@ pub(super) fn data(source: &str, example: Option<&str>) -> laravel::Result<Map<S
             target = child;
         }
     }
-    Ok(values)
 }
 
 fn sample(name: &str) -> Value {
@@ -65,7 +84,8 @@ mod tests {
     #[test]
     fn populates_nested_variables_and_keeps_explicit_examples() -> laravel::Result<()> {
         let input = "{{ order.id }} {{ user.name }} {{ user.email }} {{ app_name }} {{ items }}";
-        let values = data(input, Some(r#"{"user":{"name":"Exemplo"},"items":[1,2]}"#))?;
+        let mut values = serde_json::from_str(r#"{"user":{"name":"Exemplo"},"items":[1,2]}"#)?;
+        populate(&mut values, paths(input)?);
         assert_eq!(values["order"]["id"], 1042);
         assert_eq!(values["user"]["name"], "Exemplo");
         assert_eq!(values["user"]["email"], "marina@example.org");

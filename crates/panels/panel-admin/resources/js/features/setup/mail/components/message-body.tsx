@@ -7,11 +7,11 @@ import type { Body } from '../types';
 import { mailUrls } from '../urls';
 
 export function MessageBody({ content, id, canFetch }: { content: Body; id: number; canFetch: boolean }) {
-    const { text, html, attachments } = content;
+    const { attachments } = content;
     return (
         <Card className="ds-panel-padding min-w-0 gap-4 border border-border shadow-none">
             <Typography.Heading level={2}>Conteúdo</Typography.Heading>
-            <MailPreview text={text} html={html} />
+            <MailPreview content={content} />
             {attachments.length > 0 && (
                 <section className="grid min-w-0 gap-2">
                     <Typography.Heading level={3}>Anexos</Typography.Heading>

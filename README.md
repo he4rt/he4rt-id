@@ -32,7 +32,7 @@ Abra [localhost:8000](http://localhost:8000) e crie uma conta. Para trocar a por
 | `/admin` | Administradores | Total de contas cadastradas |
 | `/admin/teams` | Administradores | Buscar e criar equipes, administrar membros, transferir a propriedade e excluir equipes |
 | `/admin/setup/feature-flags` | Administradores | Gerenciar flags globais, por equipe e por usuário e consultar o histórico |
-| `/admin/setup/mail/templates` | Administradores | Prévia dos modelos com dados de exemplo, texto e HTML |
+| `/admin/setup/mail/templates` | Administradores | Prévia dos modelos, variáveis, envelope, texto e HTML |
 | `/admin/setup/mail` | Administradores | Consultar e-mails, anexos e entregas, enviar testes e reenviar cópias |
 | `POST /webhooks/resend` | Resend com assinatura válida | Registrar eventos de e-mail |
 | `/up` | Todos | Verificar se a aplicação responde |
@@ -85,6 +85,10 @@ Para reagir ao conteúdo disponível, escute `better_mail::events::MessageArchiv
 #### Catálogo de modelos
 
 Abra **Administração → E-mails → Modelos**. A página chama `laravel::mail::render` para o item selecionado. A recuperação de senha e a verificação de e-mail usam os mailables do Laravel com links fictícios. A versão local em `resources/views/vendor/laravel/auth/reset-password.html` substitui a original. A prévia não usa dados de usuários nem passa pela fila de envio.
+
+Abra a aba **Variáveis** para ver os nomes, os tipos e os valores usados na prévia. A origem indica se o valor veio do mailable do Laravel, do arquivo de exemplo ou do gerador automático. O painel separa as globais do Laravel e mostra o envelope com assunto, remetente e destinatários disponíveis. O destinatário costuma ser definido no envio.
+
+O MiniJinja identifica caminhos como `order.id` no modelo e nos arquivos carregados pela prévia. Uma coleção aparece como lista, com os itens de exemplo. Chaves calculadas em tempo de execução e arquivos que só seriam carregados em outra condição podem ficar de fora. Se o exemplo falhar, o painel ainda lista as variáveis que conseguir ler diretamente do HTML local.
 
 Para adicionar um modelo, crie um arquivo HTML em uma das pastas abaixo. O catálogo usa o nome da view e dispensa registro por modelo.
 
