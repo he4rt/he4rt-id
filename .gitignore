@@ -14,6 +14,7 @@
 /.vscode
 /.zed
 /bootstrap/ssr
+/dist
 /node_modules
 /public/build
 /public/hot

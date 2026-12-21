@@ -13,6 +13,9 @@ pub fn configure() -> ApplicationBuilder {
             providers.add(integration_resend::ResendServiceProvider);
         })
         .with_services(crate::mail_views::register)
+        .with_middleware(|middleware, _| {
+            middleware.trust_proxies(["127.0.0.1"]);
+        })
         .with_errors(|errors, _| {
             errors.dont_flash(["credential", "code"]);
         })
