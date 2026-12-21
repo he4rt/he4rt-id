@@ -141,6 +141,19 @@ async function suite(browser) {
     await dashboard(second, conf, 'Participante');
     await fits(second);
 
+    step('Concluir uma aula e conferir a agenda independente da Conf');
+    const lesson = first.locator('form[action="/selection/1"] button');
+    await lesson.click();
+    assert.equal(await lesson.getAttribute('aria-pressed'), 'true');
+    assert.equal(await first.getByRole('progressbar').getAttribute('value'), '1');
+    await second.reload();
+    assert.equal(await second.getByRole('progressbar').getAttribute('value'), '0');
+    const talk = second.locator('form[action="/selection/2"] button');
+    await talk.click();
+    assert.equal(await talk.getAttribute('aria-pressed'), 'true');
+    assert.equal(await second.getByRole('progressbar').getAttribute('value'), '1');
+    await fits(second);
+
     step('Recusar acesso ao estúdio e testar o papel local de instrutor');
     assert.equal((await first.goto(academy + '/studio')).status(), 403);
     await first.goto(academy);
