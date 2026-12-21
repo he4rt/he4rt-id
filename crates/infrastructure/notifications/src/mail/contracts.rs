@@ -1,6 +1,6 @@
 use async_trait::async_trait;
 
-use crate::{Content, Direction};
+use crate::mail::{Content, Direction};
 
 #[async_trait]
 pub trait MailProvider: Send + Sync {

@@ -1,6 +1,6 @@
-use better_mail::{Direction, Envelope, IncomingEvent, Status};
 use http::HeaderMap;
 use laravel::time::Timestamp;
+use notifications::mail::{Direction, Envelope, IncomingEvent, Status};
 use serde::Deserialize;
 use standardwebhooks::Webhook;
 

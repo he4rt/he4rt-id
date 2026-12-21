@@ -1,7 +1,7 @@
-use better_mail::{Direction, contracts::MailProvider};
 use integration_resend::Resend;
 use laravel::http::client;
 use laravel::testing::prelude::*;
+use notifications::mail::{Direction, contracts::MailProvider};
 use serde_json::json;
 
 #[laravel::test]
@@ -79,7 +79,7 @@ async fn a_denied_read_stops_retries(_app: Application) {
     };
     assert!(
         error
-            .downcast_ref::<better_mail::contracts::ProviderRefusal>()
+            .downcast_ref::<notifications::mail::contracts::ProviderRefusal>()
             .is_some()
     );
     http.assert_sent_count(1);

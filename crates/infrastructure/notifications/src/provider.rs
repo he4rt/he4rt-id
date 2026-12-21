@@ -1,11 +1,11 @@
 use laravel::container::Registrar;
 use laravel::foundation::ServiceProvider;
 
-pub struct BetterMailServiceProvider;
+pub struct NotificationsServiceProvider;
 
-impl ServiceProvider for BetterMailServiceProvider {
+impl ServiceProvider for NotificationsServiceProvider {
     fn register(&self, app: &mut Registrar) {
         app.discover(env!("CARGO_CRATE_NAME"));
-        crate::templates::configure(app.views());
+        crate::mail::templates::configure(app.views());
     }
 }

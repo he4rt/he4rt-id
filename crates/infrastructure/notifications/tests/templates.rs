@@ -1,5 +1,5 @@
-use better_mail::templates::{Catalog, Origin};
 use laravel::testing::prelude::*;
+use notifications::mail::templates::{Catalog, Origin};
 use std::fs;
 
 fn isolated_views() -> Application {

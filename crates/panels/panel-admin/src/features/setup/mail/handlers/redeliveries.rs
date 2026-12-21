@@ -1,5 +1,5 @@
-use better_mail::{MailMessage, actions};
 use laravel::prelude::*;
+use notifications::mail::{MailMessage, actions};
 
 use super::super::requests::CreateRedelivery;
 use super::messages;

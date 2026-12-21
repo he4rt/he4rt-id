@@ -1,8 +1,8 @@
 use accounts::{User, UserPolicy};
-use better_mail::MailMessage;
 use laravel::head::{self, Head};
 use laravel::inertia::{self, Page};
 use laravel::prelude::*;
+use notifications::mail::MailMessage;
 
 use super::super::{queries, requests::ListMessages};
 

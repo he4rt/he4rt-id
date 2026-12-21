@@ -10,7 +10,7 @@ async-trait = { workspace = true }
 laravel-rust = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-better-mail = { workspace = true }
+notifications = { workspace = true }
 http = { workspace = true }
 standardwebhooks = { workspace = true }
 

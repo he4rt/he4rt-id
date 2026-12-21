@@ -21,6 +21,7 @@ Follow [architecture.md](.ai/rules/architecture.md) for the workspace layout and
 
 - `src/` holds Laravel application setup and global concerns. `crates/server/` assembles the binary and registers panels.
 - `crates/domains/<domain>/` owns [business behavior](.ai/rules/domains.md), including [events, jobs and workflows](.ai/rules/workflows.md).
+- `crates/infrastructure/notifications/src/mail/` owns the shared mail archive, provider contracts and delivery tracking. Keep each notification channel in its own module.
 - `crates/integrations/integration-<provider>/` owns [provider clients and adapters](.ai/rules/integrations.md).
 - `crates/panels/panel-<name>/` groups [Rust](.ai/rules/panels.md) and [React](.ai/rules/panels-js.md) by feature. Suggest a group when planning a feature. Shared React code and styles live in `resources/`.
 - [DESIGN.md](DESIGN.md) defines the global theme. Follow the [design system](.ai/rules/design-system.md) for shared components and panel variations.

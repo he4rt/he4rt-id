@@ -2,7 +2,7 @@ use laravel::crypt;
 use laravel::db::{self, values};
 use laravel::model::update;
 
-use crate::{MailMessage, queries};
+use crate::mail::{MailMessage, queries};
 
 pub async fn sync_message(id: u64) -> laravel::Result<()> {
     let Some(message) = MailMessage::find(id).await? else {
@@ -35,7 +35,9 @@ pub async fn sync_message(id: u64) -> laravel::Result<()> {
     })
     .await?;
     if inserted {
-        crate::events::MessageArchived { message_id: id }.dispatch().await?;
+        crate::mail::events::MessageArchived { message_id: id }
+            .dispatch()
+            .await?;
     }
     Ok(())
 }

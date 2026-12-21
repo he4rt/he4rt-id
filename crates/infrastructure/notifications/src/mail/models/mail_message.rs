@@ -1,7 +1,7 @@
 use laravel::model::model;
 use laravel::time::Timestamp;
 
-use crate::{Direction, Status};
+use crate::mail::{Direction, Status};
 
 #[model]
 pub struct MailMessage {

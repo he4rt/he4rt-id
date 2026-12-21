@@ -5,6 +5,7 @@ Read every matching rule before planning or editing. Braces list alternatives. R
 | Applies to | Rule file |
 | --- | --- |
 | `Cargo.toml`, `crates/**/Cargo.toml`, `crates/server/**`, `src/**`, `crates/**/src/lib.rs`, `crates/**/src/provider.rs`, `database/**`, `build.rs`, `vite.config.ts`, `tsconfig.json` | [.ai/rules/architecture.md](architecture.md) |
+| `crates/infrastructure/**` | [.ai/rules/architecture.md](architecture.md), [.ai/rules/integrations.md](integrations.md), [.ai/rules/workflows.md](workflows.md) |
 | `crates/domains/**`, `database/**` | [.ai/rules/domains.md](domains.md) |
 | `crates/integrations/**`, `crates/domains/*/src/contracts.rs`, `crates/domains/*/src/contracts/**` | [.ai/rules/integrations.md](integrations.md) |
 | `**/src/flags.rs`, `**/src/flags/**`, `src/config/features.rs`, `.env.example`, `crates/domains/feature-flags/**`, `**/setup/feature_flags/**`, `**/setup/feature_flags.rs`, `**/setup/feature-flags/**`, `database/migrations/*{features,flag_changes}*`, `**/tests/**/*feature_flags*.rs` | [.ai/rules/feature-flags.md](feature-flags.md) |

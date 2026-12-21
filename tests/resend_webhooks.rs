@@ -1,7 +1,7 @@
-use better_mail::{Direction, MailEvent, MailMessage, Status, jobs::SyncMessage, queries};
 use laravel::http::client;
 use laravel::queue;
 use laravel::testing::{TestResponse, prelude::*};
+use notifications::mail::{Direction, MailEvent, MailMessage, Status, jobs::SyncMessage, queries};
 use serde_json::json;
 use standardwebhooks::Webhook;
 

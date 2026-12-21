@@ -1,7 +1,7 @@
 use accounts::UserPolicy;
-use better_mail::{Direction, Status, TestMessage};
 use laravel::http::UploadedFile;
 use laravel::mail::Attachment;
+use notifications::mail::{Direction, Status, TestMessage};
 use serde::Serialize;
 
 #[laravel::query]

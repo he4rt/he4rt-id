@@ -1,7 +1,7 @@
 [workspace]
-members = ["crates/domains/*", "crates/integrations/*", "crates/panels/*", "crates/server"]
+members = ["crates/domains/*", "crates/infrastructure/*", "crates/integrations/*", "crates/panels/*", "crates/server"]
 # Makes `cargo run` and `cargo test` at the root cover the whole workspace.
-default-members = [".", "crates/domains/*", "crates/integrations/*", "crates/panels/*", "crates/server"]
+default-members = [".", "crates/domains/*", "crates/infrastructure/*", "crates/integrations/*", "crates/panels/*", "crates/server"]
 resolver = "3"
 
 [workspace.package]
@@ -14,7 +14,7 @@ publish = false
 accounts = { path = "crates/domains/accounts" }
 app = { package = "laravel-rust-starter", path = "." }
 async-trait = "0.1"
-better-mail = { path = "crates/domains/better-mail" }
+notifications = { path = "crates/infrastructure/notifications" }
 http = "1"
 integration-resend = { path = "crates/integrations/integration-resend" }
 feature-flags = { path = "crates/domains/feature-flags" }
@@ -46,7 +46,7 @@ postgres = ["laravel-rust/database-postgres"]
 
 [dependencies]
 accounts = { workspace = true }
-better-mail = { workspace = true }
+notifications = { workspace = true }
 integration-resend = { workspace = true }
 laravel-rust = { workspace = true, default-features = true }
 

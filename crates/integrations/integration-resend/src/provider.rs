@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
-use better_mail::contracts::MailProvider;
 use laravel::config::{Config, Env, Section};
 use laravel::container::Registrar;
 use laravel::foundation::ServiceProvider;
+use notifications::mail::contracts::MailProvider;
 
 use crate::Resend;
 

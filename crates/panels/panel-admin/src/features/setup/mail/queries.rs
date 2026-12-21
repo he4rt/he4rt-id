@@ -1,5 +1,5 @@
-use better_mail::{Content, MailEvent, MailMessage, Status, queries};
 use laravel::db::{self, col};
+use notifications::mail::{Content, MailEvent, MailMessage, Status, queries};
 
 use super::data::{Directory, Event, MessagePage, Row, Totals};
 use super::requests::ListMessages;
@@ -111,7 +111,7 @@ pub async fn details(message: MailMessage) -> laravel::Result<MessagePage> {
 }
 
 pub fn templates(
-    catalog: &better_mail::templates::Catalog,
+    catalog: &notifications::mail::templates::Catalog,
     requested: Option<&str>,
 ) -> laravel::Result<Option<super::data::TemplatesPage>> {
     use super::data::{Preview, TemplateItem, TemplatesPage};

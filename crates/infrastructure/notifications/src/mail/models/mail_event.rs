@@ -1,7 +1,7 @@
 use laravel::model::model;
 use laravel::time::Timestamp;
 
-use crate::Status;
+use crate::mail::Status;
 
 #[model]
 pub struct MailEvent {

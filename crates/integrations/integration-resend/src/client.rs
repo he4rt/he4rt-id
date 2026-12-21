@@ -1,7 +1,7 @@
 use crate::data::{File, Files};
-use better_mail::{Direction, contracts::ProviderRefusal};
 use laravel::http::client;
 use laravel::time::ToSpan;
+use notifications::mail::{Direction, contracts::ProviderRefusal};
 use serde::de::DeserializeOwned;
 
 pub struct Resend {

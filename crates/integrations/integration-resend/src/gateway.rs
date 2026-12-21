@@ -1,5 +1,5 @@
 use async_trait::async_trait;
-use better_mail::{Attachment, Content, Direction, Envelope, contracts::MailProvider};
+use notifications::mail::{Attachment, Content, Direction, Envelope, contracts::MailProvider};
 
 use crate::{
     Resend,

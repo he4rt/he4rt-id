@@ -2,7 +2,7 @@ use laravel::crypt;
 use laravel::db::{self, values};
 use laravel::model::update;
 
-use crate::{IncomingEvent, MailEvent, MailMessage, Status, jobs::SyncMessage};
+use crate::mail::{IncomingEvent, MailEvent, MailMessage, Status, jobs::SyncMessage};
 
 pub async fn archive_event(event: IncomingEvent) -> laravel::Result<()> {
     let pending = db::transaction(async |_| {

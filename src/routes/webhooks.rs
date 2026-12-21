@@ -1,6 +1,6 @@
-use better_mail::actions;
 use integration_resend::webhook::{self, Rejection};
 use laravel::prelude::*;
+use notifications::mail::actions;
 
 pub fn routes(route: &mut Router) {
     route.post("/webhooks/resend", store);

@@ -1,6 +1,6 @@
 use accounts::{User, UserPolicy};
-use better_mail::{MailMessage, queries};
 use laravel::prelude::*;
+use notifications::mail::{MailMessage, queries};
 
 #[derive(serde::Deserialize)]
 pub struct FileParams {

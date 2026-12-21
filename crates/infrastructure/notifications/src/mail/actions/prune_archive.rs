@@ -1,6 +1,6 @@
 use laravel::time::{Dates, ToSpan};
 
-use crate::MailMessage;
+use crate::mail::MailMessage;
 
 pub async fn prune_archive(days: u16) -> laravel::Result<()> {
     if days > 0 {

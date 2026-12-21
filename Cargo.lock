@@ -383,19 +383,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "better-mail"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "laravel-rust",
- "laravel-rust-starter",
- "serde",
- "serde_json",
- "tempfile",
- "tokio",
-]
-
-[[package]]
 name = "bigdecimal"
 version = "0.4.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2003,10 +1990,10 @@ name = "integration-resend"
 version = "0.1.0"
 dependencies = [
  "async-trait",
- "better-mail",
  "http",
  "laravel-rust",
  "laravel-rust-starter",
+ "notifications",
  "serde",
  "serde_json",
  "standardwebhooks",
@@ -2786,9 +2773,9 @@ name = "laravel-rust-starter"
 version = "0.1.0"
 dependencies = [
  "accounts",
- "better-mail",
  "integration-resend",
  "laravel-rust",
+ "notifications",
  "serde_json",
  "standardwebhooks",
 ]
@@ -3085,6 +3072,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "notifications"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "laravel-rust",
+ "laravel-rust-starter",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "nu-ansi-term"
 version = "0.50.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3240,10 +3240,10 @@ version = "0.1.0"
 dependencies = [
  "accounts",
  "async-trait",
- "better-mail",
  "feature-flags",
  "laravel-rust",
  "laravel-rust-starter",
+ "notifications",
  "serde",
  "serde_json",
  "teams",

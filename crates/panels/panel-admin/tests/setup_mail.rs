@@ -2,14 +2,14 @@ mod common;
 
 use accounts::User;
 use async_trait::async_trait;
-use better_mail::{
-    Attachment, Content, Direction, Envelope, IncomingEvent, MailMessage, Status, actions, contracts::MailProvider,
-    jobs::SyncMessage,
-};
 use common::create;
 use laravel::mail::{self, Message};
 use laravel::queue;
 use laravel::testing::prelude::*;
+use notifications::mail::{
+    Attachment, Content, Direction, Envelope, IncomingEvent, MailMessage, Status, actions, contracts::MailProvider,
+    jobs::SyncMessage,
+};
 use std::sync::Arc;
 
 const URL: &str = "/admin/setup/mail";

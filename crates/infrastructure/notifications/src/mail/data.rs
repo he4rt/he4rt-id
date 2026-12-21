@@ -1,7 +1,7 @@
 use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
 
-use crate::{Direction, Status};
+use crate::mail::{Direction, Status};
 
 pub struct IncomingEvent {
     pub provider: &'static str,
@@ -59,7 +59,7 @@ impl Content {
             })
     }
 
-    pub fn can_resend(&self, message: &crate::MailMessage) -> bool {
+    pub fn can_resend(&self, message: &crate::mail::MailMessage) -> bool {
         message.direction == Direction::Outbound
             && !self.is_private()
             && (self.text.is_some() || self.html.is_some())

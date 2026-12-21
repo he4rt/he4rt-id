@@ -3,7 +3,7 @@ use laravel::container::Inject;
 use laravel::crypt;
 use laravel::db::{self, col};
 
-use crate::{Content, MailMessage, contracts::MailProvider};
+use crate::mail::{Content, MailMessage, contracts::MailProvider};
 
 pub(crate) async fn provider(message: &MailMessage) -> laravel::Result<Inject<dyn MailProvider>> {
     let provider = laravel::resolve::<dyn MailProvider>().await?;

@@ -9,7 +9,7 @@ pub fn configure() -> ApplicationBuilder {
         .with_migrations(migrations())
         .with_schema(laravel::db::schema!("database/schema"))
         .with_providers(|providers| {
-            providers.add(better_mail::BetterMailServiceProvider);
+            providers.add(notifications::NotificationsServiceProvider);
             providers.add(integration_resend::ResendServiceProvider);
         })
         .with_services(crate::mail_views::register)

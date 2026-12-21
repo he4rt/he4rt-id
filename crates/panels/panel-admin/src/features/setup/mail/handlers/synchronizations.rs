@@ -1,5 +1,5 @@
-use better_mail::{MailMessage, jobs::SyncMessage};
 use laravel::prelude::*;
+use notifications::mail::{MailMessage, jobs::SyncMessage};
 
 use super::super::requests::RequestSynchronization;
 use super::messages;

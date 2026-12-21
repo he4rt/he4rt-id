@@ -1,7 +1,7 @@
 use laravel::mail::{self, Attachment, Message};
 use laravel::validation::invalid;
 
-use crate::{MailMessage, queries};
+use crate::mail::{MailMessage, queries};
 
 pub async fn resend_message(message: &MailMessage, recipient: &str) -> laravel::Result<()> {
     let Some(content) = queries::content(message)

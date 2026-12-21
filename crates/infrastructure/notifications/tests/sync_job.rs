@@ -1,12 +1,12 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use better_mail::{
+use laravel::queue;
+use laravel::testing::prelude::*;
+use notifications::mail::{
     Content, Direction, Envelope, IncomingEvent, MailMessage, Status, actions, contracts::MailProvider,
     jobs::SyncMessage, queries,
 };
-use laravel::queue;
-use laravel::testing::prelude::*;
 
 struct TestMail;
 
@@ -63,7 +63,7 @@ async fn providers_have_independent_ids_and_a_retry_does_not_duplicate_content(
     for _ in 0..2 {
         app.job(SyncMessage { message_id: message.id }).await.assert_succeeded();
     }
-    events.assert_dispatched_times::<better_mail::events::MessageArchived>(1);
+    events.assert_dispatched_times::<notifications::mail::events::MessageArchived>(1);
     app.assert_database_count("mail_contents", 1).await;
     assert_eq!(
         queries::content(&message).await?.unwrap().text.as_deref(),

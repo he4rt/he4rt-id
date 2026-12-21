@@ -1,5 +1,5 @@
-use better_mail::{Content, Direction, MailMessage, Status};
 use laravel::time::Timestamp;
+use notifications::mail::{Content, Direction, MailMessage, Status};
 use serde::Serialize;
 
 use super::requests::ListMessages;
@@ -185,7 +185,7 @@ pub struct Preview {
     pub cc: Vec<String>,
     pub bcc: Vec<String>,
     pub reply_to: Vec<String>,
-    pub variables: Vec<better_mail::templates::Variable>,
+    pub variables: Vec<notifications::mail::templates::Variable>,
     pub globals: Vec<String>,
     pub subject: String,
     pub sender: String,

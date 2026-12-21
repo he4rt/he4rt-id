@@ -1,8 +1,8 @@
 use accounts::{User, UserPolicy};
-use better_mail::actions;
 use laravel::head::{self, Head};
 use laravel::inertia::{self, Page};
 use laravel::prelude::*;
+use notifications::mail::actions;
 
 use super::super::{data::TestPage, requests::CreateTestMessage};
 use super::messages;

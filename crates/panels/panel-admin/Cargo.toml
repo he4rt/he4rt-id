@@ -7,7 +7,7 @@ publish.workspace = true
 
 [dependencies]
 accounts = { workspace = true }
-better-mail = { workspace = true }
+notifications = { workspace = true }
 feature-flags = { workspace = true }
 laravel-rust = { workspace = true, features = ["inertia"] }
 serde = { workspace = true }

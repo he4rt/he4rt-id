@@ -9,7 +9,7 @@ fn main() {
     // Laravel embeds package views but only exposes lookup by name. Keep the list
     // beside the embedded source so deployments don't need the Rust workspace.
     let mut packages = String::from("vec![");
-    for group in ["domains", "integrations", "panels"] {
+    for group in ["domains", "infrastructure", "integrations", "panels"] {
         let directory = format!("crates/{group}");
         println!("cargo::rerun-if-changed={directory}");
         for entry in fs::read_dir(&directory).unwrap() {
@@ -25,6 +25,12 @@ fn main() {
                 collect_views(&mail, "mail", &mut paths);
                 paths.sort();
                 let register = group != "panels";
+                // Preserve existing overrides and queued views across the crate move.
+                let name = if group == "infrastructure" && name == "notifications" {
+                    "better-mail".to_owned()
+                } else {
+                    name
+                };
                 writeln!(packages, "Package {{ namespace: {name:?}, files: laravel::embed!({views:?}), paths: &{paths:?}, register: {register} }},").unwrap();
             }
         }

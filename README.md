@@ -80,7 +80,7 @@ O envio de teste usa o transporte configurado e aceita um anexo PDF, PNG ou JPEG
 
 A limpeza vem desativada. Para excluir mensagens e seus dados associados 30 dias após a primeira gravação, defina `MAIL_RETENTION_DAYS=30` e agende `cargo laravel schedule:run` a cada minuto. Use `0` para conservar o histórico.
 
-Para reagir ao conteúdo disponível, escute `better_mail::events::MessageArchived` e consulte `better_mail::queries::content` com o modelo correspondente. Para trocar o provedor, implemente `better_mail::contracts::MailProvider` na integração, valide as notificações ali e entregue `IncomingEvent` à ação `archive_event`. Selecione o provider em `src/app.rs` e configure o transporte de envio do Laravel. O domínio rejeita consultas remotas de mensagens pertencentes a outra integração.
+Para reagir ao conteúdo disponível, escute `notifications::mail::events::MessageArchived` e consulte `notifications::mail::queries::content` com o modelo correspondente. Para trocar o provedor, implemente `notifications::mail::contracts::MailProvider` na integração, valide as notificações ali e entregue `IncomingEvent` à ação `archive_event`. Selecione o provider em `src/app.rs` e configure o transporte de envio do Laravel. A infraestrutura rejeita consultas remotas de mensagens pertencentes a outra integração.
 
 #### Catálogo de modelos
 
@@ -95,10 +95,10 @@ Para adicionar um modelo, crie um arquivo HTML em uma das pastas abaixo. O catá
 | Arquivo | Nome da view |
 | --- | --- |
 | `resources/views/mail/orders/receipt.html` | `mail.orders.receipt` |
-| `crates/domains/better-mail/resources/views/mail/test-message.html` | `better-mail::mail.test-message` |
+| `crates/infrastructure/notifications/resources/views/mail/test-message.html` | `better-mail::mail.test-message` |
 | `resources/views/vendor/better-mail/mail/test-message.html` | Substitui a versão da crate |
 
-O catálogo lê as views da aplicação quando você abre a página. Para crates, `build.rs` inclui os nomes e arquivos na compilação. A aplicação registra as views dos domínios e integrações pelo nome da pasta da crate. Cada painel habilitado registra o próprio namespace. `npm run dev` observa alterações em HTML e JSON nas crates. Em produção, publique o binário atualizado. Coloque partes reutilizáveis em `partials/`, `components/` ou `layouts/`, ou use um nome iniciado por `_`.
+O catálogo lê as views da aplicação quando você abre a página. Para crates, `build.rs` inclui os nomes e arquivos na compilação. A aplicação registra as views dos domínios, da infraestrutura e das integrações pelo nome da pasta da crate. A crate de notificações mantém o namespace `better-mail` para preservar as personalizações existentes. Cada painel habilitado registra o próprio namespace. `npm run dev` observa alterações em HTML e JSON nas crates. Em produção, publique o binário atualizado. Coloque partes reutilizáveis em `partials/`, `components/` ou `layouts/`, ou use um nome iniciado por `_`.
 
 O catálogo gera exemplos para variáveis simples e aninhadas. Para coleções, condições ou valores específicos, adicione um arquivo opcional ao lado da view, como `receipt.preview.json`. Use somente dados fictícios.
 
@@ -130,7 +130,7 @@ Atualize o painel para ver o link de administração. Para revogar a permissão,
 | `src/` | Configuração do Laravel, autenticação, comandos e rotas externas aos painéis |
 | `database/` | Migrações, seeders e schema de toda a aplicação |
 | `crates/domains/accounts/` | Usuário, factory, política de acesso e ações de conta |
-| `crates/domains/better-mail/` | Arquivo de mensagens, eventos de entrega, sincronização e retenção |
+| `crates/infrastructure/notifications/` | Arquivo de mensagens, eventos de entrega, sincronização e retenção |
 | `crates/integrations/integration-resend/` | Assinaturas, notificações e API do Resend |
 | `crates/domains/teams/` | Equipes, proprietários, membros e acesso por equipe |
 | `crates/domains/feature-flags/` | Alteração de flags e histórico administrativo |
@@ -139,7 +139,7 @@ Atualize o painel para ver o link de administração. Para revogar a permissão,
 | `crates/server/` | Binário que registra os painéis habilitados |
 | `resources/` | CSS e componentes React compartilhados |
 
-Cada painel consome os domínios diretamente. Cada provedor externo fica em `crates/integrations/integration-<provedor>/`. Veja as [regras de integração](.ai/rules/integrations.md).
+Cada painel consome os domínios e a infraestrutura pelas APIs públicas. Em `notifications`, cada canal tem seu módulo em `src/`. O e-mail fica em `src/mail/`. Cada provedor externo fica em `crates/integrations/integration-<provedor>/`. Veja as [regras de integração](.ai/rules/integrations.md).
 
 ### Feature flags
 

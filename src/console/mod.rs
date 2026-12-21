@@ -13,5 +13,5 @@ fn schedule(schedule: &mut Schedule) {
 }
 
 async fn prune_mail(config: Section<Archive>) -> laravel::Result<()> {
-    better_mail::actions::prune_archive(config.days).await
+    notifications::mail::actions::prune_archive(config.days).await
 }
