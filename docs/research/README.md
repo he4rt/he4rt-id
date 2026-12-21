@@ -17,7 +17,7 @@ Para retomar em uma conversa nova, envie a instrução abaixo na raiz do reposit
 | [1 · Requisitos](1-step/README.md) | O que o provedor precisa garantir? | Pendente | [Executar](1-step/PROMPT.md) |
 | [2 · Implementações](2-step/README.md) | Que componentes já atendem aos requisitos? | Pendente | [Executar](2-step/PROMPT.md) |
 | [3 · Experimentos](3-step/README.md) | O que conseguimos reproduzir no Sycorax? | Pendente | [Executar](3-step/PROMPT.md) |
-| 4 · Decisão | Que arquitetura conseguimos justificar e manter? | Pendente | 4-step/PROMPT.md |
+| [4 · Decisão](4-step/README.md) | Que arquitetura conseguimos justificar e manter? | Pendente | [Executar](4-step/PROMPT.md) |
 
 Use a tabela como fonte do estado de cada fase. Marque **Em andamento**, **Bloqueada** ou **Concluída** conforme o critério de saída. Ao mudar o estado, atualize a próxima ação acima e o registro da respectiva pasta. Uma fase pode terminar com uma conclusão negativa.
 
