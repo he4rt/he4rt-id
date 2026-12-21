@@ -21,7 +21,7 @@ export function EnvelopeField({ label, value }: { label: string; value?: string 
     );
 }
 
-export function Envelope({ message, provider, externalId, content }: MailPageProps) {
+export function Envelope({ message, provider, externalId, transportId, content }: MailPageProps) {
     return (
         <Card className="ds-panel-padding min-w-0 gap-3 border border-border shadow-none">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -35,6 +35,7 @@ export function Envelope({ message, provider, externalId, content }: MailPagePro
                 <EnvelopeField label="CCO" value={content?.bcc.join(', ')} />
                 <EnvelopeField label="Responder a" value={content?.replyTo.join(', ')} />
                 <EnvelopeField label="Provedor" value={provider} />
+                <EnvelopeField label="ID do envio" value={transportId} />
                 <EnvelopeField label="ID no provedor" value={externalId} />
                 <EnvelopeField label="Message-ID" value={content?.messageId} />
                 <EnvelopeField

@@ -7,6 +7,8 @@ const colors: Record<State, StatusBadgeProps['status']> = {
     sent: 'accent',
     clicked: 'accent',
     opened: 'accent',
+    pending: 'default',
+    accepted: 'accent',
     scheduled: 'default',
     unknown: 'default',
     delayed: 'warning',

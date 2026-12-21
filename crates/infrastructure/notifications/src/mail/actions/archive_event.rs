@@ -6,6 +6,9 @@ use crate::mail::{IncomingEvent, MailEvent, MailMessage, Status, jobs::SyncMessa
 
 pub async fn archive_event(event: IncomingEvent) -> laravel::Result<()> {
     let pending = db::transaction(async |_| {
+        if let Some(transport_id) = &event.transport_id {
+            super::submission::correlate(&event, transport_id).await?;
+        }
         db::table("mail_messages")
             .insert_or_ignore(values! {
                 provider: event.provider,
@@ -46,8 +49,10 @@ pub async fn archive_event(event: IncomingEvent) -> laravel::Result<()> {
                 return Err(laravel::Error::msg("inconsistent mail event identifier"));
             }
         } else if event.kind != Status::Unknown
-            && (message.status == Status::Unknown
-                || (event.occurred_at, event.kind) > (message.last_event_at, message.status))
+            && (matches!(message.status, Status::Unknown | Status::Pending)
+                || (event.kind != Status::Accepted
+                    && (message.status == Status::Accepted
+                        || (event.occurred_at, event.kind) > (message.last_event_at, message.status))))
         {
             update!(message {
                 status: event.kind,
@@ -55,7 +60,7 @@ pub async fn archive_event(event: IncomingEvent) -> laravel::Result<()> {
             })
             .await?;
         }
-        Ok(message.synced_at.is_none().then_some(message.id))
+        Ok((message.synced_at.is_none() && message.provider_id().is_some()).then_some(message.id))
     })
     .await?;
 

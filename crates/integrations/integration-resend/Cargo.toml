@@ -6,6 +6,7 @@ rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
+base64 = { workspace = true }
 async-trait = { workspace = true }
 laravel-rust = { workspace = true }
 serde = { workspace = true }

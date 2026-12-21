@@ -64,6 +64,7 @@ async fn archive(app: &Application, id: &str, kind: Status) -> laravel::Result<S
     app.swap_as(Arc::new(Example { connected: true }) as Arc<dyn MailProvider>);
     actions::archive_event(IncomingEvent {
         provider: "example",
+        transport_id: None,
         event_id: format!("{id}-{kind:?}"),
         external_id: id.into(),
         direction: if kind == Status::Received {

@@ -162,3 +162,110 @@ async fn all_email_notifications_keep_their_status_and_future_events_do_not_hide
     assert_eq!(MailMessage::query().first_or_fail().await?.status, Status::Suppressed);
     Ok(())
 }
+
+fn tracked() -> Application {
+    app::testing::configure()
+        .with_envs([
+            ("RESEND_WEBHOOK_SECRET", SECRET),
+            ("RESEND_API_KEY", "test-key"),
+            ("MAIL_MAILER", "better-mail"),
+        ])
+        .create()
+}
+
+#[laravel::test(app = tracked)]
+async fn tracked_send_stores_local_files_before_the_webhook_and_joins_later_events(
+    app: Application,
+) -> laravel::Result<()> {
+    use laravel::mail::{self, Attachment, Message};
+
+    let _disk = laravel::storage::fake("local")?;
+    let http = client::fake()
+        .with("api.resend.com/emails", json!({"id":"msg-one"}))
+        .prevent_stray_requests();
+    mail::to("reader@example.org")
+        .queue(
+            Message::new()
+                .subject("Comprovante")
+                .html("<img src='cid:logo'>")
+                .text("Recibo")
+                .cc("cc@example.org")
+                .reply_to("reply@example.org")
+                .tag("category", "order")
+                .tag("app_env", "fake")
+                .header("X-Example", "invoice")
+                .embed("logo", Attachment::from_bytes("abc", "logo.png")),
+        )
+        .await?;
+    let sent = MailMessage::query().first_or_fail().await?;
+    assert_eq!(sent.external_id, "msg-one");
+    assert_eq!(sent.status, Status::Accepted);
+    assert!(sent.synced_at.is_some());
+    let send_id = sent.transport_id.as_deref().unwrap();
+    http.assert_sent(|req| req.has_header("Idempotency-Key",send_id)
+        && req.data()["attachments"][0]["content"]=="YWJj"
+        && req.data()["attachments"][0]["content_id"]=="logo"
+        && req.data()["headers"]["X-Example"]=="invoice"
+        && req.data()["tags"]==json!([{"name":"category","value":"order"},{"name":"mail_id","value":send_id},{"name":"app_env","value":"testing"}]));
+    let content = queries::content(&sent).await?.unwrap();
+    assert_eq!(content.envelope.cc, ["cc@example.org"]);
+    assert_eq!(content.envelope.reply_to, ["reply@example.org"]);
+    let (attachment, stored) = queries::attachment(&sent, &content.attachments[0].id).await?.unwrap();
+    assert_eq!(attachment.content_id.as_deref(), Some("logo"));
+    assert_eq!(
+        laravel::storage::disk("local")?.get(&stored.object_key).await?.as_ref(),
+        b"abc"
+    );
+    let mut event: serde_json::Value = serde_json::from_str(&payload("email.delivered", 4))?;
+    event["data"]["tags"] = json!({"mail_id":send_id,"app_env":"testing"});
+    deliver(&app, "delivery", &event.to_string(), 0, false)
+        .await
+        .assert_no_content();
+    assert_eq!(MailMessage::find_or_fail(sent.id).await?.status, Status::Delivered);
+    app.assert_database_count("mail_messages", 1).await;
+    app.assert_database_count("mail_events", 2).await;
+    app.assert_database_count("mail_attachments", 1).await;
+    http.assert_sent_count(1);
+    Ok(())
+}
+
+#[laravel::test(app = tracked)]
+async fn tracked_refusals_are_saved_and_transient_failures_stay_pending(app: Application) -> laravel::Result<()> {
+    use laravel::mail::{self, Message};
+    let http = client::fake().with("api.resend.com/emails", client::sequence().push(422).push(429));
+    for (subject, state) in [("refused", Status::Failed), ("retry", Status::Pending)] {
+        assert!(
+            mail::to("reader@example.org")
+                .send(Message::new().subject(subject).text("Hello"))
+                .await
+                .is_err()
+        );
+        let msg = MailMessage::query()
+            .filter(MailMessage::subject.eq(subject))
+            .first_or_fail()
+            .await?;
+        assert_eq!(msg.status, state);
+        assert_eq!(queries::content(&msg).await?.unwrap().text.as_deref(), Some("Hello"));
+    }
+    app.assert_database_count("mail_events", 1).await;
+    http.assert_sent_count(2);
+    Ok(())
+}
+
+#[laravel::test(app = tracked)]
+async fn tracked_foreign_environments_are_ignored_but_external_receipts_still_arrive(
+    app: Application,
+) -> laravel::Result<()> {
+    let _queue = queue::fake();
+    let mut event: serde_json::Value = serde_json::from_str(&payload("email.sent", 2))?;
+    event["data"]["tags"] = json!([{"name":"mail_id","value":"external"},{"name":"app_env","value":"production"}]);
+    deliver(&app, "foreign", &event.to_string(), 0, false)
+        .await
+        .assert_no_content();
+    app.assert_database_count("mail_messages", 0).await;
+    deliver(&app, "inbound", &payload("email.received", 3), 0, false)
+        .await
+        .assert_no_content();
+    app.assert_database_count("mail_messages", 1).await;
+    Ok(())
+}

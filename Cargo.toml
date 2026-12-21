@@ -21,6 +21,7 @@ publish = false
 accounts = { path = "crates/domains/accounts" }
 app = { package = "laravel-rust-starter", path = "." }
 async-trait = "0.1"
+base64 = "0.23"
 notifications = { path = "crates/infrastructure/notifications" }
 http = "1"
 integration-resend = { path = "crates/integrations/integration-resend" }

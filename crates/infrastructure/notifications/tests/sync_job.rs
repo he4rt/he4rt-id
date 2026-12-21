@@ -30,6 +30,7 @@ fn event(provider: &'static str) -> IncomingEvent {
     IncomingEvent {
         provider,
         external_id: "message".into(),
+        transport_id: None,
         event_id: "event".into(),
         direction: Direction::Outbound,
         kind: Status::Sent,

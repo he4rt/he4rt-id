@@ -65,6 +65,21 @@ fn decode(id: &str, body: &[u8]) -> Result<Option<IncomingEvent>, Rejection> {
         .iter()
         .find_map(|path| event.data.pointer(path)?.as_str())
         .map(str::to_owned);
+    let tags = event.data.get("tags");
+    let tag = |name: &str| {
+        let tags = tags?;
+        tags.get(name).and_then(|value| value.as_str()).or_else(|| {
+            tags.as_array()?
+                .iter()
+                .find(|tag| tag["name"] == name)?
+                .get("value")?
+                .as_str()
+        })
+    };
+    let transport_id = tag("mail_id").filter(|_| name != "received").map(str::to_owned);
+    if transport_id.is_some() && tag("app_env").is_some_and(|env| env != laravel::config().app.env.as_str()) {
+        return Ok(None);
+    }
     let email: Email = serde_json::from_value(event.data).map_err(|_| Rejection::InvalidPayload)?;
     if !crate::client::valid_id(&email.email_id) {
         return Err(Rejection::InvalidPayload);
@@ -85,6 +100,7 @@ fn decode(id: &str, body: &[u8]) -> Result<Option<IncomingEvent>, Rejection> {
     };
     Ok(Some(IncomingEvent {
         provider: "resend",
+        transport_id,
         event_id: id.to_owned(),
         external_id: email.email_id,
         direction: if kind == Status::Received {

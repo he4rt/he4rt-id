@@ -9,6 +9,9 @@ pub async fn sync_message(id: u64) -> laravel::Result<()> {
     let Some(message) = MailMessage::find(id).await? else {
         return Ok(());
     };
+    if message.provider_id().is_none() {
+        return Ok(());
+    }
     let content = match queries::content(&message).await? {
         Some(content) => content,
         None => {
@@ -36,6 +39,10 @@ pub async fn sync_message(id: u64) -> laravel::Result<()> {
     if message.synced_at.is_some() {
         return Ok(());
     }
+    mark_synced(id).await
+}
+
+pub(super) async fn mark_synced(id: u64) -> laravel::Result<()> {
     let completed = db::transaction(async |_| {
         let Some(mut current) = MailMessage::query().lock_for_update().find(id).await? else {
             return Ok(false);
@@ -56,7 +63,7 @@ pub async fn sync_message(id: u64) -> laravel::Result<()> {
     Ok(())
 }
 
-async fn save_content(id: u64, content: &Content) -> laravel::Result<bool> {
+pub(super) async fn save_content(id: u64, content: &Content) -> laravel::Result<bool> {
     let encrypted = crypt::encrypt((id, content))?;
     db::transaction(async |_| {
         let Some(mut current) = MailMessage::query().lock_for_update().find(id).await? else {

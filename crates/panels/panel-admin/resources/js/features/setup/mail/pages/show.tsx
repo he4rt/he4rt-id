@@ -26,8 +26,12 @@ export default function ShowMail(props: MailPageProps) {
                         <StatusAlert status="warning">
                             O conteúdo e os anexos desta mensagem são privados. O reenvio está desativado.
                         </StatusAlert>
-                    ) : (
+                    ) : props.canFetch ? (
                         <SyncContent id={message.id} />
+                    ) : (
+                        <StatusAlert status="warning">
+                            O conteúdo ainda não está disponível. Confira o estado do envio e a conexão com o provedor.
+                        </StatusAlert>
                     )}
                 </div>
                 <div className="grid min-w-0 gap-4">

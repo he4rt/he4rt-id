@@ -6,6 +6,7 @@ use crate::mail::{Direction, Status};
 pub struct IncomingEvent {
     pub provider: &'static str,
     pub event_id: String,
+    pub transport_id: Option<String>,
     pub external_id: String,
     pub direction: Direction,
     pub envelope: Envelope,
@@ -78,7 +79,7 @@ impl Content {
             && (self.text.is_some() || self.html.is_some())
             && !matches!(
                 message.status,
-                Status::Scheduled | Status::Suppressed | Status::Complained | Status::Unknown
+                Status::Pending | Status::Scheduled | Status::Suppressed | Status::Complained | Status::Unknown
             )
     }
 }

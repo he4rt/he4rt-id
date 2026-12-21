@@ -4,14 +4,13 @@ use laravel::time::{Dates, ToSpan};
 use crate::mail::{MailAttachment, MailMessage};
 
 pub async fn prune_archive(days: u16) -> laravel::Result<()> {
-    if days == 0 {
-        return Ok(());
+    if days > 0 {
+        let before = laravel::now().minus(i64::from(days).days()).timestamp();
+        MailMessage::query()
+            .filter(MailMessage::created_at.lt(before))
+            .delete()
+            .await?;
     }
-    let before = laravel::now().minus(i64::from(days).days()).timestamp();
-    MailMessage::query()
-        .filter(MailMessage::created_at.lt(before))
-        .delete()
-        .await?;
 
     // The foreign key detaches the rows when the message is deleted. Failed deletes
     // retain their keys for the next run without keeping the message or its contents.

@@ -134,3 +134,30 @@ async fn a_denied_read_stops_retries(_app: Application) {
     );
     http.assert_sent_count(1);
 }
+
+#[laravel::test]
+async fn restores_a_local_copy_using_the_matching_remote_identifier(_app: Application) -> laravel::Result<()> {
+    let http = client::fake()
+        .with(
+            "api.resend.com/emails/out/attachments",
+            json!({"data":[{"id":"remote","filename":"logo.png","size":3,"content_id":"logo"}],"has_more":false}),
+        )
+        .with(
+            "api.resend.com/emails/out/attachments/remote",
+            json!({"id":"remote","download_url":"https://outbound-cdn.resend.com/logo"}),
+        )
+        .with("outbound-cdn.resend.com/logo", client::response().body("abc"));
+    let file = notifications::mail::Attachment {
+        id: "local-0".into(),
+        filename: "logo.png".into(),
+        size: 3,
+        content_type: "image/png".into(),
+        content_id: Some("logo".into()),
+    };
+    assert_eq!(
+        Resend::new("test").download(Direction::Outbound, "out", &file).await?,
+        b"abc"
+    );
+    http.assert_sent_count(3);
+    Ok(())
+}

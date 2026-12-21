@@ -65,10 +65,18 @@ Com `MAIL_MAILER=log`, o worker mostra o link no terminal. Para rodar sem worker
 
 ### Better Mail
 
-O histórico é global para a conta do provedor. O [Better Mail](https://github.com/basementdevs/filament-better-mail) inspirou o registro de envios. Aqui, o transporte do Laravel envia normalmente e o arquivo começa no primeiro evento assinado. Isso inclui e-mails enviados por outros clientes da mesma conta. O mailer `log` continua disponível para desenvolvimento.
+O histórico é global para a conta do provedor. O [Better Mail](https://github.com/basementdevs/filament-better-mail) inspirou o registro de envios. O webhook assinado registra entradas e envios, inclusive de outros clientes da mesma conta. Escolha o transporte de saída de acordo com o ambiente.
+
+| `MAIL_MAILER` | Comportamento |
+| --- | --- |
+| `log` | Registra localmente para desenvolvimento, sem envio externo. |
+| `resend` | Usa o transporte nativo e inicia o arquivo no primeiro webhook. |
+| `better-mail` | Guarda o envio da aplicação e os anexos locais antes da chamada ao Resend. Registra o aceite ou a recusa mesmo sem webhook. |
+
+O transporte `better-mail` reserva as tags `mail_id` e `app_env` e reutiliza o identificador do Laravel nas tentativas de envio. Eventos rastreados de outro ambiente são ignorados. Mantenha o webhook para receber os eventos de entrega e obter o conteúdo de modelos hospedados ou mensagens com anexos por URL. Outros provedores podem usar `notifications::mail::TrackingTransport` com um transporte idempotente que retorne um identificador estável. O módulo trata `ProviderRefusal` como recusa definitiva.
 
 1. Rode `cargo laravel migrate` e mantenha a `APP_KEY` estável para ler os dados criptografados.
-2. Defina `RESEND_API_KEY` com acesso de leitura ao conteúdo e aos anexos. Para enviar, configure `MAIL_MAILER=resend` e um `MAIL_FROM_ADDRESS` de domínio verificado.
+2. Defina `RESEND_API_KEY` com acesso de leitura ao conteúdo e aos anexos. Para rastrear desde o envio, configure `MAIL_MAILER=better-mail` e um `MAIL_FROM_ADDRESS` de domínio verificado.
 3. No Resend, registre `https://seu-dominio/webhooks/resend` para [todos os eventos de e-mail](https://resend.com/docs/webhooks/event-types). Salve o segredo de assinatura em `RESEND_WEBHOOK_SECRET`. Sem ele a rota retorna 503. Para receber mensagens, configure também o [domínio de entrada e os registros MX](https://resend.com/docs/dashboard/receiving/introduction).
 4. Reinicie a aplicação e rode `cargo laravel queue:work` com `QUEUE_CONNECTION=database`. Após gravar o evento, o job `better_mail.sync_message` busca [a mensagem recebida](https://resend.com/docs/dashboard/receiving/get-email-content) ou [o envio](https://resend.com/docs/api-reference/emails/retrieve-email). A fila leva apenas o identificador local. A sincronização salva o conteúdo e baixa os anexos com até cinco tentativas em falhas transitórias. Confira `cargo laravel queue:failed` se o conteúdo ficar pendente.
 

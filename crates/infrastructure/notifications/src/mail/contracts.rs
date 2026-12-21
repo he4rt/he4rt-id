@@ -24,7 +24,7 @@ pub struct ProviderRefusal;
 
 impl std::fmt::Display for ProviderRefusal {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("mail provider denied access to the message")
+        f.write_str("mail provider refused the operation")
     }
 }
 

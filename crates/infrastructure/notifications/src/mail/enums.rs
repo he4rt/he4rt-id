@@ -13,6 +13,8 @@ pub enum Direction {
 #[serde(rename_all = "snake_case")]
 pub enum Status {
     Unknown,
+    Pending,
+    Accepted,
     Scheduled,
     Sent,
     Delayed,

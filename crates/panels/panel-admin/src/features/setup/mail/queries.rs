@@ -28,6 +28,8 @@ pub async fn directory(filters: ListMessages) -> laravel::Result<Directory> {
         .page(Some(u64::from(filters.page)))
         .await?;
     let states = [
+        Status::Pending,
+        Status::Accepted,
         Status::Scheduled,
         Status::Sent,
         Status::Delayed,
@@ -103,7 +105,8 @@ pub async fn details(message: MailMessage) -> laravel::Result<MessagePage> {
         });
     }
     Ok(MessagePage {
-        external_id: message.external_id.clone(),
+        external_id: message.provider_id().map(str::to_owned),
+        transport_id: message.transport_id.clone(),
         provider: message.provider.clone(),
         events,
         private,

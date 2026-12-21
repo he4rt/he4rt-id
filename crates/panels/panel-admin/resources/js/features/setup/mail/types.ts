@@ -1,5 +1,7 @@
 export type Direction = 'inbound' | 'outbound';
 export type State =
+    | 'pending'
+    | 'accepted'
     | 'scheduled'
     | 'sent'
     | 'delayed'
@@ -44,7 +46,8 @@ export type Body = {
 };
 export type MailPageProps = {
     message: Message;
-    externalId: string;
+    externalId: string | null;
+    transportId: string | null;
     provider: string;
     events: { id: number; kind: Label<State>; occurredAt: string; detail: string | null }[];
     private: boolean;

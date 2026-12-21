@@ -67,11 +67,27 @@ impl MailProvider for Resend {
         attachment: &Attachment,
     ) -> laravel::Result<Vec<u8>> {
         let path = path(direction, external_id)?;
-        if !valid_id(&attachment.id) {
+        // Pre-send copies have a local position until Resend assigns its own IDs.
+        let id = if direction == Direction::Outbound && attachment.id.starts_with("local-") {
+            let files = self.attachments(&path).await?;
+            let mut matching = files.into_iter().filter(|file| {
+                file.filename.as_deref() == Some(attachment.filename.as_str())
+                    && file.size == attachment.size
+                    && file.content_id == attachment.content_id
+            });
+            let file = matching
+                .next()
+                .filter(|_| matching.next().is_none())
+                .ok_or_else(|| laravel::Error::msg("cannot uniquely identify archived attachment"))?;
+            file.id
+        } else {
+            attachment.id.clone()
+        };
+        if !valid_id(&id) {
             return Err(laravel::Error::msg("invalid attachment identifier"));
         }
-        let download: Download = self.get(&format!("{path}/attachments/{}", attachment.id)).await?;
-        if download.id != attachment.id {
+        let download: Download = self.get(&format!("{path}/attachments/{id}")).await?;
+        if download.id != id {
             return Err(laravel::Error::msg("Resend returned a different attachment"));
         }
         crate::client::download(&download.download_url, attachment.size).await

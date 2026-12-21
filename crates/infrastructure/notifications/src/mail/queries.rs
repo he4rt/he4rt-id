@@ -29,7 +29,7 @@ pub async fn content(message: &MailMessage) -> laravel::Result<Option<Content>> 
 
 pub async fn can_fetch(message: &MailMessage) -> laravel::Result<bool> {
     let provider = laravel::resolve::<dyn MailProvider>().await?;
-    Ok(provider.name() == message.provider && provider.is_configured())
+    Ok(message.provider_id().is_some() && provider.name() == message.provider && provider.is_configured())
 }
 
 pub async fn attachments(message: &MailMessage) -> laravel::Result<BTreeMap<String, MailAttachment>> {

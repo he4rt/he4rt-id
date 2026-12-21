@@ -25,6 +25,8 @@ impl From<Direction> for Label<Direction> {
 impl From<Status> for Label<Status> {
     fn from(value: Status) -> Self {
         let label = match value {
+            Status::Pending => "Em processamento",
+            Status::Accepted => "Aceito pelo provedor",
             Status::Unknown => "Outro evento",
             Status::Scheduled => "Agendado",
             Status::Sent => "Enviado",
@@ -100,7 +102,8 @@ pub struct Event {
 #[serde(rename_all = "camelCase")]
 pub struct MessagePage {
     pub message: Row,
-    pub external_id: String,
+    pub external_id: Option<String>,
+    pub transport_id: Option<String>,
     pub provider: String,
     pub events: Vec<Event>,
     pub private: bool,
