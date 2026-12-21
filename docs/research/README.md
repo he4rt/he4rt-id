@@ -2,22 +2,28 @@
 
 **Qual é a menor solução que permite à He4rt operar um provedor OpenID Connect confiável e manter o controle das contas?**
 
-A pesquisa compara um provedor embarcado em Rust, uma composição de bibliotecas e um serviço separado. A decisão sobre o motor está aberta.
+**Pesquisa concluída em 21/12/2026.** A He4rt mantém a conta central e cada produto administra suas permissões. A escolha do motor continua pendente. A próxima hipótese usa Authkestra em ambiente isolado. O piloto ainda exige integração real com o Sycorax.
+
+[Recomendação e pendências](4-step/final-recommendation.md) · [Arquitetura e diagramas](4-step/architecture.md) · [Plano de implementação](4-step/implementation-plan.md) · [Matriz de decisão](4-step/decision-matrix.md)
+
+| Decisão | Estado |
+| --- | --- |
+| [ADR-001 · Motor OIDC](4-step/decisions/001-motor-oidc.md) | Prioridade de teste proposta. Escolha pendente. |
+| [ADR-002 · Conta e produtos](4-step/decisions/002-conta-e-produtos.md) | Identity Only decidido. Domínios e retomada propostos. |
+| [ADR-003 · Chaves e revogação](4-step/decisions/003-chaves-e-revogacao.md) | Pendente de sobreposição em UserInfo e prazo de suspensão. |
 
 ## Onde retomar
 
-**Próxima ação** — aplicar os critérios de elegibilidade e revisar a recomendação.
+**Próxima ação** — na próxima prova isolada, validar sobreposição de chaves e audiência em UserInfo antes de integrar a Academy.
 
-Para retomar em uma conversa nova, envie a instrução abaixo na raiz do repositório.
-
-> Leia docs/research/README.md e execute o PROMPT.md da primeira fase pendente. Se já houver trabalho nessa fase, retome do último registro. Pare ao concluir a fase e informe qual evidência permite avançar.
+Para revisar a pesquisa, siga os [21 requisitos](1-step/requirements-matrix.md), a [comparação de código](2-step/reuse-matrix.md) e os [seis experimentos](3-step/results-matrix.md). Os prompts originais permitem repetir uma fase quando a versão de um componente ou uma premissa mudar.
 
 | Fase | Pergunta | Estado | Prompt |
 | --- | --- | --- | --- |
 | [1 · Requisitos](1-step/README.md) | O que o provedor precisa garantir? | Concluída | [Executar](1-step/PROMPT.md) |
 | [2 · Implementações](2-step/README.md) | Que componentes já atendem aos requisitos? | Concluída | [Executar](2-step/PROMPT.md) |
 | [3 · Experimentos](3-step/README.md) | O que conseguimos reproduzir no Sycorax? | Concluída | [Executar](3-step/PROMPT.md) |
-| [4 · Decisão](4-step/README.md) | Que arquitetura conseguimos justificar e manter? | Em andamento | [Executar](4-step/PROMPT.md) |
+| [4 · Decisão](4-step/README.md) | Que arquitetura conseguimos justificar e manter? | Concluída | [Executar](4-step/PROMPT.md) |
 
 Use a tabela como fonte do estado de cada fase. Marque **Em andamento**, **Bloqueada** ou **Concluída** conforme o critério de saída. Ao mudar o estado, atualize a próxima ação acima e o registro da respectiva pasta. Uma fase pode terminar com uma conclusão negativa.
 
@@ -31,7 +37,7 @@ Use a tabela como fonte do estado de cada fase. Marque **Em andamento**, **Bloqu
 
 ## Inventário preliminar
 
-A primeira exploração usou o starter em `8c6790c`. O laboratório relatou três testes locais entre dois caminhos. O primeiro combinou `oxide-auth` e `openidconnect`. O segundo exercitou os handlers de `authkestra-op` em memória. Houve alertas do Cargo para `rsa` e `chrono`. Faltam validação HTTP com clientes independentes, PostgreSQL e suíte oficial para provedores.
+A primeira exploração usou o starter em `8c6790c`. O laboratório relatou três testes locais entre dois caminhos. O primeiro combinou `oxide-auth` e `openidconnect`. O segundo exercitou os handlers de `authkestra-op` em memória. Houve alertas do Cargo para `rsa` e `chrono`. As lacunas iniciais de HTTP, PostgreSQL e suíte oficial foram investigadas na [fase 3](3-step/conclusions.md).
 
 Se disponíveis na máquina de pesquisa, consulte estes materiais antes de repetir trabalho.
 

@@ -16,8 +16,8 @@ Produza `final-recommendation.md`, `decision-matrix.md`, `architecture.md`, `dec
 
 | Campo | Registro |
 | --- | --- |
-| Última ação | Investigação iniciada. |
-| Resultados e evidências | [Protocolo de decisão](decision-matrix.md) |
-| Revisão independente | Pendente |
-| Pendências | Verificar elegibilidade antes de pontuar |
-| Próxima ação | Comparar os resultados e propor os limites da solução. |
+| Última ação | Revisão consolidada. |
+| Resultados e evidências | [Recomendação](final-recommendation.md) · [Matriz](decision-matrix.md) · [Arquitetura](architecture.md) · [Plano](implementation-plan.md) · [ADRs](decisions/) |
+| Revisão independente | Cálculos e código original conferidos. A revisão antecipou o teste de rotação e precisou a garantia de uso único. |
+| Pendências | Motor, aprovação do piloto, operação e abertura a terceiros continuam condicionais. |
+| Próxima ação | Começar pelo teste de parada da primeira entrega quando for iniciada a implementação. |
