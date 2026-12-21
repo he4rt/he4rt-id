@@ -15,7 +15,7 @@ Para retomar em uma conversa nova, envie a instrução abaixo na raiz do reposit
 | Fase | Pergunta | Estado | Prompt |
 | --- | --- | --- | --- |
 | [1 · Requisitos](1-step/README.md) | O que o provedor precisa garantir? | Pendente | [Executar](1-step/PROMPT.md) |
-| 2 · Implementações | Que componentes já atendem aos requisitos? | Pendente | 2-step/PROMPT.md |
+| [2 · Implementações](2-step/README.md) | Que componentes já atendem aos requisitos? | Pendente | [Executar](2-step/PROMPT.md) |
 | 3 · Experimentos | O que conseguimos reproduzir no Sycorax? | Pendente | 3-step/PROMPT.md |
 | 4 · Decisão | Que arquitetura conseguimos justificar e manter? | Pendente | 4-step/PROMPT.md |
 
