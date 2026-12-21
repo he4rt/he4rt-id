@@ -1,5 +1,7 @@
 # ADR-001 · qual motor testar na próxima integração?
 
+> **Atualização do [EXP-007](../../3-step/experiments/EXP-007/README.md).** A prova passou com authkestra-resource, JWKS público e um recurso próprio restrito a openid. Não foi necessário fork. O ensaio manteve o motor em processos auxiliares. Antes da escolha, reavaliar a integração definitiva, a compatibilidade do Basic e a segunda aplicação.
+
 **Estado** — proposta de prova isolada. Escolha definitiva pendente.
 
 ## Problema e evidência

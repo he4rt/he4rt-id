@@ -1,5 +1,7 @@
 # Resultados por hipótese
 
+> **Evidência posterior à fase 3.** O [EXP-007](experiments/EXP-007/README.md) integra IMPL-001 e HOST para a primeira entrega. O relatório cobre REQ-001–015 no recorte de um cliente. A matriz abaixo preserva os resultados originais.
+
 [Protocolo anterior aos testes](hypotheses.md) · [Critérios de aceite](../1-step/requirements-matrix.md) · [Versões e SHA](../2-step/repositories.md) · [Conclusões](conclusions.md)
 
 Execuções locais em Linux x86_64, Rust 1.99, 21/12/2026. Cada linha delimita a afirmação testada. Os números nas colunas REQ e IMPL usam os prefixos da pesquisa.

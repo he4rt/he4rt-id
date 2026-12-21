@@ -2,7 +2,7 @@
 
 **Qual é a menor solução que permite à He4rt operar um provedor OpenID Connect confiável e manter o controle das contas?**
 
-**Pesquisa concluída em 21/12/2026.** A He4rt mantém a conta central e cada produto administra suas permissões. A escolha do motor continua pendente. A próxima hipótese usa Authkestra em ambiente isolado. O piloto ainda exige integração real com o Sycorax.
+**Pesquisa concluída em 21/12/2026.** A He4rt mantém a conta central e cada produto administra suas permissões. A escolha do motor continua pendente. A [primeira entrega experimental](3-step/experiments/EXP-007/README.md) integrou o cadastro e o TOTP do Sycorax à Academy de teste sem exigir equipe. A escolha para o piloto depende da próxima entrega.
 
 [Recomendação e pendências](4-step/final-recommendation.md) · [Arquitetura e diagramas](4-step/architecture.md) · [Plano de implementação](4-step/implementation-plan.md) · [Matriz de decisão](4-step/decision-matrix.md)
 
@@ -10,13 +10,13 @@
 | --- | --- |
 | [ADR-001 · Motor OIDC](4-step/decisions/001-motor-oidc.md) | Prioridade de teste proposta. Escolha pendente. |
 | [ADR-002 · Conta e produtos](4-step/decisions/002-conta-e-produtos.md) | Identity Only decidido. Domínios e retomada propostos. |
-| [ADR-003 · Chaves e revogação](4-step/decisions/003-chaves-e-revogacao.md) | Pendente de sobreposição em UserInfo e prazo de suspensão. |
+| [ADR-003 · Chaves e revogação](4-step/decisions/003-chaves-e-revogacao.md) | Sobreposição confirmada com JWKS estático. Cache HTTP e suspensão pendentes. |
 
 ## Onde retomar
 
-**Próxima ação** — na próxima prova isolada, validar sobreposição de chaves e audiência em UserInfo antes de integrar a Academy.
+**Próxima ação** — seguir a [entrega 2](4-step/implementation-plan.md) com Conf, duas abas, SSO, reautenticação e rotação com cache real.
 
-Para revisar a pesquisa, siga os [21 requisitos](1-step/requirements-matrix.md), a [comparação de código](2-step/reuse-matrix.md) e os [seis experimentos](3-step/results-matrix.md). Os prompts originais permitem repetir uma fase quando a versão de um componente ou uma premissa mudar.
+Para revisar a pesquisa, siga os [21 requisitos](1-step/requirements-matrix.md), a [comparação de código](2-step/reuse-matrix.md) e os [seis experimentos originais](3-step/results-matrix.md). Os prompts originais permitem repetir uma fase quando a versão de um componente ou uma premissa mudar.
 
 | Fase | Pergunta | Estado | Prompt |
 | --- | --- | --- | --- |

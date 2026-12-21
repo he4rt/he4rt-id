@@ -2,7 +2,7 @@
 
 [Critérios de aceite](../1-step/requirements-matrix.md) · [Componentes avaliados](../2-step/reuse-matrix.md) · [Resultados atuais](../3-step/results-matrix.md)
 
-**Plano proposto.** A próxima entrega é uma prova isolada com a Academy. A escolha do motor e a autorização do piloto seguem pendentes. As duas primeiras entregas usam contas sintéticas, origens HTTPS de teste, credenciais descartáveis e clientes cadastrados manualmente. As equipes abaixo são responsáveis sugeridas.
+**Progresso em 21/12/2026.** A [entrega 1 passou na bancada](../3-step/experiments/EXP-007/README.md). A próxima entrega é a 2. O cadastro e o TOTP usam o Sycorax real. Uma ponte HTTPS e processos auxiliares exercitam o protocolo para a Academy de teste. A montagem definitiva dos painéis e do adaptador continua proposta. A escolha do motor e a autorização do piloto seguem pendentes. As duas primeiras entregas usam contas sintéticas, origens HTTPS de teste, credenciais descartáveis e clientes cadastrados manualmente. As equipes abaixo são responsáveis sugeridas.
 
 ## 1 · Voltar à Academy depois do cadastro
 
@@ -18,7 +18,7 @@
 
 ## 2 · Isolar a Conf e decidir sobre o piloto integrado
 
-**Responsáveis e dependências.** Plataforma, Segurança, responsáveis pela distribuição e pelos dois produtos. Usar o mesmo binário e banco da entrega 1, agora com duas réplicas, credenciais e retornos próprios de cada cliente.
+**Responsáveis e dependências.** Plataforma, Segurança, responsáveis pela distribuição e pelos dois produtos. Reproduzir a composição e as versões da entrega 1 num banco novo, agora com duas réplicas, credenciais e retornos próprios de cada cliente. Substituir a tentativa única do navegador por correlação por aba, ampliar a política de audiência para os clientes registrados e manter UserInfo como único destinatário dos access tokens. Rever a codificação de segredos Basic antes de ampliar os formatos permitidos.
 
 **Escopo e aceite.** Repetir o [EXP-003](../3-step/experiments/EXP-003/README.md) sem botões simulados. Em duas abas, concluir MFA na primeira e conferir ambos os destinos. A Conf aproveita a sessão central com novo código. Alterar o e-mail preserva o vínculo. Remover o papel de instrutora na Academy deixa as permissões da Conf intactas. Encerrar a sessão da Conf preserva a da Academy. Sair do ID impede novo SSO silencioso.
 
