@@ -23,6 +23,7 @@ pub fn configure() -> ApplicationBuilder {
             ("RESEND_API_KEY", ""),
             ("RESEND_WEBHOOK_SECRET", ""),
             ("MAIL_RETENTION_DAYS", "0"),
+            ("MAIL_ATTACHMENTS_DISK", "local"),
             ("OTEL_SDK_DISABLED", "true"),
             ("QUEUE_CONNECTION", "sync"),
             ("SEARCH_ENGINE", "database"),

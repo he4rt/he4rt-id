@@ -31,6 +31,19 @@ pub struct Attachment {
     pub filename: String,
     pub content_type: String,
     pub size: u64,
+    #[serde(default)]
+    pub content_id: Option<String>,
+}
+
+impl Attachment {
+    pub fn safe_name(&self) -> &str {
+        let name = self.filename.rsplit(['/', '\\']).next().unwrap_or_default().trim();
+        if matches!(name, "" | "." | "..") || name.contains(char::is_control) {
+            "Anexo"
+        } else {
+            name
+        }
+    }
 }
 
 #[derive(Default, Serialize, Deserialize)]

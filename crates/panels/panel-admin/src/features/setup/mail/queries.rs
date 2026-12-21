@@ -73,10 +73,15 @@ async fn totals() -> laravel::Result<Totals> {
 pub async fn details(message: MailMessage) -> laravel::Result<MessagePage> {
     let content = queries::content(&message).await?;
     let private = content.as_ref().is_some_and(Content::is_private);
+    let stored = if !private && content.as_ref().is_some_and(|c| !c.attachments.is_empty()) {
+        queries::attachments(&message).await?
+    } else {
+        Default::default()
+    };
     let can_fetch = queries::can_fetch(&message).await?;
-    let can_resend = content
-        .as_ref()
-        .is_some_and(|body| body.can_resend(&message) && (body.attachments.is_empty() || can_fetch));
+    let can_resend = content.as_ref().is_some_and(|body| {
+        body.can_resend(&message) && body.attachments.iter().all(|file| stored.contains_key(&file.id))
+    });
     let timeline = MailEvent::query()
         .filter(MailEvent::message_id.eq(message.id))
         .order_by(MailEvent::occurred_at.desc())
@@ -102,7 +107,9 @@ pub async fn details(message: MailMessage) -> laravel::Result<MessagePage> {
         provider: message.provider.clone(),
         events,
         private,
-        content: content.filter(|_| !private).map(Into::into),
+        content: content
+            .filter(|_| !private)
+            .map(|content| super::data::Body::new(content, &stored)),
         can_resend,
         can_fetch,
         message: message.into(),

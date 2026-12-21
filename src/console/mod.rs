@@ -1,3 +1,4 @@
+mod archive_attachments;
 use laravel::config::Section;
 use laravel::schedule::{self, Schedule};
 

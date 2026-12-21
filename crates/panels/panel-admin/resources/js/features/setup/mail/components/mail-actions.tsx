@@ -57,3 +57,16 @@ export function SyncContent({ id }: { id: number }) {
         </Card>
     );
 }
+
+export function SyncAttachments({ id }: { id: number }) {
+    return (
+        <Form
+            action={mailUrls.sync(id)}
+            method="post"
+            options={{ preserveScroll: true }}
+            onSuccess={() => router.flushAll()}
+        >
+            <SubmitButton variant="secondary">Sincronizar anexos pendentes</SubmitButton>
+        </Form>
+    );
+}

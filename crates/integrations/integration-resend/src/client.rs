@@ -78,3 +78,43 @@ impl Resend {
         }
     }
 }
+
+pub(crate) async fn download(url: &str, size: u64) -> laravel::Result<Vec<u8>> {
+    use laravel::http::client::reqwest;
+    use laravel::stream::TryStreamExt;
+
+    let location = reqwest::Url::parse(url).map_err(|_| laravel::Error::msg("invalid attachment location"))?;
+    if location.scheme() != "https"
+        || !matches!(
+            location.host_str(),
+            Some("cdn.resend.app" | "outbound-cdn.resend.com" | "inbound-cdn.resend.com")
+        )
+        || location.port().is_some()
+        || !location.username().is_empty()
+        || location.password().is_some()
+    {
+        return Err(laravel::Error::msg("untrusted attachment location"));
+    }
+    // The signed URL is the only credential for this host. Keep it out of queue errors.
+    let mut chunks = client::Client::new()
+        .configure_transport(|transport| transport.redirect(reqwest::redirect::Policy::none()))
+        .get(url)
+        .timeout(20.seconds())
+        .ensure_successful()
+        .stream()
+        .await
+        .map_err(|_| laravel::Error::msg("attachment download failed"))?
+        .chunks();
+    let mut bytes = Vec::new();
+    while let Some(chunk) = chunks
+        .try_next()
+        .await
+        .map_err(|_| laravel::Error::msg("attachment transfer interrupted"))?
+    {
+        if bytes.len().saturating_add(chunk.len()) as u64 > size {
+            return Err(laravel::Error::msg("attachment exceeded declared size"));
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    Ok(bytes)
+}

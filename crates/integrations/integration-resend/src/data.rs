@@ -37,6 +37,7 @@ pub struct File {
     pub filename: Option<String>,
     pub content_type: Option<String>,
     pub size: u64,
+    pub content_id: Option<String>,
 }
 
 #[derive(Deserialize)]

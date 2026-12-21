@@ -21,7 +21,7 @@ impl MailProvider for TestMail {
             ..Default::default()
         })
     }
-    async fn attachment_url(&self, _: Direction, _: &str, _: &str) -> laravel::Result<String> {
+    async fn download(&self, _: Direction, _: &str, _: &notifications::mail::Attachment) -> laravel::Result<Vec<u8>> {
         unreachable!()
     }
 }
@@ -76,5 +76,106 @@ async fn providers_have_independent_ids_and_a_retry_does_not_duplicate_content(
     for table in ["mail_events", "mail_contents", "mail_messages"] {
         app.assert_database_count(table, 0).await;
     }
+    Ok(())
+}
+
+#[derive(Default)]
+struct PartialDownload {
+    calls: std::sync::Mutex<Vec<String>>,
+}
+
+#[async_trait]
+impl MailProvider for PartialDownload {
+    fn name(&self) -> &'static str {
+        "partial"
+    }
+
+    async fn fetch(&self, _: Direction, _: &str) -> laravel::Result<Content> {
+        self.calls.lock().unwrap().push("body".into());
+        Ok(Content {
+            text: Some("Texto".into()),
+            attachments: ["one", "two"]
+                .into_iter()
+                .map(|id| notifications::mail::Attachment {
+                    id: id.to_owned(),
+                    filename: "../../mesmo.pdf".into(),
+                    content_type: "application/pdf".into(),
+                    size: 3,
+                    content_id: None,
+                })
+                .collect(),
+            ..Default::default()
+        })
+    }
+    async fn download(
+        &self,
+        _: Direction,
+        _: &str,
+        file: &notifications::mail::Attachment,
+    ) -> laravel::Result<Vec<u8>> {
+        let mut calls = self.calls.lock().unwrap();
+        calls.push(file.id.clone());
+        if calls.len() == 3 {
+            return Ok(b"xx".to_vec());
+        }
+        Ok(file.id.as_bytes().to_vec())
+    }
+}
+
+fn archive_on_s3() -> Application {
+    app::testing::configure()
+        .with_envs([("MAIL_ATTACHMENTS_DISK", "s3")])
+        .create()
+}
+
+#[laravel::test(app = archive_on_s3)]
+async fn resumes_partial_downloads_repairs_lost_files_and_prunes_the_original_disk(
+    app: Application,
+) -> laravel::Result<()> {
+    let disk = laravel::storage::fake("s3")?;
+    let provider = Arc::new(PartialDownload::default());
+    app.swap_as(provider.clone() as Arc<dyn MailProvider>);
+    let events = laravel::event::fake();
+    let _queue = queue::fake();
+    actions::archive_event(event("partial")).await?;
+    let message = MailMessage::query().first_or_fail().await?;
+    assert!(actions::sync_message(message.id).await.is_err());
+    assert!(MailMessage::find_or_fail(message.id).await?.synced_at.is_none());
+    app.assert_database_count("mail_contents", 1).await;
+    app.assert_database_count("mail_attachments", 1).await;
+    events.assert_dispatched_times::<notifications::mail::events::MessageArchived>(0);
+    actions::sync_message(message.id).await?;
+    actions::sync_message(message.id).await?;
+    assert_eq!(*provider.calls.lock().unwrap(), ["body", "one", "two", "two"]);
+    let stored = queries::attachments(&message).await?;
+    assert_eq!(stored.len(), 2);
+    assert_ne!(stored["one"].object_key, stored["two"].object_key);
+    for (name, file) in &stored {
+        assert_eq!(file.disk, "s3");
+        assert!(!file.object_key.contains("mesmo"));
+        assert_eq!(
+            laravel::storage::disk("s3")?.get(&file.object_key).await?.as_ref(),
+            name.as_bytes()
+        );
+    }
+    let path = &stored["one"].object_key;
+    laravel::storage::disk("s3")?.delete(path).await?;
+    assert_eq!(queries::attachments(&message).await?.len(), 1);
+    let queue = queue::fake();
+    app.command("mail:archive-attachments").await.assert_successful();
+    queue.assert_pushed_times::<SyncMessage>(1);
+    actions::sync_message(message.id).await?;
+    disk.assert_exists(path).await;
+    assert_eq!(*provider.calls.lock().unwrap(), ["body", "one", "two", "two", "one"]);
+    app.assert_database_count("mail_attachments", 2).await;
+    events.assert_dispatched_times::<notifications::mail::events::MessageArchived>(1);
+    app.travel(31.days());
+    actions::prune_archive(0).await?;
+    disk.assert_exists(path).await;
+    actions::prune_archive(30).await?;
+    for file in stored.values() {
+        disk.assert_missing(&file.object_key).await;
+    }
+    app.assert_database_count("mail_attachments", 0).await;
     Ok(())
 }

@@ -1,7 +1,14 @@
 [workspace]
 members = ["crates/domains/*", "crates/infrastructure/*", "crates/integrations/*", "crates/panels/*", "crates/server"]
 # Makes `cargo run` and `cargo test` at the root cover the whole workspace.
-default-members = [".", "crates/domains/*", "crates/infrastructure/*", "crates/integrations/*", "crates/panels/*", "crates/server"]
+default-members = [
+    ".",
+    "crates/domains/*",
+    "crates/infrastructure/*",
+    "crates/integrations/*",
+    "crates/panels/*",
+    "crates/server",
+]
 resolver = "3"
 
 [workspace.package]
@@ -48,7 +55,7 @@ postgres = ["laravel-rust/database-postgres"]
 accounts = { workspace = true }
 notifications = { workspace = true }
 integration-resend = { workspace = true }
-laravel-rust = { workspace = true, default-features = true }
+laravel-rust = { workspace = true, default-features = true, features = ["s3"] }
 
 [dev-dependencies]
 serde_json = { workspace = true }

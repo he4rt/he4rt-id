@@ -91,14 +91,24 @@ async fn a_duplicate_and_a_late_event_keep_the_complete_timeline_and_current_sta
 
 #[laravel::test(app = create)]
 async fn a_received_email_fetches_its_body_once_and_keeps_the_attachments(app: Application) -> laravel::Result<()> {
-    let http = client::fake().with(
-        "api.resend.com/emails/receiving/msg-one",
-        json!({
-            "id":"msg-one","from":"sender@example.org","to":["reader@example.org"],"subject":"Incoming",
-            "text":"confidential","html":"<em>confidential</em>","headers":{"mime-version":"1.0"},
-            "attachments":[{"id":"file-a","filename":"hello.pdf","size":140,"content_type":"application/pdf"}]
-        }),
-    );
+    let _disk = laravel::storage::fake("local")?;
+    let http = client::fake()
+        .with(
+            "api.resend.com/emails/receiving/msg-one",
+            json!({
+                "id":"msg-one","from":"sender@example.org","to":["reader@example.org"],"subject":"Incoming",
+                "text":"confidential","html":"<em>confidential</em>","headers":{"mime-version":"1.0"},
+                "attachments":[{"id":"file-a","filename":"hello.pdf","size":5,"content_type":"application/pdf"}]
+            }),
+        )
+        .with(
+            "api.resend.com/emails/receiving/msg-one/attachments/file-a",
+            json!({"id":"file-a","download_url":"https://cdn.resend.app/file-a?signature=example"}),
+        )
+        .with(
+            "cdn.resend.app/file-a?signature=example",
+            client::response().body("hello"),
+        );
     for _ in 0..2 {
         deliver(&app, "one", &payload("email.received", 2), 0, false)
             .await
@@ -112,7 +122,13 @@ async fn a_received_email_fetches_its_body_once_and_keeps_the_attachments(app: A
     assert_eq!(content.attachments[0].filename, "hello.pdf");
     let stored: String = laravel::db::table("mail_contents").value("content").await?.unwrap();
     assert!(!stored.contains("confidential"));
-    http.assert_sent_count(1);
+    let (_, file) = queries::attachment(&message, "file-a").await?.unwrap();
+    assert_eq!(
+        laravel::storage::disk("local")?.get(&file.object_key).await?.as_ref(),
+        b"hello"
+    );
+    assert!(!stored.contains("signature=example"));
+    http.assert_sent_count(3);
     Ok(())
 }
 

@@ -34,7 +34,7 @@ export type MailDirectoryProps = {
 export type Body = {
     html: string | null;
     text: string | null;
-    attachments: { id: string; filename: string; contentType: string; size: number }[];
+    attachments: { id: string; filename: string; contentType: string; size: number; archived: boolean }[];
     cc: string[];
     bcc: string[];
     replyTo: string[];

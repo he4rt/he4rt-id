@@ -131,10 +131,14 @@ struct File {
     filename: String,
     content_type: String,
     size: u64,
+    archived: bool,
 }
 
-impl From<Content> for Body {
-    fn from(value: Content) -> Self {
+impl Body {
+    pub(super) fn new(
+        value: Content,
+        stored: &std::collections::BTreeMap<String, notifications::mail::MailAttachment>,
+    ) -> Self {
         Self {
             text: value.text,
             html: value.html,
@@ -145,8 +149,9 @@ impl From<Content> for Body {
                 .attachments
                 .into_iter()
                 .map(|file| File {
+                    archived: stored.contains_key(&file.id),
+                    filename: file.safe_name().to_owned(),
                     id: file.id,
-                    filename: file.filename,
                     content_type: file.content_type,
                     size: file.size,
                 })

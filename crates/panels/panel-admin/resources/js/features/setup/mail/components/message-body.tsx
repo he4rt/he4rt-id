@@ -1,3 +1,4 @@
+import { SyncAttachments } from './mail-actions';
 import { MailPreview } from './mail-preview';
 import { Download } from 'lucide-react';
 import { Card } from '@/components/ui/card';
@@ -15,18 +16,19 @@ export function MessageBody({ content, id, canFetch }: { content: Body; id: numb
             {attachments.length > 0 && (
                 <section className="grid min-w-0 gap-2">
                     <Typography.Heading level={3}>Anexos</Typography.Heading>
-                    {!canFetch && (
-                        <Typography.Paragraph size="sm" color="muted">
-                            Conecte o provedor para baixar os arquivos.
-                        </Typography.Paragraph>
-                    )}
+                    {attachments.some((file) => !file.archived) &&
+                        (canFetch ? (
+                            <SyncAttachments id={id} />
+                        ) : (
+                            <Typography.Paragraph size="sm" color="muted">
+                                Conecte o provedor para recuperar os anexos pendentes.
+                            </Typography.Paragraph>
+                        ))}
                     {attachments.map((file) => (
                         <Link
                             key={file.id}
-                            isDisabled={!canFetch}
-                            href={canFetch ? mailUrls.attachment(id, file.id) : undefined}
-                            rel="noreferrer"
-                            target="_blank"
+                            isDisabled={!file.archived}
+                            href={file.archived ? mailUrls.attachment(id, file.id) : undefined}
                             className="flex min-h-11 w-full min-w-0 items-center gap-2"
                         >
                             <Download aria-hidden="true" className="size-4 shrink-0" />
@@ -34,7 +36,9 @@ export function MessageBody({ content, id, canFetch }: { content: Body; id: numb
                                 {file.filename}
                             </Typography.Paragraph>
                             <Typography.Paragraph size="xs" color="muted" className="shrink-0">
-                                {Math.ceil(file.size / 1024).toLocaleString('pt-BR')} KB
+                                {file.archived
+                                    ? Math.ceil(file.size / 1024).toLocaleString('pt-BR') + ' KB'
+                                    : 'Pendente'}
                             </Typography.Paragraph>
                         </Link>
                     ))}

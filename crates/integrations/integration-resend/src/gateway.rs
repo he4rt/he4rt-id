@@ -45,6 +45,7 @@ impl MailProvider for Resend {
                     filename: file.filename.unwrap_or_else(|| "Anexo".into()),
                     content_type: file.content_type.unwrap_or_else(|| "application/octet-stream".into()),
                     size: file.size,
+                    content_id: file.content_id,
                 })
                 .collect(),
             message_id: email.message_id,
@@ -59,20 +60,20 @@ impl MailProvider for Resend {
         })
     }
 
-    async fn attachment_url(
+    async fn download(
         &self,
         direction: Direction,
         external_id: &str,
-        attachment_id: &str,
-    ) -> laravel::Result<String> {
+        attachment: &Attachment,
+    ) -> laravel::Result<Vec<u8>> {
         let path = path(direction, external_id)?;
-        if !valid_id(attachment_id) {
+        if !valid_id(&attachment.id) {
             return Err(laravel::Error::msg("invalid attachment identifier"));
         }
-        let download: Download = self.get(&format!("{path}/attachments/{attachment_id}")).await?;
-        if download.id != attachment_id || !download.download_url.starts_with("https://") {
-            return Err(laravel::Error::msg("invalid attachment response"));
+        let download: Download = self.get(&format!("{path}/attachments/{}", attachment.id)).await?;
+        if download.id != attachment.id {
+            return Err(laravel::Error::msg("Resend returned a different attachment"));
         }
-        Ok(download.download_url)
+        crate::client::download(&download.download_url, attachment.size).await
     }
 }

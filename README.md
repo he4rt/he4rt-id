@@ -70,15 +70,35 @@ O histórico é global para a conta do provedor. O [Better Mail](https://github.
 1. Rode `cargo laravel migrate` e mantenha a `APP_KEY` estável para ler os dados criptografados.
 2. Defina `RESEND_API_KEY` com acesso de leitura ao conteúdo e aos anexos. Para enviar, configure `MAIL_MAILER=resend` e um `MAIL_FROM_ADDRESS` de domínio verificado.
 3. No Resend, registre `https://seu-dominio/webhooks/resend` para [todos os eventos de e-mail](https://resend.com/docs/webhooks/event-types). Salve o segredo de assinatura em `RESEND_WEBHOOK_SECRET`. Sem ele a rota retorna 503. Para receber mensagens, configure também o [domínio de entrada e os registros MX](https://resend.com/docs/dashboard/receiving/introduction).
-4. Reinicie a aplicação e rode `cargo laravel queue:work` com `QUEUE_CONNECTION=database`. Após gravar o evento, o job `better_mail.sync_message` busca [a mensagem recebida](https://resend.com/docs/dashboard/receiving/get-email-content) ou [o envio](https://resend.com/docs/api-reference/emails/retrieve-email). A fila leva apenas o identificador local. A sincronização tenta até cinco vezes em falhas transitórias. Confira `cargo laravel queue:failed` se o conteúdo ficar pendente.
+4. Reinicie a aplicação e rode `cargo laravel queue:work` com `QUEUE_CONNECTION=database`. Após gravar o evento, o job `better_mail.sync_message` busca [a mensagem recebida](https://resend.com/docs/dashboard/receiving/get-email-content) ou [o envio](https://resend.com/docs/api-reference/emails/retrieve-email). A fila leva apenas o identificador local. A sincronização salva o conteúdo e baixa os anexos com até cinco tentativas em falhas transitórias. Confira `cargo laravel queue:failed` se o conteúdo ficar pendente.
 
-Cada `svix-id` identifica uma entrega do webhook. O par provedor e identificador do e-mail identifica a mensagem. Eventos atrasados entram no histórico. O arquivo mantém remetente, destinatários principais, assunto, identificadores, datas e estado pesquisáveis. O payload original e o conteúdo completo ficam criptografados. O arquivo guarda metadados dos anexos e solicita um link novo ao provedor para cada download. A disponibilidade dos arquivos depende da retenção do provedor.
+Cada `svix-id` identifica uma entrega do webhook. O par provedor e identificador do e-mail identifica a mensagem. Eventos atrasados entram no histórico. O arquivo mantém remetente, destinatários principais, assunto, identificadores, datas e estado pesquisáveis. O payload original e o conteúdo completo ficam criptografados. Cada arquivo recebe uma chave própria no disco privado. A integração usa o link assinado do Resend só durante a cópia. O admin baixa o arquivo pelo servidor, após autorização.
 
 Em **Administração → E-mails**, busque por endereço, assunto ou identificador do provedor e filtre por direção e estado. Os indicadores contam mensagens distintas por evento no arquivo inteiro. A prévia desativa links, imagens e scripts. Use `.tag("better_mail", "private")` no envio de conteúdo sensível para impedir prévia, download e reenvio no painel. O fluxo de recuperação de senha do starter já recebe essa proteção. O assunto e os endereços principais continuam visíveis.
 
-O envio de teste usa o transporte configurado e aceita um anexo PDF, PNG ou JPEG de até 2 MB. O reenvio cria uma nova mensagem com o remetente configurado e somente o destinatário informado. O painel não encaminha mensagens recebidas. Uma cópia com anexos depende de links temporários do provedor e de um worker ativo.
+O envio de teste usa o transporte configurado e aceita um anexo PDF, PNG ou JPEG de até 2 MB. O reenvio cria uma nova mensagem com o remetente configurado e somente o destinatário informado. O painel não encaminha mensagens recebidas. O worker lê os anexos do disco de origem e preserva os identificadores de imagens embutidas. O reenvio fica indisponível se faltar algum arquivo.
 
-A limpeza vem desativada. Para excluir mensagens e seus dados associados 30 dias após a primeira gravação, defina `MAIL_RETENTION_DAYS=30` e agende `cargo laravel schedule:run` a cada minuto. Use `0` para conservar o histórico.
+#### Armazenamento dos anexos
+
+Use `MAIL_ATTACHMENTS_DISK=local` para salvar em `storage/app/private/notifications/mail/`. Quando o servidor e o worker usam máquinas diferentes, use um volume persistente compartilhado ou um bucket privado. O disco `public` é recusado.
+
+Para [Cloudflare R2](https://developers.cloudflare.com/r2/api/s3/api/), configure o disco S3 do Laravel no servidor e no worker. Guarde as credenciais de leitura, gravação e exclusão nos segredos do ambiente.
+
+```dotenv
+MAIL_ATTACHMENTS_DISK=s3
+AWS_ACCESS_KEY_ID=<chave>
+AWS_SECRET_ACCESS_KEY=<segredo>
+AWS_DEFAULT_REGION=auto
+AWS_BUCKET=<bucket-privado>
+AWS_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com
+AWS_USE_PATH_STYLE_ENDPOINT=true
+```
+
+Cada anexo mantém o nome do disco usado na gravação. A troca de disco afeta novos arquivos. Mantenha os discos anteriores acessíveis. O corpo e os metadados da mensagem ficam criptografados no banco. Os arquivos usam a proteção do disco ou do bucket.
+
+Após a migração, rode `cargo laravel mail:archive-attachments` com a chave de leitura do provedor configurada para recuperar anexos pendentes de mensagens já catalogadas. O comando também detecta objetos ausentes. No admin, use **Sincronizar anexos pendentes** para uma mensagem. A recuperação depende da disponibilidade do arquivo no provedor.
+
+A limpeza vem desativada. Para excluir mensagens e seus dados associados 30 dias após a primeira gravação, defina `MAIL_RETENTION_DAYS=30` e agende `cargo laravel schedule:run` a cada minuto. Use `0` para conservar o histórico. Se a exclusão do objeto falhar, a próxima limpeza tentará remover o arquivo novamente.
 
 Para reagir ao conteúdo disponível, escute `notifications::mail::events::MessageArchived` e consulte `notifications::mail::queries::content` com o modelo correspondente. Para trocar o provedor, implemente `notifications::mail::contracts::MailProvider` na integração, valide as notificações ali e entregue `IncomingEvent` à ação `archive_event`. Selecione o provider em `src/app.rs` e configure o transporte de envio do Laravel. A infraestrutura rejeita consultas remotas de mensagens pertencentes a outra integração.
 

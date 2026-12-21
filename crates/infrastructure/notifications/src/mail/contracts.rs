@@ -1,6 +1,6 @@
 use async_trait::async_trait;
 
-use crate::mail::{Content, Direction};
+use crate::mail::{Attachment, Content, Direction};
 
 #[async_trait]
 pub trait MailProvider: Send + Sync {
@@ -10,12 +10,12 @@ pub trait MailProvider: Send + Sync {
     }
 
     async fn fetch(&self, direction: Direction, external_id: &str) -> laravel::Result<Content>;
-    async fn attachment_url(
+    async fn download(
         &self,
         direction: Direction,
         external_id: &str,
-        attachment_id: &str,
-    ) -> laravel::Result<String>;
+        attachment: &Attachment,
+    ) -> laravel::Result<Vec<u8>>;
 }
 
 /// Retrying the same read cannot fix a missing credential or denied access.

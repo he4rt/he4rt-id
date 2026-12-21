@@ -20,16 +20,18 @@ pub async fn resend_message(message: &MailMessage, recipient: &str) -> laravel::
     if let Some(text) = content.text {
         copy = copy.text(text);
     }
+    let stored = queries::attachments(message).await?;
     for file in content.attachments {
-        let url = queries::provider(message)
-            .await?
-            .attachment_url(message.direction, &message.external_id, &file.id)
-            .await?;
-        copy = copy.attach(
-            Attachment::from_url(url)
-                .name(file.filename)
-                .content_type(file.content_type),
-        );
+        let Some(location) = stored.get(&file.id) else {
+            invalid!(recipient => "Sincronize os anexos antes de reenviar.");
+        };
+        let attachment = Attachment::from_storage_disk(&location.disk, &location.object_key)
+            .name(file.safe_name())
+            .content_type(file.content_type);
+        copy = match file.content_id {
+            Some(cid) => copy.embed(cid, attachment),
+            None => copy.attach(attachment),
+        };
     }
     mail::to(recipient).queue(copy).await?;
     Ok(())

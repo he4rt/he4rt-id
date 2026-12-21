@@ -2,6 +2,7 @@ mod archive_event;
 mod prune_archive;
 mod resend_message;
 mod send_test_message;
+mod store_attachment;
 mod sync_message;
 
 pub use archive_event::archive_event;

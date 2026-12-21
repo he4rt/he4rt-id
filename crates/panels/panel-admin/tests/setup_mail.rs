@@ -15,11 +15,16 @@ use std::sync::Arc;
 const URL: &str = "/admin/setup/mail";
 const TEST: &str = "/admin/setup/mail/test";
 
-struct Example;
+struct Example {
+    connected: bool,
+}
 #[async_trait]
 impl MailProvider for Example {
     fn name(&self) -> &'static str {
         "example"
+    }
+    fn is_configured(&self) -> bool {
+        self.connected
     }
     async fn fetch(&self, _: Direction, id: &str) -> laravel::Result<Content> {
         Ok(Content {
@@ -42,19 +47,21 @@ impl MailProvider for Example {
                 id: "doc".into(),
                 filename: "Recibo.pdf".into(),
                 content_type: "application/pdf".into(),
-                size: 33,
+                size: 8,
+                content_id: Some("inline-doc".into()),
             }],
             ..Default::default()
         })
     }
-    async fn attachment_url(&self, _: Direction, _: &str, file: &str) -> laravel::Result<String> {
-        assert_eq!(file, "doc");
-        Ok("https://cdn.example.org/private".into())
+    async fn download(&self, _: Direction, _: &str, file: &Attachment) -> laravel::Result<Vec<u8>> {
+        assert!(self.connected);
+        assert_eq!(file.id, "doc");
+        Ok(b"document".to_vec())
     }
 }
 
 async fn archive(app: &Application, id: &str, kind: Status) -> laravel::Result<String> {
-    app.swap_as(Arc::new(Example) as Arc<dyn MailProvider>);
+    app.swap_as(Arc::new(Example { connected: true }) as Arc<dyn MailProvider>);
     actions::archive_event(IncomingEvent {
         provider: "example",
         event_id: format!("{id}-{kind:?}"),
@@ -81,6 +88,7 @@ async fn archive(app: &Application, id: &str, kind: Status) -> laravel::Result<S
 #[laravel::test(app = create)]
 async fn only_administrators_can_use_the_archive(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
+    let _disk = laravel::storage::fake("local")?;
     let path = archive(&app, "out", Status::Sent).await?;
     let requests = || {
         [
@@ -107,6 +115,7 @@ async fn admins_can_filter_the_history_and_follow_a_message_without_raw_payloads
     app: Application,
 ) -> laravel::Result<()> {
     let admin = User::factory().admin().create().await?;
+    let _disk = laravel::storage::fake("local")?;
     let path = archive(&app, "out", Status::Delivered).await?;
     archive(&app, "out", Status::Opened).await?;
     archive(&app, "in", Status::Received).await?;
@@ -130,6 +139,8 @@ async fn admins_can_filter_the_history_and_follow_a_message_without_raw_payloads
         .component("mail/show")
         .equals("content.text", "Confirmação")
         .equals("content.attachments.0.filename", "Recibo.pdf")
+        .equals("content.attachments.0.archived", true)
+        .missing("content.attachments.0.objectKey")
         .has_count("events", 2)
         .equals("canResend", true)
         .missing("events.0.payload")
@@ -138,7 +149,9 @@ async fn admins_can_filter_the_history_and_follow_a_message_without_raw_payloads
     app.get(format!("{path}/attachments/doc"))
         .acting_as(&admin)
         .await
-        .assert_redirect_to("https://cdn.example.org/private");
+        .assert_ok()
+        .assert_download("Recibo.pdf")
+        .assert_see("document");
     app.get(format!("{path}/attachments/wrong"))
         .acting_as(&admin)
         .await
@@ -149,6 +162,7 @@ async fn admins_can_filter_the_history_and_follow_a_message_without_raw_payloads
 #[laravel::test(app = create)]
 async fn private_and_incoming_emails_cannot_be_resent(app: Application) -> laravel::Result<()> {
     let admin = User::factory().admin().create().await?;
+    let _disk = laravel::storage::fake("local")?;
     let secret = archive(&app, "secret", Status::Sent).await?;
     let incoming = archive(&app, "in", Status::Received).await?;
     let mail = mail::fake();
@@ -178,7 +192,21 @@ async fn private_and_incoming_emails_cannot_be_resent(app: Application) -> larav
 #[laravel::test(app = create)]
 async fn a_copy_only_goes_to_the_confirmed_recipient(app: Application) -> laravel::Result<()> {
     let admin = User::factory().admin().create().await?;
+    let _disk = laravel::storage::fake("local")?;
     let path = archive(&app, "copy", Status::Delivered).await?;
+    app.swap_as(Arc::new(Example { connected: false }) as Arc<dyn MailProvider>);
+    app.get(&path)
+        .acting_as(&admin)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .equals("content.attachments.0.archived", true)
+        .equals("canFetch", false)
+        .equals("canResend", true);
+    app.get(format!("{path}/attachments/doc"))
+        .acting_as(&admin)
+        .await
+        .assert_download("Recibo.pdf");
     let mail = mail::fake();
     app.post(format!("{path}/redeliveries"))
         .acting_as(&admin)
@@ -195,6 +223,10 @@ async fn a_copy_only_goes_to_the_confirmed_recipient(app: Application) -> larave
             && !email.has_to("client@example.org")
             && !email.has_bcc("secret@example.org")
             && email.subject() == "Comprovante"
+            && email.attachments().len() == 1
+            && email.attachments()[0].file_name() == "Recibo.pdf"
+            && email.attachments()[0].content_id() == Some("inline-doc")
+            && email.attachments()[0].url().is_none()
     });
     Ok(())
 }
