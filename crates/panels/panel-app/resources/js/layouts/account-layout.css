@@ -94,7 +94,76 @@
 }
 
 .identity-layout {
+    display: grid;
+    place-items: center;
+    min-height: 100svh;
+    padding: var(--ds-spacing-comfortable) var(--ds-spacing-compact);
     background:
         radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 62%),
         var(--background);
+}
+.identity-frame {
+    display: grid;
+    place-items: center;
+    gap: var(--ds-spacing-comfortable);
+    width: min(100%, 64rem);
+    grid-template-columns: minmax(0, 1fr);
+}
+.identity-intro {
+    text-align: center;
+    min-width: 0;
+}
+.identity-layout .identity-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--foreground);
+    min-height: 44px;
+    font-size: 1.45rem;
+    letter-spacing: -0.05em;
+    font-weight: 700;
+    text-decoration: none;
+}
+.identity-layout .account-submit {
+    border-radius: var(--ds-rounded-base);
+}
+.identity-layout form [aria-live='polite']:not(:empty) {
+    margin-bottom: 0.65rem;
+}
+.identity-layout .account-content {
+    background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 5%, var(--surface)), var(--surface) 60%);
+}
+.identity-layout .identity-caption,
+.identity-art {
+    display: none;
+}
+@media (min-width: 60rem) {
+    .identity-layout {
+        padding: 2rem;
+        background:
+            radial-gradient(ellipse at 28% 50%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 52%),
+            var(--background);
+    }
+    .identity-frame {
+        grid-template-columns: minmax(0, 1fr) 28rem;
+        gap: clamp(2rem, 6vw, 5rem);
+    }
+    .identity-intro {
+        background: radial-gradient(color-mix(in srgb, var(--accent) 18%, transparent) 1px, transparent 1.1px) center /
+            20px 20px;
+        background-clip: content-box;
+        width: 100%;
+    }
+    .identity-art {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+    .identity-layout .identity-caption {
+        display: block;
+        font-size: clamp(1.55rem, 2.3vw, 2rem);
+        line-height: 1.25;
+        font-weight: 650;
+        letter-spacing: -0.05em;
+    }
 }

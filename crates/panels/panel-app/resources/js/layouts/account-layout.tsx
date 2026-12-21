@@ -1,3 +1,4 @@
+import { Link } from '@/components/ui/link';
 import { Typography } from '@/components/ui/typography';
 import './account-layout.css';
 import { StatusAlert } from '@/components/feedback/status-alert';
@@ -19,23 +20,31 @@ export function AccountLayout({ title, description, children, footer }: AccountL
     const { status, name, he4rtId } = usePage<{ name: string; he4rtId: boolean }>().props;
     if (he4rtId) {
         return (
-            <main className="account-layout identity-layout grid min-h-svh place-items-center px-4 py-8 sm:py-12">
-                <div className="account-panel w-full min-w-0 max-w-md">
-                    <div className="mb-7 flex items-center justify-center gap-3 text-xl font-semibold tracking-tight">
-                        <svg aria-hidden="true" viewBox="0 0 32 28" className="h-7 w-8 fill-accent">
-                            <path d="M4 0h8v4h8V0h8v4h4v12h-4v4h-4v4h-4v4h-8v-4H8v-4H4v-4H0V4h4Z" />
-                        </svg>
-                        <span>{name}</span>
-                    </div>
-                    <div className="account-content rounded-2xl border border-border bg-surface p-5 sm:p-8">
-                        <Typography.Heading level={1} tabIndex={-1} className="tracking-tight outline-none">
-                            {title}
-                        </Typography.Heading>
-                        <Typography.Paragraph color="muted" size="sm" className="mt-2 text-pretty">
-                            {description}
+            <main className="account-layout identity-layout">
+                <div className="identity-frame">
+                    <div className="identity-intro">
+                        <Link href={panelUrls.landing()} aria-label={name} className="identity-brand">
+                            <svg aria-hidden="true" viewBox="0 0 32 28" className="h-7 w-8 fill-accent">
+                                <path d="M4 0h8v4h8V0h8v4h4v12h-4v4h-4v4h-4v4h-8v-4H8v-4H4v-4H0V4h4Z" />
+                            </svg>
+                            <span>{name}</span>
+                        </Link>
+                        <img src={panelUrls.identityPass()} className="identity-art" width="660" height="500" alt="" />
+                        <Typography.Paragraph className="identity-caption">
+                            Uma conta. <span className="text-accent">Toda a He4rt.</span>
                         </Typography.Paragraph>
-                        <div className="mt-6">{children}</div>
-                        {footer && <div className="mt-5 border-t border-border pt-5 text-center">{footer}</div>}
+                    </div>
+                    <div className="account-panel w-full min-w-0 max-w-md">
+                        <div className="account-content rounded-2xl border border-border bg-surface p-5 sm:p-8">
+                            <Typography.Heading level={1} tabIndex={-1} className="tracking-tight outline-none">
+                                {title}
+                            </Typography.Heading>
+                            <Typography.Paragraph color="muted" size="sm" className="mt-2 text-pretty">
+                                {description}
+                            </Typography.Paragraph>
+                            <div className="mt-6">{children}</div>
+                            {footer && <div className="mt-5 border-t border-border pt-5 text-center">{footer}</div>}
+                        </div>
                     </div>
                 </div>
             </main>
