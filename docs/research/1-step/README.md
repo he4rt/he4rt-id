@@ -16,8 +16,8 @@ Produza `scope.md`, `authentication-flows.md`, `requirements-matrix.md` e `concl
 
 | Campo | Registro |
 | --- | --- |
-| Última ação | Prompt preparado. Execução pendente. |
-| Resultados e evidências | A preencher durante a pesquisa |
-| Revisão independente | Pendente |
-| Pendências | A registrar com impacto e responsável |
-| Próxima ação | Inventariar fontes primárias e delimitar o piloto. |
+| Última ação | Revisão consolidada. |
+| Resultados e evidências | [Escopo](scope.md) · [Fluxos](authentication-flows.md) · [Matriz](requirements-matrix.md) · [Conclusões](conclusions.md) |
+| Revisão independente | Login e recusa rastreados. REQ-012 e REQ-018 corrigidos. |
+| Pendências | Produto e operação devem definir correlação externa e prazo residual. |
+| Próxima ação | [Fase 2](../2-step/README.md) |

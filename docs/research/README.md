@@ -6,7 +6,7 @@ A pesquisa compara um provedor embarcado em Rust, uma composição de biblioteca
 
 ## Onde retomar
 
-**Próxima ação** — executar a fase 1 na branch `research/he4rt-id`. A pesquisa preliminar ainda precisa de validação pelas quatro fases.
+**Próxima ação** — comparar os três caminhos contra os 21 requisitos na fase 2.
 
 Para retomar em uma conversa nova, envie a instrução abaixo na raiz do repositório.
 
@@ -14,7 +14,7 @@ Para retomar em uma conversa nova, envie a instrução abaixo na raiz do reposit
 
 | Fase | Pergunta | Estado | Prompt |
 | --- | --- | --- | --- |
-| [1 · Requisitos](1-step/README.md) | O que o provedor precisa garantir? | Pendente | [Executar](1-step/PROMPT.md) |
+| [1 · Requisitos](1-step/README.md) | O que o provedor precisa garantir? | Concluída | [Executar](1-step/PROMPT.md) |
 | [2 · Implementações](2-step/README.md) | Que componentes já atendem aos requisitos? | Pendente | [Executar](2-step/PROMPT.md) |
 | [3 · Experimentos](3-step/README.md) | O que conseguimos reproduzir no Sycorax? | Pendente | [Executar](3-step/PROMPT.md) |
 | [4 · Decisão](4-step/README.md) | Que arquitetura conseguimos justificar e manter? | Pendente | [Executar](4-step/PROMPT.md) |
