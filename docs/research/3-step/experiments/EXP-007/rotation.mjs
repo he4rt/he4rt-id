@@ -1,7 +1,9 @@
+import { ClientSecretBasic } from "openid-client";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import {
     decodeJwt,
+    decodeProtectedHeader,
     SignJWT,
     importPKCS8,
     jwtVerify,
@@ -20,9 +22,12 @@ const op = worker("issuer");
 const replicas = [worker("userinfo"), worker("userinfo")];
 const first = signingKey("old"),
     second = signingKey("new");
-const secret = random();
+const secret = random() + "-_";
 async function issue({ kid, pem }) {
-    await op.call("activate", { kid, pem });
+    const publicKey = await op.call("activate", { kid, pem });
+    const expected = kid === first.kid ? first.jwk : second.jwk;
+    for (const field of ["n", "e", "kid"])
+        assert.equal(publicKey[field], expected[field]);
     const verifier = random();
     const nonce = random();
     const data = {
@@ -44,6 +49,24 @@ async function issue({ kid, pem }) {
     });
     const code = new URL(result.location).searchParams.get("code");
     assert.ok(code);
+    // Comparar os bytes de Basic do cliente real com o formato aceito pelo handler.
+    const headers = new Headers();
+    await ClientSecretBasic(secret)(
+        { issuer },
+        { client_id: "academy" },
+        new URLSearchParams(),
+        headers,
+    );
+    const encoded = await op.call("token", {
+        auth: headers.get("authorization"),
+        data: {
+            grant_type: "authorization_code",
+            code,
+            code_verifier: verifier,
+            redirect_uri: callback,
+        },
+    });
+    assert.equal(encoded.error, "invalid_client");
     const response = await op.call("token", {
         auth: basic(secret),
         data: {
@@ -59,6 +82,8 @@ async function issue({ kid, pem }) {
         { algorithms: ["RS256"], issuer, audience: "academy" },
     );
     assert.ok(payload.nonce === nonce && payload.sub);
+    for (const token of [response.access_token, response.id_token])
+        assert.equal(decodeProtectedHeader(token).kid, kid);
     return {
         sub: payload.sub,
         access: response.access_token,
@@ -85,12 +110,23 @@ try {
     assert(await op.call("init", { secret, callback }));
     await publish(first);
     const old = await issue(first);
+    console.log(
+        "OK divergência reproduzida com segredo contendo hífen e sublinhado no cliente Basic",
+    );
     await check(old.access, old.sub);
     await publish(first, second);
     await check(old.access, old.sub);
     const next = await issue(second);
     assert.equal(next.sub, old.sub);
     await check(old.access, old.sub);
+    await check(next.access, next.sub);
+    // Uma réplica com cache atrasado deve falhar até receber a chave nova.
+    const stale = replicas[1];
+    await stale.call("publish", { issuer, keys: { keys: [first.jwk] } });
+    assert.deepEqual(await stale.call("verify", { token: next.access }), {
+        error: "invalid_token",
+    });
+    await publish(first, second);
     await check(next.access, next.sub);
     console.log(
         "OK duas réplicas públicas, duas gerações de access e ID tokens, sujeito estável",
