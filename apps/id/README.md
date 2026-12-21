@@ -1,18 +1,18 @@
 # He4rt ID local
 
-Uma conta com senha e autenticador dá acesso a três aplicações. O ID informa quem entrou. Cada produto concede suas próprias permissões e mantém sua sessão. Use **contas fictícias**, uma senha exclusiva de teste e um autenticador TOTP. O piloto não oferece recuperação de conta.
+Uma conta dá acesso a três aplicações. O ID informa quem entrou. Cada produto concede suas próprias permissões e mantém sua sessão. Use **contas fictícias**, uma senha exclusiva de teste e, se o segundo fator estiver ativo, um autenticador TOTP. O piloto não oferece recuperação de conta.
 
 ## Experimentar no navegador
 
 | Onde abrir | O que fazer |
 | --- | --- |
-| [He4rt ID](https://id.he4rt.localhost:19443/) | Criar conta, configurar o autenticador, conferir atividade e retirar acessos |
+| [He4rt ID](https://id.he4rt.localhost:19443/) | Criar conta, conferir atividade e retirar acessos |
 | [Academy](https://academy.he4rt.localhost:19101/) | Marcar uma aula e testar a sala de instrutores |
 | [Conf](https://conf.he4rt.localhost:19102/) | Entrar com a mesma identidade e escolher palestras favoritas |
 | [Developers](https://developers.he4rt.localhost:19103/) | Cadastrar um app web, trocar o segredo ou desativar o cliente |
 
 1. Na Academy, clique em **Entrar com He4rt ID** e depois em **Criar conta**. Use um endereço como `aluna@example.test`. É possível começar também na página inicial do ID.
-2. Selecione **Configurar autenticador**, adicione a conta ao seu autenticador e confirme o código. O cadastro iniciado pela Academy volta ao curso automaticamente. O cadastro direto abre a central.
+2. Com 2FA ativo, selecione **Configurar autenticador**, adicione a conta ao seu autenticador e confirme o código. No modo **Teste local · Somente senha**, pule essa etapa. O cadastro iniciado pela Academy volta ao curso automaticamente. O cadastro direto abre a central.
 3. Na Academy, clique em **Testar como instrutor** e abra a sala. Essa troca de papel existe só na demonstração. Abra a Conf no mesmo perfil de navegador e clique em **Entrar com He4rt ID**. Você entra como participante, sem outra senha. Se já havia aberto a tela de login em uma segunda aba, recarregue essa aba.
 4. Saia da Academy e confira que a Conf continua aberta. Volte à Academy por SSO. Na [central](https://id.he4rt.localhost:19443/app), retire o acesso da Academy. No próximo login ela terá de solicitar sua autorização. **Retirar acesso ou sair do ID preserva as sessões locais já abertas.**
 
@@ -38,6 +38,12 @@ O comando `up` prepara um PostgreSQL 17 dedicado, compila o starter e o emissor,
 
 Sem mkcert configurado, o script gera um certificado temporário autoassinado. Se o navegador recusar o certificado, configure a confiança local do mkcert, pare a unidade, mova somente `tls.key`, `tls.pem` e `ca.pem` do diretório de estado para uma pasta privada e execute `start`. Os testes exigem TLS válido. Se necessário, defina `CHROMIUM_PATH` com o caminho do Chromium. Em máquinas sem resolução automática de subdomínios de localhost, associe os quatro nomes acima a `127.0.0.1` no resolvedor local.
 
+## Testar sem segundo fator
+
+Uma instalação nova exige 2FA. Para testar somente com senha, execute `./scripts/he4rt-id 2fa off`. O comando reinicia a unidade se ela estiver ativa. A opção persiste no arquivo `local-password-only` do diretório de estado privado, inclusive após recompilar. Confira `passwordOnly` em `./scripts/he4rt-id status`. A suíte de navegador segue o modo selecionado.
+
+Para voltar a exigir o autenticador, execute `./scripts/he4rt-id 2fa on`. Os autenticadores cadastrados são preservados. O modo somente senha aceita a hora do login da conta como `auth_time` para o ID. Pedidos de nova autenticação continuam exigindo senha. A exceção depende de `HE4RT_ID=true`, `HE4RT_ID_LOCAL_PASSWORD_ONLY=true` e ambiente Laravel local ou de testes. O starter padrão continua com sua própria política.
+
 ## Conectar outro backend
 
 1. Entre em Developers e registre um nome e uma única URL de retorno HTTPS canônica, por exemplo `https://clube.localhost:19990/callback`. O cliente deve atender nessa URL. O cadastro não cria o servidor nem seu certificado. Use um host próprio, sem credenciais, parâmetros ou fragmento.
@@ -57,7 +63,7 @@ flowchart LR
     D[Developers] -->|OIDC| ID
     D --> R[(Registro local)]
     ID --> R
-    ID -->|Prova de sessão| S[Sycorax e TOTP]
+    ID -->|Prova de sessão| S[Sycorax e autenticação]
     ID -->|IPC| OP[Emissor Rust]
     ID -->|Bearer| U[UserInfo x2]
     U -->|JWKS por HTTPS| ID

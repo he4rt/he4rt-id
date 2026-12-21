@@ -83,6 +83,16 @@ build() {
 
 running() { systemctl --user is-active --quiet "$unit"; }
 case "${1:-up}" in
+    2fa)
+        case "${2:-}" in
+            off) touch "$h/local-password-only" ;;
+            on) rm -f -- "$h/local-password-only" ;;
+            *) echo "Uso: $0 2fa on|off" >&2; exit 2 ;;
+        esac
+        if running; then
+            systemctl --user stop "$unit"
+            exec scripts/he4rt-id start
+        fi ;;
     prepare) prepare ;;
     up|start)
         if running; then exec scripts/he4rt-id status; fi
@@ -111,5 +121,5 @@ case "${1:-up}" in
         npm --prefix apps/id run e2e ;;
     logs) journalctl --user -u "$unit" --no-pager -n 40 ;;
     status|rotate|approve|pending) node apps/id/control.mjs "$@" ;;
-    *) echo "Uso: $0 [up|test|prepare|build|start|down|logs|status|rotate|pending|approve CLIENT_ID]" >&2; exit 2 ;;
+    *) echo "Uso: $0 [up|test|2fa on|2fa off|prepare|build|start|down|logs|status|rotate|pending|approve CLIENT_ID]" >&2; exit 2 ;;
 esac

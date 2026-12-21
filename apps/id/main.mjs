@@ -3,7 +3,7 @@ import { createServer } from 'node:net';
 import { join, resolve } from 'node:path';
 import { rmSync, chmodSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { home, issuer, origins, cert, key, secret } from './settings.mjs';
+import { home, issuer, origins, cert, key, secret, passwordOnly } from './settings.mjs';
 import { localTransport } from '../products/oidc.mjs';
 import { serve } from './http.mjs';
 import { Store } from './store.mjs';
@@ -52,6 +52,7 @@ async function accounts() {
             DATABASE_URL: database,
             APP_NAME: 'He4rt ID',
             HE4RT_ID: 'true',
+            HE4RT_ID_LOCAL_PASSWORD_ONLY: String(passwordOnly),
             APP_URL: issuer,
             APP_KEY: 'base64:' + Buffer.from(secret('app'), 'hex').toString('base64'),
             SERVER_HOST: '127.0.0.1',
@@ -106,7 +107,7 @@ await ring.refresh();
 await serve(origins.developers, consoleApp(store));
 await Promise.all([product('academy', 'conf'), product('conf', 'academy')]);
 const actions = {
-    status: async () => ({ issuer, ...origins, kid: ring.keys()[0].kid }),
+    status: async () => ({ issuer, ...origins, passwordOnly, kid: ring.keys()[0].kid }),
     rotate: () => ring.rotate(),
     pending: () => store.pending(),
     approve: async (id) => ({ approved: store.approve(id) }),

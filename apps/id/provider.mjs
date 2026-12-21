@@ -130,7 +130,7 @@ export function provider({ store, op, resources, ring, metadata }) {
             const error = parseRequest(data, app);
             if (error === 'unsafe') return bad(res);
             if (error) return fail(res, data, error);
-            // O ambiente oferece apenas a interface pt-BR e o mesmo segundo fator a todos.
+            // O ambiente oferece apenas a interface pt-BR e um perfil de autenticação por ambiente.
             for (const name of preferences) delete data[name];
             const user = await proof(req.headers.cookie);
             const reauth =
@@ -149,6 +149,10 @@ export function provider({ store, op, resources, ring, metadata }) {
         const item = tx ? store.attempt(tx, c[txCookie(tx)]) : null;
         if (tx && !item) return invalid(res);
         if (isAuth(path)) return accountProxy(ctx, store, item);
+        if (get && path === '/app' && req.headers['x-inertia']) {
+            // Concluir a navegação fora do Inertia antes de consumir a tentativa OIDC.
+            return res.writeHead(409, { 'X-Inertia-Location': item ? '/app?tx=' + item.id : '/app' }).end();
+        }
         if (!['/', '/app', '/decision', '/logout', '/revoke'].includes(path)) return bad(res, 'not_found', 404);
         const user = await proof(req.headers.cookie);
         if (!get) {

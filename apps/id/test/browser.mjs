@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { URI } from 'otpauth';
+import { passwordOnly } from '../settings.mjs';
 import { chromium } from 'playwright';
 
 const id = 'https://id.he4rt.localhost:19443';
@@ -51,6 +52,7 @@ async function submitPassword(page, tx, register = false) {
     await field('email').fill(email);
     await field('password').fill(password);
     await page.getByRole('button', { name: register ? 'Criar conta' : 'Entrar', exact: true }).click();
+    if (passwordOnly) return dashboard(page, academy, 'Estudante');
     await page.waitForURL(id + '/app/two-factor?tx=' + tx);
 }
 
@@ -108,6 +110,10 @@ async function suite(browser) {
         viewport: { width: 1440, height: 900 },
     });
     context.setDefaultTimeout(15000);
+    const challenges = [];
+    context.on('request', (request) => {
+        if (request.url().startsWith(id + '/app/two-factor')) challenges.push(request.method());
+    });
     const first = await context.newPage();
     const second = await context.newPage();
     await second.setViewportSize({ width: 375, height: 812 });
@@ -120,12 +126,14 @@ async function suite(browser) {
     await second.getByRole('button', { name: 'Entrar', exact: true }).waitFor();
     await fits(second);
 
-    step('Cadastrar pelo link da Academy e configurar o autenticador');
+    step(
+        passwordOnly ? 'Cadastrar pela Academy apenas com senha' : 'Cadastrar pela Academy e configurar o autenticador',
+    );
     await first.getByRole('link', { name: 'Criar conta', exact: true }).click();
     await first.waitForURL(id + '/register?tx=' + tx);
     await submitPassword(first, tx, true);
-    const verify = await enroll(first, tx);
-    await verify(first, tx);
+    const verify = passwordOnly ? null : await enroll(first, tx);
+    if (verify) await verify(first, tx);
 
     step('Rotacionar a chave e retomar a aba da Conf por SSO');
     await rotate(second);
@@ -163,13 +171,13 @@ async function suite(browser) {
     await first.getByTestId('dashboard').waitFor();
 
     for (const query of ['prompt=login', 'max_age=0']) {
-        step('Confirmar senha e novo TOTP com ' + query);
+        step((passwordOnly ? 'Confirmar senha com ' : 'Confirmar senha e novo TOTP com ') + query);
         await first.goto(academy + '/login?' + query);
         assert.equal(new URL(first.url()).origin, id);
         await first.locator('[name=choice][value=reauth]').click();
         const fresh = transaction(first, '/login');
         await submitPassword(first, fresh);
-        await verify(first, fresh);
+        if (verify) await verify(first, fresh);
     }
 
     step('Encerrar a sessão central e exigir login no modo silencioso');
@@ -183,6 +191,7 @@ async function suite(browser) {
     await second.getByTestId('dashboard').waitFor();
     await first.reload();
     await dashboard(first, academy, 'Estudante');
+    if (passwordOnly) assert.deepEqual(challenges, []);
     await context.close();
 }
 

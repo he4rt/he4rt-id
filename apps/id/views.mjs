@@ -72,7 +72,7 @@ export function central(user, grants, events, csrf, removed) {
         .join('');
     return layout(
         'Minha conta',
-        `<section class="profile"><span class="avatar">${esc(Array.from(user.name)[0].toUpperCase())}</span><div><small>Minha conta</small><h1>${esc(user.name)}</h1><p>${esc(user.email)}</p></div><span class="tag">${icon('shield')} Dois fatores ativos</span></section>
+        `<section class="profile"><span class="avatar">${esc(Array.from(user.name)[0].toUpperCase())}</span><div><small>Minha conta</small><h1>${esc(user.name)}</h1><p>${esc(user.email)}</p></div><span class="tag">${icon('shield')} ${user.password_only ? 'Teste local · Somente senha' : 'Dois fatores ativos'}</span></section>
  ${removed ? '<p role="status" class="notice">Acesso retirado. As sessões já abertas são gerenciadas pelo produto.</p>' : ''}
  ${products()}<div class="columns"><section class="card"><h2>Aplicações conectadas</h2><p>As aplicações recebem o mesmo identificador da sua conta. Nome, e-mail e permissões ficam fora do login.</p>
  ${items || '<div class="empty">Entre em uma aplicação para vê-la aqui.</div>'}</section>
@@ -87,7 +87,7 @@ export function decision(app, user, csrf, tx, kind) {
         'Confirmar acesso',
         `<article class="card focused"><span class="glyph ${esc(app.id)}">${icon(app.id)}</span><small>${esc(new URL(app.callback).host)}</small>
  <h1>${again ? 'Confirme sua identidade' : 'Entrar em ' + esc(app.name) + '?'}</h1>
- <p>${again ? esc(app.name) + ' pediu uma autenticação recente. Entre novamente com a mesma conta e confirme o segundo fator.' : 'Esta aplicação receberá o mesmo identificador que as outras aplicações conectadas. Isso permite reconhecer sua conta entre elas. Seu e-mail, senha e permissões não serão enviados.'}</p>
+ <p>${again ? esc(app.name) + ' pediu uma autenticação recente. Entre novamente com a mesma conta.' : 'Esta aplicação receberá o mesmo identificador que as outras aplicações conectadas. Isso permite reconhecer sua conta entre elas. Seu e-mail, senha e permissões não serão enviados.'}</p>
  <div class="userline">${icon('shield')} ${esc(user.email)}</div>
  <form method="post" action="/decision?tx=${tx}" class="actions">${field('csrf', csrf)}<button name="choice" value="deny" class="ghost">Recusar</button>
  <button name="choice" value="${again ? 'reauth' : 'allow'}">${again ? 'Entrar novamente' : 'Permitir acesso'}</button></form></article>`,

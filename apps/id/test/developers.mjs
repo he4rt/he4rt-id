@@ -5,6 +5,7 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import * as oidc from 'openid-client';
 import { URI } from 'otpauth';
+import { passwordOnly } from '../settings.mjs';
 import { chromium, request } from 'playwright';
 
 const id = 'https://id.he4rt.localhost:19443';
@@ -33,23 +34,28 @@ async function register(page) {
         await page.locator('input[name="' + name + '"]').fill(value);
     }
     await page.getByRole('button', { name: 'Criar conta', exact: true }).click();
-    await page.waitForURL((url) => url.origin === id && url.pathname === '/app/two-factor');
-    const [options] = await Promise.all([
-        page.waitForResponse(
-            (r) => r.request().method() === 'POST' && new URL(r.url()).pathname === '/app/two-factor/totp/options',
-        ),
-        page.getByRole('button', { name: 'Configurar autenticador' }).click(),
-    ]);
-    assert.equal(options.status(), 200);
-    const totp = URI.parse((await options.json()).uri);
-    const input = page.locator('input[autocomplete="one-time-code"]');
-    await input.waitFor();
-    const period = totp.period * 1000;
-    const remaining = period - (Date.now() % period);
-    if (remaining < 1000) await wait(remaining + 1);
-    await input.fill(totp.generate());
-    await page.getByRole('button', { name: 'Confirmar código' }).click();
+    if (!passwordOnly) {
+        await page.waitForURL((url) => url.origin === id && url.pathname === '/app/two-factor');
+        const [options] = await Promise.all([
+            page.waitForResponse(
+                (r) => r.request().method() === 'POST' && new URL(r.url()).pathname === '/app/two-factor/totp/options',
+            ),
+            page.getByRole('button', { name: 'Configurar autenticador' }).click(),
+        ]);
+        assert.equal(options.status(), 200);
+        const totp = URI.parse((await options.json()).uri);
+        const input = page.locator('input[autocomplete="one-time-code"]');
+        await input.waitFor();
+        const period = totp.period * 1000;
+        const remaining = period - (Date.now() % period);
+        if (remaining < 1000) await wait(remaining + 1);
+        await input.fill(totp.generate());
+        await page.getByRole('button', { name: 'Confirmar código' }).click();
+    }
     await page.waitForURL(id + '/app');
+    await page
+        .getByText(passwordOnly ? 'Teste local · Somente senha' : 'Dois fatores ativos', { exact: true })
+        .waitFor();
     await page.locator('a[href="' + developers + '"]').click();
     await page.locator('a[href="/login"]').click();
     await page.waitForURL(developers + '/');
@@ -80,7 +86,7 @@ async function authorize(client) {
         ui_locales: 'pt-BR',
         display: 'page',
         claims_locales: 'pt-BR',
-        acr_values: 'urn:example:mfa',
+        acr_values: passwordOnly ? 'urn:example:password' : 'urn:example:mfa',
         scope: 'openid',
         state,
         nonce,
@@ -186,7 +192,7 @@ async function suite(page, api) {
         (url) => url.origin + url.pathname === callback,
         (route) => route.fulfill({ contentType: 'text/html', body: '<h1>Retorno local</h1>' }),
     );
-    step('Criar conta diretamente no ID com MFA e abrir o Developers por SSO');
+    step('Criar conta diretamente no ID e abrir o Developers por SSO');
     await register(page);
     step('Cadastrar aplicação e verificar bloqueio até a aprovação');
     const credentials = await createClient(page);

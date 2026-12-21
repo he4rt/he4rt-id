@@ -1,8 +1,9 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 export const home = process.env.HE4RT_HOME ?? join(homedir(), '.local/state/he4rt-id');
+export const passwordOnly = existsSync(join(home, 'local-password-only'));
 export const issuer = 'https://id.he4rt.localhost:19443';
 export const origins = {
     academy: 'https://academy.he4rt.localhost:19101',
