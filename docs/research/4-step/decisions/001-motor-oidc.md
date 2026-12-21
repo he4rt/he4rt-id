@@ -2,7 +2,7 @@
 
 > **Atualização do [EXP-007](../../3-step/experiments/EXP-007/README.md).** A prova passou com authkestra-resource, JWKS público e um recurso próprio restrito a openid. Não foi necessário fork. O ensaio manteve o motor em processos auxiliares. Antes da escolha, reavaliar a integração definitiva, a compatibilidade do Basic e a segunda aplicação.
 
-**Estado** — proposta de prova isolada. Escolha definitiva pendente.
+**Estado após o [EXP-008](../../3-step/experiments/EXP-008/README.md)** — Authkestra 0.16.1 em workspace próprio para uso local. Seleção definitiva pendente da revisão de segurança e operação.
 
 ## Problema e evidência
 

@@ -1,6 +1,6 @@
 # ADR-002 · identidade central, autorização por produto
 
-**Estado** — Identity Only decidido pelo produto. Domínios, contrato e modelo de retomada propostos.
+**Estado após o [EXP-008](../../3-step/experiments/EXP-008/README.md)** — Identity Only implementado localmente em quatro origens HTTPS. Domínios públicos ainda propostos.
 
 ## Problema
 

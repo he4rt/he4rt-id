@@ -1,6 +1,6 @@
 # He4rt ID · recomendação ao fim da pesquisa
 
-> **Atualização após a pesquisa.** O [EXP-007](../3-step/experiments/EXP-007/README.md) passou na prova de rotação com chaves públicas e na integração de cadastro com TOTP e uma Academy sintética. A prioridade agora é a [segunda entrega](implementation-plan.md). Abaixo está a recomendação original, preservada para rastrear a decisão.
+> **Atualização após a pesquisa.** O [EXP-008](../3-step/experiments/EXP-008/README.md) usa Authkestra em processo separado, com duas aplicações e cache HTTPS real em UserInfo. O [guia](../../../apps/id/README.md) explica como reproduzir. O restante do documento preserva a recomendação original.
 
 [Índice](../README.md) · [Comparação](decision-matrix.md) · [Arquitetura](architecture.md) · [Plano de implementação](implementation-plan.md)
 

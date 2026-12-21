@@ -1,5 +1,7 @@
 # Resultados por hipótese
 
+> O [EXP-008](experiments/EXP-008/README.md) acompanha a implementação posterior à pesquisa e relaciona a evidência atual aos 21 requisitos.
+
 > **Evidência posterior à fase 3.** O [EXP-007](experiments/EXP-007/README.md) integra IMPL-001 e HOST para a primeira entrega. O relatório cobre REQ-001–015 no recorte de um cliente. A matriz abaixo preserva os resultados originais.
 
 [Protocolo anterior aos testes](hypotheses.md) · [Critérios de aceite](../1-step/requirements-matrix.md) · [Versões e SHA](../2-step/repositories.md) · [Conclusões](conclusions.md)

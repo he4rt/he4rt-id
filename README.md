@@ -2,6 +2,10 @@
 
 Aplicação em português com Laravel para Rust, Inertia, React, TypeScript, Tailwind e HeroUI. Inclui acesso por e-mail e senha, recuperação de conta e painéis de usuário e administração.
 
+## He4rt ID local
+
+Para testar cadastro com autenticador, SSO entre Academy e Conf e o console de aplicações, execute `./scripts/he4rt-id up`. Consulte [ambiente, integração e testes](apps/id/README.md) antes de começar. Use apenas contas fictícias. O ambiente tem banco e configuração próprios.
+
 ## Começar
 
 Use Rust 1.99 ou superior e Node.js 22.18+, 24.11+ ou 26+ com npm. Na raiz de uma cópia nova, use os comandos abaixo.

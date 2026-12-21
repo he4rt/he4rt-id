@@ -2,19 +2,19 @@
 
 **Qual é a menor solução que permite à He4rt operar um provedor OpenID Connect confiável e manter o controle das contas?**
 
-**Pesquisa concluída em 21/12/2026.** A He4rt mantém a conta central e cada produto administra suas permissões. A escolha do motor continua pendente. A [primeira entrega experimental](3-step/experiments/EXP-007/README.md) integrou o cadastro e o TOTP do Sycorax à Academy de teste sem exigir equipe. A escolha para o piloto depende da próxima entrega.
+**Implementação local disponível em 21/12/2026.** O [guia do He4rt ID](../../apps/id/README.md) reúne os comandos e as quatro URLs. O [EXP-008](3-step/experiments/EXP-008/README.md) registra cadastro com TOTP, SSO entre Academy e Conf, rotação de chaves e o ciclo de um cliente externo simulado. Use somente contas sintéticas.
 
 [Recomendação e pendências](4-step/final-recommendation.md) · [Arquitetura e diagramas](4-step/architecture.md) · [Plano de implementação](4-step/implementation-plan.md) · [Matriz de decisão](4-step/decision-matrix.md)
 
 | Decisão | Estado |
 | --- | --- |
-| [ADR-001 · Motor OIDC](4-step/decisions/001-motor-oidc.md) | Prioridade de teste proposta. Escolha pendente. |
-| [ADR-002 · Conta e produtos](4-step/decisions/002-conta-e-produtos.md) | Identity Only decidido. Domínios e retomada propostos. |
-| [ADR-003 · Chaves e revogação](4-step/decisions/003-chaves-e-revogacao.md) | Sobreposição confirmada com JWKS estático. Cache HTTP e suspensão pendentes. |
+| [ADR-001 · Motor OIDC](4-step/decisions/001-motor-oidc.md) | Authkestra 0.16.1 na demonstração local. Escolha de produção pendente. |
+| [ADR-002 · Conta e produtos](4-step/decisions/002-conta-e-produtos.md) | Identity Only com retomada por tentativa. Domínios públicos propostos. |
+| [ADR-003 · Chaves e revogação](4-step/decisions/003-chaves-e-revogacao.md) | Sobreposição com cache HTTPS e retirada por cliente testadas. Suspensão global pendente. |
 
 ## Onde retomar
 
-**Próxima ação** — seguir a [entrega 2](4-step/implementation-plan.md) com Conf, duas abas, SSO, reautenticação e rotação com cache real.
+**Próxima ação** — medir o acesso residual após suspensão de conta nos dois produtos conforme o [plano](4-step/implementation-plan.md) e tratar os [alertas do emissor](../../apps/issuer/DEPENDENCIES.md).
 
 Para revisar a pesquisa, siga os [21 requisitos](1-step/requirements-matrix.md), a [comparação de código](2-step/reuse-matrix.md) e os [seis experimentos originais](3-step/results-matrix.md). Os prompts originais permitem repetir uma fase quando a versão de um componente ou uma premissa mudar.
 
@@ -33,7 +33,7 @@ Use a tabela como fonte do estado de cada fase. Marque **Em andamento**, **Bloqu
 - **Exemplo de aceitação.** Uma pessoa entra na Academy e depois na Conf com a mesma identidade. Ser instrutora na Academy não lhe concede permissão para publicar palestras na Conf.
 - **Proposta de experiência.** Cadastro e conta em `id.he4rt.dev`, registro de aplicações em `developers.he4rt.dev`. O cadastro global deve funcionar sem criar uma equipe. Os domínios e o desenho de publicação ainda precisam de validação.
 - **Hipótese técnica.** Reaproveitar as contas, passkeys e MFA do Sycorax. Preferir componentes Rust mantidos, com licenças compatíveis com o objetivo de distribuição MIT. Comparar com um serviço separado sob os mesmos critérios.
-- **Questões em aberto.** Qual motor permite controlar consentimento e persistência? Como preservar a sessão durante o segundo fator? Qual o prazo de acesso residual após suspensão? Que manutenção a He4rt assume?
+- **Questões em aberto.** Qual o prazo máximo de acesso após suspensão? Como operar a custódia das chaves e a recuperação de conta? Podemos usar o mesmo identificador para clientes de setores diferentes?
 
 ## Inventário preliminar
 

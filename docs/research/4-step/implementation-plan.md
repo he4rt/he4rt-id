@@ -2,7 +2,7 @@
 
 [Critérios de aceite](../1-step/requirements-matrix.md) · [Componentes avaliados](../2-step/reuse-matrix.md) · [Resultados atuais](../3-step/results-matrix.md)
 
-**Progresso em 21/12/2026.** A [entrega 1 passou na bancada](../3-step/experiments/EXP-007/README.md). A próxima entrega é a 2. O cadastro e o TOTP usam o Sycorax real. Uma ponte HTTPS e processos auxiliares exercitam o protocolo para a Academy de teste. A montagem definitiva dos painéis e do adaptador continua proposta. A escolha do motor e a autorização do piloto seguem pendentes. As duas primeiras entregas usam contas sintéticas, origens HTTPS de teste, credenciais descartáveis e clientes cadastrados manualmente. As equipes abaixo são responsáveis sugeridas.
+**Progresso em 21/12/2026.** A [primeira integração](../3-step/experiments/EXP-007/README.md) evoluiu para a [demonstração com dois produtos](../3-step/experiments/EXP-008/README.md). O cadastro externo também pode ser ensaiado localmente. Permanecem pendentes a revisão completa dos critérios da entrega 2, o teste de suspensão e os controles da entrega 3. O plano abaixo preserva os critérios originais. A demonstração usa somente dados sintéticos.
 
 ## 1 · Voltar à Academy depois do cadastro
 

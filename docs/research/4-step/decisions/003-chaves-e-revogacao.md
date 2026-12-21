@@ -2,7 +2,7 @@
 
 > **Atualização do [EXP-007](../../3-step/experiments/EXP-007/README.md).** Duas réplicas com as chaves públicas das duas gerações aceitaram os access tokens vigentes. Uma réplica atrasada recusou o novo token até receber o JWKS. Confirmar propagação antes da assinatura, validar cache HTTP e medir suspensão real permanecem pendentes.
 
-**Estado** — proposta pendente de prova em duas réplicas e de prazo aprovado por produto.
+**Estado após o [EXP-008](../../3-step/experiments/EXP-008/README.md)** — Rotação com cache HTTPS e revogação por cliente verificadas localmente. Suspensão integral e prazo residual pendentes.
 
 ## Problema e evidência
 
