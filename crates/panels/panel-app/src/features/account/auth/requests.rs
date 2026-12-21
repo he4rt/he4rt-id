@@ -9,8 +9,12 @@ pub struct SignInAttempt {
 }
 
 impl SignInAttempt {
-    pub fn challenge(self) -> Redirect {
-        let redirect = redirect!(crate::features::account::two_factor::show);
+    pub fn continue_login(self) -> Redirect {
+        let redirect = if crate::shared::two_factor::local_password_only() {
+            redirect!(crate::features::home::show)
+        } else {
+            redirect!(crate::features::account::two_factor::show)
+        };
         if crate::shared::two_factor::identity_mode()
             && let Some(tx) = self.tx
         {

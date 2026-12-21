@@ -1,5 +1,5 @@
 use accounts::{User, flags, passkeys, second_factor};
-use laravel::config::{Section, session::Driver};
+use laravel::config::{Section, app::Environment, session::Driver};
 use laravel::cookie::{Cookie, SameSite};
 use laravel::http::{Next, middleware};
 use laravel::inertia;
@@ -18,6 +18,8 @@ pub const PENDING: &str = "two_factor.pending_totp";
 struct TwoFactor {
     #[env("HE4RT_ID", default = false)]
     he4rt_id: bool,
+    #[env("HE4RT_ID_LOCAL_PASSWORD_ONLY", default = false)]
+    local_password_only: bool,
     #[env("TWO_FACTOR_REMEMBER_DAYS", default = 30)]
     remember_days: u32,
 }
@@ -34,7 +36,23 @@ pub fn identity_mode() -> bool {
     laravel::config().section::<TwoFactor>().he4rt_id
 }
 
-pub fn proof_time(user: &User, session: &Session) -> Option<i64> {
+pub fn local_password_only() -> bool {
+    let config = laravel::config();
+    let settings = config.section::<TwoFactor>();
+    settings.he4rt_id
+        && settings.local_password_only
+        && matches!(config.app.env, Environment::Local | Environment::Testing)
+}
+
+pub fn identity_auth_time(user: &User, session: &Session) -> Option<i64> {
+    if local_password_only() {
+        let (id, time) = session.get::<(u64, i64)>(PASSWORD)?;
+        return (id == user.id && time <= now()).then_some(time);
+    }
+    proof_time(user, session)
+}
+
+fn proof_time(user: &User, session: &Session) -> Option<i64> {
     if session.get::<u64>(flags::VERIFIED_USER) != Some(user.id) {
         return None;
     }

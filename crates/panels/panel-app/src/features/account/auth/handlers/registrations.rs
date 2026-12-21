@@ -25,7 +25,7 @@ pub async fn store(
     inertia::clear_history()?;
 
     if crate::shared::two_factor::after_password(&user, &session, None).await? {
-        return Ok(attempt.challenge());
+        return Ok(attempt.continue_login());
     }
     Ok(redirect!(teams::create))
 }

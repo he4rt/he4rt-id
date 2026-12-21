@@ -9,8 +9,16 @@ const PROOF: &str = "/app/identity-proof";
 const TX: &str = "txQVEfr1kAuK0CrKwff8CSTFBu8zWyzIhTnQ7laieFg";
 
 fn identity() -> Application {
+    identity_app("false")
+}
+
+fn password_only() -> Application {
+    identity_app("true")
+}
+
+fn identity_app(password_only: &str) -> Application {
     app::testing::configure()
-        .with_envs([("HE4RT_ID", "true")])
+        .with_envs([("HE4RT_ID", "true"), ("HE4RT_ID_LOCAL_PASSWORD_ONLY", password_only)])
         .with_providers(|providers| {
             providers.add(PanelAppServiceProvider);
         })
@@ -115,5 +123,55 @@ async fn proof_requires_a_real_factor_survives_session_renewal_and_expires_on_lo
         .with_cookies_from(&verified)
         .await
         .assert_redirect_to("/login");
+    Ok(())
+}
+
+#[laravel::test(app = password_only)]
+async fn local_password_login_requires_a_password_and_preserves_the_attempt(app: Application) -> laravel::Result<()> {
+    app.freeze_time();
+    let user = User::factory().create().await?;
+    app.get(PROOF)
+        .acting_as(&user)
+        .await
+        .assert_json_path("auth_time", None::<i64>);
+    let login = app
+        .post(format!("/login?tx={TX}"))
+        .form([("email", user.email.as_str()), ("password", "password")])
+        .await;
+    login.assert_redirect_to(format!("/app?tx={TX}"));
+    let signed_in = laravel::now().timestamp().as_second();
+    app.travel(11.minutes());
+    app.get(PROOF)
+        .with_cookies_from(&login)
+        .await
+        .assert_json_path("user_id", user.id)
+        .assert_json_path("password_only", true)
+        .assert_json_path("auth_time", signed_in);
+    app.post("/app/logout").with_cookies_from(&login).await.assert_guest();
+    app.get(PROOF)
+        .with_cookies_from(&login)
+        .await
+        .assert_redirect_to("/login");
+    Ok(())
+}
+
+#[laravel::test(app = password_only)]
+async fn local_registration_opens_the_identity_dashboard_without_a_team(app: Application) -> laravel::Result<()> {
+    app.freeze_time();
+    let registration = app
+        .post("/register")
+        .form([
+            ("name", "Pessoa Simulada"),
+            ("email", "local@example.test"),
+            ("password", "password-demo"),
+            ("password_confirmation", "password-demo"),
+        ])
+        .await;
+    registration.assert_redirect_to("/app");
+    app.get(PROOF)
+        .with_cookies_from(&registration)
+        .await
+        .assert_json_path("auth_time", laravel::now().timestamp().as_second());
+    app.assert_database_count("teams", 0).await;
     Ok(())
 }

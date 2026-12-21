@@ -12,9 +12,7 @@ export default function Register() {
         <AccountLayout
             title="Criar conta"
             description={
-                enabled
-                    ? 'Na próxima etapa, você vai proteger sua conta com um aplicativo autenticador.'
-                    : 'Preencha seus dados para começar.'
+                enabled ? 'Use uma só conta para acessar os aplicativos da He4rt.' : 'Preencha seus dados para começar.'
             }
             footer={
                 <Typography.Paragraph size="sm" align="center" color="muted">

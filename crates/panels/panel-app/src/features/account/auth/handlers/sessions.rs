@@ -31,7 +31,7 @@ pub async fn store(
     inertia::clear_history()?;
 
     if crate::shared::two_factor::login(&user, &session, form.request()).await? {
-        return Ok(attempt.challenge());
+        return Ok(attempt.continue_login());
     }
     Ok(Redirect::intended(home::show, ()))
 }
