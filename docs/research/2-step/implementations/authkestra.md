@@ -59,3 +59,7 @@ A revisão estática identificou três grupos de testes upstream. A fase 3 avali
 - [test_postgres_concurrency](https://github.com/Authkestra/authkestra/blob/1d5d1c71a720de8001884666f5522ef39d035945/crates/authkestra-store-sqlx/src/lib.rs#L1763) disputa um código entre dez tarefas de um processo. A fase 3 precisa de dois processos e reinício, verificando emissão e consumo juntos.
 
 **Condição de descarte da integração direta.** Se a retomada do MFA exigir contornar uma validação do motor ou se o armazenamento não assegurar unicidade, comparar o custo de adaptar a interface pública com as alternativas antes de assumir um fork.
+
+### Observação da revisão independente
+
+[JWKS](https://github.com/Authkestra/authkestra/blob/1d5d1c71a720de8001884666f5522ef39d035945/crates/authkestra-op/src/handlers/jwks.rs#L26) recebe várias chaves públicas. Já [handle_userinfo](https://github.com/Authkestra/authkestra/blob/1d5d1c71a720de8001884666f5522ef39d035945/crates/authkestra-op/src/handlers/userinfo.rs#L69) chama validate_token sem indicar audiência. O [gerenciador da revisão](https://github.com/Authkestra/authkestra/blob/1d5d1c71a720de8001884666f5522ef39d035945/crates/authkestra-engine/src/token/mod.rs#L842) opera com uma chave de validação por instância. Testar separadamente a continuidade no RP e no recurso. Uma resposta JWKS completa não demonstra que UserInfo aceita o access token da geração anterior. Documentar a política de audiência no adaptador.

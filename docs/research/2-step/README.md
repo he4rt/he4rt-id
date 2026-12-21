@@ -16,8 +16,8 @@ Registre as revisões em `repositories.md`, as análises em `implementations/`, 
 
 | Campo | Registro |
 | --- | --- |
-| Última ação | Prompt preparado. Execução pendente. |
-| Resultados e evidências | A preencher durante a pesquisa |
-| Revisão independente | Pendente |
-| Pendências | A registrar com impacto e responsável |
-| Próxima ação | Conferir a matriz de requisitos da fase 1 e fixar as revisões dos candidatos. |
+| Última ação | Revisão consolidada. |
+| Resultados e evidências | [Inventário](repositories.md) · [Matriz e fichas](reuse-matrix.md) · [Conclusões](conclusions.md) |
+| Revisão independente | Percurso de recusa, consumo e rotação conferido no código upstream. |
+| Pendências | Engenharia precisa medir persistência e continuidade de chaves. |
+| Próxima ação | [Fase 3](../3-step/README.md) |
