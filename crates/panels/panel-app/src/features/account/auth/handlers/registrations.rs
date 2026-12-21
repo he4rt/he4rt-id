@@ -6,6 +6,7 @@ use laravel::model::create;
 use laravel::prelude::*;
 
 use super::super::requests::CreateRegistration;
+use super::super::requests::SignInAttempt;
 use crate::features::account::teams;
 
 pub async fn create() -> Page {
@@ -16,6 +17,7 @@ pub async fn create() -> Page {
 pub async fn store(
     auth: Auth<User>,
     session: Session,
+    Query(attempt): Query<SignInAttempt>,
     Valid(form): Valid<CreateRegistration>,
 ) -> laravel::Result<Redirect> {
     let user = create!(User { ..form }).await?;
@@ -23,7 +25,7 @@ pub async fn store(
     inertia::clear_history()?;
 
     if crate::shared::two_factor::after_password(&user, &session, None).await? {
-        return Ok(redirect!(crate::features::account::two_factor::show));
+        return Ok(attempt.challenge());
     }
     Ok(redirect!(teams::create))
 }

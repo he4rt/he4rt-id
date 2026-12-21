@@ -16,6 +16,8 @@ pub const PENDING: &str = "two_factor.pending_totp";
 
 #[derive(Clone, Section)]
 struct TwoFactor {
+    #[env("HE4RT_ID", default = false)]
+    he4rt_id: bool,
     #[env("TWO_FACTOR_REMEMBER_DAYS", default = 30)]
     remember_days: u32,
 }
@@ -26,6 +28,22 @@ struct Trust {
     binding: [u8; 32],
     issued: i64,
     expires: i64,
+}
+
+pub fn identity_mode() -> bool {
+    laravel::config().section::<TwoFactor>().he4rt_id
+}
+
+pub fn proof_time(user: &User, session: &Session) -> Option<i64> {
+    if session.get::<u64>(flags::VERIFIED_USER) != Some(user.id) {
+        return None;
+    }
+    let (id, time) = session.get::<(u64, i64)>(PROOF)?;
+    (id == user.id && time <= now()).then_some(time)
+}
+
+pub async fn totp_enabled() -> laravel::Result<bool> {
+    Ok(identity_mode() || laravel::feature::active(flags::two_factor).await?)
 }
 
 pub fn remember_days() -> u32 {
@@ -55,7 +73,7 @@ pub async fn can_enroll(user: &User, session: &Session) -> laravel::Result<bool>
     Ok(recent(user, session, PROOF)
         || (recent_password(user, session)
             && !passkeys::enrolled(user.id).await?
-            && (!laravel::feature::active(flags::two_factor).await? || !second_factor::totp_enrolled(user.id).await?)))
+            && (!totp_enabled().await? || !second_factor::totp_enrolled(user.id).await?)))
 }
 
 async fn binding(user: &User) -> laravel::Result<Option<[u8; 32]>> {
@@ -74,6 +92,9 @@ pub async fn after_password(user: &User, session: &Session, cookie: Option<Strin
     session.forget(PENDING);
     session.forget("passkey_challenge");
     session.put(PASSWORD, (user.id, now()));
+    if identity_mode() {
+        return Ok(true);
+    }
     if !flags::verification_required(user.id, None).await? {
         return Ok(false);
     }
@@ -97,7 +118,10 @@ pub async fn complete(user: &User, session: &Session, remember: bool) -> laravel
     session.put(PROOF, (user.id, now()));
     inertia::clear_history()?;
     let mut response = Json(serde_json::json!({"redirect": "/app"})).with_header("cache-control", "no-store");
-    if remember && let Some(binding) = binding(user).await? {
+    if remember
+        && !identity_mode()
+        && let Some(binding) = binding(user).await?
+    {
         let days = i64::from(remember_days());
         let issued = now();
         let trust = Trust {
@@ -127,7 +151,12 @@ pub async fn require_verification(
     request: Request,
     next: Next,
 ) -> laravel::Result<Response> {
-    if flags::verification_required(user.id, session.get(flags::VERIFIED_USER)).await? {
+    let pending = if identity_mode() {
+        proof_time(&user, &session).is_none()
+    } else {
+        flags::verification_required(user.id, session.get(flags::VERIFIED_USER)).await?
+    };
+    if pending {
         return Ok(redirect!(two_factor::show).into_response());
     }
     Ok(next.run(request).await)

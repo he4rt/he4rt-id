@@ -6,6 +6,7 @@ use laravel::prelude::*;
 use laravel::rate_limit::Limit;
 use laravel::validation::ValidRequest;
 
+use super::super::requests::SignInAttempt;
 use super::super::requests::{CreateSession, DeleteSession};
 use crate::features::home;
 use crate::shared::data::RegistrationFlags;
@@ -17,7 +18,12 @@ pub async fn create() -> laravel::Result<Page> {
     Ok(inertia::render("auth/login", props! { flags }))
 }
 
-pub async fn store(auth: Auth<User>, session: Session, form: ValidRequest<CreateSession>) -> laravel::Result<Redirect> {
+pub async fn store(
+    auth: Auth<User>,
+    session: Session,
+    Query(attempt): Query<SignInAttempt>,
+    form: ValidRequest<CreateSession>,
+) -> laravel::Result<Redirect> {
     let user = auth
         .attempt(&form.email, &form.password)
         .throttle(Limit::per_minute(5))
@@ -25,7 +31,7 @@ pub async fn store(auth: Auth<User>, session: Session, form: ValidRequest<Create
     inertia::clear_history()?;
 
     if crate::shared::two_factor::login(&user, &session, form.request()).await? {
-        return Ok(redirect!(crate::features::account::two_factor::show));
+        return Ok(attempt.challenge());
     }
     Ok(Redirect::intended(home::show, ()))
 }

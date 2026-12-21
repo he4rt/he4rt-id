@@ -1,5 +1,24 @@
 use accounts::User;
 use laravel::hash::Password;
+use laravel::prelude::*;
+
+#[laravel::query]
+pub struct SignInAttempt {
+    #[validate(regex(r"\A[A-Za-z0-9_-]{43}\z"))]
+    pub tx: Option<String>,
+}
+
+impl SignInAttempt {
+    pub fn challenge(self) -> Redirect {
+        let redirect = redirect!(crate::features::account::two_factor::show);
+        if crate::shared::two_factor::identity_mode()
+            && let Some(tx) = self.tx
+        {
+            return redirect.with_query([("tx", tx)]);
+        }
+        redirect
+    }
+}
 
 #[laravel::input]
 #[validate(anyone)]
