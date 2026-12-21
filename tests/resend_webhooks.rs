@@ -174,6 +174,36 @@ fn tracked() -> Application {
 }
 
 #[laravel::test(app = tracked)]
+async fn a_template_test_is_tracked_as_a_single_delivery_with_fictitious_links(
+    app: Application,
+) -> laravel::Result<()> {
+    use notifications::mail::{actions, templates::Catalog};
+
+    let http = client::fake()
+        .with("api.resend.com/emails", json!({"id":"template-test"}))
+        .prevent_stray_requests();
+    let catalog = laravel::resolve::<Catalog>().await?;
+    actions::send_template_test(&catalog, "laravel::auth.reset-password", "preview@example.org").await?;
+    http.assert_sent_count(1);
+    http.assert_sent(|request| {
+        let body = request.data();
+        body["to"] == json!(["preview@example.org"])
+            && body["subject"] == "[Teste] Reset your password"
+            && body["cc"].is_null()
+            && body["bcc"].is_null()
+            && body["tags"][0] == json!({"name":"better_mail","value":"test"})
+    });
+    app.assert_database_count("mail_messages", 1).await;
+    let sent = MailMessage::query().first_or_fail().await?;
+    assert_eq!(sent.status, Status::Accepted);
+    let content = queries::content(&sent).await?.unwrap();
+    assert!(!content.is_private());
+    assert!(content.html.unwrap().contains("https://example.org/preview"));
+    assert!(content.text.unwrap().contains("https://example.org/preview"));
+    Ok(())
+}
+
+#[laravel::test(app = tracked)]
 async fn tracked_send_stores_local_files_before_the_webhook_and_joins_later_events(
     app: Application,
 ) -> laravel::Result<()> {

@@ -14,6 +14,8 @@ use std::sync::Arc;
 
 const URL: &str = "/admin/setup/mail";
 const TEST: &str = "/admin/setup/mail/test";
+const TEMPLATE_TESTS: &str = "/admin/setup/mail/templates/tests";
+const RECIPIENTS: &str = "/admin/setup/mail/recipients";
 
 struct Example {
     connected: bool,
@@ -96,6 +98,8 @@ async fn only_administrators_can_use_the_archive(app: Application) -> laravel::R
             app.get(URL),
             app.get(TEST),
             app.post(TEST),
+            app.get(RECIPIENTS),
+            app.post(TEMPLATE_TESTS),
             app.get(&path),
             app.get(format!("{path}/attachments/doc")),
             app.post(format!("{path}/redeliveries")),
@@ -312,7 +316,12 @@ async fn only_admins_can_preview_discovered_email_templates(app: Application) ->
     }
     let index = app.get(&path).acting_as(&admin).await;
     let listing = index.assert_ok().assert_inertia();
-    listing.component("mail/templates").has("templates").has("preview.html");
+    listing
+        .component("mail/templates")
+        .has("templates")
+        .has("preview.html")
+        .equals("recipient", &admin.email)
+        .equals("mailer", "log");
     for (name, subject, body) in [
         (
             "laravel::auth.reset-password",
@@ -364,5 +373,101 @@ async fn only_admins_can_preview_discovered_email_templates(app: Application) ->
     app.assert_database_count("mail_messages", 0).await;
     mail.assert_nothing_sent();
     queue.assert_nothing_pushed();
+    Ok(())
+}
+
+#[laravel::test(app = create)]
+async fn admins_can_look_up_test_recipients_by_name_or_email(app: Application) -> laravel::Result<()> {
+    let admin = User::factory().admin().create().await?;
+    let user = User::factory()
+        .state(|user, _| user.name("Pessoa Exemplo").email("test-recipient@example.org"))
+        .create()
+        .await?;
+    for search in ["Pessoa", "test-recipient"] {
+        app.get(format!("{RECIPIENTS}?search={search}"))
+            .acting_as(&admin)
+            .await
+            .assert_ok()
+            .assert_exact_json(serde_json::json!([{ "name": user.name, "email": user.email }]));
+    }
+    for search in ["", "a", "unknown-address"] {
+        app.get(format!("{RECIPIENTS}?search={search}"))
+            .acting_as(&admin)
+            .await
+            .assert_ok()
+            .assert_exact_json(serde_json::json!([]));
+    }
+    Ok(())
+}
+
+#[laravel::test(app = create)]
+async fn template_tests_queue_only_the_catalog_preview_for_the_chosen_address(app: Application) -> laravel::Result<()> {
+    let admin = User::factory().admin().create().await?;
+    let user = User::factory().create().await?;
+    let mail = mail::fake();
+    for name in [
+        "better-mail::mail.test-message",
+        "laravel::auth.reset-password",
+        "laravel::auth.verify-email",
+    ] {
+        let page = app
+            .get(format!("{URL}/templates?template={name}"))
+            .acting_as(&admin)
+            .await;
+        let preview = page.assert_ok().assert_inertia();
+        let subject = format!("[Teste] {}", preview.prop("preview.subject").unwrap().as_str().unwrap());
+        let html = preview.prop("preview.html").unwrap().as_str();
+        let text = preview.prop("preview.text").unwrap().as_str();
+        if name.starts_with("laravel::") {
+            assert!(html.unwrap().contains("https://example.org/preview"));
+        }
+        app.post(TEMPLATE_TESTS)
+            .acting_as(&admin)
+            .form([
+                ("template", name),
+                ("recipient", user.email.as_str()),
+                ("subject", "Outro assunto"),
+                ("html", "<p>Outro conteúdo</p>"),
+                ("bcc", admin.email.as_str()),
+            ])
+            .follow_redirects()
+            .await
+            .assert_ok()
+            .assert_inertia()
+            .component("mail/templates")
+            .equals("selected", name)
+            .equals(
+                "status",
+                "Teste adicionado à fila para registro no log. Nenhum e-mail será entregue.",
+            );
+        mail.assert_queued_where::<Message>(|message| {
+            message.has_to(&user.email)
+                && !message.has_bcc(&admin.email)
+                && message.subject() == subject
+                && message.html() == html
+                && message.text() == text
+        });
+    }
+    mail.assert_queued_times::<Message>(3);
+    Ok(())
+}
+
+#[laravel::test(app = create)]
+async fn template_tests_reject_invalid_addresses_and_unknown_views(app: Application) -> laravel::Result<()> {
+    let admin = User::factory().admin().create().await?;
+    let mail = mail::fake();
+    app.post(TEMPLATE_TESTS)
+        .acting_as(&admin)
+        .form([("recipient", "invalid")])
+        .await
+        .assert_invalid(&["recipient", "template"]);
+    for name in ["../app", "panel-admin::app", "laravel::mail.layout"] {
+        app.post(TEMPLATE_TESTS)
+            .acting_as(&admin)
+            .form([("template", name), ("recipient", "test@example.org")])
+            .await
+            .assert_invalid(&["template"]);
+    }
+    mail.assert_queued_times::<Message>(0);
     Ok(())
 }

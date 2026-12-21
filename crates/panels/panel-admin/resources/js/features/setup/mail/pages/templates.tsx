@@ -6,9 +6,18 @@ import { AdminLayout } from '../../../../layouts/admin-layout';
 import { BackToMail } from '../components/back-to-mail';
 import { MailPreview } from '../components/mail-preview';
 import { TemplateList } from '../components/template-list';
+import { TemplateTest } from '../components/template-test';
 import type { TemplatesProps } from '../types';
 
-export default function Templates({ templates, selected, preview, unresolved }: TemplatesProps) {
+export default function Templates({
+    templates,
+    selected,
+    preview,
+    unresolved,
+    recipient,
+    mailer,
+    status,
+}: TemplatesProps) {
     return (
         <div className="grid min-w-0 gap-6">
             <PageHeader
@@ -20,17 +29,27 @@ export default function Templates({ templates, selected, preview, unresolved }: 
                 <TemplateList templates={templates} selected={selected} />
                 {preview ? (
                     <Card className="ds-panel-padding min-w-0 gap-4 border border-border shadow-none">
-                        <div aria-live="polite" className="grid min-w-0 gap-1">
-                            <Typography.Paragraph size="xs" color="muted" className="wrap-anywhere">
-                                {selected}
-                            </Typography.Paragraph>
-                            <Typography.Heading level={2} className="wrap-anywhere">
-                                {preview.subject}
-                            </Typography.Heading>
-                            <Typography.Paragraph size="sm" color="muted" className="wrap-anywhere">
-                                De {preview.sender}
-                            </Typography.Paragraph>
+                        <div className="flex min-w-0 flex-wrap items-start gap-3">
+                            <div aria-live="polite" className="grid min-w-0 flex-1 basis-60 gap-1">
+                                <Typography.Paragraph size="xs" color="muted" className="wrap-anywhere">
+                                    {selected}
+                                </Typography.Paragraph>
+                                <Typography.Heading level={2} className="wrap-anywhere">
+                                    {preview.subject}
+                                </Typography.Heading>
+                                <Typography.Paragraph size="sm" color="muted" className="wrap-anywhere">
+                                    De {preview.sender}
+                                </Typography.Paragraph>
+                            </div>
+                            <TemplateTest
+                                key={selected}
+                                selected={selected}
+                                subject={preview.subject}
+                                recipient={recipient}
+                                mailer={mailer}
+                            />
                         </div>
+                        {status && <StatusAlert>{status}</StatusAlert>}
                         <MailPreview content={preview} />
                     </Card>
                 ) : (

@@ -120,9 +120,25 @@ pub async fn details(message: MailMessage) -> laravel::Result<MessagePage> {
     })
 }
 
+pub async fn recipients(search: &str) -> laravel::Result<Vec<super::data::Recipient>> {
+    let search = search.trim();
+    if search.chars().count() < 2 {
+        return Ok(Vec::new());
+    }
+    db::table("users")
+        .select(["name", "email"])
+        .filter(col("name").contains(search) | col("email").contains(search))
+        .order_by("name")
+        .order_by("id")
+        .limit(8)
+        .get()
+        .await
+}
+
 pub fn templates(
     catalog: &notifications::mail::templates::Catalog,
     requested: Option<&str>,
+    recipient: String,
 ) -> laravel::Result<Option<super::data::TemplatesPage>> {
     use super::data::{Preview, TemplateItem, TemplatesPage};
 
@@ -149,6 +165,8 @@ pub fn templates(
         }
     });
     Ok(Some(TemplatesPage {
+        recipient,
+        mailer: laravel::config().mail.default.clone(),
         selected: selected.name.clone(),
         unresolved: if preview.is_none() {
             selected.input_names().unwrap_or_default()

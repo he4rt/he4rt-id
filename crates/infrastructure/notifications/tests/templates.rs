@@ -1,5 +1,9 @@
+use laravel::mail::{self, Message};
 use laravel::testing::prelude::*;
-use notifications::mail::templates::{Catalog, Origin};
+use notifications::mail::{
+    actions,
+    templates::{Catalog, Origin},
+};
 use std::fs;
 
 fn isolated_views() -> Application {
@@ -58,6 +62,34 @@ async fn newly_added_views_are_discovered_without_a_registry_or_a_restart(_app: 
     assert!(customized.email.html().unwrap().contains("Marina · 25"));
     fs::remove_file(directory.join("receipt.html"))?;
     assert_eq!(catalog.discover()?.len(), before);
+    Ok(())
+}
+
+#[laravel::test(app = isolated_views)]
+async fn template_tests_use_generated_samples_and_skip_broken_templates(_app: Application) -> laravel::Result<()> {
+    let directory = laravel::config().app.resource_path("views/mail");
+    fs::create_dir_all(&directory)?;
+    fs::write(
+        directory.join("receipt.html"),
+        "<p>{{ user.name }} · {{ order.id }}</p>",
+    )?;
+    fs::write(directory.join("broken.html"), "{{ broken")?;
+    let catalog = laravel::resolve::<Catalog>().await?;
+    let mail = mail::fake();
+    let recipient = "tester@example.org";
+    assert!(
+        actions::send_template_test(&catalog, "mail.broken", recipient)
+            .await
+            .is_err()
+    );
+    actions::send_template_test(&catalog, "mail.receipt", recipient).await?;
+    mail.assert_queued_times::<Message>(1);
+    mail.assert_queued_where::<Message>(|message| {
+        message.has_to(recipient)
+            && message.subject() == "[Teste] receipt"
+            && message.html().is_some_and(|html| html.contains("Marina · 1042"))
+            && message.text().is_some_and(|text| text.contains("Marina · 1042"))
+    });
     Ok(())
 }
 

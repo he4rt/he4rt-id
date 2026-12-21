@@ -60,3 +60,19 @@ pub struct RequestSynchronization {}
 pub struct ListTemplates {
     pub template: Option<String>,
 }
+
+#[laravel::query]
+pub struct ListRecipients {
+    #[default]
+    #[validate(min_length(2), max_length(255))]
+    pub search: String,
+}
+
+#[laravel::input]
+#[validate(authorize(UserPolicy::access_admin))]
+pub struct CreateTemplateTest {
+    #[validate(bail, required.message("Escolha um modelo."), max_length(512))]
+    pub template: String,
+    #[validate(bail, required.message("Informe o destinatário."), email.message("Selecione um usuário ou informe um e-mail válido."), max_length(255))]
+    pub recipient: String,
+}

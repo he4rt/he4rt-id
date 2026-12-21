@@ -58,6 +58,7 @@ export type MailPageProps = {
     status?: string | null;
 };
 export type TestMailProps = { recipient: string; mailer: string };
+export type Recipient = { name: string; email: string };
 
 export type TemplateVariable = {
     path: string;
@@ -73,9 +74,10 @@ export type TemplatePreview = Pick<Body, 'html' | 'text' | 'cc' | 'bcc' | 'reply
     globals: string[];
 };
 
-export type TemplatesProps = {
+export type TemplatesProps = TestMailProps & {
     templates: { name: string; title: string }[];
     selected: string;
     preview: TemplatePreview | null;
     unresolved: string[];
+    status?: string | null;
 };

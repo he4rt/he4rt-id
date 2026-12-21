@@ -174,10 +174,18 @@ pub struct TestPage {
 
 #[derive(Serialize)]
 pub struct TemplatesPage {
+    pub recipient: String,
+    pub mailer: String,
     pub templates: Vec<TemplateItem>,
     pub selected: String,
     pub preview: Option<Preview>,
     pub unresolved: Vec<String>,
+}
+
+#[derive(laravel::db::FromRow, Serialize)]
+pub struct Recipient {
+    name: String,
+    email: String,
 }
 
 #[derive(Serialize)]

@@ -32,7 +32,7 @@ Abra [localhost:8000](http://localhost:8000) e crie uma conta. Para trocar a por
 | `/admin` | Administradores | Total de contas cadastradas |
 | `/admin/teams` | Administradores | Buscar e criar equipes, administrar membros, transferir a propriedade e excluir equipes |
 | `/admin/setup/feature-flags` | Administradores | Gerenciar flags globais, por equipe e por usuário e consultar o histórico |
-| `/admin/setup/mail/templates` | Administradores | Prévia dos modelos, variáveis, envelope, texto e HTML |
+| `/admin/setup/mail/templates` | Administradores | Prévia dos modelos, variáveis, envelope, texto, HTML e envio de teste |
 | `/admin/setup/mail` | Administradores | Consultar e-mails, anexos e entregas, enviar testes e reenviar cópias |
 | `POST /webhooks/resend` | Resend com assinatura válida | Registrar eventos de e-mail |
 | `/up` | Todos | Verificar se a aplicação responde |
@@ -113,6 +113,8 @@ Para reagir ao conteúdo disponível, escute `notifications::mail::events::Messa
 #### Catálogo de modelos
 
 Abra **Administração → E-mails → Modelos**. A página chama `laravel::mail::render` para o item selecionado. A recuperação de senha e a verificação de e-mail usam os mailables do Laravel com links fictícios. A versão local em `resources/views/vendor/laravel/auth/reset-password.html` substitui a original. A prévia não usa dados de usuários nem passa pela fila de envio.
+
+Para testar um modelo, clique em **Enviar teste**. O campo começa com seu e-mail. Busque outro usuário por nome ou e-mail ou digite um endereço de teste. Ao confirmar, o servidor gera o HTML e o texto com os mesmos exemplos da prévia e adiciona `[Teste]` ao assunto. A fila usa o transporte configurado e apenas o destinatário informado, sem cópias. Com `MAIL_MAILER=log`, o worker só registra a mensagem no log. O envio avulso e o teste de modelos compartilham o limite de cinco tentativas por minuto.
 
 Abra a aba **Variáveis** para ver os nomes, os tipos e os valores usados na prévia. A origem indica se o valor veio do mailable do Laravel, do arquivo de exemplo ou do gerador automático. O painel separa as globais do Laravel e mostra o envelope com assunto, remetente e destinatários disponíveis. O destinatário costuma ser definido no envio.
 
