@@ -1,0 +1,18 @@
+[workspace]
+[package]
+name = "config-op-probe"
+edition = "2024"
+version = "0.0.0"
+publish = false
+
+[[bin]]
+name = "config-op-probe"
+path = "config.rs"
+
+[dependencies]
+authkestra-op = "=0.16.1"
+authkestra-engine = "=0.16.1"
+serde_json = "1"
+
+[profile.dev]
+debug = 0
