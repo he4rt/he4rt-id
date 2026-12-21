@@ -6,7 +6,7 @@ A pesquisa compara um provedor embarcado em Rust, uma composição de biblioteca
 
 ## Onde retomar
 
-**Próxima ação** — registrar os critérios de decisão da fase 4 antes da comparação.
+**Próxima ação** — aplicar os critérios de elegibilidade e revisar a recomendação.
 
 Para retomar em uma conversa nova, envie a instrução abaixo na raiz do repositório.
 
@@ -17,7 +17,7 @@ Para retomar em uma conversa nova, envie a instrução abaixo na raiz do reposit
 | [1 · Requisitos](1-step/README.md) | O que o provedor precisa garantir? | Concluída | [Executar](1-step/PROMPT.md) |
 | [2 · Implementações](2-step/README.md) | Que componentes já atendem aos requisitos? | Concluída | [Executar](2-step/PROMPT.md) |
 | [3 · Experimentos](3-step/README.md) | O que conseguimos reproduzir no Sycorax? | Concluída | [Executar](3-step/PROMPT.md) |
-| [4 · Decisão](4-step/README.md) | Que arquitetura conseguimos justificar e manter? | Pendente | [Executar](4-step/PROMPT.md) |
+| [4 · Decisão](4-step/README.md) | Que arquitetura conseguimos justificar e manter? | Em andamento | [Executar](4-step/PROMPT.md) |
 
 Use a tabela como fonte do estado de cada fase. Marque **Em andamento**, **Bloqueada** ou **Concluída** conforme o critério de saída. Ao mudar o estado, atualize a próxima ação acima e o registro da respectiva pasta. Uma fase pode terminar com uma conclusão negativa.
 

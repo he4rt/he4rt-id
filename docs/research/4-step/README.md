@@ -16,8 +16,8 @@ Produza `final-recommendation.md`, `decision-matrix.md`, `architecture.md`, `dec
 
 | Campo | Registro |
 | --- | --- |
-| Última ação | Prompt preparado. Execução pendente. |
-| Resultados e evidências | A preencher durante a pesquisa |
+| Última ação | Investigação iniciada. |
+| Resultados e evidências | [Protocolo de decisão](decision-matrix.md) |
 | Revisão independente | Pendente |
-| Pendências | A registrar com impacto e responsável |
-| Próxima ação | Consolidar os critérios eliminatórios e registrar os pesos antes de pontuar. |
+| Pendências | Verificar elegibilidade antes de pontuar |
+| Próxima ação | Comparar os resultados e propor os limites da solução. |
