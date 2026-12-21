@@ -1,0 +1,27 @@
+use async_trait::async_trait;
+
+use crate::{Content, Direction};
+
+#[async_trait]
+pub trait MailProvider: Send + Sync {
+    fn name(&self) -> &'static str;
+    async fn fetch(&self, direction: Direction, external_id: &str) -> laravel::Result<Content>;
+    async fn attachment_url(
+        &self,
+        direction: Direction,
+        external_id: &str,
+        attachment_id: &str,
+    ) -> laravel::Result<String>;
+}
+
+/// Retrying the same read cannot fix a missing credential or denied access.
+#[derive(Debug)]
+pub struct ProviderRefusal;
+
+impl std::fmt::Display for ProviderRefusal {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("mail provider denied access to the message")
+    }
+}
+
+impl std::error::Error for ProviderRefusal {}

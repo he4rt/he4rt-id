@@ -32,6 +32,7 @@ Abra [localhost:8000](http://localhost:8000) e crie uma conta. Para trocar a por
 | `/admin` | Administradores | Total de contas cadastradas |
 | `/admin/teams` | Administradores | Buscar e criar equipes, administrar membros, transferir a propriedade e excluir equipes |
 | `/admin/setup/feature-flags` | Administradores | Gerenciar flags globais, por equipe e por usuário e consultar o histórico |
+| `POST /webhooks/resend` | Resend com assinatura válida | Registrar eventos de e-mail |
 | `/up` | Todos | Verificar se a aplicação responde |
 
 O login com senha retoma a página solicitada quando não há etapas pendentes. Após a verificação, o painel abre em `/app`. Usuários já autenticados que abrem as telas de acesso seguem para `/app`.
@@ -60,6 +61,21 @@ O navegador só fica confiável por escolha do usuário. `TWO_FACTOR_REMEMBER_DA
 
 Com `MAIL_MAILER=log`, o worker mostra o link no terminal. Para rodar sem worker em desenvolvimento, use `QUEUE_CONNECTION=sync`. Para enviar e-mails de verdade, configure um transporte como `MAIL_MAILER=resend`, defina `RESEND_API_KEY` e `MAIL_FROM_ADDRESS` e confira a URL pública em `APP_URL`. Em produção, use HTTPS, `APP_ENV=production`, `APP_DEBUG=false` e mantenha os segredos fora do Git.
 
+### Better Mail
+
+O histórico é global para a conta do provedor. O [Better Mail](https://github.com/basementdevs/filament-better-mail) inspirou o registro de envios. Aqui, o transporte do Laravel envia normalmente e o arquivo começa no primeiro evento assinado. Isso inclui e-mails enviados por outros clientes da mesma conta. O mailer `log` continua disponível para desenvolvimento.
+
+1. Rode `cargo laravel migrate` e mantenha a `APP_KEY` estável para ler os dados criptografados.
+2. Defina `RESEND_API_KEY` com acesso de leitura ao conteúdo e aos anexos. Para enviar, configure `MAIL_MAILER=resend` e um `MAIL_FROM_ADDRESS` de domínio verificado.
+3. No Resend, registre `https://seu-dominio/webhooks/resend` para [todos os eventos de e-mail](https://resend.com/docs/webhooks/event-types). Salve o segredo de assinatura em `RESEND_WEBHOOK_SECRET`. Sem ele a rota retorna 503. Para receber mensagens, configure também o [domínio de entrada e os registros MX](https://resend.com/docs/dashboard/receiving/introduction).
+4. Reinicie a aplicação e rode `cargo laravel queue:work` com `QUEUE_CONNECTION=database`. Após gravar o evento, o job `better_mail.sync_message` busca [a mensagem recebida](https://resend.com/docs/dashboard/receiving/get-email-content) ou [o envio](https://resend.com/docs/api-reference/emails/retrieve-email). A fila leva apenas o identificador local. A sincronização tenta até cinco vezes em falhas transitórias. Confira `cargo laravel queue:failed` se o conteúdo ficar pendente.
+
+Cada `svix-id` identifica uma entrega do webhook. O par provedor e identificador do e-mail identifica a mensagem. Eventos atrasados entram no histórico. O arquivo mantém remetente, destinatários principais, assunto, identificadores, datas e estado pesquisáveis. O payload original e o conteúdo completo ficam criptografados. O arquivo guarda metadados dos anexos e solicita um link novo ao provedor para cada download. A disponibilidade dos arquivos depende da retenção do provedor.
+
+A limpeza vem desativada. Para excluir mensagens e seus dados associados 30 dias após a primeira gravação, defina `MAIL_RETENTION_DAYS=30` e agende `cargo laravel schedule:run` a cada minuto. Use `0` para conservar o histórico.
+
+Para reagir ao conteúdo disponível, escute `better_mail::events::MessageArchived` e consulte `better_mail::queries::content` com o modelo correspondente. Para trocar o provedor, implemente `better_mail::contracts::MailProvider` na integração, valide as notificações ali e entregue `IncomingEvent` à ação `archive_event`. Selecione o provider em `src/app.rs` e configure o transporte de envio do Laravel. O domínio rejeita consultas remotas de mensagens pertencentes a outra integração.
+
 ### Primeiro administrador
 
 O cadastro público cria usuários comuns. No SQLite local, confira o ID da sua conta e use-o na segunda instrução. Substitua o ID de exemplo pelo conferido.
@@ -78,6 +94,8 @@ Atualize o painel para ver o link de administração. Para revogar a permissão,
 | `src/` | Configuração do Laravel, autenticação, comandos e rotas externas aos painéis |
 | `database/` | Migrações, seeders e schema de toda a aplicação |
 | `crates/domains/accounts/` | Usuário, factory, política de acesso e ações de conta |
+| `crates/domains/better-mail/` | Arquivo de mensagens, eventos de entrega, sincronização e retenção |
+| `crates/integrations/integration-resend/` | Assinaturas, notificações e API do Resend |
 | `crates/domains/teams/` | Equipes, proprietários, membros e acesso por equipe |
 | `crates/domains/feature-flags/` | Alteração de flags e histórico administrativo |
 | `crates/panels/panel-app/` | Entrada pública, autenticação e painel do usuário |
@@ -85,7 +103,7 @@ Atualize o painel para ver o link de administração. Para revogar a permissão,
 | `crates/server/` | Binário que registra os painéis habilitados |
 | `resources/` | CSS e componentes React compartilhados |
 
-Cada painel consome os domínios diretamente. Ao incluir o primeiro provedor externo, crie `crates/integrations/integration-<provedor>/` e acrescente `crates/integrations/*` a `members` e `default-members` no `Cargo.toml` da raiz. Veja as [regras de integração](.ai/rules/integrations.md).
+Cada painel consome os domínios diretamente. Cada provedor externo fica em `crates/integrations/integration-<provedor>/`. Veja as [regras de integração](.ai/rules/integrations.md).
 
 ### Feature flags
 

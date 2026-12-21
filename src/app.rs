@@ -8,6 +8,10 @@ pub fn configure() -> ApplicationBuilder {
     Application::configure()
         .with_migrations(migrations())
         .with_schema(laravel::db::schema!("database/schema"))
+        .with_providers(|providers| {
+            providers.add(better_mail::BetterMailServiceProvider);
+            providers.add(integration_resend::ResendServiceProvider);
+        })
         .with_errors(|errors, _| {
             errors.dont_flash(["credential", "code"]);
         })
@@ -17,6 +21,7 @@ pub fn configure() -> ApplicationBuilder {
             auth.discover("panel_app");
         })
         .with_routing(|routing, _| {
+            routing.routes(crate::routes::webhooks::routes);
             routing.health("/up");
         })
 }

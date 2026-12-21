@@ -1,0 +1,148 @@
+use better_mail::{Direction, MailEvent, MailMessage, Status, jobs::SyncMessage, queries};
+use laravel::http::client;
+use laravel::queue;
+use laravel::testing::{TestResponse, prelude::*};
+use serde_json::json;
+use standardwebhooks::Webhook;
+
+const SECRET: &str = "whsec_YW4taW52ZW50ZWQtdGVzdC1vbmx5LWtleQ==";
+const URL: &str = "/webhooks/resend";
+
+fn create() -> Application {
+    app::testing::configure()
+        .with_envs([("RESEND_WEBHOOK_SECRET", SECRET), ("RESEND_API_KEY", "test-key")])
+        .create()
+}
+
+fn payload(kind: &str, second: u8) -> String {
+    json!({
+        "type": kind, "created_at": format!("2026-02-03T10:01:{second:02}.000Z"),
+        "data": { "email_id":"msg-one", "from": "sender@example.org", "to": ["reader@example.org"],
+            "subject":"  Example  ", "extra": "private metadata" }
+    })
+    .to_string()
+}
+
+async fn deliver(app: &Application, id: &str, body: &str, skew: i64, tamper: bool) -> TestResponse {
+    let ts = laravel::now().timestamp().as_second() + skew;
+    let signature = Webhook::new(SECRET).unwrap().sign(id, ts, body.as_bytes()).unwrap();
+    app.post(URL)
+        .header("content-type", "application/json")
+        .header("svix-id", id)
+        .header("svix-timestamp", ts.to_string())
+        .header("svix-signature", signature)
+        .body(if tamper { format!("{body} ") } else { body.to_owned() })
+        .await
+}
+
+#[laravel::test]
+async fn an_unconfigured_webhook_fails_closed(app: Application) {
+    deliver(&app, "one", &payload("email.sent", 1), 0, false)
+        .await
+        .assert_status(503);
+    app.assert_database_count("mail_messages", 0).await;
+}
+
+#[laravel::test(app = create)]
+async fn only_recent_signatures_over_exact_bytes_can_write(app: Application) {
+    let queue = queue::fake();
+    let body = payload("email.sent", 1);
+    app.post(URL).json(json!({})).await.assert_unauthorized();
+    for (skew, tamper) in [(0, true), (-600, false), (600, false)] {
+        deliver(&app, "one", &body, skew, tamper).await.assert_unauthorized();
+    }
+    deliver(&app, "one", &body.replace("msg-one", "../other"), 0, false)
+        .await
+        .assert_status(400);
+    deliver(&app, "one", &payload("domain.updated", 1), 0, false)
+        .await
+        .assert_no_content();
+    app.assert_database_count("mail_messages", 0).await;
+    queue.assert_nothing_pushed();
+}
+
+#[laravel::test(app = create)]
+async fn a_duplicate_and_a_late_event_keep_the_complete_timeline_and_current_status(
+    app: Application,
+) -> laravel::Result<()> {
+    let queue = queue::fake();
+    let first = payload("email.delivered", 4);
+    deliver(&app, "one", &first, 0, false).await.assert_no_content();
+    deliver(&app, "one", &first, 0, false).await.assert_no_content();
+    deliver(&app, "two", &payload("email.sent", 1), 0, false)
+        .await
+        .assert_no_content();
+    app.assert_database_count("mail_messages", 1).await;
+    app.assert_database_count("mail_events", 2).await;
+    let message = MailMessage::query().first_or_fail().await?;
+    assert_eq!(message.status, Status::Delivered);
+    assert_eq!(message.subject, "  Example  ");
+    queue.assert_pushed_where::<SyncMessage>(|job| job.message_id == message.id);
+    let event = MailEvent::query()
+        .filter(MailEvent::event_id.eq("one"))
+        .first_or_fail()
+        .await?;
+    assert!(!event.payload.contains("private metadata"));
+    let (detail, original) = event.decode()?;
+    assert_eq!(original, first);
+    assert!(detail.is_none());
+    Ok(())
+}
+
+#[laravel::test(app = create)]
+async fn a_received_email_fetches_its_body_once_and_keeps_the_attachments(app: Application) -> laravel::Result<()> {
+    let http = client::fake().with(
+        "api.resend.com/emails/receiving/msg-one",
+        json!({
+            "id":"msg-one","from":"sender@example.org","to":["reader@example.org"],"subject":"Incoming",
+            "text":"confidential","html":"<em>confidential</em>","headers":{"mime-version":"1.0"},
+            "attachments":[{"id":"file-a","filename":"hello.pdf","size":140,"content_type":"application/pdf"}]
+        }),
+    );
+    for _ in 0..2 {
+        deliver(&app, "one", &payload("email.received", 2), 0, false)
+            .await
+            .assert_no_content();
+    }
+    let message = MailMessage::query().first_or_fail().await?;
+    assert_eq!(message.direction, Direction::Inbound);
+    assert!(message.synced_at.is_some());
+    let content = queries::content(&message).await?.unwrap();
+    assert_eq!(content.text.as_deref(), Some("confidential"));
+    assert_eq!(content.attachments[0].filename, "hello.pdf");
+    let stored: String = laravel::db::table("mail_contents").value("content").await?.unwrap();
+    assert!(!stored.contains("confidential"));
+    http.assert_sent_count(1);
+    Ok(())
+}
+
+#[laravel::test(app = create)]
+async fn all_email_notifications_keep_their_status_and_future_events_do_not_hide_it(
+    app: Application,
+) -> laravel::Result<()> {
+    let _queue = queue::fake();
+    let kinds = [
+        ("scheduled", Status::Scheduled),
+        ("sent", Status::Sent),
+        ("delivery_delayed", Status::Delayed),
+        ("delivered", Status::Delivered),
+        ("opened", Status::Opened),
+        ("clicked", Status::Clicked),
+        ("complained", Status::Complained),
+        ("bounced", Status::Bounced),
+        ("failed", Status::Failed),
+        ("suppressed", Status::Suppressed),
+        ("future", Status::Unknown),
+    ];
+    for (index, (name, kind)) in kinds.into_iter().enumerate() {
+        let body = payload(&format!("email.{name}"), index as u8);
+        deliver(&app, name, &body, 0, false).await.assert_no_content();
+        let row = MailEvent::query()
+            .filter(MailEvent::event_id.eq(name))
+            .first_or_fail()
+            .await?;
+        assert_eq!(row.kind, kind);
+    }
+    assert_eq!(MailMessage::query().first_or_fail().await?.status, Status::Suppressed);
+    Ok(())
+}

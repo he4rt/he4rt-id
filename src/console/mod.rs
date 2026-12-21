@@ -1,0 +1,17 @@
+use laravel::config::Section;
+use laravel::schedule::{self, Schedule};
+
+#[derive(Clone, Section)]
+struct Archive {
+    #[env("MAIL_RETENTION_DAYS", default = 0)]
+    days: u16,
+}
+
+#[schedule::tasks]
+fn schedule(schedule: &mut Schedule) {
+    schedule.call(prune_mail).daily();
+}
+
+async fn prune_mail(config: Section<Archive>) -> laravel::Result<()> {
+    better_mail::actions::prune_archive(config.days).await
+}
