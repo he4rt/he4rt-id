@@ -20,8 +20,7 @@ function step(name) {
 }
 
 async function register(page) {
-    await page.goto(developers);
-    await page.locator('a[href="/login"]').click();
+    await page.goto(id);
     await page.getByRole('link', { name: 'Criar conta', exact: true }).click();
     const password = randomUUID() + 'aA!2';
     const fields = {
@@ -50,6 +49,9 @@ async function register(page) {
     if (remaining < 1000) await wait(remaining + 1);
     await input.fill(totp.generate());
     await page.getByRole('button', { name: 'Confirmar código' }).click();
+    await page.waitForURL(id + '/app');
+    await page.locator('a[href="' + developers + '"]').click();
+    await page.locator('a[href="/login"]').click();
     await page.waitForURL(developers + '/');
 }
 
@@ -75,6 +77,10 @@ async function authorize(client) {
         client_id: client,
         redirect_uri: callback,
         response_type: 'code',
+        ui_locales: 'pt-BR',
+        display: 'page',
+        claims_locales: 'pt-BR',
+        acr_values: 'urn:example:mfa',
         scope: 'openid',
         state,
         nonce,
@@ -180,7 +186,7 @@ async function suite(page, api) {
         (url) => url.origin + url.pathname === callback,
         (route) => route.fulfill({ contentType: 'text/html', body: '<h1>Retorno local</h1>' }),
     );
-    step('Cadastrar publicador com MFA no He4rt Developers');
+    step('Criar conta diretamente no ID com MFA e abrir o Developers por SSO');
     await register(page);
     step('Cadastrar aplicação e verificar bloqueio até a aprovação');
     const credentials = await createClient(page);

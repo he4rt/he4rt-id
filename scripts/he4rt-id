@@ -104,7 +104,12 @@ case "${1:-up}" in
             docker stop "$db" >/dev/null
         fi ;;
     build) if running; then echo 'Pare o serviço com scripts/he4rt-id down antes de compilar.' >&2; exit 1; fi; build ;;
+    test)
+        running || { echo 'Inicie o ambiente com scripts/he4rt-id up.' >&2; exit 1; }
+        npm --prefix apps/id test
+        npm --prefix apps/products test
+        npm --prefix apps/id run e2e ;;
     logs) journalctl --user -u "$unit" --no-pager -n 40 ;;
     status|rotate|approve|pending) node apps/id/control.mjs "$@" ;;
-    *) echo "Uso: $0 [up|prepare|build|start|down|logs|status|rotate|pending|approve CLIENT_ID]" >&2; exit 2 ;;
+    *) echo "Uso: $0 [up|test|prepare|build|start|down|logs|status|rotate|pending|approve CLIENT_ID]" >&2; exit 2 ;;
 esac

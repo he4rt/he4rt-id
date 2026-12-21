@@ -3,7 +3,9 @@ import { random, cookie, html, json, go, bad, params, form } from './http.mjs';
 import { landing, central, decision, problem } from './views.mjs';
 
 const txCookie = (id) => '__Host-flow-' + id;
+const preferences = ['display', 'ui_locales', 'claims_locales', 'acr_values'];
 const allowed = [
+    ...preferences,
     'response_type',
     'scope',
     'client_id',
@@ -16,7 +18,7 @@ const allowed = [
     'max_age',
 ];
 export function parseRequest(data, app) {
-    if (!app || app.callback !== data.redirect_uri) return 'unsafe';
+    if (!app || app.id !== data.client_id || app.callback !== data.redirect_uri) return 'unsafe';
     if (Object.keys(data).some((k) => !allowed.includes(k))) return 'invalid_request';
     if (data.scope !== 'openid') return 'invalid_scope';
     if (data.response_type !== 'code') return 'unsupported_response_type';
@@ -128,6 +130,8 @@ export function provider({ store, op, resources, ring, metadata }) {
             const error = parseRequest(data, app);
             if (error === 'unsafe') return bad(res);
             if (error) return fail(res, data, error);
+            // O ambiente oferece apenas a interface pt-BR e o mesmo segundo fator a todos.
+            for (const name of preferences) delete data[name];
             const user = await proof(req.headers.cookie);
             const reauth =
                 !!user?.auth_time &&
