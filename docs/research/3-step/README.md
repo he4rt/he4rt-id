@@ -16,8 +16,8 @@ Prepare `hypotheses.md`, laboratórios isolados em `experiments/`, `results-matr
 
 | Campo | Registro |
 | --- | --- |
-| Última ação | Investigação iniciada. |
-| Resultados e evidências | [Hipóteses](hypotheses.md) |
-| Revisão independente | Pendente |
-| Pendências | Reproduzir a prova decisiva sem estado anterior |
-| Próxima ação | Testar PostgreSQL, clientes e rotatividade das chaves. |
+| Última ação | Revisão consolidada. |
+| Resultados e evidências | [Hipóteses](hypotheses.md) · [Resultados](results-matrix.md) · [Conclusões](conclusions.md) |
+| Revisão independente | Reproduzidos PostgreSQL, rotação e Config OP. Limites registrados nas conclusões. |
+| Pendências | Persistência integrada, MFA e rotação para o piloto. Suspensão e conformidade para operação. |
+| Próxima ação | Comparar as alternativas pelos critérios eliminatórios. |
