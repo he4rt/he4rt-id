@@ -390,6 +390,8 @@ dependencies = [
  "laravel-rust",
  "laravel-rust-starter",
  "serde",
+ "serde_json",
+ "tempfile",
 ]
 
 [[package]]

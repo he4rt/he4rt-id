@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { MailCheck, MailOpen, MousePointerClick, Send, Undo2 } from 'lucide-react';
+import { Files, MailCheck, MailOpen, MousePointerClick, Send, Undo2 } from 'lucide-react';
 import { MetricCard } from '@/components/data-display/metric-card';
 import { StatusAlert } from '@/components/feedback/status-alert';
 import { PageHeader } from '@/components/layouts/page-header';
@@ -17,10 +17,16 @@ export default function Mail({ status, ...directory }: MailDirectoryProps) {
                 title="E-mails"
                 description="Histórico global da conta de e-mail. Cada indicador conta mensagens únicas em todo o período."
                 actions={
-                    <Link prefetch href={mailUrls.test()} className={buttonVariants()}>
-                        <Send className="size-4" aria-hidden="true" />
-                        Enviar teste
-                    </Link>
+                    <>
+                        <Link prefetch href={mailUrls.templates()} className={buttonVariants({ variant: 'secondary' })}>
+                            <Files aria-hidden="true" className="size-4" />
+                            Modelos
+                        </Link>
+                        <Link prefetch href={mailUrls.test()} className={buttonVariants()}>
+                            <Send className="size-4" aria-hidden="true" />
+                            Enviar teste
+                        </Link>
+                    </>
                 }
             />
             {status && <StatusAlert>{status}</StatusAlert>}

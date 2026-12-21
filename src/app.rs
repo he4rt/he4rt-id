@@ -12,6 +12,7 @@ pub fn configure() -> ApplicationBuilder {
             providers.add(better_mail::BetterMailServiceProvider);
             providers.add(integration_resend::ResendServiceProvider);
         })
+        .with_services(crate::mail_views::register)
         .with_errors(|errors, _| {
             errors.dont_flash(["credential", "code"]);
         })

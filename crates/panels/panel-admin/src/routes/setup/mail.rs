@@ -1,10 +1,13 @@
 use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
 
-use crate::features::setup::mail::handlers::{attachments, messages, redeliveries, synchronizations, test_messages};
+use crate::features::setup::mail::handlers::{
+    attachments, messages, redeliveries, synchronizations, templates, test_messages,
+};
 
 pub fn routes(route: &mut Router) {
     route.get("/setup/mail", messages::index);
+    route.get("/setup/mail/templates", templates::index);
     route.get("/setup/mail/test", test_messages::create);
     route
         .post("/setup/mail/test", test_messages::store)

@@ -51,6 +51,7 @@ impl Content {
             .iter()
             .any(|(key, value)| key == "better_mail" && value == "private")
             || self.envelope.subject.eq_ignore_ascii_case("Reset your password")
+            || self.envelope.subject.eq_ignore_ascii_case("Verify your email address")
             || self.text.iter().chain(&self.html).any(|body| {
                 ["/reset-password/", "/verify-email/", "/email/verify/"]
                     .iter()

@@ -7,6 +7,7 @@ pub mod jobs;
 mod models;
 mod provider;
 pub mod queries;
+pub mod templates;
 
 pub use data::{Attachment, Content, Envelope, IncomingEvent, TestMessage};
 pub use enums::{Direction, Status};

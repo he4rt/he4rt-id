@@ -163,3 +163,24 @@ pub struct TestPage {
     pub recipient: String,
     pub mailer: String,
 }
+
+#[derive(Serialize)]
+pub struct TemplatesPage {
+    pub templates: Vec<TemplateItem>,
+    pub selected: String,
+    pub preview: Option<Preview>,
+}
+
+#[derive(Serialize)]
+pub struct TemplateItem {
+    pub name: String,
+    pub title: String,
+}
+
+#[derive(Serialize)]
+pub struct Preview {
+    pub subject: String,
+    pub sender: String,
+    pub html: Option<String>,
+    pub text: Option<String>,
+}

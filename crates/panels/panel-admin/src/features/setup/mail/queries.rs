@@ -109,3 +109,35 @@ pub async fn details(message: MailMessage) -> laravel::Result<MessagePage> {
         mailer: laravel::config().mail.default.clone(),
     })
 }
+
+pub fn templates(
+    catalog: &better_mail::templates::Catalog,
+    requested: Option<&str>,
+) -> laravel::Result<Option<super::data::TemplatesPage>> {
+    use super::data::{Preview, TemplateItem, TemplatesPage};
+
+    let templates = catalog.discover()?;
+    let Some(selected) = templates
+        .iter()
+        .find(|template| requested.is_none_or(|name| name == template.name))
+    else {
+        return Ok(None);
+    };
+    let preview = selected.render().ok().map(|mail| Preview {
+        subject: mail.subject().to_owned(),
+        sender: mail.from().to_string(),
+        html: mail.html().map(str::to_owned),
+        text: mail.text().map(str::to_owned),
+    });
+    Ok(Some(TemplatesPage {
+        selected: selected.name.clone(),
+        templates: templates
+            .into_iter()
+            .map(|template| TemplateItem {
+                name: template.name,
+                title: template.title,
+            })
+            .collect(),
+        preview,
+    }))
+}

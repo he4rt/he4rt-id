@@ -261,3 +261,56 @@ async fn an_admin_can_request_a_missing_body(app: Application) -> laravel::Resul
     queue.assert_pushed::<SyncMessage>();
     Ok(())
 }
+
+#[laravel::test(app = create)]
+async fn only_admins_can_preview_discovered_email_templates(app: Application) -> laravel::Result<()> {
+    let path = format!("{URL}/templates");
+    let user = User::factory().create().await?;
+    let admin = User::factory().admin().create().await?;
+    let mail = mail::fake();
+    let queue = queue::fake();
+    app.get(&path).await.assert_unauthorized();
+    app.get(&path).acting_as(&user).await.assert_forbidden();
+    for unknown in ["panel-admin::app", "laravel::mail.layout", "../app", "unregistered"] {
+        app.get(format!("{path}?template={unknown}"))
+            .acting_as(&admin)
+            .await
+            .assert_not_found();
+    }
+    let index = app.get(&path).acting_as(&admin).await;
+    let listing = index.assert_ok().assert_inertia();
+    listing.component("mail/templates").has("templates").has("preview.html");
+    for (name, subject, body) in [
+        (
+            "laravel::auth.reset-password",
+            "Reset your password",
+            "Recuperar acesso",
+        ),
+        (
+            "laravel::auth.verify-email",
+            "Verify your email address",
+            "Verify your email address",
+        ),
+        (
+            "better-mail::mail.test-message",
+            "Teste de entrega",
+            "Esta mensagem confirma",
+        ),
+    ] {
+        let response = app.get(format!("{path}?template={name}")).acting_as(&admin).await;
+        let inertia = response.assert_ok().assert_inertia();
+        inertia
+            .equals("selected", name)
+            .equals("preview.subject", subject)
+            .missing("preview.token");
+        for key in ["preview.html", "preview.text"] {
+            let content = inertia.prop(key).and_then(|value| value.as_str()).unwrap();
+            assert!(content.to_lowercase().contains(&body.to_lowercase()), "{name} {key}");
+            assert!(!content.contains(&admin.email));
+        }
+    }
+    app.assert_database_count("mail_messages", 0).await;
+    mail.assert_nothing_sent();
+    queue.assert_nothing_pushed();
+    Ok(())
+}

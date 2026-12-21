@@ -32,6 +32,7 @@ Abra [localhost:8000](http://localhost:8000) e crie uma conta. Para trocar a por
 | `/admin` | Administradores | Total de contas cadastradas |
 | `/admin/teams` | Administradores | Buscar e criar equipes, administrar membros, transferir a propriedade e excluir equipes |
 | `/admin/setup/feature-flags` | Administradores | Gerenciar flags globais, por equipe e por usuário e consultar o histórico |
+| `/admin/setup/mail/templates` | Administradores | Prévia dos modelos com dados de exemplo, texto e HTML |
 | `/admin/setup/mail` | Administradores | Consultar e-mails, anexos e entregas, enviar testes e reenviar cópias |
 | `POST /webhooks/resend` | Resend com assinatura válida | Registrar eventos de e-mail |
 | `/up` | Todos | Verificar se a aplicação responde |
@@ -80,6 +81,32 @@ O envio de teste usa o transporte configurado e aceita um anexo PDF, PNG ou JPEG
 A limpeza vem desativada. Para excluir mensagens e seus dados associados 30 dias após a primeira gravação, defina `MAIL_RETENTION_DAYS=30` e agende `cargo laravel schedule:run` a cada minuto. Use `0` para conservar o histórico.
 
 Para reagir ao conteúdo disponível, escute `better_mail::events::MessageArchived` e consulte `better_mail::queries::content` com o modelo correspondente. Para trocar o provedor, implemente `better_mail::contracts::MailProvider` na integração, valide as notificações ali e entregue `IncomingEvent` à ação `archive_event`. Selecione o provider em `src/app.rs` e configure o transporte de envio do Laravel. O domínio rejeita consultas remotas de mensagens pertencentes a outra integração.
+
+#### Catálogo de modelos
+
+Abra **Administração → E-mails → Modelos**. A página chama `laravel::mail::render` para o item selecionado. A recuperação de senha e a verificação de e-mail usam os mailables do Laravel com links fictícios. A versão local em `resources/views/vendor/laravel/auth/reset-password.html` substitui a original. A prévia não usa dados de usuários nem passa pela fila de envio.
+
+Para adicionar um modelo, crie um arquivo HTML em uma das pastas abaixo. O catálogo usa o nome da view e dispensa registro por modelo.
+
+| Arquivo | Nome da view |
+| --- | --- |
+| `resources/views/mail/orders/receipt.html` | `mail.orders.receipt` |
+| `crates/domains/better-mail/resources/views/mail/test-message.html` | `better-mail::mail.test-message` |
+| `resources/views/vendor/better-mail/mail/test-message.html` | Substitui a versão da crate |
+
+O catálogo lê as views da aplicação quando você abre a página. Para crates, `build.rs` inclui os nomes e arquivos na compilação. A aplicação registra as views dos domínios e integrações pelo nome da pasta da crate. Cada painel habilitado registra o próprio namespace. `npm run dev` observa alterações em HTML e JSON nas crates. Em produção, publique o binário atualizado. Coloque partes reutilizáveis em `partials/`, `components/` ou `layouts/`, ou use um nome iniciado por `_`.
+
+O catálogo gera exemplos para variáveis simples e aninhadas. Para coleções, condições ou valores específicos, adicione um arquivo opcional ao lado da view, como `receipt.preview.json`. Use somente dados fictícios.
+
+```json
+{
+    "subject": "Recibo do pedido",
+    "order": { "id": 1042 },
+    "items": [{ "name": "Caderno", "quantity": 2 }]
+}
+```
+
+Nas views descobertas por arquivo, o assunto de exemplo vem de `subject` ou do nome do arquivo. Um assunto calculado apenas em Rust pode ser diferente. HTML montado inteiramente em código e modelos hospedados apenas no provedor ficam fora do catálogo local.
 
 ### Primeiro administrador
 

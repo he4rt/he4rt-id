@@ -55,3 +55,9 @@ export type MailPageProps = {
     status?: string | null;
 };
 export type TestMailProps = { recipient: string; mailer: string };
+
+export type TemplatesProps = {
+    templates: { name: string; title: string }[];
+    selected: string;
+    preview: { subject: string; sender: string; html: string | null; text: string | null } | null;
+};

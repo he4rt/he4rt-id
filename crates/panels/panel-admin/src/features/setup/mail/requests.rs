@@ -55,3 +55,8 @@ pub struct CreateRedelivery {
 #[laravel::input]
 #[validate(authorize(UserPolicy::access_admin))]
 pub struct RequestSynchronization {}
+
+#[laravel::query]
+pub struct ListTemplates {
+    pub template: Option<String>,
+}

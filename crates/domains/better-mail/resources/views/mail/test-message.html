@@ -1,0 +1,4 @@
+{% extends "laravel::mail.message" %} {% block content %}
+<h1>{{ subject }}</h1>
+<p style="white-space: pre-wrap">{{ body }}</p>
+{% endblock %}

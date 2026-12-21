@@ -6,6 +6,7 @@ const show = (id: number) => index() + '/' + id;
 export const mailUrls = {
     index,
     show,
+    templates: (name?: string) => index() + '/templates' + (name ? '?template=' + encodeURIComponent(name) : ''),
     test: () => index() + '/test',
     resend: (id: number) => show(id) + '/redeliveries',
     sync: (id: number) => show(id) + '/synchronizations',
