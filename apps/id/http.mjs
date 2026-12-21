@@ -1,3 +1,4 @@
+import { pass } from './pass.mjs';
 import { randomBytes, createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:https';
@@ -41,6 +42,7 @@ export async function form(req) {
 }
 const asset = (path, type) => [readFileSync(new URL(path, import.meta.url)), type];
 const assets = new Map([
+    ['/identity-pass.svg', [pass, 'image/svg+xml']],
     ['/identity.css', asset('./identity.css', 'text/css')],
     [
         '/identity.woff2',

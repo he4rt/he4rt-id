@@ -69,6 +69,7 @@ export function consoleApp(store) {
         }
         if (path === '/apps') {
             const name = (data.name ?? '').trim();
+            const draft = { name, callback: data.callback };
             if (
                 name.length < 2 ||
                 name.length > 60 ||
@@ -76,16 +77,17 @@ export function consoleApp(store) {
                 !callbackAllowed(data.callback)
             )
                 return page({
+                    draft,
                     warning:
                         'Confira o nome e use um retorno HTTPS exato, sem parâmetros ou fragmento, em um host da sua aplicação.',
                 });
             if (store.list(owner).length >= 20)
-                return page({ warning: 'O limite local é de 20 aplicações por publicador.' });
+                return page({ draft, warning: 'O limite local é de 20 aplicações por publicador.' });
             try {
                 return page({ created: await store.create(owner, name, data.callback) });
             } catch (e) {
                 if (e.code === 'ERR_SQLITE_ERROR')
-                    return page({ warning: 'Este retorno já está cadastrado. Use outro endereço.' });
+                    return page({ draft, warning: 'Este retorno já está cadastrado. Use outro endereço.' });
                 throw e;
             }
         }

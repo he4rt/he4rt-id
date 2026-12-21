@@ -56,7 +56,10 @@ async function register(page) {
     await page
         .getByText(passwordOnly ? 'Teste local · Somente senha' : 'Dois fatores ativos', { exact: true })
         .waitFor();
-    await page.locator('a[href="' + developers + '"]').click();
+    await page
+        .getByRole('main')
+        .locator('a[href="' + developers + '"]')
+        .click();
     await page.locator('a[href="/login"]').click();
     await page.waitForURL(developers + '/');
 }
@@ -64,10 +67,22 @@ async function register(page) {
 async function createClient(page) {
     const form = page.locator('form[action="/apps"]');
     await form.locator('[name=name]').fill(appName);
+    const invalid = callback + '?param=1';
+    await form.locator('[name=callback]').fill(invalid);
+    await form.getByRole('button').click();
+    await page.getByRole('alert').waitFor();
+    assert.equal(await form.locator('[name=name]').inputValue(), appName);
+    assert.equal(await form.locator('[name=callback]').inputValue(), invalid);
     await form.locator('[name=callback]').fill(callback);
     await form.getByRole('button').click();
     const client = await page.locator('#client-id').textContent();
-    const secret = await page.locator('#client-secret').textContent();
+    const value = page.locator('#client-secret');
+    assert.equal(await value.getAttribute('aria-hidden'), 'true');
+    await page.getByRole('button', { name: 'Mostrar', exact: true }).click();
+    assert.equal(await value.getAttribute('aria-hidden'), 'false');
+    const secret = await value.textContent();
+    await page.getByRole('button', { name: 'Ocultar', exact: true }).click();
+    assert.equal(await value.getAttribute('aria-hidden'), 'true');
     assert.match(client, /^app[a-f0-9]{24}$/);
     assert.ok(secret);
     await page.getByText('Em revisão', { exact: true }).waitFor();
@@ -182,8 +197,15 @@ async function confirm(page, action, field, client) {
     const form = page.locator('form[action="/' + action + '"]').filter({
         has: page.locator('input[name="' + field + '"][value="' + client + '"]'),
     });
-    await form.getByRole('button').click();
-    await page.getByRole('dialog').locator('[data-accept]').click();
+    const button = form.getByRole('button');
+    const dialog = page.getByRole('dialog');
+    await button.click();
+    await dialog.waitFor();
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'hidden' });
+    assert.ok(await button.evaluate((element) => element === document.activeElement));
+    await button.click();
+    await dialog.locator('[data-accept]').click();
 }
 
 async function suite(page, api) {
