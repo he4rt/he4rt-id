@@ -28,6 +28,7 @@ password="$(openssl rand -hex 24)"
 cid="$(POSTGRES_PASSWORD="$password" docker run --rm -d -p 127.0.0.1::5432 \
   -e POSTGRES_PASSWORD -e POSTGRES_DB=he4rt_host "$image")"
 trap 'docker rm -f -v "$cid" >/dev/null' EXIT
+export PG_CONTAINER="$cid"
 ready() { docker exec "$cid" pg_isready -q -h 127.0.0.1 -U postgres -d he4rt_host; }
 for _ in {1..100}; do
     if ready; then break; fi

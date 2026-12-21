@@ -55,7 +55,7 @@ export function worker(binary) {
     return {
         call,
         close: () => {
-            child.stdin.end();
+            if (!child.stdin.writableEnded) child.stdin.end();
             return closed;
         },
     };

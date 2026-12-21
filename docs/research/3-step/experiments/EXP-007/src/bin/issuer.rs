@@ -56,6 +56,7 @@ async fn main() {
         token_exchange_enabled: false,
     };
     let mut active = None;
+    let mut barrier = None;
     for line in io::stdin().lock().lines() {
         let input: Value = serde_json::from_str(&line.unwrap()).unwrap();
         let output = match input["cmd"].as_str().unwrap() {
@@ -124,6 +125,37 @@ async fn main() {
                     Ok(tokens) => json!(tokens),
                     Err(error) => json!({"error":error.error}),
                 }
+            }
+            "lock" => {
+                let mut tx = pool.begin().await.unwrap();
+                sqlx::query("SELECT code FROM authkestra.oauth_codes WHERE code=$1 FOR UPDATE")
+                    .bind(input["code"].as_str().unwrap())
+                    .fetch_one(&mut *tx)
+                    .await
+                    .unwrap();
+                barrier = Some(tx);
+                json!(true)
+            }
+            "release" => {
+                let tx = barrier.take().unwrap();
+                let mut blocked = 0_i64;
+                for _ in 0..200 {
+                    // A transação retém o código. Consultar a atividade em outra conexão.
+                    blocked = sqlx::query_scalar(
+                        "SELECT COUNT(*) FROM pg_stat_activity
+                      WHERE datname=current_database() AND wait_event_type='Lock'
+                      AND query LIKE 'UPDATE authkestra.oauth_codes SET used%'",
+                    )
+                    .fetch_one(&pool)
+                    .await
+                    .unwrap();
+                    if blocked == 2 {
+                        break;
+                    }
+                    tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+                }
+                tx.commit().await.unwrap();
+                json!(blocked)
             }
             "counts" => {
                 let row: (i64, i64) = sqlx::query_as(
