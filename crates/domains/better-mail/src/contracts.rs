@@ -5,6 +5,10 @@ use crate::{Content, Direction};
 #[async_trait]
 pub trait MailProvider: Send + Sync {
     fn name(&self) -> &'static str;
+    fn is_configured(&self) -> bool {
+        true
+    }
+
     async fn fetch(&self, direction: Direction, external_id: &str) -> laravel::Result<Content>;
     async fn attachment_url(
         &self,

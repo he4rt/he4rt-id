@@ -1,0 +1,165 @@
+use better_mail::{Content, Direction, MailMessage, Status};
+use laravel::time::Timestamp;
+use serde::Serialize;
+
+use super::requests::ListMessages;
+
+#[derive(Serialize)]
+pub struct Label<T> {
+    value: T,
+    label: &'static str,
+}
+
+impl From<Direction> for Label<Direction> {
+    fn from(value: Direction) -> Self {
+        Self {
+            value,
+            label: match value {
+                Direction::Inbound => "Recebido",
+                Direction::Outbound => "Enviado",
+            },
+        }
+    }
+}
+
+impl From<Status> for Label<Status> {
+    fn from(value: Status) -> Self {
+        let label = match value {
+            Status::Unknown => "Outro evento",
+            Status::Scheduled => "Agendado",
+            Status::Sent => "Enviado",
+            Status::Delayed => "Em atraso",
+            Status::Delivered => "Entregue",
+            Status::Opened => "Aberto",
+            Status::Clicked => "Clique",
+            Status::Bounced => "Devolvido",
+            Status::Failed => "Falha",
+            Status::Suppressed => "Suprimido",
+            Status::Complained => "Marcado como spam",
+            Status::Received => "Recebido",
+        };
+        Self { value, label }
+    }
+}
+
+#[derive(Default, Serialize)]
+pub struct Totals {
+    pub delivered: u64,
+    pub opened: u64,
+    pub clicked: u64,
+    pub bounced: u64,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Directory {
+    pub filters: ListMessages,
+    pub totals: Totals,
+    pub states: Vec<Label<Status>>,
+    pub page_size: u64,
+    pub total: u64,
+    pub messages: Vec<Row>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Row {
+    id: u64,
+    direction: Label<Direction>,
+    sender: String,
+    recipients: String,
+    subject: String,
+    state: Label<Status>,
+    last_event_at: Timestamp,
+}
+
+impl From<MailMessage> for Row {
+    fn from(mail: MailMessage) -> Self {
+        Self {
+            id: mail.id,
+            direction: mail.direction.into(),
+            sender: mail.sender,
+            recipients: mail.recipients,
+            subject: mail.subject,
+            state: mail.status.into(),
+            last_event_at: mail.last_event_at,
+        }
+    }
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Event {
+    pub id: u64,
+    pub kind: Label<Status>,
+    pub detail: Option<String>,
+    pub occurred_at: Timestamp,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MessagePage {
+    pub message: Row,
+    pub external_id: String,
+    pub provider: String,
+    pub events: Vec<Event>,
+    pub private: bool,
+    pub content: Option<Body>,
+    pub can_resend: bool,
+    pub can_fetch: bool,
+    pub mailer: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Body {
+    text: Option<String>,
+    html: Option<String>,
+    cc: Vec<String>,
+    bcc: Vec<String>,
+    reply_to: Vec<String>,
+    attachments: Vec<File>,
+    tags: Vec<(String, String)>,
+    authentication: Vec<(String, String)>,
+    message_id: Option<String>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct File {
+    id: String,
+    filename: String,
+    content_type: String,
+    size: u64,
+}
+
+impl From<Content> for Body {
+    fn from(value: Content) -> Self {
+        Self {
+            text: value.text,
+            html: value.html,
+            cc: value.envelope.cc,
+            bcc: value.envelope.bcc,
+            reply_to: value.envelope.reply_to,
+            attachments: value
+                .attachments
+                .into_iter()
+                .map(|file| File {
+                    id: file.id,
+                    filename: file.filename,
+                    content_type: file.content_type,
+                    size: file.size,
+                })
+                .collect(),
+            tags: value.tags,
+            authentication: value.authentication,
+            message_id: value.message_id,
+        }
+    }
+}
+
+#[derive(Serialize)]
+pub struct TestPage {
+    pub recipient: String,
+    pub mailer: String,
+}

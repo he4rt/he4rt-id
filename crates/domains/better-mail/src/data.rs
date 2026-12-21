@@ -44,3 +44,34 @@ pub struct Content {
     pub message_id: Option<String>,
     pub authentication: Vec<(String, String)>,
 }
+
+impl Content {
+    pub fn is_private(&self) -> bool {
+        self.tags
+            .iter()
+            .any(|(key, value)| key == "better_mail" && value == "private")
+            || self.envelope.subject.eq_ignore_ascii_case("Reset your password")
+            || self.text.iter().chain(&self.html).any(|body| {
+                ["/reset-password/", "/verify-email/", "/email/verify/"]
+                    .iter()
+                    .any(|path| body.contains(path))
+            })
+    }
+
+    pub fn can_resend(&self, message: &crate::MailMessage) -> bool {
+        message.direction == Direction::Outbound
+            && !self.is_private()
+            && (self.text.is_some() || self.html.is_some())
+            && !matches!(
+                message.status,
+                Status::Scheduled | Status::Suppressed | Status::Complained | Status::Unknown
+            )
+    }
+}
+
+pub struct TestMessage {
+    pub recipient: String,
+    pub subject: String,
+    pub body: String,
+    pub attachment: Option<laravel::mail::Attachment>,
+}

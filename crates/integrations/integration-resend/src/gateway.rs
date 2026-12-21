@@ -13,6 +13,10 @@ impl MailProvider for Resend {
         "resend"
     }
 
+    fn is_configured(&self) -> bool {
+        self.has_key()
+    }
+
     async fn fetch(&self, direction: Direction, external_id: &str) -> laravel::Result<Content> {
         let path = path(direction, external_id)?;
         let email: Email = self.get(&path).await?;

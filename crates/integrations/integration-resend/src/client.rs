@@ -27,6 +27,10 @@ impl Resend {
         Self { key: key.to_owned() }
     }
 
+    pub(crate) fn has_key(&self) -> bool {
+        !self.key.is_empty()
+    }
+
     pub(crate) async fn get<T: DeserializeOwned>(&self, path: &str) -> laravel::Result<T> {
         if self.key.is_empty() {
             return Err(ProviderRefusal.into());

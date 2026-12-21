@@ -3236,6 +3236,8 @@ name = "panel-admin"
 version = "0.1.0"
 dependencies = [
  "accounts",
+ "async-trait",
+ "better-mail",
  "feature-flags",
  "laravel-rust",
  "laravel-rust-starter",

@@ -25,3 +25,22 @@ pub async fn content(message: &MailMessage) -> laravel::Result<Option<Content>> 
     }
     Ok(Some(content))
 }
+
+pub async fn can_fetch(message: &MailMessage) -> laravel::Result<bool> {
+    let provider = laravel::resolve::<dyn MailProvider>().await?;
+    Ok(provider.name() == message.provider && provider.is_configured())
+}
+
+pub async fn attachment_url(message: &MailMessage, id: &str) -> laravel::Result<Option<String>> {
+    let Some(content) = content(message).await? else {
+        return Ok(None);
+    };
+    if !can_fetch(message).await? || content.is_private() || !content.attachments.iter().any(|file| file.id == id) {
+        return Ok(None);
+    }
+    let url = provider(message)
+        .await?
+        .attachment_url(message.direction, &message.external_id, id)
+        .await?;
+    Ok(Some(url))
+}

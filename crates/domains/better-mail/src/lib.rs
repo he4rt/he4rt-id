@@ -8,7 +8,7 @@ mod models;
 mod provider;
 pub mod queries;
 
-pub use data::{Attachment, Content, Envelope, IncomingEvent};
+pub use data::{Attachment, Content, Envelope, IncomingEvent, TestMessage};
 pub use enums::{Direction, Status};
 pub use models::{MailEvent, MailMessage};
 pub use provider::BetterMailServiceProvider;

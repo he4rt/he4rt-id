@@ -7,6 +7,7 @@ publish.workspace = true
 
 [dependencies]
 accounts = { workspace = true }
+better-mail = { workspace = true }
 feature-flags = { workspace = true }
 laravel-rust = { workspace = true, features = ["inertia"] }
 serde = { workspace = true }
@@ -14,4 +15,5 @@ serde_json = { workspace = true }
 teams = { workspace = true }
 
 [dev-dependencies]
+async-trait = { workspace = true }
 app = { workspace = true }

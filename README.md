@@ -32,6 +32,7 @@ Abra [localhost:8000](http://localhost:8000) e crie uma conta. Para trocar a por
 | `/admin` | Administradores | Total de contas cadastradas |
 | `/admin/teams` | Administradores | Buscar e criar equipes, administrar membros, transferir a propriedade e excluir equipes |
 | `/admin/setup/feature-flags` | Administradores | Gerenciar flags globais, por equipe e por usuário e consultar o histórico |
+| `/admin/setup/mail` | Administradores | Consultar e-mails, anexos e entregas, enviar testes e reenviar cópias |
 | `POST /webhooks/resend` | Resend com assinatura válida | Registrar eventos de e-mail |
 | `/up` | Todos | Verificar se a aplicação responde |
 
@@ -71,6 +72,10 @@ O histórico é global para a conta do provedor. O [Better Mail](https://github.
 4. Reinicie a aplicação e rode `cargo laravel queue:work` com `QUEUE_CONNECTION=database`. Após gravar o evento, o job `better_mail.sync_message` busca [a mensagem recebida](https://resend.com/docs/dashboard/receiving/get-email-content) ou [o envio](https://resend.com/docs/api-reference/emails/retrieve-email). A fila leva apenas o identificador local. A sincronização tenta até cinco vezes em falhas transitórias. Confira `cargo laravel queue:failed` se o conteúdo ficar pendente.
 
 Cada `svix-id` identifica uma entrega do webhook. O par provedor e identificador do e-mail identifica a mensagem. Eventos atrasados entram no histórico. O arquivo mantém remetente, destinatários principais, assunto, identificadores, datas e estado pesquisáveis. O payload original e o conteúdo completo ficam criptografados. O arquivo guarda metadados dos anexos e solicita um link novo ao provedor para cada download. A disponibilidade dos arquivos depende da retenção do provedor.
+
+Em **Administração → E-mails**, busque por endereço, assunto ou identificador do provedor e filtre por direção e estado. Os indicadores contam mensagens distintas por evento no arquivo inteiro. A prévia desativa links, imagens e scripts. Use `.tag("better_mail", "private")` no envio de conteúdo sensível para impedir prévia, download e reenvio no painel. O fluxo de recuperação de senha do starter já recebe essa proteção. O assunto e os endereços principais continuam visíveis.
+
+O envio de teste usa o transporte configurado e aceita um anexo PDF, PNG ou JPEG de até 2 MB. O reenvio cria uma nova mensagem com o remetente configurado e somente o destinatário informado. O painel não encaminha mensagens recebidas. Uma cópia com anexos depende de links temporários do provedor e de um worker ativo.
 
 A limpeza vem desativada. Para excluir mensagens e seus dados associados 30 dias após a primeira gravação, defina `MAIL_RETENTION_DAYS=30` e agende `cargo laravel schedule:run` a cada minuto. Use `0` para conservar o histórico.
 
