@@ -16,8 +16,8 @@ Prepare `hypotheses.md`, laboratórios isolados em `experiments/`, `results-matr
 
 | Campo | Registro |
 | --- | --- |
-| Última ação | Prompt preparado. Execução pendente. |
-| Resultados e evidências | A preencher durante a pesquisa |
+| Última ação | Investigação iniciada. |
+| Resultados e evidências | [Hipóteses](hypotheses.md) |
 | Revisão independente | Pendente |
-| Pendências | A registrar com impacto e responsável |
-| Próxima ação | Definir os critérios de sucesso antes de reexecutar os testes preliminares. |
+| Pendências | Reproduzir a prova decisiva sem estado anterior |
+| Próxima ação | Testar PostgreSQL, clientes e rotatividade das chaves. |
