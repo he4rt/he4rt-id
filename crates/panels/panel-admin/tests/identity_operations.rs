@@ -163,7 +163,7 @@ async fn suspension_and_reactivation_are_confirmed_and_audited(app: Application)
     app.post(&suspend)
         .acting_as(&admin)
         .with_session(&proof)
-        .form(confirmed)
+        .json(json!({"confirmed": 1}))
         .await
         .assert_redirect();
     assert!(User::find_or_fail(user.id).await?.suspended_at.is_some());

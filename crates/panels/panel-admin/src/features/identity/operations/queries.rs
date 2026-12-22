@@ -119,7 +119,7 @@ async fn audit(search: &str, page: Option<u64>) -> laravel::Result<Directory<Cha
     if !search.is_empty() {
         let mut condition = IdentityAudit::target.eq(search) | IdentityAudit::operation.contains(search);
         if let Some(id) = numeric_id(search) {
-            condition = condition | IdentityAudit::actor_id.eq(id);
+            condition |= IdentityAudit::actor_id.eq(id);
         }
         query = query.filter(condition);
     }
