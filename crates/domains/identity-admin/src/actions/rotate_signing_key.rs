@@ -1,4 +1,5 @@
 use accounts::{User, UserPolicy};
+use identity::KeyStatus;
 use laravel::auth::Authorizable;
 
 use super::record;
@@ -11,18 +12,19 @@ pub async fn rotate_signing_key(actor: &User, expected_kid: &str) -> laravel::Re
     if current.kid != expected_kid {
         return Ok(false);
     }
+    Ok(rotate(Some(actor), expected_kid).await?.is_some())
+}
 
+pub(super) async fn rotate(actor: Option<&User>, expected_kid: &str) -> laravel::Result<Option<KeyStatus>> {
     // The signer is external. Preserve the request even if the reply is lost.
-    record(actor, "key.requested", &current.kid).await?;
-    let result = identity::actions::rotate_key(actor, expected_kid).await;
-    match result {
-        Ok(Some(next)) => {
-            record(actor, "key.rotated", &next.kid).await?;
-            Ok(true)
-        }
-        outcome => {
-            record(actor, "key.unconfirmed", &current.kid).await?;
-            outcome.map(|_| false)
-        }
+    record(actor, "key.requested", expected_kid).await?;
+    let result = match actor {
+        Some(user) => identity::actions::rotate_key(user, expected_kid).await,
+        None => Ok(integration_he4rt::rotate(expected_kid).await.map(KeyStatus::from)),
+    };
+    match &result {
+        Ok(Some(next)) => record(actor, "key.rotated", &next.kid).await?,
+        _ => record(actor, "key.unconfirmed", expected_kid).await?,
     }
+    result
 }

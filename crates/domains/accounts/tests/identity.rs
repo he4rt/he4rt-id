@@ -63,7 +63,7 @@ fn identity() -> Application {
 #[laravel::test]
 async fn the_starter_has_no_identity_bootstrap(_app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
-    assert!(!actions::promote_local_admin(&user.email).await?);
+    assert_eq!(actions::promote_local_admin(&user.email).await?, None);
     assert!(!User::find_or_fail(user.id).await?.is_admin);
     Ok(())
 }
@@ -72,16 +72,16 @@ async fn the_starter_has_no_identity_bootstrap(_app: Application) -> laravel::Re
 async fn the_local_operator_can_promote_an_active_identity_once(_app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
     let suspended = User::factory().create().await?;
-    assert!(!actions::promote_local_admin("missing@example.test").await?);
-    assert!(actions::promote_local_admin(&user.email).await?);
-    assert!(!actions::promote_local_admin(&user.email).await?);
+    assert_eq!(actions::promote_local_admin("missing@example.test").await?, None);
+    assert_eq!(actions::promote_local_admin(&user.email).await?, Some(user.id));
+    assert_eq!(actions::promote_local_admin(&user.email).await?, None);
     let admin = User::find_or_fail(user.id).await?;
     assert!(admin.is_admin);
     assert_eq!(admin.identity_version, 1);
     assert!(actions::set_suspension(&admin, &suspended, true).await?);
-    assert!(!actions::promote_local_admin(&suspended.email).await?);
-    assert!(actions::demote_local_admin(&user.email).await?);
-    assert!(!actions::demote_local_admin(&user.email).await?);
+    assert_eq!(actions::promote_local_admin(&suspended.email).await?, None);
+    assert_eq!(actions::demote_local_admin(&user.email).await?, Some(user.id));
+    assert_eq!(actions::demote_local_admin(&user.email).await?, None);
     let demoted = User::find_or_fail(user.id).await?;
     assert!(!demoted.is_admin);
     assert_eq!(demoted.identity_version, 2);

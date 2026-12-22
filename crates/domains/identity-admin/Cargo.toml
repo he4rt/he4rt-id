@@ -8,7 +8,9 @@ publish.workspace = true
 [dependencies]
 accounts = { workspace = true }
 identity = { workspace = true }
+integration-he4rt = { workspace = true }
 laravel-rust = { workspace = true, features = ["database"] }
 
 [dev-dependencies]
 app = { workspace = true }
+tempfile = { workspace = true }

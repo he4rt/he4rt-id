@@ -16,7 +16,7 @@ async fn each_transition_has_one_audit_without_credentials(app: Application) -> 
     assert_eq!(log[0].operation, "account.suspended");
     assert_eq!(log[1].operation, "account.reactivated");
     for entry in log {
-        assert_eq!(entry.actor_id, actor.id);
+        assert_eq!(entry.actor_id, Some(actor.id));
         assert_eq!(entry.target, target.id.to_string());
     }
     let member = User::find_or_fail(target.id).await?;

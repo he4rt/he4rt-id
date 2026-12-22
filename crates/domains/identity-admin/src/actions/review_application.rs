@@ -22,7 +22,7 @@ pub async fn review_application(actor: &User, client: &Client, decision: Decisio
             Decision::Reject => "client.rejected",
             Decision::Disable => "client.disabled",
         };
-        record(actor, operation, &client.client_id).await?;
+        record(Some(actor), operation, &client.client_id).await?;
         Ok(true)
     })
     .await?;

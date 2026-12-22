@@ -15,7 +15,7 @@ pub async fn set_account_suspension(actor: &User, user: &User, suspended: bool) 
         } else {
             "account.reactivated"
         };
-        record(actor, action, &user.id.to_string()).await?;
+        record(Some(actor), action, &user.id.to_string()).await?;
         Ok(true)
     })
     .await

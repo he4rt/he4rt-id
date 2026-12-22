@@ -115,7 +115,7 @@ pub struct SignIn {
 #[derive(Serialize)]
 pub struct Change {
     pub id: u64,
-    pub actor: u64,
+    pub actor: Option<u64>,
     pub operation: Label,
     pub target: String,
     pub at: Timestamp,
@@ -130,6 +130,8 @@ impl From<identity_admin::IdentityAudit> for Change {
                 label: match change.operation.as_str() {
                     "account.suspended" => "Conta suspensa",
                     "account.reactivated" => "Conta reativada",
+                    "admin.granted" => "Acesso administrativo concedido",
+                    "admin.revoked" => "Acesso administrativo removido",
                     "client.approved" => "Aplicação aprovada",
                     "client.rejected" => "Aplicação recusada",
                     "client.disabled" => "Aplicação desativada",

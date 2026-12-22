@@ -21,6 +21,7 @@ export function Log({ section }: { section: Extract<Listing, { value: 'activity'
                     const user = 'actor' in entry ? entry.actor : entry.account;
                     const title = 'operation' in entry ? entry.operation.label : entry.action;
                     const target = 'target' in entry ? entry.target : entry.clientId;
+                    const accountTarget = 'operation' in entry && /^(admin|account)\./.test(entry.operation.value);
                     return (
                         <li
                             key={entry.id}
@@ -31,14 +32,22 @@ export function Log({ section }: { section: Extract<Listing, { value: 'activity'
                                     {title}
                                 </Typography.Paragraph>
                                 <div className="text-sm text-muted">
-                                    <Link
-                                        prefetch
-                                        className="text-accent hover:underline"
-                                        href={urls.section('accounts', String(user))}
-                                    >
-                                        {audit ? 'Operador' : 'Conta'} #{user}
-                                    </Link>
-                                    <span className="wrap-anywhere"> · {target}</span>
+                                    {user === null ? (
+                                        <span>Console local</span>
+                                    ) : (
+                                        <Link
+                                            prefetch
+                                            className="text-accent hover:underline"
+                                            href={urls.section('accounts', String(user))}
+                                        >
+                                            {audit ? 'Operador' : 'Conta'} #{user}
+                                        </Link>
+                                    )}
+                                    <span className="wrap-anywhere">
+                                        {' '}
+                                        · {accountTarget ? 'Conta #' : ''}
+                                        {target}
+                                    </span>
                                 </div>
                             </div>
                             <time dateTime={entry.at} className="shrink-0 text-xs text-muted tabular-nums">

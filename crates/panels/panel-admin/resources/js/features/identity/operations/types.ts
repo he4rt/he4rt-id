@@ -38,7 +38,7 @@ export type SignIn = {
 
 export type Change = {
     id: number;
-    actor: number;
+    actor: number | null;
     target: string;
     operation: Label;
     at: string;
