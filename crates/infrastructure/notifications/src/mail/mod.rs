@@ -4,6 +4,8 @@ mod data;
 mod enums;
 pub mod events;
 pub mod jobs;
+#[cfg(unix)]
+pub(crate) mod local;
 mod models;
 pub mod queries;
 pub mod templates;
