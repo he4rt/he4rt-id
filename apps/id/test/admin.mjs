@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { calculatePKCECodeChallenge } from 'openid-client';
 import { chromium } from 'playwright';
 import { issuer, origins } from '../settings.mjs';
 import { fixture, password, signIn } from './account.mjs';
@@ -24,15 +25,98 @@ function operator(action, email) {
     });
 }
 
+function checkProps(props) {
+    assert.ok(!/"(?:secret|client_secret|clientSecret|credentials)":/.test(JSON.stringify(props)));
+}
+
+async function issue(page, button) {
+    const [response] = await Promise.all([
+        page.waitForResponse(
+            (r) => r.url() === directory && r.request().method() === 'GET' && r.headers()['x-inertia'],
+        ),
+        button.click(),
+    ]);
+    const { props, flash } = await response.json();
+    checkProps(props);
+    const { clientId, secret } = flash.credentials;
+    assert.ok(secret && !JSON.stringify(props).includes(secret));
+    assert.match(clientId, /^app[a-f0-9]{24}$/);
+    assert.equal(await page.locator('#client-id').textContent(), clientId);
+    const value = page.locator('#client-secret');
+    assert.equal(await value.getAttribute('aria-hidden'), 'true');
+    assert.ok(!(await value.textContent()).includes(secret));
+    await page.getByRole('button', { name: 'Mostrar', exact: true }).click();
+    assert.ok((await value.textContent()) === secret);
+    await page.getByRole('button', { name: 'Ocultar', exact: true }).click();
+    await page.getByRole('button', { name: 'Já salvei', exact: true }).click();
+    await value.waitFor({ state: 'detached' });
+    return { clientId, secret };
+}
+
 async function createClient(page) {
     const run = randomUUID();
+    const callback = 'https://terceiro.localhost:19990/admin/' + run;
     await page.goto(directory);
     await page.locator('input[name=name]').fill('Teste ' + run.slice(0, 12));
-    await page.locator('input[name=callback]').fill('https://terceiro.localhost:19990/admin/' + run);
-    await page.getByRole('button', { name: 'Cadastrar aplicação', exact: true }).click();
-    const id = (await page.locator('#client-id').textContent()).trim();
-    assert.match(id, /^app[a-f0-9]{24}$/);
-    return id;
+    await page.locator('input[name=callback]').fill(callback);
+    const credentials = await issue(page, page.getByRole('button', { name: 'Cadastrar aplicação', exact: true }));
+    return { ...credentials, callback };
+}
+
+async function openDirectory(page) {
+    await page.goto(directory);
+    await page.locator('input[name=name]').waitFor();
+    const response = await page.request.get(directory, { headers: { 'X-Inertia': 'true' } });
+    assert.equal(response.status(), 200);
+    const { props, flash } = await response.json();
+    checkProps(props);
+    assert.ok(!flash?.credentials);
+    assert.equal(await page.locator('#client-secret').count(), 0);
+    return props;
+}
+
+async function publisherChecks(page, member, { clientId, callback, secret }) {
+    step('Isolar a aplicação e a atividade do publicador até para outro titular com acesso administrativo');
+    const other = await openDirectory(page);
+    assert.equal(other.applications.length, 0);
+    assert.ok(!JSON.stringify(other).includes(clientId));
+    const owner = await openDirectory(member);
+    assert.deepEqual(
+        owner.applications.map((app) => app.clientId),
+        [clientId],
+    );
+
+    step('Conferir o link do playground com o PKCE S256 de openid-client');
+    const card = member.locator('[data-client-id="' + clientId + '"]');
+    await card.getByRole('button', { name: 'Testar autorização', exact: true }).click();
+    await card.getByRole('button', { name: 'Gerar URL de teste', exact: true }).click();
+    const url = new URL(await card.locator('#authorization-url').textContent());
+    assert.equal(url.origin + url.pathname, issuer + '/authorize');
+    const params = url.searchParams;
+    assert.equal(params.get('client_id'), clientId);
+    assert.equal(params.get('redirect_uri'), callback);
+    assert.equal(params.get('response_type'), 'code');
+    assert.equal(params.get('scope'), 'openid');
+    for (const name of ['state', 'nonce']) {
+        assert.ok(params.get(name));
+        assert.equal(params.get(name), await card.locator('#' + name).textContent());
+    }
+    const verifier = await card.locator('#code-verifier').textContent();
+    assert.equal(params.get('code_challenge_method'), 'S256');
+    assert.equal(params.get('code_challenge'), await calculatePKCECodeChallenge(verifier));
+    assert.ok(!params.has('code_verifier') && !params.has('client_secret'));
+    assert.ok(!url.href.includes(secret) && !url.href.includes(verifier));
+    await card.getByRole('button', { name: 'Fechar teste', exact: true }).click();
+    await card.locator('#code-verifier').waitFor({ state: 'detached' });
+
+    step('Trocar o segredo e conferir a entrega única fora das propriedades da página');
+    await card.getByRole('button', { name: 'Trocar segredo', exact: true }).click();
+    const dialog = member.getByRole('alertdialog');
+    const next = await issue(member, dialog.getByRole('button', { name: 'Trocar segredo', exact: true }));
+    assert.equal(next.clientId, clientId);
+    assert.ok(next.secret !== secret);
+    const refreshed = await openDirectory(member);
+    assert.ok(!JSON.stringify(refreshed).includes(next.secret));
 }
 
 async function confirm(page, container, trigger, action, notice) {
@@ -128,10 +212,13 @@ async function suite(browser) {
 
         step('Aprovar, desativar e recusar cadastros sintéticos com auditoria');
         await signIn(member, user, true);
-        const client = await createClient(member);
-        await review(page, client, 'Aprovar', 'Aplicação aprovada.', 'Ativa');
-        await review(page, client, 'Desativar', 'Aplicação desativada.', 'Desativada');
-        await review(page, await createClient(member), 'Recusar', 'Aplicação recusada.', 'Recusada');
+        const app = await createClient(member);
+        await review(page, app.clientId, 'Aprovar', 'Aplicação aprovada.', 'Ativa');
+        await publisherChecks(page, member, app);
+        step('Desativar e recusar cadastros com auditoria');
+        await review(page, app.clientId, 'Desativar', 'Aplicação desativada.', 'Desativada');
+        const pending = await createClient(member);
+        await review(page, pending.clientId, 'Recusar', 'Aplicação recusada.', 'Recusada');
 
         step('Suspender a conta com sessões abertas e exigir novo login na reativação');
         await suspension(page, member, user);
