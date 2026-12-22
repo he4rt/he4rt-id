@@ -84,11 +84,12 @@ async function setup() {
     await once(server, 'listening');
     issuer = 'https://id.he4rt.localhost:' + server.address().port;
 }
-function start(binary) {
+function start(binary, extra = {}) {
     const env = {
         ISSUER: issuer,
         DATABASE_URL: database,
         TLS_CA: dir + '/tls.pem',
+        ...extra,
     };
     const child = spawn(resolve(process.env.CARGO_TARGET_DIR || 'target', 'debug', binary), {
         env,
@@ -320,6 +321,38 @@ async function exercise() {
     await test(resumed.access_token);
     await test(other.access_token, account2.sub);
     console.log('OK suspension with one replica down, recovery, reactivation without replay and global logout');
+
+    const pilot = start('issuer', { HE4RT_ID_REGISTRY: 'true' });
+    assert.deepEqual(await pilot('init'), { error: 'server_error' });
+    sql(`CREATE TABLE public.identity_clients(client_id varchar(255) PRIMARY KEY, status varchar(255) NOT NULL)`);
+    assert.deepEqual(await pilot('init'), { ok: true });
+    assert.deepEqual(await b('init'), { ok: true });
+    await test(other.access_token, account2.sub);
+    const beginExternal = () =>
+        pilot('authorize', {
+            user_id: 2,
+            auth_time,
+            identity_version: 0,
+            data: request(external).data,
+        });
+    assert.equal((await beginExternal()).error, 'invalid_client');
+    sql("INSERT INTO public.identity_clients VALUES ('thirdparty','pending')");
+    assert.equal((await beginExternal()).error, 'invalid_client');
+    sql("UPDATE public.identity_clients SET status='active' WHERE client_id='thirdparty'");
+    const approved = await a('token', (await authorize(pilot, external, 2)).args);
+    await test(approved.access_token, account2.sub);
+    const waiting = await authorize(pilot, external, 2);
+    assert.deepEqual(await pilot('grants', { user_id: 2 }), { clients: ['academy', 'thirdparty'] });
+    // A committed review must take effect even if the issuer never receives the cleanup command.
+    sql("UPDATE public.identity_clients SET status='disabled' WHERE client_id='thirdparty'");
+    assert.equal((await beginExternal()).error, 'invalid_client');
+    assert.equal((await b('token', waiting.args)).error, 'invalid_client');
+    assert.deepEqual(await pilot('grants', { user_id: 2 }), { clients: ['academy'] });
+    await test(approved.access_token);
+    await test(other.access_token, account2.sub);
+    assert.deepEqual(await pilot('disable', { client_id: 'thirdparty' }), { ok: true });
+    assert.deepEqual(await pilot('disable', { client_id: 'thirdparty' }), { ok: true });
+    console.log('OK registry upgrade, inactive and pending clients, disabled before cleanup, repeated cleanup');
 }
 try {
     await setup();

@@ -21,7 +21,9 @@ O [teste integrado](tests/flow.mjs) inicia PostgreSQL descartável em loopback e
 
 Cada linha em stdin contém um objeto JSON com campo `cmd`. Cada linha de stdout responde na mesma ordem. Um erro retorna apenas `error`. Não publique esta interface nem registre seu conteúdo. Somente o controlador confiável decide qual pessoa e qual cliente podem executar cada ação. As duas instâncias usam `ISSUER` como origem HTTPS canônica e `DATABASE_URL` para PostgreSQL. Use banco dedicado por ambiente e emissor.
 
-Execute as migrations do Sycorax antes de `init`. A visão `authkestra.he4rt_active_identities` projeta somente o identificador e a versão de contas ativas de `public.users`. UserInfo precisa de leitura nessa visão, em `authkestra.he4rt_subjects` e em `authkestra.he4rt_access`. O piloto usa o mesmo usuário PostgreSQL nos processos. Separe os privilégios antes de operar fora do ambiente local.
+Execute as migrations do Sycorax antes de `init`. A visão `authkestra.he4rt_active_identities` projeta somente o identificador e a versão de contas ativas de `public.users`. A visão `authkestra.he4rt_active_clients` inclui os três clientes internos registrados e os clientes externos ativos em `public.identity_clients`. UserInfo precisa de leitura nessas visões, em `authkestra.he4rt_subjects` e em `authkestra.he4rt_access`. O piloto usa o mesmo usuário PostgreSQL nos processos. Separe os privilégios antes de operar fora do ambiente local.
+
+O supervisor define `HE4RT_ID_REGISTRY=true` para exigir o registro de clientes no início do serviço. A ausência da tabela impede a inicialização do piloto. Somente a bancada isolada sem essa variável e sem essa tabela aceita o cadastro direto no emissor. A presença da tabela sempre ativa a consulta ao registro. Ao desativar um cliente, o emissor e o UserInfo consultam a decisão persistida mesmo que a limpeza de códigos, concessões e tokens ainda esteja pendente.
 
 | Processo | Comando | Campos e resultado |
 | --- | --- | --- |

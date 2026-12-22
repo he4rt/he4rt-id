@@ -161,16 +161,38 @@ async fn active_subject(tx: &mut Tx, user: i64, expected: Option<i64>) -> Result
 }
 
 impl Issuer {
+    async fn init(&self) -> Reply {
+        self.store.migrate().await.map_err(|_| SERVER)?;
+        let mut tx = self.store.begin_tx().await.map_err(|_| SERVER)?;
+        sqlx::raw_sql(include_str!("../schema.sql"))
+            .execute(tx.as_mut())
+            .await
+            .map_err(|_| SERVER)?;
+        let registry: bool = sqlx::query_scalar("SELECT to_regclass('public.identity_clients') IS NOT NULL")
+            .fetch_one(tx.as_mut())
+            .await
+            .map_err(|_| SERVER)?;
+        // The standalone fixture can run without Sycorax's registry. Never silently downgrade a pilot.
+        let view = if registry {
+            "CREATE OR REPLACE VIEW authkestra.he4rt_active_clients AS
+            SELECT client_id FROM authkestra.oauth_clients c
+            WHERE c.client_id IN ('academy','conf','developers')
+               OR EXISTS (SELECT 1 FROM public.identity_clients r
+                          WHERE r.client_id=c.client_id AND r.status='active')"
+        } else if std::env::var_os("HE4RT_ID_REGISTRY").is_some() {
+            return Err(SERVER);
+        } else {
+            "CREATE OR REPLACE VIEW authkestra.he4rt_active_clients AS
+            SELECT client_id FROM authkestra.oauth_clients"
+        };
+        sqlx::query(view).execute(tx.as_mut()).await.map_err(|_| SERVER)?;
+        tx.commit().await.map_err(|_| SERVER)?;
+        Ok(json!({"ok":true}))
+    }
+
     async fn command(&mut self, cmd: Command) -> Reply {
         match cmd {
-            Command::Init => {
-                self.store.migrate().await.map_err(|_| SERVER)?;
-                sqlx::raw_sql(include_str!("../schema.sql"))
-                    .execute(&self.db)
-                    .await
-                    .map_err(|_| SERVER)?;
-                Ok(json!({"ok":true}))
-            }
+            Command::Init => self.init().await,
             Command::Activate { kid, pem } => {
                 if !valid_id(&kid) {
                     return Err(INVALID);
@@ -205,6 +227,7 @@ impl Issuer {
             Command::Grants { user_id } => {
                 let clients: Vec<String> = sqlx::query_scalar(
                     "SELECT client_id FROM authkestra.he4rt_grants
+                    JOIN authkestra.he4rt_active_clients USING(client_id)
                     JOIN authkestra.he4rt_subjects USING(subject) WHERE account_id=$1 ORDER BY client_id",
                 )
                 .bind(user_id)
@@ -347,12 +370,15 @@ impl Issuer {
     // Serialize revocation/client changes against code issuance and redemption, including in other processes.
     async fn client(&self, id: &str, callback: &str) -> Result<Tx, &'static str> {
         let mut tx = self.store.begin_tx().await.map_err(|_| SERVER)?;
-        let registered: Option<Value> =
-            sqlx::query_scalar("SELECT redirect_uris FROM authkestra.oauth_clients WHERE client_id=$1 FOR SHARE")
-                .bind(id)
-                .fetch_optional(tx.as_mut())
-                .await
-                .map_err(|_| SERVER)?;
+        let registered: Option<Value> = sqlx::query_scalar(
+            "SELECT redirect_uris FROM authkestra.oauth_clients c
+                JOIN authkestra.he4rt_active_clients USING(client_id)
+                WHERE client_id=$1 FOR SHARE OF c",
+        )
+        .bind(id)
+        .fetch_optional(tx.as_mut())
+        .await
+        .map_err(|_| SERVER)?;
         if registered.ok_or(BAD_CLIENT)? != json!([callback]) {
             return Err(BAD_GRANT);
         }

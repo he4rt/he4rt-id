@@ -140,6 +140,7 @@ impl UserInfo {
         let active: bool = sqlx::query_scalar(
             "SELECT EXISTS(
                 SELECT 1 FROM authkestra.he4rt_access
+                JOIN authkestra.he4rt_active_clients USING (client_id)
                 JOIN authkestra.he4rt_subjects USING (subject)
                 JOIN authkestra.he4rt_active_identities USING (account_id, identity_version)
                 WHERE jti=$1 AND subject::text=$2 AND client_id=$3 AND expires_at>now()
