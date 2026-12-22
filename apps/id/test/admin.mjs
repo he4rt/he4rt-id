@@ -64,11 +64,11 @@ async function createClient(page) {
 }
 
 async function openDirectory(page) {
-    await page.goto(directory);
-    await page.locator('input[name=name]').waitFor();
-    const response = await page.request.get(directory, { headers: { 'X-Inertia': 'true' } });
+    const response = await page.goto(directory);
     assert.equal(response.status(), 200);
-    const { props, flash } = await response.json();
+    await page.locator('input[name=name]').waitFor();
+    const initialPage = page.locator('script[data-page="app"][type="application/json"]');
+    const { props, flash } = JSON.parse(await initialPage.textContent());
     checkProps(props);
     assert.ok(!flash?.credentials);
     assert.equal(await page.locator('#client-secret').count(), 0);
