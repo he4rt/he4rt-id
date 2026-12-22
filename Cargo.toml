@@ -63,6 +63,7 @@ postgres = ["laravel-rust/database-postgres"]
 [dependencies]
 accounts = { workspace = true }
 identity = { workspace = true }
+identity-admin = { workspace = true }
 integration-he4rt = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

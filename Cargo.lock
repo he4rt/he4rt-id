@@ -2409,8 +2409,10 @@ version = "0.1.0"
 dependencies = [
  "accounts",
  "identity",
+ "integration-he4rt",
  "laravel-rust",
  "laravel-rust-starter",
+ "tempfile",
 ]
 
 [[package]]
@@ -3331,6 +3333,7 @@ version = "0.1.0"
 dependencies = [
  "accounts",
  "identity",
+ "identity-admin",
  "integration-he4rt",
  "integration-resend",
  "laravel-rust",

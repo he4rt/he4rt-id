@@ -11,6 +11,7 @@ pub fn routes(route: &mut Router) {
         route.post("/reconcile", reconcile);
         route.post("/pending", pending);
         route.post("/approval", approve);
+        route.post("/rotation", rotate);
         route.post("/activity", record);
     });
 }
@@ -50,8 +51,17 @@ async fn pending() -> laravel::Result<Json<Value>> {
 }
 
 async fn approve(Valid(input): Valid<ClientId>) -> laravel::Result<Json<Value>> {
-    let approved = actions::approve_locally(&input.client_id).await?;
+    let approved = identity_admin::actions::approve_locally(&input.client_id).await?;
     Ok(Json(json!({"approved":approved})))
+}
+
+async fn rotate() -> laravel::Result<Json<Value>> {
+    let Some(status) = identity_admin::actions::rotate_locally().await? else {
+        laravel::abort!(503);
+    };
+    Ok(Json(
+        json!({"kid":status.kid,"keys":status.keys,"replicas":status.replicas}),
+    ))
 }
 
 #[laravel::input]

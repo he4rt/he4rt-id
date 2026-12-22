@@ -125,7 +125,7 @@ await serve(origins.developers, consoleApp());
 await Promise.all([product('academy', 'conf'), product('conf', 'academy')]);
 const actions = {
     status: async () => ({ issuer, ...origins, passwordOnly, kid: ring.keys()[0].kid }),
-    rotate: () => ring.rotate(),
+    rotate: () => registry('rotation'),
     pending: () => registry('pending'),
     approve: (client_id) => registry('approval', { client_id }),
     admin: (email) => setAdmin(email, false),

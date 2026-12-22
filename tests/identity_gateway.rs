@@ -48,6 +48,7 @@ async fn only_the_private_adapter_can_sync_registry(app: Application) -> laravel
         .assert_json_path("app.id", "app123")
         .assert_json_missing_path("app.owner");
     app.assert_database_count("identity_clients", 1).await;
+    app.assert_database_count("identity_audits", 1).await;
     Ok(())
 }
 
@@ -63,5 +64,14 @@ async fn interrupted_changes_block_authorization_even_while_issuer_offline(app: 
     let client = identity::Client::query().first_or_fail().await?;
     assert!(client.cleanup);
     assert!(identity::queries::active(&client.client_id).await?.is_none());
+    Ok(())
+}
+
+#[laravel::test(app=gateway)]
+async fn local_rotation_is_private_and_requires_a_live_signer(app: Application) -> laravel::Result<()> {
+    let url = format!("{ROOT}/rotation");
+    app.post(&url).await.assert_status(404);
+    app.post(&url).token("wrong").await.assert_status(404);
+    app.post(&url).token(TOKEN).await.assert_status(503);
     Ok(())
 }
