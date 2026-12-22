@@ -20,6 +20,7 @@ export function localTransport(issuer) {
 
 export async function discover({ issuer, product, secret, origin }) {
     const transport = localTransport(issuer);
+    const internal = ['academy', 'conf', 'developers'].includes(product);
     const config = await oidc.discovery(
         new URL(issuer),
         product,
@@ -53,6 +54,23 @@ export async function discover({ issuer, product, secret, origin }) {
         if (mode === 'fresh') params.max_age = '0';
         else if (mode !== 'standard') params.prompt = mode;
         return oidc.buildAuthorizationUrl(config, params).href;
+    }
+
+    async function active({ sub, session }) {
+        if (!internal || !sub || typeof session !== 'string' || !/^[0-9a-f-]{36}$/.test(session)) return false;
+        const response = await transport(issuer + '/session/check', {
+            method: 'POST',
+            headers: { authorization: 'Basic ' + Buffer.from(product + ':' + secret).toString('base64') },
+            body: new URLSearchParams({ sub, session }),
+            signal: AbortSignal.timeout(4000),
+        });
+        if (response.status !== 200) {
+            await response.body?.cancel();
+            throw new Error('Verificação de sessão indisponível');
+        }
+        const status = await response.json();
+        if (typeof status?.active !== 'boolean') throw new Error('Resposta de sessão inválida');
+        return status.active;
     }
 
     async function exchange(url, attempt) {
@@ -94,7 +112,12 @@ export async function discover({ issuer, product, secret, origin }) {
         }
         const info = await oidc.fetchUserInfo(config, tokens.access_token, payload.sub);
         if (Object.keys(info).length !== 1 || info.sub !== payload.sub) throw new Error('Usuário incorreto');
+        if (internal) {
+            const identity = { iss: payload.iss, sub: payload.sub, session: tokens.he4rt_session };
+            if (!(await active(identity))) throw new Error('Sessão inativa');
+            return identity;
+        }
         return { iss: payload.iss, sub: payload.sub };
     }
-    return { start, exchange };
+    return { start, exchange, active };
 }

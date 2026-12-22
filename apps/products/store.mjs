@@ -21,6 +21,7 @@ export function productStore(path, product, now = () => Math.floor(Date.now() / 
     CREATE TABLE IF NOT EXISTS sessions (
       hash TEXT PRIMARY KEY,
       user_id INTEGER NOT NULL REFERENCES accounts(id),
+      central_session TEXT,
       expires INTEGER NOT NULL
     );
     CREATE TABLE IF NOT EXISTS attempts (
@@ -37,6 +38,9 @@ export function productStore(path, product, now = () => Math.floor(Date.now() / 
       PRIMARY KEY (user_id, entry)
     );
   `);
+    if (!db.prepare("SELECT 1 FROM pragma_table_info('sessions') WHERE name='central_session'").get()) {
+        db.exec('ALTER TABLE sessions ADD COLUMN central_session TEXT');
+    }
 
     function logout(key) {
         if (key) db.prepare('DELETE FROM sessions WHERE hash=?').run(digest(key));
@@ -58,7 +62,7 @@ export function productStore(path, product, now = () => Math.floor(Date.now() / 
             .prepare(`DELETE FROM attempts WHERE state=? AND binding=? AND started>? RETURNING *`)
             .get(state, digest(binding), now() - ATTEMPT_SECONDS);
     }
-    function login({ iss, sub }, previous) {
+    function login({ iss, sub, session }, previous) {
         const key = random();
         db.exec('BEGIN IMMEDIATE');
         try {
@@ -70,7 +74,12 @@ export function productStore(path, product, now = () => Math.floor(Date.now() / 
                 product === 'academy' ? 'student' : 'attendee',
             );
             const { id } = db.prepare('SELECT id FROM accounts WHERE issuer=? AND subject=?').get(iss, sub);
-            db.prepare('INSERT INTO sessions VALUES (?, ?, ?)').run(digest(key), id, now() + SESSION_SECONDS);
+            db.prepare('INSERT INTO sessions(hash,user_id,expires,central_session) VALUES (?, ?, ?, ?)').run(
+                digest(key),
+                id,
+                now() + SESSION_SECONDS,
+                session,
+            );
             db.exec('COMMIT');
             return key;
         } catch (error) {
@@ -78,13 +87,22 @@ export function productStore(path, product, now = () => Math.floor(Date.now() / 
             throw error;
         }
     }
+    function reference(key) {
+        if (!key) return;
+        return db
+            .prepare(`
+          SELECT subject AS sub, central_session AS session FROM accounts JOIN sessions ON sessions.user_id=accounts.id
+          WHERE hash=? AND expires>?
+        `)
+            .get(digest(key), now());
+    }
     function user(key) {
         if (!key) return;
         const account = db
             .prepare(
                 `
       SELECT id,role FROM accounts JOIN sessions ON sessions.user_id=accounts.id
-      WHERE hash=? AND expires>?
+      WHERE hash=? AND expires>? AND central_session IS NOT NULL
     `,
             )
             .get(digest(key), now());
@@ -106,5 +124,5 @@ export function productStore(path, product, now = () => Math.floor(Date.now() / 
             db.prepare('INSERT INTO selections VALUES (?,?)').run(id, entry);
         }
     }
-    return { begin, consume, login, logout, user, owns, changeRole, toggle, close: () => db.close() };
+    return { begin, consume, login, logout, reference, user, owns, changeRole, toggle, close: () => db.close() };
 }

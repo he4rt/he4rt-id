@@ -95,7 +95,7 @@ async function handle(req, res) {
     }
     const cookies = new Map((req.headers.cookie || '').split(/; */).map((field) => field.split('=')));
     const key = cookies.get(sessionName);
-    const user = db.user(key);
+    let user;
     const redirect = (location = '/') => res.writeHead(303, { location }).end();
     const render = (notice, status = 200) =>
         res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8' }).end(
@@ -108,6 +108,20 @@ async function handle(req, res) {
                 studio: pathname === '/studio' && status === 200,
             }),
         );
+    // Local logout stays available during an outage. Other authenticated reads and writes fail closed.
+    const reference = db.reference(key);
+    if (reference && !(req.method === 'POST' && pathname === '/logout')) {
+        try {
+            if (!(await (await client()).active(reference))) {
+                db.logout(key);
+                res.setHeader('Set-Cookie', cookie(sessionName));
+                if (get && pathname === '/') return render('login_required');
+            }
+        } catch {
+            return render('unavailable', 503);
+        }
+    }
+    user = db.user(key);
     if (get && pathname === '/') return render(params.get('notice'));
     if (get && pathname === '/studio') {
         if (product !== 'academy') return res.writeHead(404).end();

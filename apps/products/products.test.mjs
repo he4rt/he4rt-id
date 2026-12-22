@@ -6,8 +6,9 @@ import { createServer } from 'node:https';
 import { createServer as tcpServer } from 'node:net';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { Agent } from 'undici';
 import { productStore, SESSION_SECONDS, ATTEMPT_SECONDS, random } from './store.mjs';
@@ -32,19 +33,39 @@ await test('Papéis e atividades persistem por par (iss, sub), sem sessão etern
     let now = 20;
     const db = productStore(':memory:', 'academy', () => now);
     t.after(db.close);
-    const principal = { iss: 'https://id.localhost', sub: random() };
+    const principal = { iss: 'https://id.localhost', sub: random(), session: randomUUID() };
     const key = db.login(principal);
+    assert.deepEqual({ ...db.reference(key) }, { sub: principal.sub, session: principal.session });
     const { id } = db.user(key);
     db.changeRole(id);
     db.toggle(id, 1);
     now += SESSION_SECONDS;
     assert.equal(db.user(key), undefined);
+    assert.equal(db.reference(key), undefined);
     const next = db.login(principal);
     assert.deepEqual(db.user(next), { id, role: 'instructor', selections: [1] });
     const other = db.login({ ...principal, iss: 'https://other.localhost' }, next);
     assert.equal(db.user(next), undefined);
     assert.equal(db.user(other).role, 'student');
     assert.deepEqual(db.user(other).selections, []);
+});
+
+await test('Atualização preserva progresso, mas invalida sessões sem referência central', (t) => {
+    const dir = mkdtempSync(join(tmpdir(), 'he4rt-upgrade-'));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const path = join(dir, 'academy.sqlite');
+    const principal = { iss: 'https://id.localhost', sub: random(), session: randomUUID() };
+    const old = productStore(path, 'academy');
+    const key = old.login(principal);
+    old.toggle(old.user(key).id, 1);
+    old.close();
+    const legacy = new DatabaseSync(path);
+    legacy.exec('ALTER TABLE sessions DROP COLUMN central_session');
+    legacy.close();
+    const updated = productStore(path, 'academy');
+    t.after(updated.close);
+    assert.equal(updated.user(key), undefined);
+    assert.deepEqual(updated.user(updated.login(principal)).selections, [1]);
 });
 
 async function port() {
@@ -103,6 +124,8 @@ await test('Dois backends HTTPS, cache JWKS, isolamento e erros OIDC', async (t)
     const codes = new Map();
     const accesses = new Map();
     const clients = new Map();
+    const sessions = new Map();
+    let unavailable = false;
     let jwksRequests = 0;
     let active = await signingKey();
     const op = createServer({ cert, key: readFileSync(pem) }, async (req, res) => {
@@ -122,10 +145,19 @@ await test('Dois backends HTTPS, cache JWKS, isolamento e erros OIDC', async (t)
             return reply({ keys: [active.jwk] });
         }
         if (req.url === '/userinfo') return reply(accesses.get(req.headers.authorization));
-        if (req.url !== '/token') return res.writeHead(404).end();
         let body = '';
         for await (const chunk of req) body += chunk;
         const form = new URLSearchParams(body);
+        if (req.url === '/session/check') {
+            assert.equal(req.method, 'POST');
+            assert.equal(req.headers.cookie, undefined);
+            if (unavailable) return res.writeHead(503).end();
+            const session = sessions.get(form.get('session'));
+            return reply({
+                active: !!session && session.basic === req.headers.authorization && session.sub === form.get('sub'),
+            });
+        }
+        if (req.url !== '/token') return res.writeHead(404).end();
         const request = codes.get(form.get('code'));
         if (!request) return res.writeHead(400).end();
         codes.delete(form.get('code'));
@@ -153,7 +185,9 @@ await test('Dois backends HTTPS, cache JWKS, isolamento e erros OIDC', async (t)
             .sign(scenario.otherKey ?? active.key);
         const access_token = random();
         accesses.set('Bearer ' + access_token, scenario.info ?? { sub: payload.sub });
-        reply({ id_token, access_token, token_type: 'Bearer', expires_in: 60 });
+        const he4rt_session = scenario.omitSession ? undefined : randomUUID();
+        sessions.set(he4rt_session, { basic, sub: scenario.claims?.sub ?? payload.sub });
+        reply({ id_token, access_token, token_type: 'Bearer', expires_in: 60, he4rt_session });
     });
     op.listen(0, '127.0.0.1');
     await once(op, 'listening');
@@ -251,6 +285,7 @@ await test('Dois backends HTTPS, cache JWKS, isolamento e erros OIDC', async (t)
         { otherKey: badKey },
         { info: { sub: 'another' } },
         { info: { sub: 'member', role: 'admin' } },
+        { omitSession: true },
     ]) {
         const rejected = await (await a.begin())(scenario);
         assert.equal(rejected.location, '/?notice=unavailable');
@@ -263,4 +298,23 @@ await test('Dois backends HTTPS, cache JWKS, isolamento e erros OIDC', async (t)
     assert.equal((await (await a.begin('?prompt=login'))()).location, '/');
     assert.equal(jwksRequests, 3);
     assert.equal((await a.call('/studio')).status, 200);
+    unavailable = true;
+    const outage = await a.call('/studio');
+    assert.equal(outage.status, 503);
+    assert.doesNotMatch(outage.body, /data-testid="dashboard"/);
+    assert.equal((await a.call('/role', 'POST')).status, 503);
+    assert.equal((await b.call('/selection/1', 'POST')).status, 503);
+    unavailable = false;
+    assert.equal((await a.call('/studio')).status, 200);
+    assert.match((await b.call('/')).body, /value="0"/);
+    sessions.clear();
+    assert.equal((await a.call('/role', 'POST')).status, 403);
+    assert.equal((await a.call('/studio')).status, 403);
+    assert.doesNotMatch((await b.call('/')).body, /data-testid="dashboard"/);
+    assert.equal((await b.call('/selection/1', 'POST')).status, 403);
+    assert.equal((await (await a.begin())()).location, '/');
+    assert.equal((await a.call('/studio')).status, 200);
+    unavailable = true;
+    assert.equal((await a.call('/logout', 'POST')).status, 303);
+    assert.equal((await a.call('/studio')).status, 403);
 });

@@ -30,7 +30,9 @@ Para execução pelo orquestrador, `node apps/products/server.mjs` recebe as var
 
 A tentativa de cinco minutos tem state, nonce e verifier próprios. O cookie de cada tentativa liga a resposta ao navegador e permite mais de uma aba. O único retorno aceito é `/callback` em ORIGIN. O cliente exige S256, Basic, RS256, audiência única, emissor exato e UserInfo mínimo com o mesmo sujeito do ID token. O conjunto de chaves públicas é consultado por HTTPS e mantido por vinte segundos. Um identificador de chave desconhecido provoca nova consulta.
 
-Após a troca, o produto mantém apenas a sessão local de duas horas vinculada a `(iss, sub)`. O banco guarda o hash do identificador de sessão. A saída central impede novo SSO silencioso e a saída local encerra somente a sessão do produto.
+Após a troca, o produto mantém uma sessão local de até duas horas vinculada a `(iss, sub)`. O banco guarda o hash do cookie de sessão e uma referência opaca `he4rt_session`, exclusiva dos clientes internos. O backend envia essa referência e o sujeito ao `POST /session/check` do ID com Basic, sem encaminhar cookies. Ele consulta o estado em toda leitura e escrita autenticada, exceto na saída local. Se a consulta falhar, o produto responde 503 sem exibir dados privados ou executar a operação. O Clube mantém o contrato OIDC público e gerencia suas próprias sessões.
+
+Sair da sessão central atual impede novo SSO silencioso. A saída local encerra somente a sessão do produto. A saída global ou a suspensão da conta invalida sessões internas na próxima consulta, inclusive após uma reativação posterior. A primeira inicialização com esta versão atualiza o SQLite e exige novo login de sessões anteriores sem referência central. O progresso e os papéis locais permanecem vinculados ao mesmo sujeito.
 
 ## Testes isolados
 
