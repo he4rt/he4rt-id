@@ -1,14 +1,12 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { URI } from 'otpauth';
 import { chromium } from 'playwright';
-import { issuer, origins, passwordOnly } from '../settings.mjs';
+import { issuer, origins } from '../settings.mjs';
+import { fixture, password, signIn } from './account.mjs';
 
 const admin = issuer + '/admin/identity';
-const register = issuer + '/register';
 const login = issuer + '/login';
 const directory = issuer + '/app/developers';
 let stage = 'Iniciar Chromium';
@@ -18,57 +16,12 @@ function step(message) {
     console.log('→', message);
 }
 
-function fixture(prefix) {
-    return {
-        email: prefix + '-' + randomUUID() + '@example.test',
-        password: randomUUID() + 'Aa!7',
-        name: 'Teste ' + prefix,
-    };
-}
-
 function operator(action, email) {
     execFileSync('./scripts/he4rt-id', [action, email], {
         cwd: fileURLToPath(new URL('../../../', import.meta.url)),
         stdio: 'ignore',
         timeout: 30000,
     });
-}
-
-async function password(page, profile, create = false) {
-    await page.goto(create ? register : login);
-    if (create) {
-        await page.locator('[name=name]').fill(profile.name);
-        await page.locator('input[name=password_confirmation]').fill(profile.password);
-    }
-    await page.locator('input[name=email]').fill(profile.email);
-    await page.locator('input[name=password]').fill(profile.password);
-    await page.getByRole('button', { name: create ? 'Criar conta' : 'Entrar', exact: true }).click();
-}
-
-async function signIn(page, profile, create = false) {
-    await password(page, profile, create);
-    if (!passwordOnly) {
-        await page.waitForURL(issuer + '/app/two-factor');
-        if (create) {
-            const [options] = await Promise.all([
-                page.waitForResponse(issuer + '/app/two-factor/totp/options'),
-                page.getByRole('button', { name: 'Configurar autenticador' }).click(),
-            ]);
-            assert.equal(options.status(), 200);
-            profile.totp = URI.parse((await options.json()).uri);
-        }
-        const field = page.locator('input[autocomplete=one-time-code]');
-        await field.waitFor();
-        const period = profile.totp.period * 1000;
-        const now = Date.now();
-        const remaining = period - (now % period);
-        if (remaining < 1000 || profile.last === Math.floor(now / period)) await wait(remaining + 1);
-        const timestamp = Date.now();
-        profile.last = Math.floor(timestamp / period);
-        await field.fill(profile.totp.generate({ timestamp }));
-        await page.getByRole('button', { name: 'Confirmar código' }).click();
-    }
-    await page.waitForURL(issuer + '/app');
 }
 
 async function createClient(page) {
