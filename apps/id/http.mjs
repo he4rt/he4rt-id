@@ -60,31 +60,25 @@ export async function serve(origin, handler) {
         if (req.headers.host !== host || !/^\/(?![/\\])/.test(req.url) || req.url.length > 8192) return bad(res);
         try {
             const url = new URL(req.url, origin);
-            if (url.origin !== origin) return bad(res);
+            if (url.origin !== origin || req.url.split('?')[0] !== url.pathname) return bad(res);
             if (req.method === 'GET' && assets.has(url.pathname)) {
                 const [data, type] = assets.get(url.pathname);
                 return res.writeHead(200, { 'content-type': type, 'cache-control': 'private, max-age=300' }).end(data);
             }
             const c = cookies(req.headers.cookie);
-            if (!/^\/(login|register|app\/two-factor|build|favicon\.svg)(\/|$)/.test(url.pathname)) {
-                res.setHeader(
-                    'content-security-policy',
-                    "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; img-src 'self' data:",
-                );
-            }
+            res.setHeader(
+                'content-security-policy',
+                "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; img-src 'self' data:",
+            );
+            const backend = ['/token', '/userinfo', '/session/check'].includes(url.pathname);
             const csrf = c['__Host-proof'] || random();
             if (
                 !c['__Host-proof'] &&
-                !['/.well-known/openid-configuration', '/jwks.json', '/health', '/token', '/userinfo'].includes(
-                    url.pathname,
-                )
+                !backend &&
+                !['/.well-known/openid-configuration', '/jwks.json', '/health'].includes(url.pathname)
             )
                 res.appendHeader('set-cookie', cookie('__Host-proof', csrf, 7200));
-            if (
-                req.method === 'POST' &&
-                !['/token', '/authorize', '/userinfo'].includes(url.pathname) &&
-                req.headers.origin !== origin
-            )
+            if (req.method !== 'GET' && !backend && url.pathname !== '/authorize' && req.headers.origin !== origin)
                 return bad(res, 'forbidden', 403);
             return await handler({
                 req,

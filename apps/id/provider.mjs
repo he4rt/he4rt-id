@@ -1,8 +1,49 @@
+import { timingSafeEqual } from 'node:crypto';
 import { isAuth, accountProxy, proof, logout } from './accounts.mjs';
 import { random, cookie, html, json, go, bad, params, form } from './http.mjs';
+import { origins, secret } from './settings.mjs';
 import { landing, central, decision, problem } from './views.mjs';
 
 const txCookie = (id) => '__Host-flow-' + id;
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+function basic(auth) {
+    const match = /^Basic ([A-Za-z0-9+/]+={0,2})$/i.exec(auth ?? '');
+    if (!match) return null;
+    const bytes = Buffer.from(match[1], 'base64');
+    if (bytes.toString('base64') !== match[1]) return null;
+    const encoded = bytes.toString('utf8');
+    const colon = encoded.indexOf(':');
+    if (colon <= 0 || /[&=]/.test(encoded)) return null;
+    const id = new URLSearchParams('id=' + encoded.slice(0, colon)).get('id');
+    if (!/^[\w.-]{1,128}$/.test(id)) return null;
+    return { id, password: encoded.slice(colon + 1) };
+}
+
+function rejectClient(res) {
+    res.setHeader('www-authenticate', 'Basic realm="He4rt ID"');
+    return bad(res, 'invalid_client', 401);
+}
+
+async function checkSession(req, res, op) {
+    const client = basic(req.headers.authorization);
+    if (req.headers.cookie || req.headers.origin || !client || !Object.hasOwn(origins, client.id))
+        return rejectClient(res);
+    const supplied = Buffer.from(client.password);
+    const expected = Buffer.from(secret(client.id));
+    if (!expected.length || supplied.length !== expected.length || !timingSafeEqual(supplied, expected))
+        return rejectClient(res);
+    const data = await form(req);
+    if (Object.keys(data).length !== 2 || !uuid.test(data.sub) || !uuid.test(data.session)) return bad(res);
+    try {
+        const result = await op('session_check', { client_id: client.id, sub: data.sub, session: data.session });
+        if (typeof result.active === 'boolean') return json(res, { active: result.active });
+    } catch {
+        // A failed check must not look like a confirmed logout or an active session.
+    }
+    return bad(res, 'temporarily_unavailable', 503);
+}
+
 const preferences = ['display', 'ui_locales', 'claims_locales', 'acr_values'];
 const allowed = [
     ...preferences,
@@ -54,8 +95,9 @@ export function provider({ store, op, resources, ring, metadata }) {
     }
     async function resolve(ctx, item, user, choice) {
         const { res, csrf } = ctx;
+        if (!item) return invalid(res);
         const { id, body, client } = item;
-        const app = store.lookup(client);
+        const app = await store.lookup(client);
         const uid = user?.user_id;
         if (!app || !uid || !Number.isSafeInteger(user.auth_time) || !store.bind(id, uid)) return invalid(res);
         if (item.reauth === 2 && user.auth_time < Math.floor(item.created / 1000)) return invalid(res);
@@ -75,13 +117,18 @@ export function provider({ store, op, resources, ring, metadata }) {
         if (!store.complete(id, uid)) return invalid(res);
         res.appendHeader('set-cookie', cookie(txCookie(id), '', 0));
         if (choice === 'deny') {
-            store.event(uid, 'Acesso recusado', client);
+            await store.event(uid, 'Acesso recusado', client);
             return fail(res, body, 'access_denied');
         }
         if (consent && body.prompt === 'none') return fail(res, body, 'consent_required');
         if (consent && choice !== 'allow') return invalid(res);
         const { prompt: _prompt, max_age: _age, ...data } = body;
-        const result = await op('authorize', { user_id: uid, auth_time: user.auth_time, data });
+        const result = await op('authorize', {
+            user_id: uid,
+            identity_version: user.identity_version,
+            auth_time: user.auth_time,
+            data,
+        });
         if (!result.location) return invalid(res);
         const target = new URL(result.location);
         if (
@@ -91,7 +138,7 @@ export function provider({ store, op, resources, ring, metadata }) {
         )
             return invalid(res);
         store.allow(uid, client);
-        store.event(uid, consent ? 'Acesso permitido' : 'Login realizado', client);
+        await store.event(uid, consent ? 'Acesso permitido' : 'Login realizado', client);
         return go(res, target.href);
     }
     return async (ctx) => {
@@ -104,12 +151,11 @@ export function provider({ store, op, resources, ring, metadata }) {
             res.setHeader('cache-control', 'public, max-age=20');
             return json(res, { keys: ring.keys() });
         }
+        if (path === '/session/check') return checkSession(req, res, op);
         if (path === '/token') {
             const auth = req.headers.authorization;
-            if (!auth || !/^Basic /i.test(auth)) {
-                res.setHeader('www-authenticate', 'Basic realm="He4rt ID"');
-                return bad(res, 'invalid_client', 401);
-            }
+            const client = basic(auth);
+            if (!client || (await store.lookup(client.id))?.status !== 'active') return rejectClient(res);
             const data = await form(req);
             const result = await op('token', { auth, data });
             if (result.error === 'invalid_client') res.setHeader('www-authenticate', 'Basic realm="He4rt ID"');
@@ -126,13 +172,13 @@ export function provider({ store, op, resources, ring, metadata }) {
         }
         if (path === '/authorize') {
             const data = get ? params(url.searchParams) : await form(req);
-            const app = store.lookup(data.client_id ?? '');
+            const app = await store.lookup(data.client_id ?? '');
             const error = parseRequest(data, app);
             if (error === 'unsafe') return bad(res);
             if (error) return fail(res, data, error);
             // O ambiente oferece apenas a interface pt-BR e um perfil de autenticação por ambiente.
             for (const name of preferences) delete data[name];
-            const user = await proof(req.headers.cookie);
+            const user = await proof(req.headers);
             const reauth =
                 !!user?.auth_time &&
                 (data.prompt === 'login' ||
@@ -143,18 +189,18 @@ export function provider({ store, op, resources, ring, metadata }) {
             const id = store.start(data, binding, user?.user_id, reauth);
             res.appendHeader('set-cookie', cookie(txCookie(id), binding));
             if (!user?.auth_time) return go(res, (user ? '/app/two-factor' : '/login') + '?tx=' + id);
-            return resolve(ctx, store.attempt(id, binding), user);
+            return resolve(ctx, await store.attempt(id, binding), user);
         }
         const tx = url.searchParams.get('tx');
-        const item = tx ? store.attempt(tx, c[txCookie(tx)]) : null;
+        const item = tx ? await store.attempt(tx, c[txCookie(tx)]) : null;
         if (tx && !item) return invalid(res);
-        if (isAuth(path)) return accountProxy(ctx, store, item);
+        if (isAuth(path, req.method)) return accountProxy(ctx, store, item);
         if (get && path === '/app' && req.headers['x-inertia']) {
             // Concluir a navegação fora do Inertia antes de consumir a tentativa OIDC.
             return res.writeHead(409, { 'X-Inertia-Location': item ? '/app?tx=' + item.id : '/app' }).end();
         }
         if (!['/', '/app', '/decision', '/logout', '/revoke'].includes(path)) return bad(res, 'not_found', 404);
-        const user = await proof(req.headers.cookie);
+        const user = await proof(req.headers);
         if (!get) {
             const data = await post();
             if (path === '/logout') {
@@ -173,10 +219,11 @@ export function provider({ store, op, resources, ring, metadata }) {
         if (!user) return item ? invalid(res) : html(res, landing());
         if (!user.auth_time) return go(res, '/app/two-factor' + (item ? '?tx=' + tx : ''));
         if (item) return resolve(ctx, item, user);
-        const grants = (await store.grants(user.user_id)).map((id) => store.lookup(id)).filter(Boolean);
-        const events = store
-            .recent(user.user_id)
-            .map((e) => ({ ...e, name: store.lookup(e.client)?.name ?? 'Aplicação' }));
+        const [clients, recent] = await Promise.all([store.grants(user.user_id), store.recent(user.user_id)]);
+        const ids = [...new Set([...clients, ...recent.map((e) => e.client).filter(Boolean)])];
+        const apps = new Map(await Promise.all(ids.map(async (id) => [id, await store.lookup(id)])));
+        const grants = clients.map((id) => apps.get(id)).filter(Boolean);
+        const events = recent.map((e) => ({ ...e, name: apps.get(e.client)?.name ?? 'Aplicação' }));
         return html(res, central(user, grants, events, csrf, url.searchParams.has('removed')));
     };
 }

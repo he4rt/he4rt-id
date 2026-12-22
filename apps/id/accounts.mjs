@@ -20,14 +20,21 @@ const internal = (path, headers, method = 'GET', stream) =>
         if (stream) stream.pipe(call);
         else call.end();
     });
-export async function proof(cookie = '') {
-    const response = await internal('/app/identity-proof', { cookie, accept: 'application/json' });
+export async function proof({ cookie = '', 'user-agent': agent = '' }) {
+    const response = await internal('/app/identity-proof', { cookie, 'user-agent': agent, accept: 'application/json' });
     let data = '';
     for await (const part of response) data += part;
     if ([302, 401].includes(response.statusCode)) return null;
     if (response.statusCode !== 200) throw Error('Conta indisponível');
     const user = JSON.parse(data);
-    if (!Number.isSafeInteger(user.user_id) || user.user_id < 1) throw Error('Conta inválida');
+    if (
+        !Number.isSafeInteger(user.user_id) ||
+        user.user_id < 1 ||
+        !Number.isSafeInteger(user.identity_version) ||
+        user.identity_version < 0 ||
+        !(user.auth_time === null || (Number.isSafeInteger(user.auth_time) && user.auth_time > 0))
+    )
+        throw Error('Conta inválida');
     return user;
 }
 
@@ -48,25 +55,41 @@ export async function logout({ req, res, c }) {
     for (const item of response.headers['set-cookie'] ?? []) res.appendHeader('set-cookie', item);
 }
 
-export const isAuth = (path) =>
-    /^\/(login|register|app\/logout|app\/two-factor(?:\/totp\/(?:options|verify)|\/verify)?|build\/[\w./-]+|favicon\.svg)$/.test(
-        path,
-    );
+// Expose individual resources. The proof and the internal service endpoints stay on loopback.
+const nativeRoutes = {
+    GET: [
+        /^\/(login|register|forgot-password|reset-password\/[\w-]{43}|favicon\.svg)$/,
+        /^\/build\/(?:[\w-][\w.-]*\/)*[\w-][\w.-]*$/,
+        /^\/app\/(two-factor|account\/(profile|security)|developers)$/,
+        /^\/admin\/identity$/,
+    ],
+    POST: [
+        /^\/(login|register|forgot-password|reset-password)$/,
+        /^\/app\/(logout|two-factor\/(totp\/)?(options|verify)|developers(\/[1-9]\d*\/secrets)?)$/,
+        /^\/admin\/identity\/(accounts\/[1-9]\d*\/(suspensions|reactivations)|clients\/[1-9]\d*\/reviews|keys)$/,
+    ],
+    PUT: [/^\/app\/account\/(profile|security|avatar)$/],
+    DELETE: [/^\/app\/(account\/sessions(\/[0-9a-f]{64})?|developers\/[1-9]\d*)$/],
+};
+export const isAuth = (path, method) =>
+    Object.hasOwn(nativeRoutes, method) && nativeRoutes[method].some((rule) => rule.test(path));
+
 export async function accountProxy(ctx, store, attempt) {
     const { req, res, url, get } = ctx;
     const path = url.pathname;
-    if (!isAuth(path) || req.url.split('?')[0] !== path || !['GET', 'POST'].includes(req.method)) return bad(res);
+    if (!isAuth(path, req.method) || req.url.split('?')[0] !== path) return bad(res);
     const guest = path === '/login' || path === '/register';
     const query = attempt ? '?tx=' + attempt.id : '';
-    if ((guest || path === '/app/two-factor') && get) {
-        const user = await proof(req.headers.cookie);
+    const verified = /^\/(admin\/|app\/(account\/|developers))/.test(path);
+    const navigate = (to) =>
+        req.headers['x-inertia'] ? res.writeHead(409, { 'X-Inertia-Location': to }).end() : go(res, to);
+    if (verified || ((guest || path === '/app/two-factor') && get)) {
+        const user = await proof(req.headers);
         if (user && attempt && !store.bind(attempt.id, user.user_id)) return bad(res);
-        if (user?.auth_time) {
-            if (req.headers['x-inertia']) return res.writeHead(409, { 'X-Inertia-Location': '/app' + query }).end();
-            return go(res, '/app' + query);
-        }
-        if (guest && user) return go(res, '/app/two-factor' + query);
-        if (!guest && !user) return go(res, '/login' + query);
+        const setup = path === '/app/two-factor' && url.searchParams.get('setup') === '1';
+        if (!user && !guest) return navigate('/login' + query);
+        if (user && !user.auth_time && (verified || guest)) return navigate('/app/two-factor' + query);
+        if (user?.auth_time && !verified && !setup) return navigate('/app' + query);
     }
     const headers = {};
     for (const field of [
@@ -85,6 +108,9 @@ export async function accountProxy(ctx, store, attempt) {
         'x-inertia-version',
         'x-inertia-partial-component',
         'x-inertia-partial-data',
+        'x-inertia-partial-except',
+        'x-inertia-error-bag',
+        'x-inertia-reset',
     ]) {
         if (req.headers[field]) headers[field] = req.headers[field];
     }
@@ -92,25 +118,31 @@ export async function accountProxy(ctx, store, attempt) {
     if (!get && guest && attempt && [302, 303].includes(response.statusCode)) {
         const merged = cookies(req.headers.cookie);
         for (const item of response.headers['set-cookie'] ?? []) Object.assign(merged, cookies(item.split(';')[0]));
-        const current = await proof(
-            Object.entries(merged)
+        const current = await proof({
+            'user-agent': req.headers['user-agent'],
+            cookie: Object.entries(merged)
                 .map(([k, v]) => k + '=' + v)
                 .join('; '),
-        );
+        });
         if (current && !store.bind(attempt.id, current.user_id)) {
             response.resume();
             return bad(res);
         }
     }
     const outgoing = { ...response.headers };
-    if (outgoing.location) {
-        const location = new URL(outgoing.location, issuer);
-        if (location.origin !== issuer) {
+    for (const header of ['location', 'x-inertia-location', 'x-inertia-redirect']) {
+        const value = outgoing[header];
+        if (!value) continue;
+        const location = URL.parse(value, issuer);
+        if (location?.origin !== issuer || location.username || location.password) {
             response.resume();
             return bad(res);
         }
     }
     delete outgoing['referrer-policy'];
+    // Inertia's native root view loads its own entry assets and inline bootstrap.
+    res.removeHeader('content-security-policy');
+    if (path.startsWith('/reset-password/')) res.setHeader('referrer-policy', 'no-referrer');
     res.writeHead(response.statusCode, outgoing);
     response.pipe(res);
 }
