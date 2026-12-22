@@ -13,6 +13,9 @@ const developers = 'https://developers.he4rt.localhost:19103';
 const run = randomUUID();
 const callback = 'https://terceiro.localhost:19990/callback/' + run;
 const appName = 'Clube ' + run.slice(0, 8);
+const project = 'Projeto ' + run.slice(0, 8);
+const sandbox = { name: appName, environment: 'Teste', callback };
+const production = { name: appName + ' Produção', environment: 'Produção', callback: callback + '/production' };
 let stage = 'Iniciar Chromium';
 
 function step(name) {
@@ -64,39 +67,77 @@ async function register(page) {
     await page.waitForURL(id + '/app/developers');
 }
 
-async function createClient(page) {
+function application(page, client) {
+    return page.locator('article[data-client-id="' + client + '"]');
+}
+
+async function fillApplication(page, app) {
     const form = page.locator('form[action="/app/developers"]');
-    await form.locator('[name=name]').fill(appName);
-    const invalid = callback + '?param=1';
-    await form.locator('[name=callback]').fill(invalid);
-    await form.getByRole('button').click();
-    await form.locator('[name=callback][aria-invalid=true]').waitFor();
-    assert.equal(await form.locator('[name=name]').inputValue(), appName);
-    assert.equal(await form.locator('[name=callback]').inputValue(), invalid);
-    await form.locator('[name=callback]').fill(callback);
-    await form.getByRole('button').click();
-    const client = await page.locator('#client-id').textContent();
-    const value = page.locator('#client-secret');
+    await form.locator('[name=name]').fill(app.name);
+    await form.locator('[name=project]').fill(project);
+    await form.getByText(app.environment, { exact: true }).click();
+    assert.equal(
+        await form.locator('input[name=environment]:checked').inputValue(),
+        app.environment === 'Produção' ? 'production' : 'sandbox',
+    );
+    await form.locator('[name=callback]').fill(app.callback);
+    return form;
+}
+
+async function createClient(page, app) {
+    const form = await fillApplication(page, app);
+    const submit = form.getByRole('button', { name: 'Cadastrar aplicação', exact: true });
+    if (app === sandbox) {
+        const invalid = app.callback + '?param=1';
+        await form.locator('[name=callback]').fill(invalid);
+        await submit.click();
+        await form.locator('[name=callback][aria-invalid=true]').waitFor();
+        assert.equal(await form.locator('[name=name]').inputValue(), app.name);
+        assert.equal(await form.locator('[name=callback]').inputValue(), invalid);
+        await form.locator('[name=callback]').fill(app.callback);
+    }
+    await submit.click();
+    const issued = page.getByRole('region', { name: 'Credenciais emitidas' });
+    const client = await issued.locator('#client-id').textContent();
+    const value = issued.locator('#client-secret');
     assert.equal(await value.getAttribute('aria-hidden'), 'true');
-    await page.getByRole('button', { name: 'Mostrar', exact: true }).click();
+    await issued.getByRole('button', { name: 'Mostrar', exact: true }).click();
     assert.equal(await value.getAttribute('aria-hidden'), 'false');
     const secret = await value.textContent();
-    await page.getByRole('button', { name: 'Ocultar', exact: true }).click();
+    await issued.getByRole('button', { name: 'Ocultar', exact: true }).click();
     assert.equal(await value.getAttribute('aria-hidden'), 'true');
     assert.match(client, /^app[a-f0-9]{24}$/);
-    assert.ok(secret);
-    await page.getByText('Em revisão', { exact: true }).waitFor();
+    assert.ok(/^[a-f0-9]{64}$/.test(secret));
+    await issued.getByRole('button', { name: 'Já salvei' }).click();
+    await issued.waitFor({ state: 'detached' });
+    const card = application(page, client);
+    await card.getByRole('heading', { name: app.name, exact: true }).waitFor();
+    await card.getByText(app.environment + ' · ' + project, { exact: true }).waitFor();
+    await card.getByText(app.callback, { exact: true }).waitFor();
+    await card.getByText('Em revisão', { exact: true }).waitFor();
     return { client, secret };
 }
 
-async function authorize(client) {
+async function rejectDuplicate(page) {
+    const form = await fillApplication(page, {
+        ...production,
+        name: appName + ' Outro',
+        callback: callback + '/duplicate',
+    });
+    await form.getByRole('button', { name: 'Cadastrar aplicação', exact: true }).click();
+    await form.getByText('O projeto já tem um cliente nesse ambiente.', { exact: false }).waitFor();
+    assert.equal(await page.locator('#client-secret').count(), 0);
+    assert.equal(await page.locator('article[data-client-id]').count(), 2);
+}
+
+async function authorize(client, redirect = callback) {
     const verifier = oidc.randomPKCECodeVerifier();
     const nonce = oidc.randomNonce();
     const state = oidc.randomState();
     const url = new URL('/authorize', id);
     url.search = new URLSearchParams({
         client_id: client,
-        redirect_uri: callback,
+        redirect_uri: redirect,
         response_type: 'code',
         ui_locales: 'pt-BR',
         display: 'page',
@@ -109,6 +150,20 @@ async function authorize(client) {
         code_challenge_method: 'S256',
     });
     return { url, verifier, nonce, state };
+}
+
+async function blocked(api, client, redirect) {
+    const { url } = await authorize(client, redirect);
+    assert.equal((await api.get(url.href)).status(), 400);
+}
+
+async function disable(page, client) {
+    const card = application(page, client);
+    await card.getByRole('button', { name: 'Desativar', exact: true }).click();
+    const dialog = page.getByRole('alertdialog');
+    await dialog.getByRole('button', { name: 'Desativar aplicação', exact: true }).click();
+    await dialog.waitFor({ state: 'hidden' });
+    await card.getByText('Desativada', { exact: true }).waitFor();
 }
 
 function validateRedirect(response, state) {
@@ -172,6 +227,7 @@ async function exchange(api, credentials, grant) {
     assert.equal(response.status(), 200);
     const tokens = await response.json();
     assert.ok(tokens.access_token && tokens.id_token);
+    assert.ok(!('he4rt_session' in tokens));
     assert.equal(tokens.token_type.toLowerCase(), 'bearer');
     const [header, payload, signature] = tokens.id_token.split('.');
     const { alg, kid } = JSON.parse(Buffer.from(header, 'base64url'));
@@ -207,29 +263,22 @@ async function withdraw(page, client) {
     await grant.waitFor({ state: 'detached' });
 }
 
-async function suite(page, api) {
-    page.setDefaultTimeout(15000);
-    await page.route(
-        (url) => url.origin + url.pathname === callback,
-        (route) => route.fulfill({ contentType: 'text/html', body: '<h1>Retorno local</h1>' }),
-    );
-    step('Criar conta diretamente no ID e abrir o Developers por SSO');
-    await register(page);
-    step('Cadastrar aplicação e verificar bloqueio até a aprovação');
-    const credentials = await createClient(page);
+async function exercise(page, api, credentials, published) {
     const { client } = credentials;
-    const blocked = async () => {
-        const { url } = await authorize(client);
-        assert.equal((await api.get(url.href)).status(), 400);
-    };
-    await blocked();
+    step('Recusar outro cadastro no mesmo ambiente mesmo com nome e retorno diferentes');
+    await rejectDuplicate(page);
+    step('Aprovar somente Teste e manter Produção em revisão');
+    await blocked(api, client, callback);
+    await blocked(api, published.client, production.callback);
     execFileSync('./scripts/he4rt-id', ['approve', client], {
         cwd: fileURLToPath(new URL('../../../', import.meta.url)),
         stdio: 'ignore',
         timeout: 30000,
     });
     await page.goto(id + '/app/developers');
-    await page.getByText('Ativa', { exact: true }).waitFor();
+    await application(page, client).getByText('Ativa', { exact: true }).waitFor();
+    await application(page, published.client).getByText('Em revisão', { exact: true }).waitFor();
+    await blocked(api, published.client, production.callback);
     assert.equal(await page.locator('#client-secret').count(), 0);
 
     step('Recusar o primeiro pedido e autorizar outro com PKCE S256');
@@ -252,14 +301,33 @@ async function suite(page, api) {
     const target = validateRedirect(silent, state);
     assert.equal(target.searchParams.get('error'), 'consent_required');
     assert.ok(!target.searchParams.has('code'));
+}
 
-    step('Desativar a aplicação e verificar bloqueio no emissor');
-    await page.goto(id + '/app/developers');
-    const card = page.locator('[data-client-id="' + client + '"]');
-    await card.getByRole('button', { name: 'Desativar', exact: true }).click();
-    await page.getByRole('alertdialog').getByRole('button', { name: 'Desativar aplicação', exact: true }).click();
-    await page.getByText('Desativada', { exact: true }).waitFor();
-    await blocked();
+async function suite(page, api) {
+    page.setDefaultTimeout(15000);
+    await page.route(
+        (url) => url.origin + url.pathname === callback,
+        (route) => route.fulfill({ contentType: 'text/html', body: '<h1>Retorno local</h1>' }),
+    );
+    step('Confirmar acesso HTTPS ao ID pelo backend do cliente');
+    assert.equal((await api.get('/health')).status(), 200);
+    step('Criar conta diretamente no ID e abrir o Developers por SSO');
+    await register(page);
+    step('Cadastrar Teste e Produção no mesmo projeto com retornos e credenciais próprios');
+    const credentials = await createClient(page, sandbox);
+    const { client } = credentials;
+    const published = await createClient(page, production);
+    assert.ok(client !== published.client && credentials.secret !== published.secret);
+    try {
+        await exercise(page, api, credentials, published);
+    } finally {
+        await page.goto(id + '/app/developers');
+        await disable(page, published.client);
+        await disable(page, client);
+    }
+    step('Verificar o bloqueio dos dois ambientes desativados');
+    await blocked(api, client, callback);
+    await blocked(api, published.client, production.callback);
 }
 
 let browser, api;
