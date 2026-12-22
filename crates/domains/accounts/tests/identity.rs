@@ -55,3 +55,64 @@ async fn a_failed_admin_transaction_rolls_back_suspension_and_session_removal(ap
     assert_eq!(User::find_or_fail(member.id).await?.identity_version, 1);
     Ok(())
 }
+
+fn identity() -> Application {
+    app::testing::configure().with_envs([("HE4RT_ID", "true")]).create()
+}
+
+#[laravel::test]
+async fn the_starter_has_no_identity_bootstrap(_app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    assert!(!actions::promote_local_admin(&user.email).await?);
+    assert!(!User::find_or_fail(user.id).await?.is_admin);
+    Ok(())
+}
+
+#[laravel::test(app = identity)]
+async fn the_local_operator_can_promote_an_active_identity_once(_app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let suspended = User::factory().create().await?;
+    assert!(!actions::promote_local_admin("missing@example.test").await?);
+    assert!(actions::promote_local_admin(&user.email).await?);
+    assert!(!actions::promote_local_admin(&user.email).await?);
+    let admin = User::find_or_fail(user.id).await?;
+    assert!(admin.is_admin);
+    assert_eq!(admin.identity_version, 1);
+    assert!(actions::set_suspension(&admin, &suspended, true).await?);
+    assert!(!actions::promote_local_admin(&suspended.email).await?);
+    assert!(actions::demote_local_admin(&user.email).await?);
+    assert!(!actions::demote_local_admin(&user.email).await?);
+    let demoted = User::find_or_fail(user.id).await?;
+    assert!(!demoted.is_admin);
+    assert_eq!(demoted.identity_version, 2);
+    assert!(!actions::set_suspension(&admin, &suspended, false).await?);
+    Ok(())
+}
+
+#[laravel::test(app = identity)]
+async fn a_device_handle_only_revokes_an_active_session_of_its_owner(app: Application) -> laravel::Result<()> {
+    app.freeze_time();
+    let owner = User::factory().create().await?;
+    let stranger = User::factory().create().await?;
+    for (id, account) in [("here", &owner), ("there", &owner), ("different", &stranger)] {
+        db::table("sessions")
+            .insert(db::values! {
+                id: id, user_id: account.id, payload: "sample", last_activity: laravel::now(),
+            })
+            .await?;
+    }
+
+    let devices = accounts::queries::devices(&owner, "here").await?;
+    assert_eq!(devices.len(), 2);
+    let current = devices.iter().find(|device| device.current).unwrap();
+    assert!(!actions::revoke_device(&owner, "here", &current.handle).await?);
+    let handle = &devices.iter().find(|device| !device.current).unwrap().handle;
+    assert_eq!(handle.len(), 64);
+    assert!(!actions::revoke_device(&stranger, "different", handle).await?);
+    assert!(actions::revoke_device(&owner, "here", handle).await?);
+    assert!(!actions::revoke_device(&owner, "here", handle).await?);
+    app.assert_database_count("sessions", 2).await;
+    app.travel(3.hours());
+    assert!(accounts::queries::devices(&owner, "here").await?.is_empty());
+    Ok(())
+}

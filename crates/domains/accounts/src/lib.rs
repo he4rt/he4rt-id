@@ -4,6 +4,7 @@ pub mod identity;
 mod models;
 pub mod passkeys;
 mod provider;
+pub mod queries;
 pub mod second_factor;
 
 pub use models::{User, UserFactory, UserPolicy};
