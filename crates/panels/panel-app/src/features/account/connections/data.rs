@@ -24,6 +24,7 @@ pub struct Product {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Grant {
+    pub generation: String,
     pub client_id: String,
     pub name: String,
     pub callback: String,

@@ -1,0 +1,7 @@
+export type Confirmation = {
+    tx: string;
+    application: string;
+    destination: string;
+    email: string;
+    reauth: boolean;
+};

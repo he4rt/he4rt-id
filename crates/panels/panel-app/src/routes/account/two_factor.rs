@@ -1,11 +1,9 @@
 use accounts::{User, identity};
-use laravel::auth::{Auth, Authenticate};
+use laravel::auth::Auth;
 use laravel::http::{Next, middleware, middleware::Throttle};
 use laravel::prelude::*;
 
-use crate::features::account::two_factor::handlers::{
-    challenges, identity_proofs, login_challenges, sessions, totp, verifications,
-};
+use crate::features::account::two_factor::handlers::{challenges, login_challenges, sessions, totp, verifications};
 use crate::shared::two_factor::{identity_mode, totp_enabled};
 
 #[middleware]
@@ -52,26 +50,6 @@ fn guest_passkeys(route: &mut Router) {
     route
         .post("/login/passkey/verify", sessions::store)
         .middleware(Throttle::per_minute(5).bucket("passkey-login-verifications"));
-}
-
-#[middleware]
-async fn preserve_feedback(session: Session, request: Request, next: Next) -> laravel::Result<Response> {
-    // A proof is an internal read before the browser follows its redirect, including a failed login.
-    session.reflash();
-    Ok(next.run(request).await)
-}
-
-pub fn identity_proof(route: &mut Router) {
-    route
-        .prefix("/app")
-        .middleware(preserve_feedback)
-        .middleware(Authenticate)
-        .middleware(require_current_session)
-        .group(|route| {
-            route
-                .get("/identity-proof", identity_proofs::show)
-                .middleware(require_identity_mode);
-        });
 }
 
 pub fn routes(route: &mut Router) {

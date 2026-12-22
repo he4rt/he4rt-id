@@ -1,143 +1,98 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { randomBytes, randomUUID } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { request } from 'node:https';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { randomUUID, randomBytes } from 'node:crypto';
 import { test } from 'node:test';
+import { localTransport } from '../../products/oidc.mjs';
+import { issuer, origins, secret } from '../settings.mjs';
 
-const home = mkdtempSync(join(tmpdir(), 'he4rt-gateway-'));
-process.env.HE4RT_HOME = home;
-const { isAuth } = await import('../accounts.mjs');
-const { serve } = await import('../http.mjs');
-const { provider } = await import('../provider.mjs');
+const transport = localTransport(issuer);
+const get = (path) => transport(issuer + path, {});
+const credentials = (client, password) => 'Basic ' + Buffer.from(client + ':' + password).toString('base64');
+const approved = credentials('academy', secret('academy'));
+const pair = { sub: randomUUID(), session: randomUUID() };
+const post = (path, authorization, data = pair, extra = {}) =>
+    transport(issuer + path, {
+        method: 'POST',
+        headers: { authorization, 'content-type': 'application/x-www-form-urlencoded', ...extra },
+        body: new URLSearchParams(data),
+    });
 
-await test('A ponte expõe apenas operações nativas de caminhos explícitos', () => {
-    const session = 'a'.repeat(64);
-    for (const [path, method] of [
-        ['/app', 'GET'],
-        ['/app/account/grants/academy', 'DELETE'],
-        ['/app/account/grants/app' + '0'.repeat(24), 'DELETE'],
-        ['/app/account/profile', 'GET'],
-        ['/app/account/security', 'PUT'],
-        ['/app/account/sessions/' + session, 'DELETE'],
-        ['/app/developers/3/secrets', 'POST'],
-        ['/admin/identity', 'GET'],
-        ['/admin/identity/accounts/1/reactivations', 'POST'],
-        ['/admin/identity/clients/7/reviews', 'POST'],
-        ['/app/two-factor/options', 'POST'],
-        ['/reset-password/' + randomBytes(32).toString('base64url'), 'GET'],
-    ])
-        assert.ok(isAuth(path, method));
+await test('A borda HTTPS restringe rotas, métodos e origem', async () => {
     for (const path of [
-        '/internal',
         '/app/identity-proof',
+        '/internal/identity/rotation',
         '/admin',
         '/admin/setup/mail',
         '/app/teams',
-        '/app/account/grants/unknown',
-        '/app/account/grants/academy/other',
-        '/build/../internal',
-        '/admin/identity/clients/name/reviews',
-        '/app/developers/a',
-        '/app/account/sessions/123',
+        '/app/account/consent',
     ]) {
-        for (const method of ['GET', 'POST', 'PUT', 'DELETE']) assert.equal(isAuth(path, method), false);
+        assert.equal((await get(path)).status, 404);
     }
-    assert.equal(isAuth('/app/account/security', 'POST'), false);
-    assert.equal(isAuth('/admin/identity/keys', 'GET'), false);
-    assert.equal(isAuth('/app/developers', 'DELETE'), false);
+    assert.equal((await post('/admin/identity/keys', approved)).status, 403);
+    assert.equal((await post('/app/account/consent', approved, {}, { origin: origins.conf })).status, 403);
+    const discovery = await (await get('/.well-known/openid-configuration')).json();
+    assert.equal(discovery.issuer, issuer);
+    assert.equal(discovery.jwks_uri, issuer + '/jwks.json');
+    assert.ok((await (await get('/jwks.json')).json()).keys.length);
 });
 
-await test('Clientes aprovados trocam códigos e somente backends internos conferem sessões', async (t) => {
-    t.after(() => rmSync(home, { recursive: true, force: true }));
-    execFileSync(
-        'openssl',
-        [
-            'req',
-            '-x509',
-            '-newkey',
-            'rsa:2048',
-            '-noenc',
-            '-days',
-            '1',
-            '-subj',
-            '/CN=127.0.0.1',
-            '-addext',
-            'subjectAltName=IP:127.0.0.1',
-            '-keyout',
-            'tls.key',
-            '-out',
-            'tls.pem',
-        ],
-        { cwd: home, stdio: 'ignore' },
-    );
-    const password = randomBytes(32).toString('hex');
-    writeFileSync(join(home, 'academy.secret'), password);
-    const basic = (id, value = password) => 'Basic ' + Buffer.from(id + ':' + value).toString('base64');
-    const approved = basic('academy');
-    const status = { academy: 'active', external: 'active', pending: 'pending', retired: 'disabled' };
-    const store = { lookup: async (id) => (status[id] ? { id, status: status[id] } : null) };
-    const sub = randomUUID(),
-        session = randomUUID();
-    const calls = [];
-    const op = async (cmd, args) => {
-        calls.push(cmd);
-        if (cmd === 'token') return { access_token: 'test' };
-        if (args.client_id !== 'academy' || args.sub !== sub) return { error: 'invalid_request' };
-        return { active: args.session === session };
-    };
-    const origin = 'https://127.0.0.1:0';
-    const server = await serve(origin, provider({ op, store }));
-    t.after(() => server.close());
-    const ca = readFileSync(join(home, 'tls.pem'));
-    function post(path, authorization, data = { sub, session }, extra = {}) {
-        return new Promise((resolve, reject) => {
-            const req = request(
-                {
-                    hostname: '127.0.0.1',
-                    port: server.address().port,
-                    path,
-                    method: 'POST',
-                    ca,
-                    headers: {
-                        host: new URL(origin).host,
-                        authorization,
-                        'content-type': 'application/x-www-form-urlencoded',
-                        ...extra,
-                    },
-                },
-                (res) => {
-                    let body = '';
-                    res.on('data', (chunk) => (body += chunk));
-                    res.on('end', () =>
-                        resolve({ status: res.statusCode, cookie: res.headers['set-cookie'], body: JSON.parse(body) }),
-                    );
-                },
-            );
-            req.on('error', reject);
-            req.end(new URLSearchParams(data).toString());
-        });
-    }
-    const check = '/session/check';
-    for (const authorization of [
-        basic('external'),
-        basic('pending'),
-        basic('academy', '0'.repeat(64)),
+await test('A conferência de sessões exige credencial do produto sem contexto de navegador', async () => {
+    const path = '/session/check';
+    for (const auth of [
+        credentials('external', 'unknown'),
+        credentials('academy', '0'.repeat(64)),
         'Basic not-valid',
     ]) {
-        assert.equal((await post(check, authorization)).status, 401);
+        assert.equal((await post(path, auth)).status, 401);
     }
-    for (const id of ['pending', 'retired', 'unknown']) assert.equal((await post('/token', basic(id))).status, 401);
-    assert.equal((await post(check, approved, { sub, session }, { cookie: 'browser=1' })).status, 401);
-    assert.equal((await post(check, approved, { sub, session }, { origin })).status, 401);
-    assert.equal((await post(check, approved, { sub, session: 'wrong' })).status, 400);
-    assert.equal((await post('/admin/identity/keys', approved)).status, 403);
-    assert.deepEqual(calls, []);
-    assert.deepEqual(await post(check, approved), { status: 200, cookie: undefined, body: { active: true } });
-    assert.deepEqual((await post(check, approved, { sub, session: randomUUID() })).body, { active: false });
-    assert.equal((await post(check, approved, { sub: randomUUID(), session })).status, 503);
-    assert.equal((await post('/token', basic('external'))).status, 200);
-    assert.deepEqual(calls, ['session_check', 'session_check', 'session_check', 'token']);
+    for (const headers of [{ cookie: 'browser=1' }, { origin: issuer }]) {
+        assert.equal((await post(path, approved, pair, headers)).status, 401);
+    }
+    assert.equal((await post(path, approved, { ...pair, session: 'wrong' })).status, 400);
+    const response = await post(path, approved);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('set-cookie'), null);
+    assert.deepEqual(await response.json(), { active: false });
+    assert.equal((await post('/token', credentials('unknown', 'unknown'))).status, 401);
+    assert.equal((await get('/userinfo')).status, 401);
+});
+
+await test('A autorização valida o retorno antes de enviar erros ao cliente', async () => {
+    const random = () => randomBytes(32).toString('base64url');
+    const request = {
+        client_id: 'academy',
+        redirect_uri: origins.academy + '/callback',
+        scope: 'openid',
+        response_type: 'code',
+        code_challenge_method: 'S256',
+        code_challenge: random(),
+        state: random(),
+        nonce: random(),
+    };
+    const silent = await post('/authorize', approved, { ...request, prompt: 'none' }, { origin: origins.academy });
+    assert.equal(silent.status, 303);
+    assert.equal(new URL(silent.headers.get('location')).searchParams.get('error'), 'login_required');
+    const path = (data) => '/authorize?' + new URLSearchParams({ ...request, ...data });
+    assert.equal((await get(path({ redirect_uri: origins.conf + '/callback' }))).status, 400);
+    assert.equal((await get(path({}) + '&state=duplicate')).status, 400);
+    for (const [fields, error] of [
+        [{ prompt: 'none' }, 'login_required'],
+        [{ scope: 'openid roles' }, 'invalid_scope'],
+        [{ response_type: 'token' }, 'unsupported_response_type'],
+        ...[
+            { nonce: '' },
+            { nonce: 'n'.repeat(256) },
+            { max_age: '-1' },
+            { code_challenge: '' },
+            { code_challenge_method: 'plain' },
+            { unknown: '1' },
+            { prompt: 'select_account' },
+        ].map((data) => [data, 'invalid_request']),
+    ]) {
+        const response = await get(path(fields));
+        assert.equal(response.status, 303);
+        const redirect = new URL(response.headers.get('location'));
+        assert.equal(redirect.origin + redirect.pathname, request.redirect_uri);
+        assert.equal(redirect.searchParams.get('error'), error);
+        assert.equal(redirect.searchParams.get('state'), request.state);
+    }
 });

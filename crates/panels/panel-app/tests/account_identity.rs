@@ -6,7 +6,7 @@ use panel_app::PanelAppServiceProvider;
 use totp_rs::TOTP;
 
 const PROOF: &str = "/app/identity-proof";
-const TX: &str = "txQVEfr1kAuK0CrKwff8CSTFBu8zWyzIhTnQ7laieFg";
+const AUTHORIZE: &str = "/authorize?client_id=academy&redirect_uri=https%3A%2F%2Facademy.he4rt.localhost%3A19101%2Fcallback&state=state&nonce=nonce&scope=openid&response_type=code&code_challenge_method=S256&code_challenge=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
 
 fn identity() -> Application {
     identity_app("false")
@@ -19,6 +19,9 @@ fn password_only() -> Application {
 fn identity_app(password_only: &str) -> Application {
     app::testing::configure()
         .with_envs([("HE4RT_ID", "true"), ("HE4RT_ID_LOCAL_PASSWORD_ONLY", password_only)])
+        .with_routing(|routing, _| {
+            routing.web(probe::routes);
+        })
         .with_providers(|providers| {
             providers.add(PanelAppServiceProvider);
         })
@@ -39,11 +42,14 @@ async fn password_login_preserves_its_attempt_and_partial_sessions_can_end(app: 
         .await
         .assert_unauthorized();
     let user = User::factory().create().await?;
+    let started = app.get(AUTHORIZE).await;
+    let tx = identity::Attempt::query().first_or_fail().await?.flow;
     let authenticated = app
-        .post(format!("/login?tx={TX}"))
+        .post(format!("/login?tx={tx}"))
+        .with_cookies_from(&started)
         .form([("email", user.email.as_str()), ("password", "password")])
         .await;
-    authenticated.assert_redirect_to(format!("/app/two-factor?tx={TX}"));
+    authenticated.assert_redirect_to(format!("/app/two-factor?tx={tx}"));
     app.get(PROOF)
         .with_cookies_from(&authenticated)
         .await
@@ -63,8 +69,11 @@ async fn proof_requires_a_real_factor_survives_session_renewal_and_expires_on_lo
 ) -> laravel::Result<()> {
     app.freeze_time();
     app.get("/register").await.assert_inertia().equals("he4rtId", true);
+    let started = app.get(AUTHORIZE).await;
+    let tx = identity::Attempt::query().first_or_fail().await?.flow;
     let registration = app
-        .post(format!("/register?tx={TX}"))
+        .post(format!("/register?tx={tx}"))
+        .with_cookies_from(&started)
         .form([
             ("name", "Pessoa Simulada"),
             ("email", "integracao@example.org"),
@@ -72,7 +81,7 @@ async fn proof_requires_a_real_factor_survives_session_renewal_and_expires_on_lo
             ("password_confirmation", "password-demo"),
         ])
         .await;
-    registration.assert_redirect_to(format!("/app/two-factor?tx={TX}"));
+    registration.assert_redirect_to(format!("/app/two-factor?tx={tx}"));
     app.get("/app/two-factor")
         .with_cookies_from(&registration)
         .await
@@ -131,11 +140,14 @@ async fn local_password_login_requires_a_password_and_preserves_the_attempt(app:
     app.freeze_time();
     let user = User::factory().create().await?;
     app.get(PROOF).acting_as(&user).await.assert_redirect_to("/login");
+    let started = app.get(AUTHORIZE).await;
+    let tx = identity::Attempt::query().first_or_fail().await?.flow;
     let login = app
-        .post(format!("/login?tx={TX}"))
+        .post(format!("/login?tx={tx}"))
+        .with_cookies_from(&started)
         .form([("email", user.email.as_str()), ("password", "password")])
         .await;
-    login.assert_redirect_to(format!("/app?tx={TX}"));
+    login.assert_redirect_to(format!("/app?tx={tx}"));
     let signed_in = laravel::now().timestamp().as_second();
     app.travel(11.minutes());
     app.get(PROOF)
@@ -244,6 +256,9 @@ fn database_sessions() -> Application {
             ("SESSION_DRIVER", "database"),
             ("SESSION_ENCRYPT", "true"),
         ])
+        .with_routing(|routing, _| {
+            routing.web(probe::routes);
+        })
         .with_providers(|providers| {
             providers.add(PanelAppServiceProvider);
         })
@@ -457,19 +472,139 @@ async fn the_starter_does_not_offer_grant_management(app: Application) -> larave
 async fn withdrawing_access_requires_verified_login_and_explicit_confirmation(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
     app.delete(GRANT).await.assert_redirect_to("/login");
-    app.delete(GRANT)
-        .acting_as(&user)
-        .await
-        .assert_redirect_to("/app/two-factor");
+    app.delete(GRANT).acting_as(&user).await.assert_redirect_to("/login");
     let login = app
         .post("/login")
         .form([("email", user.email.as_str()), ("password", "password")])
         .await;
     app.delete(GRANT)
         .with_cookies_from(&login)
-        .json(serde_json::json!({"confirmed": false}))
+        .json(serde_json::json!({"confirmed": false,"generation":"00000000-0000-0000-0000-000000000001"}))
         .await
         .assert_invalid(&["confirmed"]);
     app.assert_database_count("identity_activity", 0).await;
     Ok(())
+}
+
+#[laravel::test(app=identity)]
+async fn attempts_are_bound_to_the_browser_and_expire_even_when_bound(app: Application) -> laravel::Result<()> {
+    app.freeze_time();
+    let first = app.get(AUTHORIZE).await;
+    let item = identity::Attempt::query().first_or_fail().await?;
+    let url = format!("/login?tx={}", item.flow);
+    let second = app.get(AUTHORIZE).await;
+    app.get(&url).with_cookies_from(&second).await.assert_status(400);
+    app.get(&url).with_cookies_from(&first).await.assert_ok();
+    let owner = User::factory().create().await?;
+    let other = User::factory().create().await?;
+    assert!(item.bind(owner.id).await?);
+    assert!(!item.bind(other.id).await?);
+    app.travel(5.minutes());
+    app.get(&url).with_cookies_from(&first).await.assert_status(400);
+    assert!(!item.bind(owner.id).await?);
+    Ok(())
+}
+
+#[laravel::test(app=identity)]
+async fn authorization_checks_the_exact_callback_and_minimal_profile(app: Application) -> laravel::Result<()> {
+    for url in [
+        AUTHORIZE.replace("academy.", "other."),
+        AUTHORIZE.replace("=academy&", "=conf&"),
+        format!("{AUTHORIZE}&state=another"),
+    ] {
+        app.get(url).await.assert_status(400);
+    }
+    for (url, reason) in [
+        (AUTHORIZE.replace("openid", "openid+roles"), "invalid_scope"),
+        (AUTHORIZE.replace("=code&", "=token&"), "unsupported_response_type"),
+        (AUTHORIZE.replace("S256", "plain"), "invalid_request"),
+        (AUTHORIZE.replace("nonce=nonce", "nonce="), "invalid_request"),
+        (format!("{AUTHORIZE}&max_age=-1"), "invalid_request"),
+        (format!("{AUTHORIZE}&prompt=none"), "login_required"),
+        (format!("{AUTHORIZE}&unknown=x"), "invalid_request"),
+    ] {
+        app.get(url).await.assert_status(303).assert_header(
+            "location",
+            &format!("https://academy.he4rt.localhost:19101/callback?error={reason}&state=state"),
+        );
+    }
+    app.assert_database_count("identity_attempts", 0).await;
+    Ok(())
+}
+
+#[laravel::test(app=password_only)]
+async fn consent_follows_the_session_and_only_one_decision_wins(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let login = app
+        .post("/login")
+        .form([("email", user.email.as_str()), ("password", "password")])
+        .await;
+    let consent = app
+        .get(format!("{AUTHORIZE}&prompt=consent"))
+        .with_cookies_from(&login)
+        .await;
+    consent
+        .assert_inertia()
+        .component("consent/show")
+        .equals("email", &user.email)
+        .equals("destination", "academy.he4rt.localhost:19101")
+        .missing("nonce")
+        .missing("state");
+    let flow = identity::Attempt::query().first_or_fail().await?.flow;
+    let choice = json!({"tx":flow,"choice":"deny"});
+    app.post("/app/account/consent")
+        .with_cookies_from(&login)
+        .json(choice.clone())
+        .await
+        .assert_status(400);
+    app.post("/app/account/consent")
+        .with_cookies_from(&consent)
+        .header("X-Inertia", "true")
+        .json(choice.clone())
+        .await
+        .assert_status(409)
+        .assert_header(
+            "x-inertia-location",
+            "https://academy.he4rt.localhost:19101/callback?error=access_denied&state=state",
+        );
+    app.post("/app/account/consent")
+        .with_cookies_from(&consent)
+        .json(choice)
+        .await
+        .assert_status(400);
+    app.assert_database_count("identity_activity", 1).await;
+    app.assert_database_count("identity_attempts", 0).await;
+    Ok(())
+}
+
+// Only the test harness inspects the authenticated session between redirects.
+mod probe {
+    use laravel::auth::Authenticate;
+    use panel_app::features::account::consent::continue_attempt;
+    pub fn routes(route: &mut Router) {
+        route
+            .get(super::PROOF, show)
+            .middleware(continue_attempt)
+            .middleware(Authenticate);
+    }
+    use accounts::{User, UserPolicy, identity};
+    use laravel::prelude::*;
+    use serde_json::json;
+
+    async fn show(Authenticated(user): Authenticated<User>, session: Session) -> laravel::Result<Response> {
+        session.reflash();
+        let authenticated = identity::auth_time(&user, &session);
+        let proof = json!({
+            "user_id": user.id,
+            "name": user.name,
+            "email": user.email,
+            "avatar": user.avatar,
+            "auth_time": authenticated,
+            "device": authenticated.map(|_| accounts::queries::device_handle(&session.id())),
+            "identity_version": user.identity_version,
+            "can_admin": authenticated.is_some() && user.can(UserPolicy::access_admin, ()).await?,
+            "password_only": identity::password_only(),
+        });
+        Ok(Json(proof).with_header("cache-control", "no-store"))
+    }
 }

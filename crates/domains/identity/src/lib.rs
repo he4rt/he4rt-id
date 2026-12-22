@@ -26,3 +26,5 @@ impl From<integration_he4rt::KeyStatus> for KeyStatus {
         }
     }
 }
+pub mod authorization;
+pub use models::{Attempt, Withdrawal};

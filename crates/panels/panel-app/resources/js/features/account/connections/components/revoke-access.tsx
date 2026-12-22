@@ -21,7 +21,7 @@ export function RevokeAccess({ grant, afterRemoval }: { grant: Grant; afterRemov
         <Form
             action={urls.revoke(grant.clientId)}
             method="delete"
-            transform={() => ({ confirmed: 1 })}
+            transform={() => ({ confirmed: 1, generation: grant.generation })}
             className="shrink-0"
             onStart={() => setFailure(undefined)}
             onHttpException={failed}

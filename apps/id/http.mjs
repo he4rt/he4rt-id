@@ -1,12 +1,11 @@
 import { pass } from './pass.mjs';
-import { randomBytes, createHash } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:https';
 import { once } from 'node:events';
 import { tls } from './settings.mjs';
 
 export const random = () => randomBytes(32).toString('base64url');
-export const hash = (value) => createHash('sha256').update(value).digest('hex');
 export function cookies(header = '') {
     return Object.fromEntries(
         header
@@ -23,23 +22,6 @@ export const html = (res, body, status = 200) =>
 export const json = (res, body, status = 200) =>
     res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
 export const bad = (res, code = 'invalid_request', status = 400) => json(res, { error: code }, status);
-export function params(search) {
-    const values = Object.fromEntries(search);
-    if (search.size !== Object.keys(values).length) throw new InputError();
-    return values;
-}
-export class InputError extends Error {}
-export async function form(req) {
-    if (req.method !== 'POST' || req.headers['content-type']?.split(';')[0] !== 'application/x-www-form-urlencoded')
-        throw new InputError();
-    req.setEncoding('utf8');
-    let body = '';
-    for await (const chunk of req) {
-        body += chunk;
-        if (body.length > 16384) throw new InputError();
-    }
-    return params(new URLSearchParams(body));
-}
 const asset = (path, type) => [readFileSync(new URL(path, import.meta.url)), type];
 const assets = new Map([
     ['/identity-pass.svg', [pass, 'image/svg+xml']],
@@ -70,32 +52,9 @@ export async function serve(origin, handler) {
                 'content-security-policy',
                 "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; img-src 'self' data:",
             );
-            const backend = ['/token', '/userinfo', '/session/check'].includes(url.pathname);
-            const csrf = c['__Host-proof'] || random();
-            if (
-                !c['__Host-proof'] &&
-                !backend &&
-                !['/.well-known/openid-configuration', '/jwks.json', '/health'].includes(url.pathname)
-            )
-                res.appendHeader('set-cookie', cookie('__Host-proof', csrf, 7200));
-            if (req.method !== 'GET' && !backend && url.pathname !== '/authorize' && req.headers.origin !== origin)
-                return bad(res, 'forbidden', 403);
-            return await handler({
-                req,
-                res,
-                url,
-                c,
-                csrf,
-                get: req.method === 'GET',
-                post: async () => {
-                    const data = await form(req);
-                    if (!c['__Host-proof'] || data.csrf !== csrf) throw new InputError();
-                    return data;
-                },
-            });
+            return await handler({ req, res, url, c, get: req.method === 'GET' });
         } catch (e) {
             if (res.headersSent) return res.end();
-            if (e instanceof InputError) return bad(res);
             console.error(
                 'Falha ao atender solicitação',
                 host,

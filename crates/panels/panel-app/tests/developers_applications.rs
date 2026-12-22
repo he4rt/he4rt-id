@@ -33,10 +33,7 @@ async fn directory_requires_a_current_identity_session(app: Application) -> lara
     let user = User::factory().create().await?;
     app.get(DIRECTORY).await.assert_redirect_to("/login");
     app.post(DIRECTORY).await.assert_redirect_to("/login");
-    app.get(DIRECTORY)
-        .acting_as(&user)
-        .await
-        .assert_redirect_to("/app/two-factor");
+    app.get(DIRECTORY).acting_as(&user).await.assert_redirect_to("/login");
     app.post(DIRECTORY)
         .acting_as(&user)
         .with_session(json!({
@@ -44,7 +41,7 @@ async fn directory_requires_a_current_identity_session(app: Application) -> lara
             (identity::VERSION): user.identity_version+1
         }))
         .await
-        .assert_redirect_to("/app/two-factor");
+        .assert_redirect_to("/login");
     app.assert_database_count("identity_clients", 0).await;
     Ok(())
 }

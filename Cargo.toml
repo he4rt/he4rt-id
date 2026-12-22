@@ -61,6 +61,8 @@ name = "app"
 postgres = ["laravel-rust/database-postgres"]
 
 [dependencies]
+base64 = { workspace = true }
+url = { workspace = true }
 accounts = { workspace = true }
 identity = { workspace = true }
 identity-admin = { workspace = true }

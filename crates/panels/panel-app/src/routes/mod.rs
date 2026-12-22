@@ -12,14 +12,15 @@ use crate::shared::middleware::HandleInertiaRequests;
 pub fn routes(route: &mut Router) {
     route
         .middleware(inertia::middleware(HandleInertiaRequests))
+        .middleware(crate::features::account::consent::continue_attempt)
         .group(|route| {
+            account::consent::routes(route);
             landing::routes(route);
             route.middleware(RedirectIfAuthenticated).group(|route| {
                 account::auth::guests(route);
                 account::two_factor::guests(route);
             });
 
-            account::two_factor::identity_proof(route);
             route.prefix("/app").middleware(Authenticate).group(|route| {
                 account::auth::authenticated(route);
                 account::two_factor::routes(route);
@@ -32,6 +33,7 @@ pub fn routes(route: &mut Router) {
                         account::teams::routes(route);
                         account::profile::routes(route);
                         account::connections::routes(route);
+                        account::consent::authenticated(route);
                         developers::applications::routes(route);
                     });
                 route.fallback(async || laravel::abort(404));

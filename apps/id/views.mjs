@@ -1,6 +1,4 @@
 import { issuer, origins, names } from './settings.mjs';
-const esc = (s) =>
-    String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const heart =
     '<svg class="heart" viewBox="0 0 32 28" aria-hidden="true"><path fill="currentColor" d="M4 0h8v4h8V0h8v4h4v12h-4v4h-4v4h-4v4h-8v-4H8v-4H4v-4H0V4h4Z"/></svg>';
 const shapes = {
@@ -16,7 +14,6 @@ const shapes = {
 const icon = (id) =>
     `<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${Object.hasOwn(shapes, id) ? shapes[id] : shapes.app}"/></svg>`;
 const brand = `<a class="brand" href="${issuer}">${heart}<span>He4rt <b>ID</b></span></a>`;
-const field = (name, value) => `<input type="hidden" name="${name}" value="${esc(value)}">`;
 const link = (href, label, kind = '') => `<a class="button ${kind}" href="${href}">${label}</a>`;
 function layout(title, body, nav = '', type = '') {
     return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -47,24 +44,6 @@ export function landing() {
    <h2 class="section-title">Aplicações He4rt</h2>${products()}`,
         `<a class="navlink" href="${origins.developers}">${icon('developers')} Developers</a>${link('/login', 'Entrar ' + icon('arrow'), 'ghost')}`,
         'welcome',
-    );
-}
-export function decision(app, user, csrf, tx, kind) {
-    const again = kind === 'reauth';
-    return layout(
-        'Confirmar acesso',
-        `<article class="card focused"><div class="pair"><span class="glyph">${heart}</span><i></i><span class="glyph ${esc(app.id)}">${icon(app.id)}</span></div><small>${esc(new URL(app.callback).host)}</small>
- <h1>${again ? 'Confirme sua identidade' : 'Entrar em ' + esc(app.name) + '?'}</h1>
- <p>${again ? esc(app.name) + ' pediu uma autenticação recente. Entre novamente com a mesma conta.' : 'Esta aplicação receberá o mesmo identificador que as outras aplicações conectadas. Isso permite reconhecer sua conta entre elas. Seu e-mail, senha e permissões não serão enviados.'}</p>
- <div class="userline">${icon('shield')} ${esc(user.email)}</div>
- <form method="post" action="/decision?tx=${tx}" class="actions">${field('csrf', csrf)}<button name="choice" value="deny" class="ghost">Recusar</button>
- <button name="choice" value="${again ? 'reauth' : 'allow'}">${again ? 'Entrar novamente' : 'Permitir acesso'}</button></form></article>`,
-    );
-}
-export function problem(title, text) {
-    return layout(
-        'Acesso interrompido',
-        `<article class="card focused"><h1>${esc(title)}</h1><p>${esc(text)}</p>${link(issuer, 'Voltar ao He4rt ID')}</article>`,
     );
 }
 const copyButton = (id, label) =>

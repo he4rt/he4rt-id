@@ -279,6 +279,13 @@ async function suite(browser) {
     step('Recusar consentimento sem perder a sessão local');
     await first.goto(academy + '/login?prompt=consent');
     assert.equal(new URL(first.url()).origin, id);
+    await first.getByRole('heading', { name: 'Entrar em He4rt Academy?' }).waitFor();
+    const previousViewport = first.viewportSize();
+    for (const width of [1440, 1024, 768, 390]) {
+        await first.setViewportSize({ width, height: 844 });
+        assert.ok(await first.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    await first.setViewportSize(previousViewport);
     await first.locator('[name=choice][value=deny]').click();
     await first.waitForURL(academy + '/?notice=access_denied');
     await first.getByTestId('login-error').waitFor();
@@ -289,6 +296,7 @@ async function suite(browser) {
         await first.goto(academy + '/login?' + query);
         assert.equal(new URL(first.url()).origin, id);
         await first.locator('[name=choice][value=reauth]').click();
+        await first.waitForURL((url) => url.origin === id && url.pathname === '/login' && url.searchParams.has('tx'));
         const fresh = transaction(first, '/login');
         await submitPassword(first, fresh);
         if (verify) await verify(first, fresh);

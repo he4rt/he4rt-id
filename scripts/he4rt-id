@@ -68,13 +68,14 @@ build() {
     CARGO_PROFILE_DEV_DEBUG=0 CARGO_TARGET_DIR="$h/target" cargo build --locked -j 5 \
         -p server -p laravel-rust-starter --features laravel-rust-starter/postgres
     cargo build --locked -j 4 --manifest-path apps/issuer/Cargo.toml
-    for program in issuer userinfo; do install -m700 "apps/issuer/target/debug/$program" "$h/bin/$program"; done
+    for program in issuer userinfo gateway; do install -m700 "apps/issuer/target/debug/$program" "$h/bin/$program"; done
     install -m700 "$h/target/debug/laravel-rust-starter" "$h/bin/accounts"
     # Compilar as telas sem alterar o bundle do desenvolvedor.
     rsync -a --exclude='.env*' --exclude='node_modules' --exclude='public/hot' --exclude='public/build' \
       --exclude='*.sqlite*' --exclude='*.log' --exclude='target' \
       crates resources scripts public DESIGN.md package*.json tsconfig.json vite.config.ts "$web/"
     (cd "$web"; npm ci --ignore-scripts --no-fund --no-audit; npm run build >build.log || { tail -30 build.log; exit 1; })
+    node apps/id/assets.mjs
     mkdir -p "$h/host/public"
     cp -r "$web/public/." "$h/host/public/"
     rm -r -- "$web"
@@ -98,11 +99,18 @@ case "${1:-up}" in
         if running; then exec scripts/he4rt-id status; fi
         if [[ "${1:-up}" == up ]]; then build; else prepare; fi
         systemd-run --user --quiet --collect --unit="$unit" --working-directory="$PWD" \
-          --setenv="PATH=$PATH" --setenv="HE4RT_HOME=$h" --setenv="NODE_EXTRA_CA_CERTS=$NODE_EXTRA_CA_CERTS" \
           --property=KillMode=control-group --property=TimeoutStopSec=12 \
-          "$(command -v node)" "$PWD/apps/id/main.mjs" "$(docker port "$db" 5432/tcp)"
+          /usr/bin/env -i "PATH=$PATH" "HE4RT_HOME=$h" "NODE_EXTRA_CA_CERTS=$NODE_EXTRA_CA_CERTS" "HE4RT_DEMOS=${HE4RT_DEMOS:-1}" \
+          "$PWD/scripts/he4rt-runtime" "$(docker port "$db" 5432/tcp)"
         for _ in {1..100}; do
-            if [[ -S "$h/control.sock" ]] && node apps/id/control.mjs status 2>/dev/null; then exit 0; fi
+            if [[ -S "$h/control.sock" ]] && "$h/bin/gateway" status >/dev/null 2>&1; then
+                if [[ "${HE4RT_DEMOS:-1}" == 0 ]] || (
+                    for host in academy:19101 conf:19102 developers:19103; do
+                        url="${host%:*}.he4rt.localhost:${host#*:}"
+                        curl -fsS --noproxy '*' --resolve "$url:127.0.0.1" --cacert "$h/ca.pem" "https://$url/" -o /dev/null || exit 1
+                    done
+                ) 2>/dev/null; then exec "$h/bin/gateway" status; fi
+            fi
             running || break
             sleep .4
         done
@@ -120,6 +128,9 @@ case "${1:-up}" in
         npm --prefix apps/products test
         npm --prefix apps/id run e2e ;;
     logs) journalctl --user -u "$unit" --no-pager -n 40 ;;
-    status|rotate|approve|pending|admin|unadmin) node apps/id/control.mjs "$@" ;;
+    status|rotate|approve|pending) exec "$h/bin/gateway" "$@" ;;
+    admin|unadmin)
+        running && [[ -S "$h/control.sock" && $# == 2 && "$2" =~ ^[^@[:space:]-][^@[:space:]]*@[^@[:space:]]+$ ]] || exit 2
+        exec env -i "PATH=$PATH" "HE4RT_HOME=$h" scripts/he4rt-runtime "$(docker port "$db" 5432/tcp)" "$@" ;;
     *) echo "Uso: $0 [up|test|2fa on|2fa off|prepare|build|start|down|logs|status|rotate|pending|approve CLIENT_ID|admin EMAIL|unadmin EMAIL]" >&2; exit 2 ;;
 esac

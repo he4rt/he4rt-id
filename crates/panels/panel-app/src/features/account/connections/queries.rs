@@ -13,19 +13,15 @@ pub async fn directory(user: User, session: &Session) -> laravel::Result<Directo
             Activity::account.eq(user.id)
                 & Activity::occurred_at.ge(laravel::now().timestamp().as_second() - 30 * 86400),
         )
+        .order_by(Activity::occurred_at.desc())
         .order_by(Activity::id.desc())
         .limit(8)
         .get()
         .await?;
-    let current = events
+    let recent: Vec<_> = events
         .into_iter()
-        .map(|e| (e.id as i64, e.client_id, e.action, e.occurred_at));
-    // Negative IDs keep older, imported events distinct from native activity.
-    let history = directory
-        .history
-        .into_iter()
-        .map(|e| (-e.id, e.client.unwrap_or_default(), e.action, e.at / 1000));
-    let recent: Vec<_> = current.chain(history).take(8).collect();
+        .map(|e| (e.id as i64, e.client_id, e.action, e.occurred_at))
+        .collect();
     let mut products = Vec::new();
     let mut clients = HashMap::new();
     for product in directory.products {
@@ -38,6 +34,7 @@ pub async fn directory(user: User, session: &Session) -> laravel::Result<Directo
         clients.insert(
             product.id.clone(),
             Grant {
+                generation: directory.versions.get(&product.id).cloned().unwrap_or_default(),
                 client_id: product.id.clone(),
                 name: product.name.clone(),
                 callback: product.callback,
@@ -66,6 +63,7 @@ pub async fn directory(user: User, session: &Session) -> laravel::Result<Directo
             clients.insert(
                 client.client_id.clone(),
                 Grant {
+                    generation: directory.versions.get(&client.client_id).cloned().unwrap_or_default(),
                     client_id: client.client_id,
                     name: client.name,
                     callback: client.callback,

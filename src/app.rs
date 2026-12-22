@@ -28,6 +28,7 @@ pub fn configure() -> ApplicationBuilder {
         })
         .with_routing(|routing, _| {
             routing.routes(crate::routes::identity::routes);
+            routing.routes(crate::routes::oidc::routes);
             routing.routes(crate::routes::webhooks::routes);
             routing.health("/up");
         })

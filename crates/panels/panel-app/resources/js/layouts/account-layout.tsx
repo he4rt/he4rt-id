@@ -36,7 +36,11 @@ export function AccountLayout({ title, description, children, footer }: AccountL
                     </div>
                     <div className="account-panel w-full min-w-0 max-w-md">
                         <div className="account-content rounded-2xl border border-border bg-surface p-5 sm:p-8">
-                            <Typography.Heading level={1} tabIndex={-1} className="tracking-tight outline-none">
+                            <Typography.Heading
+                                level={1}
+                                tabIndex={-1}
+                                className="wrap-anywhere tracking-tight outline-none"
+                            >
                                 {title}
                             </Typography.Heading>
                             <Typography.Paragraph color="muted" size="sm" className="mt-2 text-pretty">

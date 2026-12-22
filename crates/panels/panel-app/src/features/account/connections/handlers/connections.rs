@@ -13,9 +13,12 @@ pub async fn index(user: User, session: Session) -> laravel::Result<Page> {
 pub async fn destroy(
     Authenticated(user): Authenticated<User>,
     Params(client_id): Params<String>,
-    Valid(_): Valid<RevokeAccess>,
+    Valid(form): Valid<RevokeAccess>,
 ) -> laravel::Result<Redirect> {
-    laravel::abort_unless(identity::actions::revoke_access(&user, &client_id).await?, 404)?;
+    laravel::abort_unless(
+        identity::actions::revoke_access(&user, &client_id, &form.generation).await?,
+        404,
+    )?;
     Ok(redirect!(crate::features::home::show).with(
         "status",
         "Acesso retirado. O produto gerencia as sessões que já estavam abertas.",

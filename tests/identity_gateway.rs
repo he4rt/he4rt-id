@@ -75,3 +75,27 @@ async fn local_rotation_is_private_and_requires_a_live_signer(app: Application) 
     app.post(&url).token(TOKEN).await.assert_status(503);
     Ok(())
 }
+
+#[laravel::test(app=gateway)]
+async fn backend_calls_reject_anonymous_browsers_and_do_not_create_sessions(app: Application) -> laravel::Result<()> {
+    for path in ["/token", "/session/check"] {
+        app.post(path)
+            .await
+            .assert_unauthorized()
+            .assert_json_path("error", "invalid_client");
+    }
+    for path in ["/session/check", "/token"] {
+        app.post(path)
+            .header("authorization", "Basic YWNhZGVteTpzZWNyZXQ=")
+            .header("origin", "https://example.test")
+            .form([("sub", "invalid")])
+            .await
+            .assert_status(if path == "/session/check" { 401 } else { 503 });
+    }
+    app.get("/userinfo")
+        .await
+        .assert_unauthorized()
+        .assert_json_path("error", "invalid_token");
+    app.post("/userinfo").token("synthetic").await.assert_status(503);
+    Ok(())
+}

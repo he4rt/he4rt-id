@@ -8,6 +8,7 @@ export type Product = {
 };
 
 export type Grant = {
+    generation: string;
     clientId: string;
     name: string;
     callback: string;

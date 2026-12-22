@@ -89,9 +89,10 @@ async fn exchange(_: &str, _: String) -> Option<Vec<u8>> {
 
 #[derive(Deserialize)]
 pub struct Directory {
+    #[serde(default)]
     pub products: Vec<Product>,
+    pub versions: std::collections::BTreeMap<String, String>,
     pub grants: Vec<String>,
-    pub history: Vec<PreviousEvent>,
 }
 
 #[derive(Deserialize)]
@@ -102,20 +103,71 @@ pub struct Product {
     pub callback: String,
 }
 
-#[derive(Deserialize)]
-pub struct PreviousEvent {
-    pub id: i64,
-    pub client: Option<String>,
-    pub action: String,
-    pub at: i64,
-}
-
 pub async fn directory(user_id: u64) -> laravel::Result<Directory> {
-    request(json!({"command":"directory","user_id":user_id}))
+    let mut directory: Directory = request(json!({"command":"directory","user_id":user_id}))
         .await
-        .ok_or_else(unavailable)
+        .ok_or_else(unavailable)?;
+    directory.products = products();
+    Ok(directory)
 }
 
-pub async fn revoke(user_id: u64, client_id: &str) -> laravel::Result<()> {
-    mutation(json!({"command":"revoke","user_id":user_id,"client_id":client_id})).await
+pub fn products() -> Vec<Product> {
+    [
+        ("academy", "He4rt Academy", 19101),
+        ("conf", "He4rt Conf", 19102),
+        ("developers", "He4rt Developers", 19103),
+    ]
+    .into_iter()
+    .map(|(id, name, port)| {
+        let origin = format!("https://{id}.he4rt.localhost:{port}");
+        Product {
+            id: id.into(),
+            name: name.into(),
+            callback: format!("{origin}/callback"),
+            origin,
+        }
+    })
+    .collect()
+}
+
+pub struct Authorization<'a> {
+    pub user_id: u64,
+    pub identity_version: i64,
+    pub auth_time: i64,
+    pub device: Option<&'a str>,
+    pub attempt: &'a str,
+    pub client_id: &'a str,
+    pub redirect_uri: &'a str,
+    pub state: &'a str,
+    pub nonce: &'a str,
+    pub code_challenge: &'a str,
+}
+
+pub async fn authorize(input: Authorization<'_>) -> laravel::Result<String> {
+    #[derive(Deserialize)]
+    struct Issued {
+        location: String,
+    }
+    let issued: Issued = request(json!({
+        "command":"authorize","user_id":input.user_id,"identity_version":input.identity_version,
+        "auth_time":input.auth_time,"device":input.device,"attempt":input.attempt,
+        "data":{"client_id":input.client_id,"redirect_uri":input.redirect_uri,"scope":"openid",
+        "response_type":"code","state":input.state,"nonce":input.nonce,
+        "code_challenge":input.code_challenge,"code_challenge_method":"S256"}
+    }))
+    .await
+    .ok_or_else(unavailable)?;
+    Ok(issued.location)
+}
+
+pub async fn token(header: &str, fields: &std::collections::BTreeMap<String, String>) -> Option<Value> {
+    request(json!({"command":"token","auth":header,"data":fields})).await
+}
+
+pub async fn verify(token: &str) -> Option<Value> {
+    request(json!({"command":"verify","token":token})).await
+}
+
+pub async fn check_session(id: &str, secret: &str, sub: &str, session: &str) -> Option<Value> {
+    request(json!({"command":"session_check","client_id":id,"secret":secret,"sub":sub,"session":session})).await
 }

@@ -182,24 +182,15 @@ async function consent(page, client, choice) {
     assert.equal((await page.goto(url.href)).status(), 200);
     await page.getByRole('heading', { name: 'Entrar em ' + appName + '?' }).waitFor();
 
-    // O Playwright só intercepta a primeira URL de uma cadeia de redirecionamentos.
-    // Preserve o POST real e siga o Location validado como uma nova navegação local.
-    let redirect;
-    await page.route(
-        (url) => url.origin === id && url.pathname === '/decision',
-        async (route) => {
-            redirect = await route.fetch({ maxRedirects: 0 }).catch(() => null);
-            await route.fulfill({
-                contentType: 'text/html',
-                body: '<title>Decisão enviada</title>',
-            });
-        },
-        { times: 1 },
-    );
-    await page.locator('[name=choice][value=' + choice + ']').click();
-    assert.ok(redirect);
-    const target = validateRedirect(redirect, state);
-    await page.goto(target.href);
+    const [redirect] = await Promise.all([
+        page.waitForResponse((r) => r.url() === id + '/app/account/consent' && r.request().method() === 'POST'),
+        page.locator('[name=choice][value=' + choice + ']').click(),
+    ]);
+    assert.equal(redirect.status(), 409);
+    const target = new URL(redirect.headers()['x-inertia-location']);
+    assert.equal(target.origin + target.pathname, callback);
+    assert.equal(target.hash, '');
+    assert.deepEqual(target.searchParams.getAll('state'), [state]);
     await page.getByRole('heading', { name: 'Retorno local' }).waitFor();
     const params = new URL(page.url()).searchParams;
     if (choice === 'deny') {
@@ -352,6 +343,12 @@ async function exercise(page, api, credentials, published) {
     const userinfo = await exchange(api, credentials, grant);
 
     step('Retirar a concessão e verificar as duas réplicas de /userinfo');
+    const pending = await page.context().newPage();
+    const previous = await authorize(client);
+    previous.url.searchParams.set('prompt', 'consent');
+    await pending.goto(previous.url.href);
+    const allow = pending.locator('[name=choice][value=allow]');
+    await allow.waitFor();
     await page.goto(id + '/app');
     const search = page.getByRole('searchbox', { name: 'Buscar conexões' });
     await search.fill('inexistente.example');
@@ -365,12 +362,22 @@ async function exercise(page, api, credentials, published) {
         assert.equal(invalid.status(), 401);
         assert.equal((await invalid.json()).error, 'invalid_token');
     }
+    step('Impedir que uma aba antiga conceda o acesso retirado');
+    const [expired] = await Promise.all([pending.waitForResponse(id + '/app/account/consent'), allow.click()]);
+    assert.equal(expired.status(), 400);
+    await pending.getByText('Não foi possível confirmar a decisão.', { exact: false }).waitFor();
+    await pending.close();
     const { url, state } = await authorize(client);
     url.searchParams.set('prompt', 'none');
     const silent = await page.request.get(url.href, { maxRedirects: 0 });
     const target = validateRedirect(silent, state);
     assert.equal(target.searchParams.get('error'), 'consent_required');
     assert.ok(!target.searchParams.has('code'));
+    step('Autorizar de novo sem revalidar o token anterior');
+    const renewed = await consent(page, client, 'allow');
+    const renewedInfo = await exchange(api, credentials, renewed);
+    assert.equal((await userinfo()).status(), 401);
+    assert.equal((await renewedInfo()).status(), 200);
 }
 
 async function suite(page, api) {
@@ -405,7 +412,8 @@ try {
     browser = await chromium.launch({
         executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
     });
-    const page = await browser.newPage({ ignoreHTTPSErrors: false });
+    const context = await browser.newContext({ ignoreHTTPSErrors: false });
+    const page = await context.newPage();
     // O backend do terceiro não participa da sessão do navegador.
     api = await request.newContext({ baseURL: id, ignoreHTTPSErrors: false, maxRedirects: 0 });
     await suite(page, api);
