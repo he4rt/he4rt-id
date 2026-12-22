@@ -63,3 +63,39 @@ export const LongTitle: Story = {
     name: 'Nome longo e seção ativa',
     args: { name: 'Cooperativa dos empreendedores e produtores independentes do Brasil' },
 };
+
+export const Grouped: Story = {
+    name: 'Seções e fila de análise',
+    args: {
+        current: '/admin?review=pending',
+        items: [
+            { group: 'Gestão', label: 'Visão geral', icon: LayoutDashboard, href: '/admin', native: true },
+            {
+                group: 'Revisões',
+                label: 'Em análise',
+                icon: Flag,
+                count: 4,
+                href: '/admin?review=pending',
+                native: true,
+            },
+        ],
+    },
+    play: async ({ canvas, userEvent }) => {
+        const open = canvas.queryByRole('button', { name: 'Abrir menu' });
+        if (open) await userEvent.click(open);
+        const menu = open ? screen : canvas;
+        const queue = await menu.findByRole('link', { name: 'Em análise 4' });
+        await expect(queue).toHaveAttribute('aria-current', 'page');
+        await expect(menu.getByRole('link', { name: 'Visão geral' })).not.toHaveAttribute('aria-current');
+        if (open) {
+            await userEvent.keyboard('{Escape}');
+            await waitFor(async () => {
+                await expect(open).toHaveFocus();
+            });
+        } else {
+            await userEvent.click(canvas.getByRole('button', { name: 'Recolher menu' }));
+            await expect(queue).toHaveAccessibleName('Em análise 4');
+            await userEvent.click(canvas.getByRole('button', { name: 'Expandir menu' }));
+        }
+    },
+};
