@@ -1,3 +1,4 @@
+import { IdentityLayout } from './identity-layout';
 import { Link as NativeLink } from '@/components/ui/link';
 import { Typography } from '@/components/ui/typography';
 import { StatusAlert } from '@/components/feedback/status-alert';
@@ -23,7 +24,7 @@ function navigation(account: Account) {
     ];
 }
 
-type PanelProps = {
+export type PanelProps = {
     account: Account;
     title: string;
     children: ReactNode;
@@ -32,8 +33,14 @@ type PanelProps = {
 export function PanelLayout({ account, title, children }: PanelProps) {
     const {
         url,
-        props: { status },
+        props: { status, he4rtId },
     } = usePage();
+    if (he4rtId === true)
+        return (
+            <IdentityLayout account={account} title={title}>
+                {children}
+            </IdentityLayout>
+        );
     const current = url.split(/[?#]/)[0];
     return (
         <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_1fr] xl:grid-cols-[18rem_1fr]">

@@ -1,4 +1,4 @@
-use accounts::User;
+use accounts::{User, identity};
 use laravel::auth::Passwords;
 use laravel::head::{self, Head};
 use laravel::inertia::{self, Page, props};
@@ -17,8 +17,10 @@ pub async fn store(
 ) -> laravel::Result<Redirect> {
     passwords.send_reset_link(&form.email).await?;
 
-    Ok(redirect!(create).with(
-        "status",
-        "Se houver uma conta com esse e-mail, você receberá um link para criar uma nova senha.",
-    ))
+    let status = if identity::enabled() && laravel::config().mail.default == "log" {
+        "Solicitação recebida. Neste ambiente de teste, a recuperação não envia e-mails reais."
+    } else {
+        "Se houver uma conta com esse e-mail, você receberá um link para criar uma nova senha."
+    };
+    Ok(redirect!(create).with("status", status))
 }

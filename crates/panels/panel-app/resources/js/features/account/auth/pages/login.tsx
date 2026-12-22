@@ -33,7 +33,7 @@ export default function Login({ flags: { registrationEnabled } }: LoginPage) {
                     label="Senha"
                     autoComplete="current-password"
                     placeholder="Digite sua senha"
-                    action={!enabled && <AuthLink href={authUrls.forgotPassword()}>Esqueci minha senha</AuthLink>}
+                    action={<AuthLink href={authUrls.forgotPassword()}>Esqueci minha senha</AuthLink>}
                 />
             </AuthForm>
         </AccountLayout>

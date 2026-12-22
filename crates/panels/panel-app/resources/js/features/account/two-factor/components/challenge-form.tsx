@@ -15,7 +15,7 @@ import { twoFactorUrls } from '../urls';
 import { AuthenticatorCode } from './authenticator-code';
 
 export function ChallengeForm({ canEnroll, registration, rememberDays, totpEnabled, totpEnrolled }: ChallengePage) {
-    const { enabled, query } = useIdentity();
+    const { query } = useIdentity();
     const [remember, setRemember] = useState(false);
     const [setup, setSetup] = useState<AuthenticatorSetup>();
     const [code, setCode] = useState('');
@@ -26,7 +26,7 @@ export function ChallengeForm({ canEnroll, registration, rememberDays, totpEnabl
     const pending = totpPending || passkeyPending;
     const allowEnrollment = canEnroll;
     const showTotp = totpEnabled && (totpEnrolled || allowEnrollment);
-    const showPasskey = !enabled && (!registration || allowEnrollment);
+    const showPasskey = !registration || allowEnrollment;
     const needsCode = totpEnrolled || Boolean(setup);
 
     useEffect(() => () => request.current?.abort(), []);

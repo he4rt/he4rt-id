@@ -576,3 +576,46 @@ async fn new_accounts_must_complete_verification_before_team_onboarding(app: App
         .has_count("account.teams", 0);
     Ok(())
 }
+
+fn identity() -> Application {
+    app::testing::configure()
+        .with_envs([
+            ("APP_URL", ORIGIN),
+            ("HE4RT_ID", "true"),
+            ("SESSION_DRIVER", "database"),
+        ])
+        .with_providers(|providers| {
+            providers.add(PanelAppServiceProvider);
+        })
+        .create()
+}
+
+#[laravel::test(app = identity)]
+async fn an_identity_passkey_is_a_second_factor_and_never_skips_the_password(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let mut key = enroll(&app, &user).await?;
+    app.post(LOGIN_OPTIONS)
+        .json(json!({"email": user.email}))
+        .await
+        .assert_not_found();
+    let login = password_login(&app, &user).await;
+    app.get("/app/account/security")
+        .with_cookies_from(&login)
+        .await
+        .assert_redirect_to(PAGE);
+    let challenge = options(&app, &login).await;
+    let verified = app
+        .post(VERIFY)
+        .with_cookies_from(&challenge)
+        .json(json!({ "credential": credential(&mut key, &challenge)?, "remember": true }))
+        .await;
+    verified.assert_ok().assert_cookie_missing("trusted_browser");
+    app.get("/app/account/security")
+        .with_cookies_from(&verified)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .equals("passkeyEnrolled", true)
+        .equals("passwordOnly", false);
+    Ok(())
+}

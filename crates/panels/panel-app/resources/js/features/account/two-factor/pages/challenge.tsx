@@ -6,9 +6,10 @@ import type { ChallengePage } from '../types';
 
 export default function Challenge(props: ChallengePage) {
     const { enabled } = useIdentity();
-    const instructions = props.totpEnrolled
-        ? 'Digite o código de seis dígitos que aparece no seu aplicativo autenticador.'
-        : 'Use um aplicativo como o Google Authenticator ou o 1Password para gerar seus códigos de acesso.';
+    const instructions =
+        props.registration && !props.canEnroll
+            ? 'Digite o código do aplicativo autenticador.'
+            : 'Use o aplicativo autenticador ou uma chave de acesso para confirmar sua identidade.';
     return (
         <AccountLayout
             title="Verificação em duas etapas"

@@ -1,10 +1,11 @@
-use accounts::User;
+use accounts::{User, actions, identity, queries};
 use laravel::auth::Auth;
+use laravel::db;
 use laravel::head::{self, Head};
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
-use super::super::requests::UpdatePassword;
+use super::super::{data::SessionRow, requests::UpdatePassword};
 use crate::shared::data::Account;
 
 pub async fn edit(
@@ -13,17 +14,44 @@ pub async fn edit(
 ) -> laravel::Result<Page> {
     head::merge(Head::new().title("Segurança"));
     let passkey_enrolled = accounts::passkeys::enrolled(user.id).await?;
-    let totp_enabled = laravel::feature::active(accounts::flags::two_factor).await?;
+    let totp_enabled = crate::shared::two_factor::totp_enabled().await?;
+    let devices: Vec<SessionRow> = if identity::enabled() {
+        queries::devices(&user, &session.id())
+            .await?
+            .into_iter()
+            .map(Into::into)
+            .collect()
+    } else {
+        Vec::new()
+    };
     let totp_enrolled = accounts::second_factor::totp_enrolled(user.id).await?;
     let account = Account::from_user(user, &session).await?;
     Ok(inertia::render(
         "profile/security",
-        props! { account, passkeyEnrolled => passkey_enrolled, totpEnabled => totp_enabled, totpEnrolled => totp_enrolled },
+        props! {
+            account, devices,
+            passkeyEnrolled => passkey_enrolled, totpEnabled => totp_enabled,
+            totpEnrolled => totp_enrolled, passwordOnly => identity::password_only()
+        },
     ))
 }
 
-pub async fn update(auth: Auth<User>, Valid(input): Valid<UpdatePassword>) -> laravel::Result<Redirect> {
-    auth.update_password(&input.password).await?;
+pub async fn update(
+    auth: Auth<User>,
+    Authenticated(user): Authenticated<User>,
+    session: Session,
+    Valid(input): Valid<UpdatePassword>,
+) -> laravel::Result<Redirect> {
+    if identity::enabled() {
+        db::transaction(async |_| {
+            auth.update_password(&input.password).await?;
+            actions::revoke_sessions(&user).await
+        })
+        .await?;
+        session.put(identity::VERSION, user.identity_version + 1);
+    } else {
+        auth.update_password(&input.password).await?;
+    }
     inertia::clear_history()?;
     Ok(redirect!(edit).with("status", "Senha alterada. Suas outras sessões foram encerradas."))
 }

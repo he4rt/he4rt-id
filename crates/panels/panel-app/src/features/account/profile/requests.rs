@@ -32,3 +32,18 @@ pub struct UpdatePassword {
     )]
     pub password: Password,
 }
+
+#[laravel::input]
+#[validate(authenticated)]
+pub struct DeleteDevice {}
+
+#[laravel::input]
+#[validate(authenticated)]
+pub struct DeleteSessions {}
+
+#[laravel::input]
+#[validate(authenticated)]
+pub struct UpdateAvatar {
+    #[validate(required, one_of(["initials", "heart", "code", "rocket", "cat"]).message("Escolha um dos avatares disponíveis."))]
+    pub avatar: String,
+}

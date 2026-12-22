@@ -235,3 +235,206 @@ async fn suspended_password_attempts_are_throttled(app: Application) -> laravel:
         .assert_invalid_messages(&[("email", "Muitas tentativas")]);
     Ok(())
 }
+
+fn database_sessions() -> Application {
+    app::testing::configure()
+        .with_envs([
+            ("HE4RT_ID", "true"),
+            ("HE4RT_ID_LOCAL_PASSWORD_ONLY", "true"),
+            ("SESSION_DRIVER", "database"),
+            ("SESSION_ENCRYPT", "true"),
+        ])
+        .with_providers(|providers| {
+            providers.add(PanelAppServiceProvider);
+        })
+        .create()
+}
+
+const SESSIONS: &str = "/app/account/sessions";
+const SECURITY: &str = "/app/account/security";
+const PROFILE: &str = "/app/account/profile";
+const AVATAR: &str = "/app/account/avatar";
+
+#[laravel::test(app = database_sessions)]
+async fn a_member_revokes_a_single_owned_browser_then_all_sessions(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let stranger = User::factory().create().await?;
+    let fields = [("email", user.email.as_str()), ("password", "password")];
+    let first = app.post("/login").form(fields).await;
+    let second = app
+        .post("/login")
+        .header("User-Agent", "Firefox/100.0")
+        .form(fields)
+        .await;
+    let outsider = app
+        .post("/login")
+        .form([("email", stranger.email.as_str()), ("password", "password")])
+        .await;
+
+    let response = app.get(SECURITY).with_cookies_from(&first).await;
+    let page = response.assert_inertia();
+    page.component("profile/security")
+        .equals("passwordOnly", true)
+        .has_count("devices", 2)
+        .missing("devices.0.userAgent")
+        .missing("devices.0.payload")
+        .missing("devices.0.id");
+    let devices = page.prop("devices").unwrap().as_array().unwrap();
+    let second_handle = devices.iter().find(|device| device["current"] == false).unwrap();
+    assert_eq!(second_handle["browser"], "Firefox");
+    let target = format!("{SESSIONS}/{}", second_handle["handle"].as_str().unwrap());
+    app.delete(&target)
+        .with_cookies_from(&outsider)
+        .json(json!({}))
+        .await
+        .assert_not_found();
+    app.delete(&target)
+        .with_cookies_from(&second)
+        .json(json!({}))
+        .await
+        .assert_not_found();
+    app.delete(&target)
+        .with_cookies_from(&first)
+        .json(json!({}))
+        .await
+        .assert_redirect_to(SECURITY);
+    app.get(PROOF)
+        .with_cookies_from(&second)
+        .await
+        .assert_redirect_to("/login");
+    app.get(PROOF).with_cookies_from(&first).await.assert_ok();
+    let other = app.post("/login").form(fields).await;
+    app.delete(SESSIONS)
+        .with_cookies_from(&first)
+        .json(json!({}))
+        .await
+        .assert_redirect_to("/login")
+        .assert_guest();
+    for session in [&first, &other] {
+        app.get(PROOF)
+            .with_cookies_from(session)
+            .await
+            .assert_redirect_to("/login");
+    }
+    app.get(PROOF).with_cookies_from(&outsider).await.assert_ok();
+    assert_eq!(User::find_or_fail(user.id).await?.identity_version, 1);
+    Ok(())
+}
+
+#[laravel::test(app = database_sessions)]
+async fn account_changes_keep_the_current_browser_and_invalidate_old_credentials(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let fields = [("email", user.email.as_str()), ("password", "password")];
+    let login = app.post("/login").form(fields).await;
+    let other = app.post("/login").form(fields).await;
+    app.put(AVATAR)
+        .with_cookies_from(&login)
+        .form([("avatar", "https://avatars.example")])
+        .await
+        .assert_invalid(&["avatar"]);
+    let avatar = app
+        .put(AVATAR)
+        .with_cookies_from(&login)
+        .form([("avatar", "heart")])
+        .await;
+    avatar.assert_redirect_to(PROFILE);
+    app.get(PROOF)
+        .with_cookies_from(&avatar)
+        .await
+        .assert_json_path("avatar", "heart");
+    app.get(PROFILE)
+        .with_cookies_from(&avatar)
+        .await
+        .assert_inertia()
+        .equals("account.avatar", "heart")
+        .equals("status", "Avatar atualizado.");
+    let update = app
+        .put(PROFILE)
+        .with_cookies_from(&avatar)
+        .form([
+            ("name", "Marina"),
+            ("email", "marina@example.test"),
+            ("current_password", "password"),
+        ])
+        .await;
+    update.assert_redirect_to(PROFILE);
+    app.get(PROOF)
+        .with_cookies_from(&update)
+        .await
+        .assert_json_path("name", "Marina")
+        .assert_json_path("email", "marina@example.test");
+    let changed = app
+        .put(SECURITY)
+        .with_cookies_from(&update)
+        .form([
+            ("current_password", "password"),
+            ("password", "test-password"),
+            ("password_confirmation", "test-password"),
+        ])
+        .await;
+    changed.assert_redirect_to(SECURITY);
+    app.get(PROOF)
+        .with_cookies_from(&changed)
+        .await
+        .assert_json_path("identity_version", 1);
+    app.get(SECURITY).with_cookies_from(&changed).await.assert_ok();
+    app.get(PROOF)
+        .with_cookies_from(&other)
+        .await
+        .assert_redirect_to("/login");
+    Ok(())
+}
+
+#[laravel::test(app = database_sessions)]
+async fn password_recovery_rotates_the_identity_and_consumes_the_link(app: Application) -> laravel::Result<()> {
+    let mail = laravel::mail::fake();
+    let user = User::factory().create().await?;
+    let login = app
+        .post("/login")
+        .form([("email", user.email.as_str()), ("password", "password")])
+        .await;
+    app.post("/forgot-password")
+        .form([("email", user.email.as_str())])
+        .await
+        .assert_redirect_to("/forgot-password");
+    let emails = mail.queued::<laravel::auth::ResetPasswordEmail>();
+    let fields = [
+        ("email", user.email.as_str()),
+        ("token", emails[0].mailable().token.as_str()),
+        ("password", "new-password"),
+        ("password_confirmation", "new-password"),
+    ];
+    app.post("/reset-password")
+        .form(fields)
+        .await
+        .assert_redirect_to("/login");
+    app.get(PROOF)
+        .with_cookies_from(&login)
+        .await
+        .assert_redirect_to("/login");
+    app.post("/reset-password")
+        .form(fields)
+        .await
+        .assert_invalid(&["email"]);
+    assert_eq!(User::find_or_fail(user.id).await?.identity_version, 1);
+    Ok(())
+}
+
+#[laravel::test(app = common::create)]
+async fn new_account_mutations_are_limited_to_the_identity_panel(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    app.put(AVATAR).await.assert_redirect_to("/login");
+    app.delete(SESSIONS).await.assert_redirect_to("/login");
+    app.delete(format!("{SESSIONS}/nothing"))
+        .await
+        .assert_redirect_to("/login");
+    app.put(AVATAR).acting_as(&user).await.assert_not_found();
+    app.delete(SESSIONS).acting_as(&user).await.assert_not_found();
+    app.delete(format!("{SESSIONS}/nothing"))
+        .acting_as(&user)
+        .await
+        .assert_not_found();
+    Ok(())
+}

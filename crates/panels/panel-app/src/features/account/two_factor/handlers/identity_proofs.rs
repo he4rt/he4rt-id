@@ -3,6 +3,8 @@ use laravel::prelude::*;
 use serde_json::json;
 
 pub async fn show(Authenticated(user): Authenticated<User>, session: Session) -> laravel::Result<Response> {
+    // The gateway checks this proof before forwarding an Inertia redirect.
+    session.reflash();
     let authenticated = identity::auth_time(&user, &session);
     let proof = json!({
         "user_id": user.id,

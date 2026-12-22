@@ -15,7 +15,7 @@ async fn require_totp(request: Request, next: Next) -> laravel::Result<Response>
 }
 
 #[middleware]
-async fn require_identity_mode(request: Request, next: Next) -> laravel::Result<Response> {
+pub(super) async fn require_identity_mode(request: Request, next: Next) -> laravel::Result<Response> {
     laravel::abort_unless(identity_mode(), 404)?;
     Ok(next.run(request).await)
 }

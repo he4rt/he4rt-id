@@ -42,6 +42,11 @@ export function AccountLayout({ title, description, children, footer }: AccountL
                             <Typography.Paragraph color="muted" size="sm" className="mt-2 text-pretty">
                                 {description}
                             </Typography.Paragraph>
+                            {typeof status === 'string' && (
+                                <StatusAlert status="success" className="mt-3">
+                                    {status}
+                                </StatusAlert>
+                            )}
                             <div className="mt-6">{children}</div>
                             {footer && <div className="mt-5 border-t border-border pt-5 text-center">{footer}</div>}
                         </div>

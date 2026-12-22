@@ -1,3 +1,6 @@
+import { useIdentity } from '../../../../hooks/use-identity';
+import { SessionList } from '../components/session-list';
+import { profileUrls } from '../urls';
 import { Link } from '@inertiajs/react';
 import { StatusBadge } from '@/components/data-display/status-badge';
 import { FormSection } from '@/components/forms/form-section';
@@ -9,27 +12,46 @@ import { panelUrls } from '../../../../lib/urls';
 import { SettingsForm } from '../components/settings-form';
 import type { SecurityPage } from '../types';
 
-export default function Security({ account, passkeyEnrolled, totpEnabled, totpEnrolled }: SecurityPage) {
+export default function Security({
+    account,
+    devices,
+    passkeyEnrolled,
+    totpEnabled,
+    totpEnrolled,
+    passwordOnly,
+}: SecurityPage) {
+    const { enabled } = useIdentity();
+    const setup = enabled ? profileUrls.enroll() : panelUrls.twoFactor();
     return (
         <PanelLayout account={account} title="Segurança">
-            <div className="grid gap-6">
-                <FormSection
-                    title="Chave de acesso"
-                    description="Entre sem senha com a biometria, o PIN do dispositivo ou uma chave de segurança como a YubiKey."
-                >
-                    {passkeyEnrolled ? (
-                        <StatusBadge status="success">Chave cadastrada</StatusBadge>
-                    ) : (
-                        <Link
-                            href={panelUrls.twoFactor()}
-                            prefetch
-                            className={buttonVariants({ variant: 'secondary' })}
-                        >
-                            Cadastrar chave de acesso
-                        </Link>
-                    )}
-                </FormSection>
-                {totpEnabled && (
+            <div className="grid grid-cols-1 gap-6">
+                {enabled && <SessionList devices={devices} />}
+                {passwordOnly ? (
+                    <FormSection
+                        title="Verificação em duas etapas"
+                        description="O ambiente de testes está configurado para pedir apenas a senha."
+                    >
+                        <StatusBadge status="warning">Desativada neste ambiente</StatusBadge>
+                    </FormSection>
+                ) : (
+                    <FormSection
+                        title="Chave de acesso"
+                        description={
+                            enabled
+                                ? 'Confirme o acesso após digitar a senha usando sua biometria, o PIN ou uma chave física.'
+                                : 'Entre sem senha com a biometria, o PIN do dispositivo ou uma chave de segurança como a YubiKey.'
+                        }
+                    >
+                        {passkeyEnrolled ? (
+                            <StatusBadge status="success">Chave cadastrada</StatusBadge>
+                        ) : (
+                            <Link href={setup} prefetch className={buttonVariants({ variant: 'secondary' })}>
+                                Cadastrar chave de acesso
+                            </Link>
+                        )}
+                    </FormSection>
+                )}
+                {totpEnabled && !passwordOnly && (
                     <FormSection
                         title="Aplicativo autenticador"
                         description="Use um código temporário de seis dígitos para confirmar sua identidade depois de entrar com a senha."
@@ -37,11 +59,7 @@ export default function Security({ account, passkeyEnrolled, totpEnabled, totpEn
                         {totpEnrolled ? (
                             <StatusBadge status="success">Aplicativo configurado</StatusBadge>
                         ) : (
-                            <Link
-                                href={panelUrls.twoFactor()}
-                                prefetch
-                                className={buttonVariants({ variant: 'secondary' })}
-                            >
+                            <Link href={setup} prefetch className={buttonVariants({ variant: 'secondary' })}>
                                 Configurar autenticador
                             </Link>
                         )}

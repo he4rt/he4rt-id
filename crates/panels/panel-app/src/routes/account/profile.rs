@@ -1,7 +1,7 @@
 use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
 
-use crate::features::account::profile::handlers::{passwords, profiles};
+use crate::features::account::profile::handlers::{avatars, devices, passwords, profiles, sessions};
 
 pub fn routes(route: &mut Router) {
     route.get("/account/profile", profiles::edit);
@@ -11,5 +11,12 @@ pub fn routes(route: &mut Router) {
         .group(|route| {
             route.put("/account/profile", profiles::update);
             route.put("/account/security", passwords::update);
+            route
+                .middleware(super::two_factor::require_identity_mode)
+                .group(|route| {
+                    route.put("/account/avatar", avatars::update);
+                    route.delete("/account/sessions/{handle}", devices::destroy);
+                    route.delete("/account/sessions", sessions::destroy);
+                });
         });
 }
