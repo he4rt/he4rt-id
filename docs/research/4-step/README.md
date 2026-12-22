@@ -2,6 +2,8 @@
 
 [Índice da pesquisa](../README.md) · [Prompt de execução](PROMPT.md)
 
+[Evolução do produto após a pesquisa](roadmap.md) · [Rodadas de revisão](review-rounds.md)
+
 ## Ponto de partida
 
 Leia a [matriz de requisitos da fase 1](../1-step/README.md), a [comparação da fase 2](../2-step/README.md) e os [resultados da fase 3](../3-step/README.md). Confira se as três fases avaliaram o mesmo cenário.
@@ -20,4 +22,4 @@ Produza `final-recommendation.md`, `decision-matrix.md`, `architecture.md`, `dec
 | Resultados e evidências | [Recomendação](final-recommendation.md) · [Matriz](decision-matrix.md) · [Arquitetura](architecture.md) · [Plano](implementation-plan.md) · [ADRs](decisions/) |
 | Revisão independente | Cálculos e código original conferidos. A revisão antecipou o teste de rotação e precisou a garantia de uso único. |
 | Pendências | Motor, aprovação do piloto, operação e abertura a terceiros continuam condicionais. |
-| Próxima ação | A [primeira prova](../3-step/experiments/EXP-007/README.md) passou. Prosseguir com a entrega 2 no plano. |
+| Próxima ação | O piloto evoluiu após os experimentos. Consulte o [corte de migração proposto](roadmap.md#4--consolidar-o-runtime-em-rust). |

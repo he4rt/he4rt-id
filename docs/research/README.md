@@ -2,7 +2,7 @@
 
 **Qual é a menor solução que permite à He4rt operar um provedor OpenID Connect confiável e manter o controle das contas?**
 
-**Implementação local disponível em 21/12/2026.** O [guia do He4rt ID](../../apps/id/README.md) reúne os comandos e as quatro URLs. O [EXP-008](3-step/experiments/EXP-008/README.md) registra cadastro com TOTP, SSO entre Academy e Conf, rotação de chaves e o ciclo de um cliente externo simulado. Use somente contas sintéticas.
+**Piloto atualizado em 22/12/2026.** O [guia do He4rt ID](../../apps/id/README.md) reúne os comandos e as quatro URLs. O [EXP-008](3-step/experiments/EXP-008/README.md) registra cadastro com TOTP, SSO entre Academy e Conf, rotação de chaves e o ciclo de um cliente externo simulado. Use somente contas sintéticas.
 
 [Recomendação e pendências](4-step/final-recommendation.md) · [Arquitetura e diagramas](4-step/architecture.md) · [Plano de implementação](4-step/implementation-plan.md) · [Matriz de decisão](4-step/decision-matrix.md)
 
@@ -10,11 +10,11 @@
 | --- | --- |
 | [ADR-001 · Motor OIDC](4-step/decisions/001-motor-oidc.md) | Authkestra 0.16.1 na demonstração local. Escolha de produção pendente. |
 | [ADR-002 · Conta e produtos](4-step/decisions/002-conta-e-produtos.md) | Identity Only com retomada por tentativa. Domínios públicos propostos. |
-| [ADR-003 · Chaves e revogação](4-step/decisions/003-chaves-e-revogacao.md) | Sobreposição com cache HTTPS e retirada por cliente testadas. Suspensão global pendente. |
+| [ADR-003 · Chaves e revogação](4-step/decisions/003-chaves-e-revogacao.md) | Sobreposição com cache HTTPS e retirada por cliente testadas. Suspensão verificada no piloto. Prazo em operação real ainda em aberto. |
 
 ## Onde retomar
 
-**Próxima ação** — medir o acesso residual após suspensão de conta nos dois produtos conforme o [plano](4-step/implementation-plan.md) e tratar os [alertas do emissor](../../apps/issuer/DEPENDENCIES.md).
+**Plano atual** — [Fases 4 a 8 do produto](4-step/roadmap.md) e [duas revisões do piloto](4-step/review-rounds.md). O próximo corte sugerido é exercitar tentativas de login em PostgreSQL com dados sintéticos. A [revisão do emissor](../../apps/issuer/DEPENDENCIES.md) continua necessária antes da operação externa.
 
 Para revisar a pesquisa, siga os [21 requisitos](1-step/requirements-matrix.md), a [comparação de código](2-step/reuse-matrix.md) e os [seis experimentos originais](3-step/results-matrix.md). Os prompts originais permitem repetir uma fase quando a versão de um componente ou uma premissa mudar.
 

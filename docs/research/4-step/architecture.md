@@ -1,5 +1,7 @@
 # Arquitetura proposta para o He4rt ID
 
+> **Registro histórico.** Para a situação em 22/12/2026, consulte o [plano das fases 4 a 8](roadmap.md) e as [evidências do piloto](review-rounds.md).
+
 [Escopo](../1-step/scope.md) · [Matriz normativa](../1-step/requirements-matrix.md) · [Resultados experimentais](../3-step/results-matrix.md)
 
 **Decisão de produto.** A He4rt mantém uma conta por pessoa. A Academy e a Conf usam essa identidade para iniciar sessões próprias. Só a Academy decide quem pode publicar cursos. Só a Conf decide quem pode publicar palestras.

@@ -1,5 +1,7 @@
 # He4rt ID · recomendação ao fim da pesquisa
 
+> **Registro histórico.** Para a situação em 22/12/2026, consulte o [plano das fases 4 a 8](roadmap.md) e as [evidências do piloto](review-rounds.md).
+
 > **Atualização após a pesquisa.** O [EXP-008](../3-step/experiments/EXP-008/README.md) usa Authkestra em processo separado, com duas aplicações e cache HTTPS real em UserInfo. O [guia](../../../apps/id/README.md) explica como reproduzir. O restante do documento preserva a recomendação original.
 
 [Índice](../README.md) · [Comparação](decision-matrix.md) · [Arquitetura](architecture.md) · [Plano de implementação](implementation-plan.md)

@@ -89,7 +89,7 @@ Para repetir as jornadas automaticamente, execute `./scripts/he4rt-id test`. A s
 
 ## Minha conta
 
-Em [Minha conta](https://id.he4rt.localhost:19443/app), abra um produto, confira os últimos oito eventos de acesso e retire permissões pessoais. [Meu perfil](https://id.he4rt.localhost:19443/app/account/profile) permite escolher um avatar e alterar o nome ou o e-mail. A edição de nome e e-mail exige a senha atual. A identidade OIDC permanece a mesma após a troca de e-mail.
+Em [Minha conta](https://id.he4rt.localhost:19443/app), abra um produto, confira os últimos oito eventos de acesso e retire permissões pessoais. Com duas ou mais conexões, busque pelo nome ou domínio. Confira o domínio indicado antes de confirmar a retirada. [Meu perfil](https://id.he4rt.localhost:19443/app/account/profile) permite escolher um avatar e alterar o nome ou o e-mail. A edição de nome e e-mail exige a senha atual. A identidade OIDC permanece a mesma após a troca de e-mail.
 
 Abra [Segurança](https://id.he4rt.localhost:19443/app/account/security) em dois perfis de navegador com a mesma conta. Confira os efeitos na próxima requisição autenticada.
 
@@ -132,6 +132,8 @@ Entre de novo e abra o [He4rt Admin](https://id.he4rt.localhost:19443/admin/iden
 | Acessos | Confira logins OIDC, consentimentos, recusas e retiradas. Essa visão cobre o uso das aplicações. Não contabiliza cada erro de senha. |
 | Auditoria | Confira operação, responsável, alvo e horário. Promoção, remoção de privilégio, aprovação e rotação por terminal aparecem como **Console local**. |
 | Chaves | Confira o identificador ativo, as chaves públicas e as réplicas. Depois de girar a chave, confira o novo `kid` e o anterior no [JWKS](https://id.he4rt.localhost:19443/jwks.json). |
+
+Para revisar uma solicitação, abra o indicador **Em análise** e busque pelo projeto, Client ID ou domínio. A aprovação remove o item da fila. Selecione **Ativas** com a mesma busca para encontrá-lo de novo. Use **Ver auditoria** no próprio cadastro para conferir a decisão. O indicador **Suspensas** abre a lista de contas que precisam de atenção.
 
 Para remover o privilégio, use `./scripts/he4rt-id unadmin operadora@example.test`. Tanto conceder quanto remover o acesso invalida as sessões anteriores. Os comandos de operação exigem acesso ao socket privado do usuário Linux que iniciou o piloto. Proteja essa conta local.
 
@@ -191,6 +193,10 @@ No [He4rt Admin](#he4rt-admin), entre em **Aplicações**, localize o Client ID 
 ```
 
 Pelo terminal, espere `"approved": true`. Recarregue o Developers e confirme **Ativa**. Essa aprovação permite que o Clube peça login. Cada pessoa ainda decide se concede acesso à própria identidade.
+
+Em **Minhas aplicações**, abra **Configuração do cliente** e cole o retorno configurado no backend em **Conferir URL de retorno**. A comparação ocorre no navegador. Use a URL de configuração sem códigos nem segredos. Um resultado positivo confirma a igualdade das URLs. Teste o login completo para conferir o servidor.
+
+Com mais de um cliente, busque pelo domínio e alterne entre **Teste** e **Produção**. O filtro também é aplicado aos últimos 30 eventos disponíveis. Se uma atualização falhar, a lista anterior fica marcada como desatualizada. Selecione **Atualizar** novamente antes de trocar o segredo, desativar o cliente ou testar a autorização.
 
 O console traz **Como integrar** e um gerador de URL de autorização com PKCE S256. O gerador exibe `state`, `nonce` e `code_verifier` para inspeção. Abrir a URL envia o navegador ao callback cadastrado. Para testar o fluxo inteiro, inicie o login pelo Clube, que guarda os valores da própria tentativa e valida a resposta.
 
@@ -359,9 +365,11 @@ cargo fmt --all --check
 npm run types:check
 npm run design:check
 npm run build
-(cd apps/issuer && cargo test --locked && node tests/flow.mjs)
+(cd apps/issuer && cargo build --locked && cargo test --locked && node tests/flow.mjs)
 ```
 
 O comando do piloto executa os testes Node e quatro cenários no Chromium. [Conta e SSO](test/browser.mjs) também verifica a recuperação em modo somente senha. [Developers](test/developers.mjs) testa um conector externo, troca de código, consentimento e as duas réplicas após revogação. [Sessões](test/sessions.mjs) usa dois perfis de navegador para distinguir revogação individual e global. [Admin](test/admin.mjs) verifica as políticas, o isolamento de titulares, o PKCE, o segredo de uso único, a auditoria e as chaves. O intervalo de suspensão mede a primeira recusa observada localmente após a confirmação. Não é uma garantia de latência.
+
+O [plano de evolução](../../docs/research/4-step/roadmap.md) e as [duas rodadas de revisão](../../docs/research/4-step/review-rounds.md) separam o que já foi exercitado no piloto das condições para a próxima integração.
 
 O [relatório histórico do EXP-008](../../docs/research/3-step/experiments/EXP-008/README.md) distingue a demonstração local das condições para operar com pessoas reais. Antes de qualquer abertura, tratar os [alertas transitivos](../issuer/DEPENDENCIES.md), revisar isolamento, recuperação de conta, abuso, custódia das chaves, correlação entre clientes e suspensão de sessões, ensaiar restauração e executar a suíte de conformidade aplicável.

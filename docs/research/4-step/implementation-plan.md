@@ -1,5 +1,7 @@
 # Do primeiro login à abertura do console
 
+> **Registro histórico.** Para a situação em 22/12/2026, consulte o [plano das fases 4 a 8](roadmap.md) e as [evidências do piloto](review-rounds.md).
+
 [Critérios de aceite](../1-step/requirements-matrix.md) · [Componentes avaliados](../2-step/reuse-matrix.md) · [Resultados atuais](../3-step/results-matrix.md)
 
 **Progresso em 21/12/2026.** A [primeira integração](../3-step/experiments/EXP-007/README.md) evoluiu para a [demonstração com dois produtos](../3-step/experiments/EXP-008/README.md). O cadastro externo também pode ser ensaiado localmente. Permanecem pendentes a revisão completa dos critérios da entrega 2, o teste de suspensão e os controles da entrega 3. O plano abaixo preserva os critérios originais. A demonstração usa somente dados sintéticos.
