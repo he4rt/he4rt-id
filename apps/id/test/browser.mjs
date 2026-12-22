@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import { lstat, readFile, readdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { URI } from 'otpauth';
-import { passwordOnly } from '../settings.mjs';
+import { home, passwordOnly } from '../settings.mjs';
+import { signIn } from './account.mjs';
 import { chromium } from 'playwright';
 
 const id = 'https://id.he4rt.localhost:19443';
@@ -103,6 +106,104 @@ async function rotate(page) {
     const after = await kids();
     assert.ok(after.includes(before[0]));
     assert.ok(!before.includes(after[0]));
+}
+
+const mailbox = join(home, 'mail');
+
+async function resetLink(previous) {
+    for (const name of await readdir(mailbox)) {
+        if (previous.has(name) || !name.endsWith('.json')) continue;
+        const path = join(mailbox, name);
+        const info = await lstat(path);
+        assert.ok(info.isFile());
+        assert.equal(info.mode & 0o777, 0o600);
+        assert.equal(info.uid, process.getuid());
+        const message = JSON.parse(await readFile(path, 'utf8'));
+        if (!message.to.includes(email)) continue;
+        const link = new URL(message.html.match(/href="([^"]+\/reset-password\/[^"]+)"/)?.[1]);
+        assert.equal(link.origin, id);
+        assert.match(link.pathname, /^\/reset-password\/[\w-]{43}$/);
+        assert.equal(link.searchParams.get('email'), email);
+        return link.href;
+    }
+    assert.fail('Mensagem de recuperação ausente');
+}
+
+async function newPassword(page, value) {
+    await page.locator('input[name=password]').fill(value);
+    await page.locator('input[name=password_confirmation]').fill(value);
+}
+
+async function account(browser, page, product) {
+    step('Editar o avatar e exigir a senha atual para alterar o perfil');
+    const profile = id + '/app/account/profile';
+    await signIn(page, { email, password });
+    await page.goto(profile);
+    await fits(page);
+    await page.getByTitle('Gato').click();
+    await page.getByRole('button', { name: 'Salvar avatar' }).click();
+    await page.getByText('Avatar atualizado.').waitFor();
+    const current = page.locator('input[name=current_password]');
+    const save = page.getByRole('button', { name: 'Salvar alterações' });
+    const name = page.locator('input[name=name]');
+    await name.fill('Teste Perfil');
+    await current.fill('incorreta');
+    await save.click();
+    await page.getByText('Senha atual incorreta.').waitFor();
+    await name.fill('Teste Perfil');
+    await current.fill(password);
+    await save.click();
+    await page.getByText('Perfil atualizado.').waitFor();
+
+    step('Trocar a senha e manter somente o dispositivo atual');
+    const changed = randomUUID() + 'aA!2';
+    await page.getByRole('link', { name: 'Segurança', exact: true }).click();
+    await page.waitForURL(id + '/app/account/security');
+    await page.locator('input[name=password_confirmation]').waitFor();
+    await fits(page);
+    await current.fill(password);
+    await newPassword(page, changed);
+    await page.getByRole('button', { name: 'Alterar senha', exact: true }).click();
+    await page.getByText('Senha alterada. Suas outras sessões foram encerradas.').waitFor();
+    await page.goto(profile);
+    assert.equal(await name.inputValue(), 'Teste Perfil');
+    assert.ok(await page.getByRole('radio', { name: 'Gato' }).isChecked());
+    await product.reload();
+    await product.getByTestId('login').waitFor();
+    const other = await browser.newPage();
+    await signIn(other, { email, password: changed });
+
+    step('Recuperar a conta pela caixa de teste privada');
+    const directory = await lstat(mailbox);
+    assert.ok(directory.isDirectory());
+    assert.equal(directory.mode & 0o777, 0o700);
+    assert.equal(directory.uid, process.getuid());
+    const previous = new Set(await readdir(mailbox));
+    const guest = await browser.newPage();
+    await guest.goto(id + '/login');
+    await guest.getByRole('link', { name: 'Esqueci minha senha' }).click();
+    await guest.waitForURL(id + '/forgot-password');
+    await guest.getByRole('heading', { name: 'Recuperar acesso' }).waitFor();
+    await guest.locator('input[name=email]').fill(email);
+    await guest.getByRole('button', { name: 'Enviar link' }).click();
+    await guest.getByText(/Se houver uma conta com esse e-mail/).waitFor();
+    const url = await resetLink(previous);
+    await guest.goto(url);
+    const recovered = randomUUID() + 'aA!2';
+    await newPassword(guest, recovered);
+    await guest.getByRole('button', { name: 'Salvar nova senha' }).click();
+    await guest.waitForURL(id + '/login');
+
+    step('Recusar o link já consumido e invalidar as duas sessões anteriores');
+    await guest.goto(url);
+    await guest.getByRole('heading', { name: 'Link indisponível' }).waitFor();
+    for (const device of [page, other]) {
+        await device.goto(profile);
+        await device.waitForURL(id + '/login');
+    }
+    await signIn(guest, { email, password: recovered });
+    await guest.close();
+    await other.close();
 }
 
 async function suite(browser) {
@@ -204,7 +305,10 @@ async function suite(browser) {
     await second.getByTestId('dashboard').waitFor();
     await first.reload();
     await dashboard(first, academy, 'Estudante');
-    if (passwordOnly) assert.deepEqual(challenges, []);
+    if (passwordOnly) {
+        await account(browser, second, first);
+        assert.deepEqual(challenges, []);
+    }
     await context.close();
 }
 
