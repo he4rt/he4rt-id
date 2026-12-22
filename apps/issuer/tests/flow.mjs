@@ -398,6 +398,51 @@ async function exercise() {
     console.log(
         'OK remote device revokes stale proof, code, tokens and product sessions without affecting other devices',
     );
+
+    sql(`CREATE TABLE public.identity_attempts(flow text PRIMARY KEY,account bigint,client_id text,stage text,expires bigint);
+        CREATE TABLE public.identity_withdrawals(account bigint, client_id text);
+        INSERT INTO public.identity_attempts VALUES
+            ('single',2,'academy','issuing',extract(epoch FROM now())+300),
+            ('expired',2,'academy','issuing',0),
+            ('other',1,'academy','issuing',extract(epoch FROM now())+300),
+            ('pending',2,'academy','ready',extract(epoch FROM now())+300);`);
+    const strict = () => start('issuer', { HE4RT_ID_REGISTRY: 'true', HE4RT_ID_ATTEMPTS: 'true' });
+    const reader = strict(),
+        writer = strict();
+    const issue = (worker, attempt) =>
+        worker('authorize', {
+            user_id: 2,
+            auth_time,
+            identity_version: 0,
+            device: local,
+            data: request(academy).data,
+            attempt,
+        });
+    for (const flow of [undefined, 'expired', 'other', 'pending']) {
+        assert.equal((await issue(reader, flow)).error, 'invalid_request');
+    }
+    const race = await Promise.all([issue(reader, 'single'), issue(writer, 'single')]);
+    assert.equal(race.filter((r) => r.location).length, 1);
+    assert.equal(race.filter((r) => r.error === 'invalid_request').length, 1);
+    assert.equal((await issue(strict(), 'single')).error, 'invalid_request');
+    console.log('OK PostgreSQL attempt binding, expiry and single consumption across processes');
+
+    const generation = async () => (await pilot('directory', { user_id: 2 })).versions.academy;
+    const previous = await generation();
+    assert.match(previous, /^[0-9a-f-]{36}$/);
+    const withdrawal = `SELECT authkestra.he4rt_withdraw(2,'academy','${previous}'::uuid)`;
+    sql(`BEGIN; ${withdrawal}; ROLLBACK;`);
+    await test(other.access_token, account2.sub);
+    assert.equal(await generation(), previous);
+    sql(withdrawal);
+    assert.equal(await generation(), undefined);
+    await test(other.access_token);
+    assert.ok((await beginDevice(local)).location);
+    const next = await generation();
+    assert.ok(next && next !== previous);
+    sql(withdrawal);
+    assert.equal(await generation(), next);
+    console.log('OK rollback preserves access and stale withdrawal cannot remove a new grant');
 }
 try {
     await setup();

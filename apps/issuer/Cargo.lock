@@ -38,6 +38,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "aho-corasick"
+version = "1.1.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c982642fa9e8606056828ee9a8505737230110bb1099153c79efe865c59d12ba"
+dependencies = [
+ "memchr",
+]
+
+[[package]]
 name = "allocator-api2"
 version = "0.2.22"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -51,6 +60,12 @@ checksum = "204ddd8b860c1ff4b89d3cef1d23180caa4d0c34d34c9c2b009bc441ffb94d0f"
 dependencies = [
  "libc",
 ]
+
+[[package]]
+name = "anyhow"
+version = "1.0.105"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
 
 [[package]]
 name = "argon2"
@@ -92,9 +107,9 @@ checksum = "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0"
 
 [[package]]
 name = "authkestra-crypto-util"
-version = "0.16.1"
+version = "0.16.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2e7173748d596811d3857e3bdf9c5c8a7b33d9e0801f82e14b86c59d6a22b747"
+checksum = "d8b97f18eddd04f572f2afc95df4b3c7959e910a7821b120c0df5a3ff860b378"
 dependencies = [
  "aes-gcm",
  "base64 0.22.1",
@@ -106,9 +121,9 @@ dependencies = [
 
 [[package]]
 name = "authkestra-engine"
-version = "0.16.1"
+version = "0.16.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "015c4530f5e895fb0b1031da008d460c1f07d7fc6cfda87baeb2be8a8654cb82"
+checksum = "b0c9f3acfc9d8911dcbb0fc8bdcdcb685dc374a25d5a6b8b543db628ea960130"
 dependencies = [
  "aes-gcm",
  "argon2",
@@ -122,7 +137,7 @@ dependencies = [
  "jsonwebtoken",
  "rand 0.9.5",
  "reqwest",
- "rsa 0.9.10",
+ "rsa 0.10.0",
  "serde",
  "serde_json",
  "sha2 0.10.9",
@@ -135,9 +150,9 @@ dependencies = [
 
 [[package]]
 name = "authkestra-op"
-version = "0.16.1"
+version = "0.16.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b9182165312867ea64fb52efb7bf87f2e653c6c07444c0a8e5839ef0b6868fa3"
+checksum = "a6f9e2cfd1d5d6d2214fb749ca96f4a9f3dc06dd0647c20656cd74eeafa28070"
 dependencies = [
  "async-trait",
  "authkestra-crypto-util",
@@ -159,9 +174,9 @@ dependencies = [
 
 [[package]]
 name = "authkestra-resource"
-version = "0.16.1"
+version = "0.16.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4f6cde9ba96a3f1d1132e5e130e75ab2666f4db8799878df6753fcb400d21105"
+checksum = "4c3146d68bea38aa472126fff4093a68f9132bca4e13568696ac3106bb44ab4e"
 dependencies = [
  "async-trait",
  "authkestra-engine",
@@ -180,9 +195,9 @@ dependencies = [
 
 [[package]]
 name = "authkestra-store-sqlx"
-version = "0.16.1"
+version = "0.16.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0def9937ecac0a0499c84e5727e97ebf984d2ab9c4c4b3b95fc0f81b2bf2afe6"
+checksum = "02d3464cc7038f88ddf8f499362d7388ab2ef92d18ae7f944ebf6ae83396a43c"
 dependencies = [
  "async-trait",
  "authkestra-engine",
@@ -800,6 +815,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d9c4f5dac5e15c24eb999c26181a6ca40b39fe946cbe4c263c7209467bc83af2"
 
 [[package]]
+name = "foreign-types"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f6f339eb8adc052cd2ca78910fda869aefa38d22d5cb648e6485e4d3fc06f3b1"
+dependencies = [
+ "foreign-types-shared",
+]
+
+[[package]]
+name = "foreign-types-shared"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "00b0228411908ca8685dba7fc2cdd70ec9990a6e753e89b6ac91a84c40fbaf4b"
+
+[[package]]
 name = "form_urlencoded"
 version = "1.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -998,19 +1028,28 @@ dependencies = [
 name = "he4rt-issuer"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "argon2",
  "authkestra-engine",
  "authkestra-op",
  "authkestra-resource",
  "authkestra-store-sqlx",
  "base64 0.22.1",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
  "jsonwebtoken",
+ "openssl",
+ "regex",
  "reqwest",
  "serde",
  "serde_json",
  "sqlx",
+ "subtle",
  "tokio",
+ "tokio-rustls",
  "url",
+ "uuid",
 ]
 
 [[package]]
@@ -1101,6 +1140,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6dbf3de79e51f3d586ab4cb9d5c3e2c14aa28ed23d180cf89b4df0454a69cc87"
 
 [[package]]
+name = "httpdate"
+version = "1.0.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "62d75c6c4b2ce8385bdbe2bd2355b3df6a50f75d42b18d460d05c6e094c025b3"
+
+[[package]]
 name = "hybrid-array"
 version = "0.4.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1125,6 +1170,7 @@ dependencies = [
  "http",
  "http-body",
  "httparse",
+ "httpdate",
  "itoa",
  "pin-project-lite",
  "smallvec",
@@ -1608,10 +1654,47 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c08d65885ee38876c4f86fa503fb49d7b507c2b62552df7c70b2fce627e06381"
 
 [[package]]
+name = "openssl"
+version = "0.10.83"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5afbb421262f92493420c49d81f59a59357241666f42859ed77403785685df51"
+dependencies = [
+ "bitflags",
+ "cfg-if",
+ "foreign-types",
+ "libc",
+ "openssl-macros",
+ "openssl-sys",
+]
+
+[[package]]
+name = "openssl-macros"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "69b95b14a57dba1226deefbd9a1199f14bd1e8fbe47f87166ce2af627c8f7842"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
+]
+
+[[package]]
 name = "openssl-probe"
 version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7e036b411754132fd6b74e94b74e9a13c5cf606fa93d1885c35860d3060820b1"
+
+[[package]]
+name = "openssl-sys"
+version = "0.9.119"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "22848cd05d6e4ca75458b03a9723dfec6c9d8827032e53a0d1dc32f2a6e06608"
+dependencies = [
+ "cc",
+ "libc",
+ "pkg-config",
+ "vcpkg",
+]
 
 [[package]]
 name = "p256"
@@ -2037,6 +2120,35 @@ dependencies = [
 ]
 
 [[package]]
+name = "regex"
+version = "1.13.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9807af0e638c12e753aa1b4e601791bf2a8f71274023c8bbeec12fc149950857"
+dependencies = [
+ "aho-corasick",
+ "memchr",
+ "regex-automata",
+ "regex-syntax",
+]
+
+[[package]]
+name = "regex-automata"
+version = "0.4.19"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "41d60ef07df457506a0a1a2073112eb4aae5733dbd2813c3da77d1b0fd441158"
+dependencies = [
+ "aho-corasick",
+ "memchr",
+ "regex-syntax",
+]
+
+[[package]]
+name = "regex-syntax"
+version = "0.8.12"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
+
+[[package]]
 name = "reqwest"
 version = "0.13.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2164,6 +2276,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4f50569e424c72a5b49c9f321ca3ecde65f8eb362d4e4c97d651575eb6bec11f"
 dependencies = [
  "aws-lc-rs",
+ "log",
  "once_cell",
  "rustls-pki-types",
  "rustls-webpki",

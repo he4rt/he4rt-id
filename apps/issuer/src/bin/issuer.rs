@@ -38,6 +38,9 @@ enum Command {
     Disable {
         client_id: String,
     },
+    Directory {
+        user_id: i64,
+    },
     Grants {
         user_id: i64,
     },
@@ -59,6 +62,7 @@ enum Command {
         identity_version: i64,
         auth_time: i64,
         device: Option<String>,
+        attempt: Option<String>,
         data: AuthorizeRequest,
     },
     Token {
@@ -237,6 +241,20 @@ impl Issuer {
                     .map_err(|_| SERVER)?;
                 Ok(json!({"ok":true}))
             }
+            Command::Directory { user_id } => {
+                let versions: std::collections::BTreeMap<String, String> = sqlx::query_as::<_, (String, String)>(
+                    "SELECT client_id, generation::text FROM authkestra.he4rt_grants
+                     JOIN authkestra.he4rt_active_clients USING(client_id)
+                     JOIN authkestra.he4rt_subjects USING(subject) WHERE account_id=$1",
+                )
+                .bind(user_id)
+                .fetch_all(&self.db)
+                .await
+                .map_err(|_| SERVER)?
+                .into_iter()
+                .collect();
+                Ok(json!({"grants":versions.keys().collect::<Vec<_>>(),"versions":versions}))
+            }
             Command::Grants { user_id } => {
                 let clients: Vec<String> = sqlx::query_scalar(
                     "SELECT client_id FROM authkestra.he4rt_grants
@@ -281,8 +299,12 @@ impl Issuer {
                 identity_version,
                 auth_time,
                 device,
+                attempt,
                 data,
-            } => self.authorize(user_id, identity_version, auth_time, device, data).await,
+            } => {
+                self.authorize(user_id, identity_version, auth_time, device, attempt, data)
+                    .await
+            }
             Command::Token { auth, data } => self.token(&auth, data).await,
         }
     }
@@ -354,31 +376,15 @@ impl Issuer {
     }
 
     async fn revoke(&self, user: i64, id: &str) -> Reply {
-        let mut tx = self.store.begin_tx().await.map_err(|_| SERVER)?;
-        sqlx::query("SELECT client_id FROM authkestra.oauth_clients WHERE client_id=$1 FOR UPDATE")
+        if std::env::var_os("HE4RT_ID_ATTEMPTS").is_some() {
+            return Err(INVALID);
+        }
+        sqlx::query("SELECT authkestra.he4rt_withdraw($1,$2,NULL)")
+            .bind(user)
             .bind(id)
-            .execute(tx.as_mut())
+            .execute(&self.db)
             .await
             .map_err(|_| SERVER)?;
-        sqlx::query(
-            "DELETE FROM authkestra.oauth_codes c USING authkestra.he4rt_subjects s
-            WHERE s.account_id=$1 AND c.client_id=$2 AND c.identity->>'external_id'=s.subject::text",
-        )
-        .bind(user)
-        .bind(id)
-        .execute(tx.as_mut())
-        .await
-        .map_err(|_| SERVER)?;
-        sqlx::query(
-            "DELETE FROM authkestra.he4rt_grants g USING authkestra.he4rt_subjects s
-            WHERE s.account_id=$1 AND g.client_id=$2 AND g.subject=s.subject",
-        )
-        .bind(user)
-        .bind(id)
-        .execute(tx.as_mut())
-        .await
-        .map_err(|_| SERVER)?;
-        tx.commit().await.map_err(|_| SERVER)?;
         Ok(json!({"ok":true}))
     }
 
@@ -406,6 +412,7 @@ impl Issuer {
         version: i64,
         time: i64,
         device: Option<String>,
+        attempt: Option<String>,
         req: AuthorizeRequest,
     ) -> Reply {
         if user <= 0
@@ -426,6 +433,29 @@ impl Issuer {
         }
         let mut tx = self.client(&req.client_id, &req.redirect_uri).await?;
         let subject = active_subject(&mut tx, user, Some(version)).await?;
+        if let Some(flow) = attempt {
+            let consumed = sqlx::query(
+                "DELETE FROM public.identity_attempts WHERE flow=$1 AND account=$2
+                AND client_id=$3 AND stage='issuing' AND expires>extract(epoch FROM clock_timestamp())",
+            )
+            .bind(flow)
+            .bind(user)
+            .bind(&req.client_id)
+            .execute(tx.as_mut())
+            .await
+            .map_err(|_| SERVER)?;
+            if consumed.rows_affected() != 1 {
+                return Err(INVALID);
+            }
+            sqlx::query("DELETE FROM public.identity_withdrawals WHERE account=$1 AND client_id=$2")
+                .bind(user)
+                .bind(&req.client_id)
+                .execute(tx.as_mut())
+                .await
+                .map_err(|_| SERVER)?;
+        } else if std::env::var_os("HE4RT_ID_ATTEMPTS").is_some() {
+            return Err(INVALID);
+        }
         let device = device.filter(|_| builtin(&req.client_id));
         if builtin(&req.client_id) {
             if device.as_ref().is_some_and(|id| {

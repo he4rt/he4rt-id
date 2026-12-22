@@ -9,11 +9,20 @@ publish = false
 license = "MIT"
 
 [dependencies]
+anyhow = "1"
+http-body-util = "0.1"
+hyper = { version = "1", features = ["server", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+openssl = "0.10"
+regex = "1"
+subtle = "2"
+tokio-rustls = "0.26"
+uuid = { version = "1", features = ["v4"] }
 argon2 = "0.6"
-authkestra-engine = "=0.16.1"
-authkestra-op = "=0.16.1"
-authkestra-resource = "=0.16.1"
-authkestra-store-sqlx = { version = "=0.16.1", features = ["postgres"] }
+authkestra-engine = "=0.16.3"
+authkestra-op = "=0.16.3"
+authkestra-resource = "=0.16.3"
+authkestra-store-sqlx = { version = "=0.16.3", features = ["postgres"] }
 base64 = "0.22"
 jsonwebtoken = { version = "12", features = ["rust_crypto"] }
 reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
@@ -25,7 +34,7 @@ sqlx = { version = "0.8", default-features = false, features = [
     "json",
     "tls-rustls-aws-lc-rs",
 ] }
-tokio = { version = "1", features = ["macros", "rt", "time", "io-std", "io-util"] }
+tokio = { version = "1", features = ["macros", "rt", "net", "process", "sync", "time", "io-std", "io-util"] }
 url = "2"
 
 [profile.dev]

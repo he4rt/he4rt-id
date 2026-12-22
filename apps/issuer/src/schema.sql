@@ -45,3 +45,25 @@ CREATE TABLE IF NOT EXISTS authkestra.he4rt_sessions (
 );
 CREATE INDEX IF NOT EXISTS he4rt_sessions_expiry ON authkestra.he4rt_sessions(expires_at);
 ALTER TABLE authkestra.he4rt_sessions ADD COLUMN IF NOT EXISTS device varchar(64);
+
+ALTER TABLE authkestra.he4rt_grants ADD COLUMN IF NOT EXISTS generation uuid NOT NULL DEFAULT gen_random_uuid();
+
+-- One transaction for the application and the issuer, even if the signing process is offline.
+CREATE OR REPLACE FUNCTION authkestra.he4rt_withdraw(owner_id bigint, client text, expected uuid)
+RETURNS boolean LANGUAGE plpgsql AS $$
+DECLARE
+    removed boolean;
+BEGIN
+    PERFORM 1 FROM authkestra.oauth_clients WHERE client_id=client FOR UPDATE;
+    DELETE FROM authkestra.he4rt_grants g USING authkestra.he4rt_subjects s
+        WHERE s.account_id=owner_id AND g.client_id=client AND g.subject=s.subject
+        AND (expected IS NULL OR g.generation=expected);
+    removed := FOUND;
+    IF removed OR expected IS NULL THEN
+        DELETE FROM authkestra.oauth_codes c USING authkestra.he4rt_subjects s
+            WHERE s.account_id=owner_id AND c.client_id=client AND c.identity->>'external_id'=s.subject::text;
+    END IF;
+    RETURN removed;
+END;
+$$;
+CREATE TABLE IF NOT EXISTS authkestra.he4rt_imports (source text PRIMARY KEY);
