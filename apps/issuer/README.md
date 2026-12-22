@@ -1,10 +1,10 @@
 # Emissor e UserInfo do He4rt ID
 
-O [controlador do ID](../id/README.md) chama dois binários privados em Rust. O `issuer` emite códigos e tokens depois que a aplicação valida a sessão da conta e resolve o consentimento. O `userinfo` confirma se um token de acesso continua válido e devolve somente `sub`. O escopo único é `openid`. Papéis e permissões pertencem a cada produto.
+O [gateway Rust](src/bin/gateway/) atende HTTPS, descoberta e JWKS e encaminha as rotas de aplicação ao [Laravel](../id/README.md). Ele supervisiona o emissor e duas réplicas de UserInfo. O `issuer` emite códigos e tokens depois que a aplicação valida a sessão da conta e resolve o consentimento. O `userinfo` confirma se um token de acesso continua válido e devolve somente `sub`. O escopo único é `openid`. Papéis e permissões pertencem a cada produto.
 
 O par `(iss, sub)` identifica uma conta. O mesmo emissor fornece o mesmo UUID público a todos os clientes para aquela conta. Isso permite correlacionar a pessoa entre aplicações. O piloto não oferece identificadores diferentes por cliente. Use apenas dados de teste e consulte a [revisão de dependências e limites de uso](DEPENDENCIES.md).
 
-A resolução Cargo é independente do starter pelo [conflito entre SQLx e SQLite](../../docs/research/3-step/experiments/EXP-005/README.md). O protocolo usa authkestra-op e authkestra-store-sqlx 0.16.1 em PostgreSQL. O [recurso UserInfo](src/bin/userinfo.rs) valida com authkestra-resource e JWKS público.
+A resolução Cargo é independente do starter pelo [conflito entre SQLx e SQLite](../../docs/research/3-step/experiments/EXP-005/README.md). O protocolo usa authkestra-op e authkestra-store-sqlx 0.16.3 em PostgreSQL. O [recurso UserInfo](src/bin/userinfo.rs) valida com authkestra-resource e JWKS público.
 
 ## Verificar sem iniciar o piloto
 
@@ -20,7 +20,7 @@ node tests/flow.mjs
 
 O `cargo test` cobre as credenciais Basic, o formato do retorno HTTPS e a recusa de mecanismos de autenticação simultâneos. A compilação com `cargo build` é necessária para o [teste entre processos](tests/flow.mjs). Ele gera as próprias chaves, inicia PostgreSQL descartável em loopback e serve um JWKS temporário por HTTPS. Não exige credenciais, banco ou certificados do piloto.
 
-A execução bem-sucedida imprime seis linhas `OK`. Elas cobrem a troca concorrente do mesmo código, a identidade entre clientes e a rotação de chaves, a retirada de acesso, a suspensão com uma réplica de UserInfo parada, a atualização do registro de clientes e a revogação individual em dois produtos. O teste cria um esquema mínimo de contas e altera o estado por SQL. Os fluxos reais de navegador ficam nas suítes de [sessões](../id/test/sessions.mjs) e [administração](../id/test/admin.mjs).
+A execução bem-sucedida imprime oito linhas `OK`. Elas cobrem a troca concorrente do mesmo código, a identidade entre clientes e a rotação de chaves, a retirada de acesso, a suspensão com uma réplica de UserInfo parada, a atualização do registro de clientes a revogação individual em dois produtos, o consumo único de tentativas e a retirada condicional de concessões. O teste cria um esquema mínimo de contas e altera o estado por SQL. Os fluxos reais de navegador ficam nas suítes de [sessões](../id/test/sessions.mjs) e [administração](../id/test/admin.mjs).
 
 ## Interface privada
 
@@ -28,7 +28,7 @@ Cada linha em stdin contém um objeto JSON com campo `cmd`. Cada linha de stdout
 
 Execute as [migrações da aplicação](../../database/migrations/) antes de `init`. A visão `authkestra.he4rt_active_identities` projeta somente o identificador e a versão de contas ativas de `public.users`. A visão `authkestra.he4rt_active_clients` inclui os três clientes internos registrados e os clientes externos ativos em `public.identity_clients`. UserInfo precisa de leitura nessas visões, em `authkestra.he4rt_subjects` e em `authkestra.he4rt_access`. O piloto usa o mesmo usuário PostgreSQL nos processos. Separe os privilégios antes de operar fora do ambiente local.
 
-O [supervisor](../id/workers.mjs) define `HE4RT_ID_REGISTRY=true` para exigir o registro de clientes e a tabela `public.identity_device_revocations` na inicialização. O emissor verifica a presença da variável, inclusive se o valor for `false`. Só a suíte isolada começa sem essa variável e sem o registro. Na presença do registro, a consulta ao estado do cliente e à revogação por sessão é obrigatória. Um cliente externo pendente ou desativado fica sem autorização, troca de código e UserInfo mesmo que a limpeza de credenciais ainda esteja pendente.
+O [supervisor](src/bin/gateway/worker.rs) define `HE4RT_ID_REGISTRY=true` para exigir o registro de clientes e a tabela `public.identity_device_revocations` na inicialização. O emissor verifica a presença da variável, inclusive se o valor for `false`. Só a suíte isolada começa sem essa variável e sem o registro. Na presença do registro, a consulta ao estado do cliente e à revogação por sessão é obrigatória. Um cliente externo pendente ou desativado fica sem autorização, troca de código e UserInfo mesmo que a limpeza de credenciais ainda esteja pendente.
 
 | Processo | Comando | Campos e resultado |
 | --- | --- | --- |
@@ -38,11 +38,12 @@ O [supervisor](../id/workers.mjs) define `HE4RT_ID_REGISTRY=true` para exigir o 
 | issuer | activate | kid e pem RSA. Só o emissor recebe a chave privada. Retorna a JWK pública. |
 | issuer | discovery | Retorna os metadados do perfil restrito. |
 | issuer | subject | user_id. Cria ou consulta o sub estável de uma conta ativa. Com create igual a false, faz apenas a consulta e devolve sub nulo se não houver vínculo ativo. |
-| issuer | authorize | user_id, identity_version, auth_time em segundos Unix e device da prova efetiva para clientes internos do piloto. data contém cliente, callback, state, nonce, scope, response_type e desafio S256. Retorna location. A ponte resolve prompt e max_age e os remove antes de chamar o processo. |
+| issuer | authorize | user_id, identity_version, auth_time em segundos Unix e device da prova efetiva para clientes internos do piloto. data contém cliente, callback, state, nonce, scope, response_type e desafio S256. Retorna location. O Laravel resolve prompt e max_age. Com HE4RT_ID_ATTEMPTS, o campo attempt é obrigatório. |
 | issuer | token | auth com o cabeçalho Basic e data com grant_type, code, redirect_uri e code_verifier. Retorna tokens de acesso e identidade. Somente academy, conf e developers recebem a referência privada he4rt_session junto dos tokens. |
 | issuer | session_check | client_id interno autenticado pelo controlador, sub e session. Retorna active para a referência privada vinculada à combinação de cliente, sujeito, dispositivo e versão da conta. |
 | issuer | grants | user_id. Retorna clients com os identificadores autorizados. |
-| issuer | revoke | user_id e client_id. Invalida os códigos e acessos dessa combinação. |
+| issuer | directory | user_id. Retorna grants e versions, com a geração de cada concessão. |
+| issuer | revoke | Operação exclusiva da suíte isolada. O piloto usa a retirada transacional. |
 | userinfo | refresh | Recarrega o JWKS HTTPS e devolve kids para o controlador verificar a propagação. |
 | userinfo | verify | token. Retorna apenas sub se assinatura, perfil de acesso e permissão persistida continuarem válidos. |
 
@@ -50,7 +51,7 @@ O registro aceita uma URI HTTPS canônica exata, sem credenciais, fragmento ou c
 
 ## Ciclo de vida
 
-O [emissor](src/bin/issuer.rs) grava a concessão e o código na mesma transação. Outra transação consome o código e registra o `jti` do token de acesso. O código dura 60 segundos. O ID token e o token de acesso duram 300 segundos. O perfil não emite refresh token. Se duas trocas disputarem o mesmo código, apenas uma vence e a repetição preserva o token dessa troca.
+O [emissor](src/bin/issuer.rs) consome a tentativa vinculada à conta e ao cliente, remove a marca de retirada e grava a concessão e o código na mesma transação. O [painel](../../crates/domains/identity/src/actions/revoke_access.rs) chama a função PostgreSQL `authkestra.he4rt_withdraw` com a geração da concessão. A função serializa a retirada com a emissão pela linha do cliente. A transação também cancela tentativas, registra a retirada e grava a atividade, sem depender de uma resposta por socket. Outra transação consome o código e registra o `jti` do token de acesso. O código dura 60 segundos. O ID token e o token de acesso duram 300 segundos. O perfil não emite refresh token. Se duas trocas disputarem o mesmo código, apenas uma vence e a repetição preserva o token dessa troca.
 
 A retirada da concessão invalida os códigos pendentes e os acessos daquela conta ao cliente. Uma nova autorização não recupera o uso de tokens antigos em UserInfo. A retirada preserva as sessões que os produtos já criaram. A referência interna `he4rt_session` dura até duas horas e independe do token de acesso. A assinatura de um ID token já entregue continua verificável após uma revogação. Um cliente que valida apenas a assinatura não recebe as mudanças de estado.
 
@@ -58,7 +59,7 @@ Cada recurso usa `JWKS_URL` igual à origem do ID mais `/jwks.json`. Para certif
 
 ## Suspensão e saída global
 
-A [prova de login](../../crates/panels/panel-app/src/features/account/two_factor/handlers/identity_proofs.rs) fixa a versão da conta. O emissor confere essa versão na autorização e na troca do código sob bloqueio compartilhado da conta. O PostgreSQL serializa essas operações com a suspensão. Cada chamada de UserInfo e cada consulta de sessão verificam o estado vigente no banco. Um pedido autorizado antes da confirmação da suspensão pode terminar depois dela. A próxima verificação recusa o acesso.
+A [sessão autenticada](../../crates/domains/accounts/src/identity.rs) fixa a versão da conta. O emissor confere essa versão na autorização e na troca do código sob bloqueio compartilhado da conta. O PostgreSQL serializa essas operações com a suspensão. Cada chamada de UserInfo e cada consulta de sessão verificam o estado vigente no banco. Um pedido autorizado antes da confirmação da suspensão pode terminar depois dela. A próxima verificação recusa o acesso.
 
 As [ações da conta](../../crates/domains/accounts/src/actions/) incrementam `identity_version` na saída global, suspensão, reativação, troca ou recuperação da senha e alteração do privilégio administrativo local. Isso invalida códigos, acessos e sessões internas de versões anteriores. Reativar a conta exige novo login. O `sub` permanece estável e os papéis locais permanecem no produto. Uma sessão que um cliente externo já criou exige uma estratégia própria de encerramento.
 

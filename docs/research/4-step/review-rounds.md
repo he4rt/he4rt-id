@@ -33,11 +33,11 @@
 | Era preciso copiar o Client ID e navegar entre abas para investigar | **Ver acessos** e **Ver auditoria** levam o identificador certo. A conta também tem atalho para acessos | Reduz trocas de contexto na investigação. Os links continuam passando pelas políticas do Admin |
 | O operador podia perder o contexto no último item de uma página | Uma página posterior que fica vazia oferece retorno à primeira página com o mesmo filtro | Evita confundir uma página vazia com uma fila inteira sem registros |
 
-**Cenários reproduzidos.** A suíte do Developers simula uma resposta HTTP 503 na atualização, exige aviso, confere a ausência da ação de rotação e repete a consulta com o mesmo filtro. O [teste do armazenamento](../../../apps/id/test/provider.test.mjs) fecha e reabre um banco temporário e usa duas conexões. Só uma conclui a tentativa. Um segundo caso simula falha do emissor na retirada. Depois de reabrir o banco, a tentativa afetada continua cancelada e a outra conta continua com sua tentativa disponível.
+**Cenários reproduzidos.** A suíte do Developers simula uma resposta HTTP 503 na atualização, exige aviso, confere a ausência da ação de rotação e repete a consulta com o mesmo filtro. O [teste do armazenamento](https://github.com/he4rt/he4rt-id/blob/86feb78f8c69f7a02292200d882356f99c8a35d6/apps/id/test/provider.test.mjs) fecha e reabre um banco temporário e usa duas conexões. Só uma conclui a tentativa. Um segundo caso simula falha do emissor na retirada. Depois de reabrir o banco, a tentativa afetada continua cancelada e a outra conta continua com sua tentativa disponível.
 
 ### O que continua em aberto
 
-Na implementação atual, [Store.revoke](../../../apps/id/store.mjs) grava a retirada e cancela as tentativas locais antes de pedir confirmação ao emissor. A [ação Rust](../../../crates/domains/identity/src/actions/revoke_access.rs) grava a atividade de sucesso depois da confirmação. Sem resposta, o pedido local e o estado remoto podem divergir. A suíte não demonstra invalidação remota durante essa falha.
+Na implementação atual, [Store.revoke](https://github.com/he4rt/he4rt-id/blob/86feb78f8c69f7a02292200d882356f99c8a35d6/apps/id/store.mjs) grava a retirada e cancela as tentativas locais antes de pedir confirmação ao emissor. A [ação Rust](../../../crates/domains/identity/src/actions/revoke_access.rs) grava a atividade de sucesso depois da confirmação. Sem resposta, o pedido local e o estado remoto podem divergir. A suíte não demonstra invalidação remota durante essa falha.
 
 **Ideia para a implementação posterior.** Manter uma intenção durável por conta, cliente e versão da concessão. Bloquear a retomada silenciosa enquanto a intenção não for reconciliada. Consultar o resultado antes de repetir uma operação. Não reaplicar uma retirada antiga a uma concessão mais recente. Distinguir no painel o pedido recebido da confirmação do emissor.
 
@@ -60,7 +60,7 @@ Esse diagrama descreve o comportamento proposto. Para aceitá-lo, interromper o 
 | Requisitos | Evidência disponível | Falta demonstrar |
 | --- | --- | --- |
 | 001–002, 014, 016–018 | [Conta e duas abas](../../../apps/id/test/browser.mjs), [dois dispositivos](../../../apps/id/test/sessions.mjs) | Repetição no runtime final com MFA obrigatório e recuperação de fator |
-| 003–012, 015 | [Gateway](../../../apps/id/test/gateway.test.mjs), [pedidos e tentativas](../../../apps/id/test/provider.test.mjs), [Clube de teste](../../../apps/id/test/developers.mjs) e [produtos](../../../apps/products/products.test.mjs) | Paridade dos conectores futuros e execução dos perfis de conformidade aplicáveis |
+| 003–012, 015 | [Gateway](../../../apps/id/test/gateway.test.mjs), [pedidos e tentativas](https://github.com/he4rt/he4rt-id/blob/86feb78f8c69f7a02292200d882356f99c8a35d6/apps/id/test/provider.test.mjs), [Clube de teste](../../../apps/id/test/developers.mjs) e [produtos](../../../apps/products/products.test.mjs) | Paridade dos conectores futuros e execução dos perfis de conformidade aplicáveis |
 | 013, 019 | [PostgreSQL e duas réplicas](../../../apps/issuer/tests/flow.mjs), [Admin](../../../apps/id/test/admin.mjs) | Revogação durante falha parcial, restauração e prazo residual aprovado. Duas execuções locais registraram a primeira recusa nos dois produtos 44 ms e 35 ms depois da confirmação |
 | 020–021 | [Inventário do emissor](../../../apps/issuer/DEPENDENCIES.md) e [job de integração](../../../.github/workflows/ci.yml) | Artefato de release, operação sem Node no ID, resposta a incidentes e aprovação externa |
 

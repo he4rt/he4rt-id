@@ -5,11 +5,11 @@
 
 A fase 4 da **pesquisa** produziu as decisões originais. As fases desta página descrevem a evolução do **produto**. A conta continua centralizada no ID. Cada produto guarda as próprias permissões e referencia a pessoa pelo par `(iss, sub)`. Nenhuma etapa autoriza por si só publicar um serviço ou importar usuários.
 
-**Primeiro corte proposto para a implementação futura** — extrair o ciclo de uma tentativa de login do SQLite do gateway para uma ação Rust com PostgreSQL. Comparar os mesmos cenários em dois ambientes descartáveis antes de mudar a rota real. O risco mais caro seria perder a associação entre navegador, conta, cliente e retorno ao trocar de processo.
+**P0 implementado no piloto local.** O [domínio de identidade](../../../crates/domains/identity/src/authorization.rs) controla as tentativas em PostgreSQL. O painel Laravel conduz o consentimento. O [gateway Rust](../../../apps/issuer/src/bin/gateway/) mantém TLS, descoberta, JWKS e processos privados. A [retirada transacional](../../../crates/domains/identity/src/actions/revoke_access.rs) preserva a geração de cada autorização. A próxima integração proposta é um consumidor Laravel para Rust independente. A abertura para pessoas reais continua condicionada aos ensaios de operação.
 
 | Fase | Base observável agora | Prova que libera a etapa seguinte |
 | --- | --- | --- |
-| [4 · Rust](#4--consolidar-o-runtime-em-rust) | Painéis nativos. Gateway, consentimento e supervisor em Node. CI dedicada ao emissor | Dois produtos independentes iniciam sessão com o runtime de identidade em Rust, inclusive depois de reinício |
+| [4 · Rust](#4--consolidar-o-runtime-em-rust) | ID em Rust, com lançador Bash e clientes de demonstração em Node | Dois produtos independentes iniciam sessão com o runtime de identidade em Rust, inclusive depois de reinício |
 | [5 · Operação](#5--preparar-a-operação) | Suspensão, auditoria e rotação no piloto. Entrega de e-mail em disco | Ensaio de restauração, conformidade, limites de acesso residual e tratamento das dependências aprovados |
 | [6 · Integração](#6--validar-a-experiência-de-integração) | Configuração copiável, diagnóstico de callback e conector de demonstração | Uma equipe integra o fluxo do zero usando o guia, sem ajuda de quem escreveu o ID |
 | [7 · Produto interno](#7--vincular-o-primeiro-produto) | Academy e Conf simuladas | Uma coorte voluntária preserva os vínculos, papéis e dados do produto e consegue voltar ao login anterior |
@@ -19,12 +19,12 @@ A fase 4 da **pesquisa** produziu as decisões originais. As fases desta página
 
 **Responsáveis propostos** — Plataforma e mantenedores do ID. A referência de comportamento é o piloto que o navegador consegue exercer. O [ADR do motor](decisions/001-motor-oidc.md) continua condicional.
 
-| Hoje | Destino proposto | Contrato que precisa sobreviver |
+| Referência anterior | Destino da migração | Contrato que precisa sobreviver |
 | --- | --- | --- |
-| [store.mjs](../../../apps/id/store.mjs) e SQLite | `identity` e migrações na raiz | Tentativa de cinco minutos, vínculo ao navegador, conta imutável após o vínculo, consumo único e retirada por par |
-| [provider.mjs](../../../apps/id/provider.mjs) e [accounts.mjs](../../../apps/id/accounts.mjs) | `src/routes/` para protocolo, `panel-app/account` para consentimento | Preservar `state`, `nonce`, `auth_time`, escopo, URI exata e as respostas de erro. A conta vem da sessão verificada |
-| [bridge.mjs](../../../apps/id/bridge.mjs) e [cliente Rust](../../../crates/integrations/integration-he4rt/src/client.rs) | Adaptador privado tipado ligado aos processos Rust | Distinguir recusa, indisponibilidade e resultado incerto. Nunca repetir uma emissão só porque expirou o tempo de resposta |
-| [keys.mjs](../../../apps/id/keys.mjs) e [main.mjs](../../../apps/id/main.mjs) | Processos supervisionados e provedor de assinatura isolado | Publicar, confirmar propagação em ambas as réplicas, ativar e retirar. Nunca entregar chave privada a UserInfo |
+| [store.mjs](https://github.com/he4rt/he4rt-id/blob/86feb78f8c69f7a02292200d882356f99c8a35d6/apps/id/store.mjs) e SQLite | `identity` e migrações na raiz | Tentativa de cinco minutos, vínculo ao navegador, conta imutável após o vínculo, consumo único e retirada por par |
+| [provider.mjs](https://github.com/he4rt/he4rt-id/blob/86feb78f8c69f7a02292200d882356f99c8a35d6/apps/id/provider.mjs) e [accounts.mjs](https://github.com/he4rt/he4rt-id/blob/86feb78f8c69f7a02292200d882356f99c8a35d6/apps/id/accounts.mjs) | `src/routes/` para protocolo, `panel-app/account` para consentimento | Preservar `state`, `nonce`, `auth_time`, escopo, URI exata e as respostas de erro. A conta vem da sessão verificada |
+| [bridge.mjs](https://github.com/he4rt/he4rt-id/blob/86feb78f8c69f7a02292200d882356f99c8a35d6/apps/id/bridge.mjs) e [cliente Rust](../../../crates/integrations/integration-he4rt/src/client.rs) | Adaptador privado tipado ligado aos processos Rust | Distinguir recusa, indisponibilidade e resultado incerto. Nunca repetir uma emissão só porque expirou o tempo de resposta |
+| [keys.mjs](https://github.com/he4rt/he4rt-id/blob/86feb78f8c69f7a02292200d882356f99c8a35d6/apps/id/keys.mjs) e [main.mjs](https://github.com/he4rt/he4rt-id/blob/86feb78f8c69f7a02292200d882356f99c8a35d6/apps/id/main.mjs) | Processos supervisionados e provedor de assinatura isolado | Publicar, confirmar propagação em ambas as réplicas, ativar e retirar. Nunca entregar chave privada a UserInfo |
 | [Academy e Conf](../../../apps/products/README.md) em Node | Dois projetos Laravel Rust de demonstração, com cookies e bancos independentes | Um aluno pode ser instrutor na Academy e participante na Conf. O [Clube](../../../apps/products/clube.mjs) permanece como teste de interoperabilidade |
 
 `identity-provider` é um nome candidato caso a orquestração passe a justificar uma crate própria. Começar nas fronteiras existentes. A compilação de React ainda pode usar Node. O critério da fase é operar o serviço publicado sem um processo Node obrigatório.
@@ -47,9 +47,9 @@ flowchart LR
 
 Os exemplos e a revisão do guia podem avançar em paralelo à migração. Para iniciar a coorte interna, exigir os resultados de operação e de integração.
 
-### Sequência de entregas reversíveis
+### Plano original de entregas reversíveis
 
-1. **Congelar os exemplos.** Reproduzir a [suíte do gateway](../../../apps/id/test/provider.test.mjs), [navegador](../../../apps/id/test/browser.mjs) e [emissor](../../../apps/issuer/tests/flow.mjs). Comparar status, origem, parâmetros presentes e efeitos persistidos. Descartar valores aleatórios, cookies e tokens da comparação.
+1. **Congelar os exemplos.** Reproduzir a [suíte do gateway](../../../apps/id/test/gateway.test.mjs), [navegador](../../../apps/id/test/browser.mjs) e [emissor](../../../apps/issuer/tests/flow.mjs). Comparar status, origem, parâmetros presentes e efeitos persistidos. Descartar valores aleatórios, cookies e tokens da comparação.
 2. **Transferir o estado.** Persistir só o hash do vínculo do navegador, ID opaco, cliente, campos validados, conta opcional, etapa e expiração. Vincular e consumir com condição no banco e conferir linhas alteradas. A retirada precisa cancelar as tentativas do par e sobreviver a uma falha do emissor. Importar retiradas e conferir totais antes do corte. Deixar tentativas antigas expirarem ou encaminhá-las ao processo de origem por uma janela limitada. Nunca enviar o mesmo código a dois emissores.
 3. **Substituir as rotas por grupos.** Começar por descoberta e JWKS somente leitura. Depois migrar autorização, login adicional e consentimento juntos. Só então mover token, UserInfo, verificação de sessão e comandos locais. Remover a prova HTTP privada quando a última chamada passar a usar a sessão diretamente. Conservar a origem do emissor e a lista explícita de rotas públicas.
 4. **Exercitar os consumidores.** Primeiro Academy, depois Conf. Repetir as jornadas com o emissor indisponível, um navegador já autenticado e dois navegadores da mesma pessoa. Manter o conector independente para detectar pressupostos exclusivos de Rust.
@@ -118,7 +118,7 @@ Para cada entrega, registrar a revisão do código, versão do artefato, dados s
 
 | Fase | Prompt de execução para a próxima sessão |
 | --- | --- |
-| 4 | Implemente somente a persistência das tentativas do piloto em ambiente descartável. Compare com `store.mjs` em duas abas, duas contas, expiração e retirada. Demonstre consumo único e reversão. |
+| 4 | Valide o primeiro consumidor independente em Laravel para Rust. Compare o SSO, o isolamento de sessões e a retirada de acesso com os consumidores de referência. |
 | 5 | Execute os ensaios de operação em homologação isolada. Relate efeitos observados, limites ainda sem aprovação e evidências que impedem uma abertura. |
 | 6 | Entregue o guia e um exemplo ao integrador de teste. Compare o perfil e os erros dos conectores. Registre o tempo de trabalho e os pontos de abandono. |
 | 7 | Simule a vinculação com dados sintéticos, conflitos e concorrência. Compare permissões, histórico e retorno ao login legado antes de propor uma coorte. |

@@ -10,10 +10,17 @@ Teste o login único entre Academy e Conf e conecte um terceiro projeto pelo Dev
 
 ### Levar o código
 
-Se você já tem a branch `research/he4rt-id` com `scripts/he4rt-id` e `apps/products/clube.mjs`, use a raiz dessa cópia. Caso a branch esteja apenas na máquina de origem, gere um arquivo com a versão commitada.
+Com acesso ao repositório privado, clone a branch principal e entre na raiz do projeto.
 
 ```bash
-git archive --format=tar.gz --prefix=he4rt-id/ -o ../he4rt-id.tar.gz research/he4rt-id
+git clone git@github.com:he4rt/he4rt-id.git
+cd he4rt-id
+```
+
+Para transportar apenas os arquivos versionados, execute na máquina de origem.
+
+```bash
+git archive --format=tar.gz --prefix=he4rt-id/ -o ../he4rt-id.tar.gz HEAD
 ```
 
 Transfira o arquivo para uma pasta vazia na outra máquina. O pacote contém o código versionado, sem histórico Git. Você começa sem contas e com credenciais e chaves novas. Não copie o `.env`, o diretório de estado, a chave privada do mkcert ou o volume Docker.
@@ -28,7 +35,7 @@ test -x scripts/he4rt-id && test -f apps/products/clube.mjs
 
 O caminho abaixo foi testado com Rust 1.99 e Node.js 26. Use Bash, uma sessão systemd de usuário e Docker local acessível pelo seu usuário via socket Unix. A primeira compilação baixa dependências e uma imagem PostgreSQL 17. Reserve alguns GB livres.
 
-- **Compilação** — Rust com Cargo, compilador C/C++, Make, CMake, Perl, pkg-config, OpenSSL, rsync, Node e npm.
+- **Compilação** — Rust com Cargo, compilador C/C++, Make, CMake, Perl, pkg-config, OpenSSL com headers de desenvolvimento, xxd, rsync, Node e npm. A importação de um registro anterior e o teste de migração usam o comando sqlite3 com suporte a JSON e unixepoch().
 - **HTTPS** — [mkcert](https://github.com/FiloSottile/mkcert#installation) e as ferramentas NSS da distribuição. Em Debian e Ubuntu, o pacote NSS se chama `libnss3-tools`.
 - **Testes** — curl e Chromium. Se o executável estiver em outro caminho, defina `CHROMIUM_PATH` antes de rodar a suíte.
 
@@ -39,7 +46,7 @@ rustc --version
 cargo --version
 node --version
 npm --version
-command -v cc c++ make cmake perl pkg-config openssl rsync mkcert curl
+command -v cc c++ make cmake perl pkg-config openssl xxd rsync mkcert curl
 systemctl --user show-environment >/dev/null
 docker context inspect --format '{{.Endpoints.docker.Host}}'
 docker info >/dev/null
@@ -316,7 +323,7 @@ flowchart LR
     A[Academy] -->|OIDC e sessão| ID[Gateway TLS]
     C[Conf] -->|OIDC e sessão| ID
     D[Entrada Developers] -->|OIDC| ID
-    ID -->|Inertia e prova de sessão| S[Sycorax]
+    ID -->|OIDC e Inertia| S[Laravel para Rust]
     S --> APP[panel-app]
     S --> ADM[panel-admin]
     APP --> DOM[accounts e identity]
@@ -349,9 +356,13 @@ O servidor monta os painéis existentes com `HE4RT_ID=true`. O starter comum man
 
 ### Limites entre processos
 
-O [supervisor](main.mjs) ainda usa Node para TLS, descoberta, coordenação das tentativas OIDC, tela de consentimento, distribuição de chaves e entrada pública do Developers. Depois do callback, o console abre no ID e usa a sessão do Laravel. As [rotas internas](../../src/routes/identity.rs) exigem uma credencial de serviço criada na inicialização e ficam fora da lista de rotas publicadas pelo gateway. [Academy e Conf](../products/README.md) são processos Node com SQLite e cookies próprios.
+O [gateway Rust](../issuer/src/bin/gateway/) termina TLS, publica descoberta e JWKS, distribui as chaves e encaminha uma lista explícita de rotas ao Laravel. As [rotas internas](../../src/routes/identity.rs) usam uma credencial de serviço criada a cada inicialização. O [painel](../../crates/panels/panel-app/src/features/account/consent/) lê a sessão diretamente. O [domínio](../../crates/domains/identity/src/authorization.rs) vincula cada tentativa ao navegador e à conta. O emissor consome a tentativa no PostgreSQL na mesma transação que gera o código.
 
-- **Atualização de instalações antigas.** Antes de atualizar, pare o ambiente e preserve uma cópia consistente do diretório privado e do volume PostgreSQL. O script aplica as migrações. Clientes ausentes são importados de `registry.sqlite` sem sobrescrever revisões nativas. O SQLite ainda guarda tentativas, retiradas e o histórico anterior. Sessões antigas sem vínculo exigem novo login. Reiniciar não deve recriar uma concessão retirada.
+A retirada bloqueia a linha do cliente durante a operação e remove a concessão daquela conta, os códigos, os acessos e as tentativas vinculadas ao par. O registro da retirada e a atividade fazem parte da mesma transação. O próximo login exige consentimento. Uma confirmação antiga contém a geração anterior da concessão e não retira um novo acesso. Sessões já criadas nos produtos seguem a [política de encerramento](../issuer/README.md#encerrar-uma-sessão-remota).
+
+[Academy e Conf](../products/README.md) e a página de entrada do Developers usam Node. Para executar só o ID, pare o ambiente e use `HE4RT_DEMOS=0 ./scripts/he4rt-id up`. O build ainda usa Node. O console nativo fica em `/app/developers`. Para os testes do navegador, pare o serviço e use `./scripts/he4rt-id start` com as demonstrações habilitadas.
+
+- **Atualização de instalações antigas.** Execute `./scripts/he4rt-id down`, preserve uma cópia consistente do diretório privado e do volume PostgreSQL e execute `./scripts/he4rt-id up`. A [importação](../issuer/src/bin/gateway/legacy.rs) abre `registry.sqlite` somente para leitura e recupera clientes ausentes, retiradas e os últimos 30 dias de atividade com cliente identificado. Um marcador no PostgreSQL evita repetir a importação. O arquivo original fica preservado. Reinicie os logins que estavam em andamento no SQLite. Tentativas novas sobrevivem ao reinício dentro do prazo. Para voltar à versão anterior, interrompa a emissão e reconcilie as retiradas feitas depois da atualização antes de reabrir o serviço.
 - **Estado.** Use sempre o mesmo `HE4RT_HOME`. O padrão é `~/.local/state/he4rt-id`. O caminho determina a unidade e o volume PostgreSQL. O diretório contém credenciais, chaves de assinatura e mensagens de recuperação. A chave local fica em arquivo, sem KMS. Não publique esses dados.
 - **Prazos.** A tentativa dura cinco minutos. O código vale 60 segundos e os tokens valem cinco minutos. A rotação conserva chaves públicas anteriores por 15 minutos. O UserInfo usa cache de chaves de 20 segundos e consulta a concessão persistida a cada chamada. Os produtos mantêm sessões locais por duas horas. Os eventos de acesso com mais de 30 dias são limpos na próxima gravação. A auditoria administrativa tem armazenamento separado.
 
@@ -368,7 +379,7 @@ npm run build
 (cd apps/issuer && cargo build --locked && cargo test --locked && node tests/flow.mjs)
 ```
 
-O comando do piloto executa os testes Node e quatro cenários no Chromium. [Conta e SSO](test/browser.mjs) também verifica a recuperação em modo somente senha. [Developers](test/developers.mjs) testa um conector externo, troca de código, consentimento e as duas réplicas após revogação. [Sessões](test/sessions.mjs) usa dois perfis de navegador para distinguir revogação individual e global. [Admin](test/admin.mjs) verifica as políticas, o isolamento de titulares, o PKCE, o segredo de uso único, a auditoria e as chaves. O intervalo de suspensão mede a primeira recusa observada localmente após a confirmação. Não é uma garantia de latência.
+O comando do piloto executa os testes Node e quatro cenários no Chromium. [Conta e SSO](test/browser.mjs) também verifica a recuperação em modo somente senha. [Developers](test/developers.mjs) testa um conector externo, troca de código, consentimento e as duas réplicas após revogação. Também verifica que uma aba antiga não concede acesso depois da retirada e que um novo consentimento mantém o token antigo inválido. [Sessões](test/sessions.mjs) usa dois perfis de navegador para distinguir revogação individual e global. [Admin](test/admin.mjs) verifica as políticas, o isolamento de titulares, o PKCE, o segredo de uso único, a auditoria e as chaves. O intervalo de suspensão mede a primeira recusa observada localmente após a confirmação. Não é uma garantia de latência.
 
 O [plano de evolução](../../docs/research/4-step/roadmap.md) e as [duas rodadas de revisão](../../docs/research/4-step/review-rounds.md) separam o que já foi exercitado no piloto das condições para a próxima integração.
 

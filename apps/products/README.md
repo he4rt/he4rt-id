@@ -54,7 +54,7 @@ O transporte local do conector direciona a conexão para `127.0.0.1`, preservand
 
 ### Consulta interna de sessão
 
-Ao trocar o código, os clientes internos recebem a referência opaca `he4rt_session`. O backend confere essa referência antes de criar a sessão local e em toda leitura ou gravação autenticada, exceto na saída local. Ele envia `sub` e `session` como formulário a `POST /session/check` do ID, com Basic e sem cookies ou cabeçalho `Origin`. O [controlador](../id/provider.mjs) restringe a consulta aos clientes internos. O [emissor](../issuer/README.md) verifica o cliente, a conta, o vínculo com a sessão de origem, a versão da conta e o vencimento.
+Ao trocar o código, os clientes internos recebem a referência opaca `he4rt_session`. O backend confere essa referência antes de criar a sessão local e em toda leitura ou gravação autenticada, exceto na saída local. Ele envia `sub` e `session` como formulário a `POST /session/check` do ID, com Basic e sem cookies ou cabeçalho `Origin`. O [controlador](../../src/routes/oidc.rs) restringe a consulta aos clientes internos. O [emissor](../issuer/README.md) verifica o cliente, a conta, o vínculo com a sessão de origem, a versão da conta e o vencimento.
 
 - Com `active: true`, o produto aplica as permissões locais.
 - Com `active: false`, o produto remove a sessão local e o cookie. A página inicial pede login e alterações protegidas retornam HTTP 403.

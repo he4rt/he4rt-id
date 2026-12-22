@@ -27,9 +27,9 @@ As referências abaixo indicam onde repetir cada observação. O navegador usa a
 | REQ | Evidência observada |
 | --- | --- |
 | 001 | [Cadastro direto](../../../../../apps/id/test/developers.mjs) e [cadastro iniciado pela Academy](../../../../../apps/id/test/browser.mjs) sem equipe. |
-| 002 | O navegador concluiu a prova TOTP e voltou à origem da primeira tentativa. O [registro](../../../../../apps/id/test/provider.test.mjs) rejeitou troca de conta e tentativa vencida. |
+| 002 | O navegador concluiu a prova TOTP e voltou à origem da primeira tentativa. O [registro](https://github.com/he4rt/he4rt-id/blob/86feb78f8c69f7a02292200d882356f99c8a35d6/apps/id/test/provider.test.mjs) rejeitou troca de conta e tentativa vencida. |
 | 003 | Os dois [clientes](../../../../../apps/products/oidc.mjs) descobriram o emissor HTTPS e exigiram a origem configurada. |
-| 004 | [Validação do pedido](../../../../../apps/id/test/provider.test.mjs) separou retorno divergente, parâmetros repetidos e aplicativo ausente. O cliente pendente e o desativado foram barrados. |
+| 004 | [Validação do pedido](https://github.com/he4rt/he4rt-id/blob/86feb78f8c69f7a02292200d882356f99c8a35d6/apps/id/test/provider.test.mjs) separou retorno divergente, parâmetros repetidos e aplicativo ausente. O cliente pendente e o desativado foram barrados. |
 | 005 | Duas abas iniciadas antes do login receberam tentativas distintas. A segunda foi retomada por recarga. O consumo depende do cookie da tentativa. |
 | 006 | S256 usado nos três clientes internos e no externo. Pedido sem desafio ou com método plain foi recusado. |
 | 007 | Recusa explícita manteve a sessão anterior. O cliente externo recebeu código após consentimento. Depois da retirada, o modo silencioso devolveu `consent_required`. |
