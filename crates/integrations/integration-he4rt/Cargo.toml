@@ -10,4 +10,4 @@ laravel-rust = { workspace = true, features = ["database"] }
 serde = { workspace = true }
 serde_json = { workspace = true }
 subtle = { workspace = true }
-tokio = { workspace = true, features = ["net","io-util","time"] }
+tokio = { workspace = true, features = ["net", "io-util", "time"] }
