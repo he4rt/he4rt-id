@@ -38,7 +38,7 @@ function Device({ device }: { device: SessionRow }) {
                     method="delete"
                     action={profileUrls.device(device.handle)}
                     title="Encerrar esta sessão?"
-                    description={`O He4rt ID pedirá um novo login em ${label}. As sessões já abertas nos aplicativos continuam ativas.`}
+                    description={`Em ${label}, o He4rt ID, a Academy e a Conf pedirão um novo login no próximo acesso. Outros aplicativos podem manter sessões próprias.`}
                     trigger={
                         <Button variant="secondary" className="min-h-11 w-full sm:w-auto">
                             Encerrar sessão
