@@ -21,7 +21,7 @@ pub async fn devices(user: &User, current: &str) -> laravel::Result<Vec<Device>>
     Ok(rows
         .into_iter()
         .map(|(id, last_activity, user_agent)| Device {
-            handle: handle(&id),
+            handle: device_handle(&id),
             current: id == current,
             last_activity,
             user_agent: user_agent.unwrap_or_default(),
@@ -38,7 +38,7 @@ pub(crate) fn sessions(user: &User) -> db::Builder {
 }
 
 // Only a one-way handle is safe to put into page props and route parameters.
-pub(crate) fn handle(id: &str) -> String {
+pub fn device_handle(id: &str) -> String {
     use std::fmt::Write;
     let mut hash = String::with_capacity(64);
     for byte in Sha256::digest(id.as_bytes()) {

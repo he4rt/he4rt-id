@@ -282,6 +282,11 @@ async fn a_member_revokes_a_single_owned_browser_then_all_sessions(app: Applicat
     let devices = page.prop("devices").unwrap().as_array().unwrap();
     let second_handle = devices.iter().find(|device| device["current"] == false).unwrap();
     assert_eq!(second_handle["browser"], "Firefox");
+    app.get(PROOF)
+        .with_cookies_from(&second)
+        .await
+        .assert_ok()
+        .assert_json_path("device", second_handle["handle"].clone());
     let target = format!("{SESSIONS}/{}", second_handle["handle"].as_str().unwrap());
     app.delete(&target)
         .with_cookies_from(&outsider)
