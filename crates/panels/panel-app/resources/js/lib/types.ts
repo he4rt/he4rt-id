@@ -1,6 +1,7 @@
 export type Account = {
     name: string;
     email: string;
+    avatar: 'heart' | 'cat' | 'code' | 'rocket' | null;
     createdAt: string;
     canAdmin: boolean;
     teams: Team[];

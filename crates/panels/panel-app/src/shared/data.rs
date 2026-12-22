@@ -32,6 +32,7 @@ impl From<Team> for TeamSummary {
 pub struct Account {
     name: String,
     email: String,
+    avatar: Option<String>,
     created_at: Timestamp,
     can_admin: bool,
     teams: Vec<TeamSummary>,
@@ -40,11 +41,15 @@ pub struct Account {
 
 impl Account {
     pub async fn from_user(user: User, session: &Session) -> laravel::Result<Self> {
-        let teams: Vec<TeamSummary> = teams::queries::for_user(&user)
-            .await?
-            .into_iter()
-            .map(Into::into)
-            .collect();
+        let teams: Vec<TeamSummary> = if accounts::identity::enabled() {
+            Vec::new()
+        } else {
+            teams::queries::for_user(&user)
+                .await?
+                .into_iter()
+                .map(Into::into)
+                .collect()
+        };
         let selected = session.get::<u64>(CURRENT_TEAM);
         let current_team = teams
             .iter()
@@ -57,6 +62,7 @@ impl Account {
             can_admin: user.can(UserPolicy::access_admin, ()).await?,
             name: user.name,
             email: user.email,
+            avatar: user.avatar,
             created_at: user.created_at,
         })
     }

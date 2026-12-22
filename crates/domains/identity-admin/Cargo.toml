@@ -1,0 +1,16 @@
+[package]
+name = "identity-admin"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+accounts = { workspace = true }
+identity = { workspace = true }
+integration-he4rt = { workspace = true }
+laravel-rust = { workspace = true, features = ["database"] }
+
+[dev-dependencies]
+app = { workspace = true }
+tempfile = { workspace = true }

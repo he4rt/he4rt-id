@@ -16,10 +16,13 @@ O azul da ação principal usa texto branco no modo claro e texto escuro no modo
 
 As cores de equipe identificam os avatares nos dois painéis. Mostre também o nome e marque a opção selecionada com um ícone.
 
+O painel de autenticação usa `data-panel="he4rt-id"` quando a central de identidade está ativa. Nesse modo o roxo Community Purple identifica a conta compartilhada e o fundo escuro mantém continuidade com a central.
+
 Reserve o destaque para a ação principal de cada tarefa. Use superfícies para agrupar informações relacionadas. Toda mensagem de estado precisa de texto compreensível sem depender da cor.
 
 ```yaml
 colors:
+  identity: "#B699FF"
   primary: "#1D4ED8"
   on-primary: "#FFFFFF"
   primary-dark: "#93B4FF"
@@ -172,6 +175,9 @@ components:
   team-teal:
     backgroundColor: "{colors.team.teal}"
     textColor: "{colors.on-primary}"
+  button-identity:
+    backgroundColor: "{colors.identity}"
+    textColor: "{colors.dark.background}"
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"

@@ -1,0 +1,40 @@
+use super::super::{
+    queries,
+    requests::{CreateApplication, DisableApplication},
+};
+use accounts::User;
+use identity::{Client, ClientPolicy, actions};
+use laravel::head::{self, Head};
+use laravel::inertia::{self, Page};
+use laravel::prelude::*;
+use laravel::validation::invalid;
+
+pub async fn index(Authenticated(actor): Authenticated<User>, session: Session) -> laravel::Result<Page> {
+    actor.authorize(ClientPolicy::publish, ()).await?;
+    let page = queries::directory(actor, &session).await?;
+    head::merge(Head::new().title("He4rt Developers"));
+    let response = inertia::render("applications/index", page).without_ssr();
+    Ok(match session.pull::<identity::Credentials>("issued_client") {
+        Some(credentials) => response.flash("credentials", credentials),
+        None => response,
+    })
+}
+
+pub async fn store(
+    Authenticated(actor): Authenticated<User>,
+    Valid(input): Valid<CreateApplication>,
+) -> laravel::Result<Redirect> {
+    let credentials = actions::register_client(&actor, input.into()).await?;
+    Ok(redirect!(index).with("issued_client", credentials))
+}
+
+pub async fn destroy(
+    Authenticated(actor): Authenticated<User>,
+    client: Client,
+    Valid(_): Valid<DisableApplication>,
+) -> laravel::Result<Redirect> {
+    if !actions::disable_client(&actor, &client).await? {
+        invalid!(confirmed => "Aplicação indisponível. Atualize a página.");
+    }
+    Ok(redirect!(index).with("status", "Aplicação desativada."))
+}

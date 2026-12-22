@@ -2,6 +2,24 @@
 
 Aplicação em português com Laravel para Rust, Inertia, React, TypeScript, Tailwind e HeroUI. Inclui acesso por e-mail e senha, recuperação de conta e painéis de usuário e administração.
 
+## He4rt ID local
+
+[Plano de evolução do He4rt ID](docs/research/4-step/roadmap.md) · [Revisões de experiência e operação](docs/research/4-step/review-rounds.md)
+
+Siga o [guia do He4rt ID](apps/id/README.md) para [instalar em outra máquina](apps/id/README.md#instalar-em-outra-máquina), [testar o login único entre Academy e Conf](apps/id/README.md#testar-o-login-único) e [conectar um projeto independente](apps/id/README.md#criar-um-projeto-independente). O guia inclui um backend Node executável e o contrato OpenID Connect para outras linguagens.
+
+O piloto usa [Minha conta](apps/id/README.md#minha-conta), [Developers](apps/id/README.md#2-cadastrar-o-cliente-no-developers) e [He4rt Admin](apps/id/README.md#he4rt-admin) nos painéis Rust. A promoção é feita com `./scripts/he4rt-id admin operadora@example.test` para uma conta de teste já criada. Entre de novo após conceder acesso. As instruções de SQLite na seção do starter se aplicam ao banco do starter.
+
+Para reproduzir os testes locais só com senha, após preparar os certificados, execute na raiz do projeto.
+
+```bash
+./scripts/he4rt-id 2fa off
+./scripts/he4rt-id up
+./scripts/he4rt-id test
+```
+
+Use apenas contas fictícias. O ID tem banco, configuração e processo de inicialização próprios. As instruções seguintes são para o starter convencional.
+
 ## Começar
 
 Use Rust 1.99 ou superior e Node.js 22.18+, 24.11+ ou 26+ com npm. Na raiz de uma cópia nova, use os comandos abaixo.

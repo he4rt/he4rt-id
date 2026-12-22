@@ -1,0 +1,122 @@
+import { useRef, useState } from 'react';
+import { SearchX, Link2, ShieldCheck } from 'lucide-react';
+import { EmptyState } from '@/components/feedback/empty-state';
+import { Button } from '@/components/ui/button';
+import { SearchField } from '@/components/ui/search-field';
+import { Card } from '@/components/ui/card';
+import { Chip } from '@/components/ui/chip';
+import { Typography } from '@/components/ui/typography';
+import type { Grant, Activity } from '../types';
+import { ProductIcon } from './product-icon';
+import { RevokeAccess } from './revoke-access';
+
+const date = new Intl.DateTimeFormat('pt-BR', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+    timeZone: 'America/Sao_Paulo',
+});
+
+function normalize(text: string) {
+    return text.trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/\p{M}/gu, '');
+}
+
+export function Applications({ grants, activity }: { grants: Grant[]; activity: Activity[] }) {
+    const [search, setSearch] = useState('');
+    const heading = useRef<HTMLDivElement>(null);
+    const term = normalize(search);
+    const matches = grants.filter((grant) => normalize(grant.name + ' ' + new URL(grant.callback).host).includes(term));
+    function afterRemoval() {
+        setSearch('');
+        heading.current?.focus();
+    }
+    return (
+        <Card className="min-w-0 gap-3 border border-border p-5 shadow-none sm:p-6">
+            <div
+                ref={heading}
+                tabIndex={-1}
+                className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            >
+                <Typography.Heading level={2} className="flex flex-wrap items-center gap-2">
+                    <ShieldCheck className="hidden size-5 text-accent min-[360px]:block" aria-hidden="true" />
+                    Aplicações conectadas
+                    <Chip size="sm" className="tabular-nums">
+                        {grants.length}
+                    </Chip>
+                </Typography.Heading>
+            </div>
+            <Typography.Paragraph size="sm" color="muted">
+                As aplicações recebem o mesmo identificador da sua conta. Seu nome, e-mail e permissões ficam privados.
+            </Typography.Paragraph>
+            {grants.length > 1 && (
+                <SearchField aria-label="Buscar conexões" value={search} onChange={setSearch} className="min-w-0">
+                    <SearchField.Group className="min-h-11 min-w-0">
+                        <SearchField.SearchIcon />
+                        <SearchField.Input placeholder="Nome ou domínio" className="min-w-0 text-base md:text-sm" />
+                        <SearchField.ClearButton aria-label="Limpar busca" />
+                    </SearchField.Group>
+                </SearchField>
+            )}
+            {term && (
+                <span role="status" className="sr-only">
+                    {matches.length} de {grants.length} conexões
+                </span>
+            )}
+            {matches.length ? (
+                <ul className="min-w-0 divide-y divide-border">
+                    {matches.map((grant) => {
+                        const latest = activity.find((event) => event.clientId === grant.clientId);
+                        return (
+                            <li
+                                data-grant={grant.clientId}
+                                key={grant.clientId}
+                                className="flex min-w-0 flex-col gap-2 py-4 last:pb-0 sm:flex-row sm:items-center sm:gap-3"
+                            >
+                                <div className="flex min-w-0 flex-1 items-center gap-3">
+                                    <ProductIcon clientId={grant.clientId} />
+                                    <div className="min-w-0">
+                                        <Typography.Heading
+                                            level={3}
+                                            className="line-clamp-2 wrap-anywhere"
+                                            title={grant.name}
+                                        >
+                                            {grant.name}
+                                        </Typography.Heading>
+                                        <Typography.Paragraph size="sm" color="muted" truncate title={grant.callback}>
+                                            {new URL(grant.callback).host}
+                                        </Typography.Paragraph>
+                                        {latest && (
+                                            <Typography.Paragraph size="xs" color="muted" className="mt-1">
+                                                {latest.action} ·{' '}
+                                                <time dateTime={latest.occurredAt}>
+                                                    {date.format(new Date(latest.occurredAt))} (Brasília)
+                                                </time>
+                                            </Typography.Paragraph>
+                                        )}
+                                    </div>
+                                </div>
+                                <RevokeAccess grant={grant} afterRemoval={afterRemoval} />
+                            </li>
+                        );
+                    })}
+                </ul>
+            ) : grants.length ? (
+                <EmptyState
+                    icon={SearchX}
+                    title="Nenhuma conexão encontrada"
+                    description="Confira a busca ou veja todas as aplicações."
+                    action={
+                        <Button variant="secondary" className="min-h-11" onPress={() => setSearch('')}>
+                            Ver todas
+                        </Button>
+                    }
+                />
+            ) : (
+                <EmptyState
+                    icon={Link2}
+                    title="Nenhuma aplicação conectada"
+                    description="Entre em uma aplicação com seu He4rt ID para vê-la aqui."
+                />
+            )}
+        </Card>
+    );
+}

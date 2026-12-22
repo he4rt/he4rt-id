@@ -1,0 +1,39 @@
+use identity::{ClientPolicy, NewClient};
+
+#[laravel::input]
+#[validate(authorize(ClientPolicy::publish))]
+pub struct CreateApplication {
+    #[validate(bail, required.message("Informe o nome da aplicação."), max_length(60).message("Use até 60 caracteres."))]
+    name: String,
+    #[validate(max_length(60).message("Use até 60 caracteres no projeto."))]
+    project: Option<String>,
+    #[validate(required, one_of(["production","sandbox"]).message("Escolha o ambiente."))]
+    environment: String,
+    #[validate(bail,required.message("Informe a URL de retorno."),max_length(500).message("Use até 500 caracteres."))]
+    callback: String,
+}
+
+impl From<CreateApplication> for NewClient {
+    fn from(input: CreateApplication) -> Self {
+        Self {
+            project: input.project.unwrap_or_else(|| input.name.clone()),
+            name: input.name,
+            environment: input.environment,
+            callback: input.callback,
+        }
+    }
+}
+
+#[laravel::input]
+#[validate(authorize(ClientPolicy::manage, route))]
+pub struct DisableApplication {
+    #[validate(accepted.message("Confirme a desativação."))]
+    pub confirmed: bool,
+}
+
+#[laravel::input]
+#[validate(authorize(ClientPolicy::manage, route))]
+pub struct RotateSecret {
+    #[validate(accepted.message("Confirme a troca de segredo."))]
+    pub confirmed: bool,
+}

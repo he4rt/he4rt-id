@@ -26,6 +26,14 @@ notifications = { path = "crates/infrastructure/notifications" }
 http = "1"
 integration-resend = { path = "crates/integrations/integration-resend" }
 feature-flags = { path = "crates/domains/feature-flags" }
+identity = { path = "crates/domains/identity" }
+identity-admin = { path = "crates/domains/identity-admin" }
+integration-he4rt = { path = "crates/integrations/integration-he4rt" }
+hex = "0.4"
+rand = "0.10"
+regex = "1"
+url = "2"
+subtle = "2"
 laravel-rust = { version = "0.4", default-features = false, features = ["database-sqlite"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -54,6 +62,11 @@ postgres = ["laravel-rust/database-postgres"]
 
 [dependencies]
 accounts = { workspace = true }
+identity = { workspace = true }
+identity-admin = { workspace = true }
+integration-he4rt = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
 notifications = { workspace = true }
 integration-resend = { workspace = true }
 laravel-rust = { workspace = true, default-features = true, features = ["s3"] }

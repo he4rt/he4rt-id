@@ -1,0 +1,125 @@
+#!/usr/bin/env bash
+# Ambiente local isolado. Não lê .env nem usa o banco da aplicação de desenvolvimento.
+set -euo pipefail
+umask 077
+cd "$(dirname "$0")/.."
+export HE4RT_HOME="${HE4RT_HOME:-$HOME/.local/state/he4rt-id}"
+mkdir -p "$HE4RT_HOME"
+export HE4RT_HOME="$(realpath "$HE4RT_HOME")"
+h="$HE4RT_HOME"
+[[ "$h" != / && "$h" != "$HOME" && "$h" != "$PWD" && -O "$h" ]] || exit 1
+unit="he4rt-id-$(printf %s "$h" | sha256sum | cut -c1-10)"
+db="$unit-pg"
+image=postgres@sha256:223efeb196329b55b3b9a13db144956411dbc18e727e59f681c3e0aede6475cf
+export PATH="$h/bin:$PATH"
+export NODE_EXTRA_CA_CERTS="$h/ca.pem"
+
+database() {
+    [[ "$(docker context inspect --format '{{.Endpoints.docker.Host}}')" == unix://* ]] || {
+        echo 'Use Docker local.' >&2; exit 1
+    }
+    if ! docker container inspect "$db" >/dev/null 2>&1; then
+        POSTGRES_PASSWORD="$(cat "$h/db.secret")" docker run -d --name "$db" \
+          --label "dev.he4rt.stack=$unit" --publish 127.0.0.1::5432 --env POSTGRES_PASSWORD \
+          --env POSTGRES_DB=he4rt_id --volume "$db:/var/lib/postgresql/data" "$image" >/dev/null
+    else
+        [[ "$(docker inspect -f '{{index .Config.Labels "dev.he4rt.stack"}}' "$db")" == "$unit" ]]
+        docker start "$db" >/dev/null
+    fi
+    for _ in {1..90}; do
+        if docker exec "$db" pg_isready -q -h 127.0.0.1 -U postgres -d he4rt_id; then return; fi
+        sleep .5
+    done
+    echo 'PostgreSQL indisponível.' >&2
+    exit 1
+}
+
+tls() {
+    if [[ -f "$h/tls.pem" && -f "$h/ca.pem" ]] && openssl x509 -in "$h/tls.pem" -checkend 86400 -noout >/dev/null; then return; fi
+    local names=(id.he4rt.localhost academy.he4rt.localhost conf.he4rt.localhost developers.he4rt.localhost)
+    if command -v mkcert >/dev/null && [[ -f "$(mkcert -CAROOT)/rootCA-key.pem" ]]; then
+        mkcert -key-file "$h/tls.key" -cert-file "$h/tls.pem" "${names[@]}"
+        cp "$(mkcert -CAROOT)/rootCA.pem" "$h/ca.pem"
+    else
+        echo 'Certificado local temporário. Para confiança no navegador use mkcert já configurado.'
+        openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj /CN=id.he4rt.localhost \
+          -addext 'basicConstraints=critical,CA:FALSE' -addext "subjectAltName=$(printf 'DNS:%s\n' "${names[@]}" | paste -sd,)" \
+          -keyout "$h/tls.key" -out "$h/tls.pem" 2>/dev/null
+        cp "$h/tls.pem" "$h/ca.pem"
+    fi
+}
+
+prepare() {
+    chmod 700 "$h"
+    mkdir -p "$h"/{host,products,bin,mail}
+    for key in db app academy conf developers; do
+        if [[ ! -s "$h/$key.secret" ]]; then openssl rand -hex 32 > "$h/$key.secret"; fi
+    done
+    tls
+    database
+}
+
+build() {
+    prepare
+    local web
+    web="$(mktemp -d)"
+    trap "rm -rf -- $(printf '%q' "$web")" EXIT
+    for dir in apps/id apps/products; do npm ci --prefix "$dir" --ignore-scripts --no-audit --no-fund; done
+    CARGO_PROFILE_DEV_DEBUG=0 CARGO_TARGET_DIR="$h/target" cargo build --locked -j 5 \
+        -p server -p laravel-rust-starter --features laravel-rust-starter/postgres
+    cargo build --locked -j 4 --manifest-path apps/issuer/Cargo.toml
+    for program in issuer userinfo; do install -m700 "apps/issuer/target/debug/$program" "$h/bin/$program"; done
+    install -m700 "$h/target/debug/laravel-rust-starter" "$h/bin/accounts"
+    # Compilar as telas sem alterar o bundle do desenvolvedor.
+    rsync -a --exclude='.env*' --exclude='node_modules' --exclude='public/hot' --exclude='public/build' \
+      --exclude='*.sqlite*' --exclude='*.log' --exclude='target' \
+      crates resources scripts public DESIGN.md package*.json tsconfig.json vite.config.ts "$web/"
+    (cd "$web"; npm ci --ignore-scripts --no-fund --no-audit; npm run build >build.log || { tail -30 build.log; exit 1; })
+    mkdir -p "$h/host/public"
+    cp -r "$web/public/." "$h/host/public/"
+    rm -r -- "$web"
+    trap - EXIT
+}
+
+running() { systemctl --user is-active --quiet "$unit"; }
+case "${1:-up}" in
+    2fa)
+        case "${2:-}" in
+            off) touch "$h/local-password-only" ;;
+            on) rm -f -- "$h/local-password-only" ;;
+            *) echo "Uso: $0 2fa on|off" >&2; exit 2 ;;
+        esac
+        if running; then
+            systemctl --user stop "$unit"
+            exec scripts/he4rt-id start
+        fi ;;
+    prepare) prepare ;;
+    up|start)
+        if running; then exec scripts/he4rt-id status; fi
+        if [[ "${1:-up}" == up ]]; then build; else prepare; fi
+        systemd-run --user --quiet --collect --unit="$unit" --working-directory="$PWD" \
+          --setenv="PATH=$PATH" --setenv="HE4RT_HOME=$h" --setenv="NODE_EXTRA_CA_CERTS=$NODE_EXTRA_CA_CERTS" \
+          --property=KillMode=control-group --property=TimeoutStopSec=12 \
+          "$(command -v node)" "$PWD/apps/id/main.mjs" "$(docker port "$db" 5432/tcp)"
+        for _ in {1..100}; do
+            if [[ -S "$h/control.sock" ]] && node apps/id/control.mjs status 2>/dev/null; then exit 0; fi
+            running || break
+            sleep .4
+        done
+        journalctl --user -u "$unit" --no-pager -n 20
+        exit 1 ;;
+    down)
+        if running; then systemctl --user stop "$unit"; fi
+        if [[ "$(docker inspect -f '{{index .Config.Labels "dev.he4rt.stack"}}' "$db" 2>/dev/null || :)" == "$unit" ]]; then
+            docker stop "$db" >/dev/null
+        fi ;;
+    build) if running; then echo 'Pare o serviço com scripts/he4rt-id down antes de compilar.' >&2; exit 1; fi; build ;;
+    test)
+        running || { echo 'Inicie o ambiente com scripts/he4rt-id up.' >&2; exit 1; }
+        npm --prefix apps/id test
+        npm --prefix apps/products test
+        npm --prefix apps/id run e2e ;;
+    logs) journalctl --user -u "$unit" --no-pager -n 40 ;;
+    status|rotate|approve|pending|admin|unadmin) node apps/id/control.mjs "$@" ;;
+    *) echo "Uso: $0 [up|test|2fa on|2fa off|prepare|build|start|down|logs|status|rotate|pending|approve CLIENT_ID|admin EMAIL|unadmin EMAIL]" >&2; exit 2 ;;
+esac

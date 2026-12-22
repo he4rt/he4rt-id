@@ -1,4 +1,5 @@
 mod archive_attachments;
+mod identity_admin;
 use laravel::config::Section;
 use laravel::schedule::{self, Schedule};
 

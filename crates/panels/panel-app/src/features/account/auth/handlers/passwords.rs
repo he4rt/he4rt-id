@@ -1,5 +1,6 @@
-use accounts::User;
+use accounts::{User, actions, identity};
 use laravel::auth::Passwords;
+use laravel::db;
 use laravel::head::{self, Head};
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
@@ -24,7 +25,15 @@ pub async fn edit(
 }
 
 pub async fn update(passwords: Passwords<User>, Valid(form): Valid<UpdatePassword>) -> laravel::Result<Redirect> {
-    passwords.reset(&form.email, &form.token, &form.password).await?;
+    if identity::enabled() {
+        db::transaction(async |_| {
+            let user = passwords.reset(&form.email, &form.token, &form.password).await?;
+            actions::revoke_sessions(&user).await
+        })
+        .await?;
+    } else {
+        passwords.reset(&form.email, &form.token, &form.password).await?;
+    }
     inertia::clear_history()?;
 
     Ok(redirect!(sessions::create).with("status", "Senha atualizada. Entre com a nova senha."))

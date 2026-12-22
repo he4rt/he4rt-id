@@ -1,0 +1,59 @@
+diff --git a/crates/domains/accounts/src/flags.rs b/crates/domains/accounts/src/flags.rs
+--- a/crates/domains/accounts/src/flags.rs
++++ b/crates/domains/accounts/src/flags.rs
+@@ -8,4 +8,4 @@
+ #[flag(name = "accounts.two_factor")]
+ pub fn two_factor() -> bool {
+-    false
++    true
+ }
+diff --git a/crates/panels/panel-app/src/shared/two_factor.rs b/crates/panels/panel-app/src/shared/two_factor.rs
+--- a/crates/panels/panel-app/src/shared/two_factor.rs
++++ b/crates/panels/panel-app/src/shared/two_factor.rs
+@@ -49,4 +49,12 @@
+ pub fn recent_password(user: &User, session: &Session) -> bool {
+     recent(user, session, PASSWORD)
+ }
++
++pub fn proof_time(user: &User, session: &Session) -> Option<i64> {
++    // A remembered browser has VERIFIED_USER but no fresh second-factor proof.
++    if session.get::<u64>(flags::VERIFIED_USER) != Some(user.id) || !recent(user, session, PROOF) {
++        return None;
++    }
++    session.get::<(u64, i64)>(PROOF).map(|(_, time)| time)
++}
+
+diff --git a/crates/panels/panel-app/src/features/account/two_factor/handlers/mod.rs b/crates/panels/panel-app/src/features/account/two_factor/handlers/mod.rs
+--- a/crates/panels/panel-app/src/features/account/two_factor/handlers/mod.rs
++++ b/crates/panels/panel-app/src/features/account/two_factor/handlers/mod.rs
+@@ -1,3 +1,4 @@
+ pub mod challenges;
++pub mod identity_proofs;
+ pub mod login_challenges;
+ pub mod sessions;
+diff --git a/crates/panels/panel-app/src/features/account/two_factor/handlers/identity_proofs.rs b/crates/panels/panel-app/src/features/account/two_factor/handlers/identity_proofs.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/panels/panel-app/src/features/account/two_factor/handlers/identity_proofs.rs
+@@ -0,0 +1,10 @@
++use accounts::User;
++use laravel::prelude::*;
++use serde_json::json;
++
++use crate::shared::two_factor::proof_time;
++
++pub async fn show(Authenticated(user): Authenticated<User>, session: Session) -> laravel::Result<Response> {
++    let auth_time = proof_time(&user, &session);
++    Ok(Json(json!({ "user_id": user.id, "auth_time": auth_time })).with_header("cache-control", "no-store"))
++}
+diff --git a/crates/panels/panel-app/src/routes/account/two_factor.rs b/crates/panels/panel-app/src/routes/account/two_factor.rs
+--- a/crates/panels/panel-app/src/routes/account/two_factor.rs
++++ b/crates/panels/panel-app/src/routes/account/two_factor.rs
+@@ -17,3 +17,7 @@
+ pub fn routes(route: &mut Router) {
++    route.get(
++        "/identity-proof",
++        crate::features::account::two_factor::handlers::identity_proofs::show,
++    );
+     route.get("/two-factor", challenges::show);
+     route

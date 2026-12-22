@@ -9,6 +9,8 @@ pub fn configure() -> ApplicationBuilder {
         .with_migrations(migrations())
         .with_schema(laravel::db::schema!("database/schema"))
         .with_providers(|providers| {
+            providers.add(accounts::AccountsServiceProvider);
+            providers.add(integration_he4rt::He4rtServiceProvider);
             providers.add(notifications::NotificationsServiceProvider);
             providers.add(integration_resend::ResendServiceProvider);
         })
@@ -25,6 +27,7 @@ pub fn configure() -> ApplicationBuilder {
             auth.discover("panel_app");
         })
         .with_routing(|routing, _| {
+            routing.routes(crate::routes::identity::routes);
             routing.routes(crate::routes::webhooks::routes);
             routing.health("/up");
         })

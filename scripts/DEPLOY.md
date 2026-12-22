@@ -179,9 +179,39 @@ O `.env` fica em `/home/forge/starter.danielhe4rt.dev/.env`, com permissão `600
 | `SERVER_PORT` | `8006` |
 | `DATABASE_URL` | `sqlite://storage/app/database.sqlite?mode=rwc&journal_mode=wal` |
 | `QUEUE_CONNECTION` | `database` |
-| `MAIL_MAILER` | `log`. Preencha `RESEND_API_KEY` e `RESEND_WEBHOOK_SECRET` para enviar e-mails |
+| `MAIL_MAILER` | `better-mail`, que registra cada envio antes de chamar a Resend |
+| `MAIL_FROM_ADDRESS` | `starter@danielhe4rt.dev` |
+| `RESEND_API_KEY` | Chave `starter.danielhe4rt.dev production`, com acesso total |
+| `RESEND_WEBHOOK_SECRET` | Segredo do webhook da Resend |
 
 A `APP_KEY` de produção é diferente da local. Não copie a chave entre ambientes.
+
+## E-mail (Resend)
+
+| Peça | Valor |
+| --- | --- |
+| Domínio | `danielhe4rt.dev`, região `sa-east-1`, só envio |
+| DNS | `resend._domainkey` (DKIM), `send` (MX e SPF), `rsend` (CNAME) e `links` (CNAME de rastreamento), todos sem proxy na Cloudflare |
+| Rastreamento | Abertura e clique ligados, com links em `links.danielhe4rt.dev` |
+| Webhook | `https://starter.danielhe4rt.dev/webhooks/resend`, com todos os eventos `email.*` |
+| API key | Acesso total. O job `better_mail.sync_message` lê o conteúdo e os anexos, e uma chave só de envio não permite isso |
+
+O caminho de um envio:
+
+```text
+  app ──queue──► worker ──better-mail──► Resend ──► destinatário
+                    │ accepted                │
+                    ▼                         │ webhook assinado
+              mail_messages ◄── sent, delivered, opened, clicked, bounced…
+```
+
+O remetente precisa ser do domínio verificado, como `@danielhe4rt.dev`. Um subdomínio como `@starter.danielhe4rt.dev` não serve. Na Resend, o rastreamento só fica ligado quando o domínio tem um `tracking_subdomain`.
+
+O webhook é da conta inteira da Resend. Ele também recebe eventos de outros domínios da mesma conta, e o arquivo do admin os registra.
+
+Para testar sem atingir uma caixa real, use `delivered@resend.dev`, `bounced@resend.dev` ou `complained@resend.dev`.
+
+Depois de mudar `RESEND_*` ou `MAIL_*` no `.env`, reinicie os dois daemons. O worker da fila envia os e-mails e só lê o `.env` quando inicia.
 
 ## Logs
 

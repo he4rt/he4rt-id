@@ -1,5 +1,8 @@
 export const panelUrls = {
     landing: () => '/',
+    developers: () => '/app/developers',
+    identityAdmin: () => '/admin/identity',
+    identityPass: () => '/identity-pass.svg',
     login: () => '/login',
     register: () => '/register',
     home: () => '/app',

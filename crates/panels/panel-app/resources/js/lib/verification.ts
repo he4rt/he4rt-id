@@ -13,10 +13,10 @@ export async function postVerification<T>(url: string, data: object, signal: Abo
     return JSON.parse(response.data);
 }
 
-export async function finishVerification(url: string, data: object, signal: AbortSignal) {
+export async function finishVerification(url: string, data: object, signal: AbortSignal, query = '') {
     const { redirect } = await postVerification<{ redirect: string }>(url, data, signal);
     if (redirect !== panelUrls.home()) throw new Error();
-    window.location.replace(redirect);
+    window.location.replace(redirect + query);
 }
 
 export function verificationError(error: unknown, fallback: string) {

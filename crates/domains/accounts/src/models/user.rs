@@ -13,6 +13,13 @@ pub struct User {
     #[default]
     #[serde(skip)]
     pub is_admin: bool,
+    #[serde(skip)]
+    pub suspended_at: Option<i64>,
+    #[default]
+    #[serde(skip)]
+    pub identity_version: i64,
+    #[serde(skip)]
+    pub avatar: Option<String>,
     pub email_verified_at: Option<Timestamp>,
     #[serde(skip)]
     pub password: PasswordHash,
@@ -33,7 +40,11 @@ pub struct UserPolicy;
 #[policy]
 impl UserPolicy {
     pub fn access_admin(user: &User) -> bool {
-        user.is_admin
+        user.is_admin && user.suspended_at.is_none()
+    }
+
+    pub fn manage_suspension(actor: &User, target: &User) -> bool {
+        actor.is_admin && actor.suspended_at.is_none() && !target.is_admin && actor.id != target.id
     }
 }
 

@@ -1,4 +1,5 @@
 mod account;
+mod developers;
 mod home;
 mod landing;
 
@@ -18,6 +19,7 @@ pub fn routes(route: &mut Router) {
                 account::two_factor::guests(route);
             });
 
+            account::two_factor::identity_proof(route);
             route.prefix("/app").middleware(Authenticate).group(|route| {
                 account::auth::authenticated(route);
                 account::two_factor::routes(route);
@@ -29,6 +31,8 @@ pub fn routes(route: &mut Router) {
                             .group(home::routes);
                         account::teams::routes(route);
                         account::profile::routes(route);
+                        account::connections::routes(route);
+                        developers::applications::routes(route);
                     });
                 route.fallback(async || laravel::abort(404));
             });

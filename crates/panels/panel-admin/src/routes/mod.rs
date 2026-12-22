@@ -1,4 +1,5 @@
 mod home;
+mod identity;
 mod setup;
 
 use laravel::auth::Authenticate;
@@ -15,6 +16,7 @@ pub fn routes(route: &mut Router) {
         .middleware(require_admin)
         .group(|route| {
             home::routes(route);
+            identity::operations::routes(route);
             setup::feature_flags::routes(route);
             setup::mail::routes(route);
             setup::teams::routes(route);
