@@ -6,7 +6,7 @@ pub struct NewClient {
     pub environment: String,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Credentials {
     pub client_id: String,

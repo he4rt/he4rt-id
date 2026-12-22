@@ -18,6 +18,7 @@ pub async fn rotate(expected: &str) -> Option<KeyStatus> {
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct Subject {
     sub: Option<String>,
 }

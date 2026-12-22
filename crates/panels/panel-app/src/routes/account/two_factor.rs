@@ -1,5 +1,5 @@
 use accounts::{User, identity};
-use laravel::auth::Auth;
+use laravel::auth::{Auth, Authenticate};
 use laravel::http::{Next, middleware, middleware::Throttle};
 use laravel::prelude::*;
 
@@ -54,15 +54,31 @@ fn guest_passkeys(route: &mut Router) {
         .middleware(Throttle::per_minute(5).bucket("passkey-login-verifications"));
 }
 
-pub fn routes(route: &mut Router) {
-    route.middleware(require_current_session).group(verified_account);
+#[middleware]
+async fn preserve_feedback(session: Session, request: Request, next: Next) -> laravel::Result<Response> {
+    // A proof is an internal read before the browser follows its redirect, including a failed login.
+    session.reflash();
+    Ok(next.run(request).await)
 }
 
-fn verified_account(route: &mut Router) {
+pub fn identity_proof(route: &mut Router) {
     route
-        .get("/identity-proof", identity_proofs::show)
-        .middleware(require_identity_mode);
-    route.middleware(require_second_factor).group(challenge);
+        .prefix("/app")
+        .middleware(preserve_feedback)
+        .middleware(Authenticate)
+        .middleware(require_current_session)
+        .group(|route| {
+            route
+                .get("/identity-proof", identity_proofs::show)
+                .middleware(require_identity_mode);
+        });
+}
+
+pub fn routes(route: &mut Router) {
+    route
+        .middleware(require_current_session)
+        .middleware(require_second_factor)
+        .group(challenge);
 }
 
 #[middleware]

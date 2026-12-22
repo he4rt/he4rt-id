@@ -1,11 +1,5 @@
-use crate::{Activity, Client, KeyStatus};
+use crate::{Client, KeyStatus};
 
-pub async fn clients() -> laravel::Result<Vec<Client>> {
-    Client::query().order_by(Client::id.desc()).limit(100).get().await
-}
-pub async fn activity() -> laravel::Result<Vec<Activity>> {
-    Activity::query().order_by(Activity::id.desc()).limit(100).get().await
-}
 pub async fn key_status() -> laravel::Result<Option<KeyStatus>> {
     Ok(integration_he4rt::keys().await.map(KeyStatus::from))
 }
@@ -13,5 +7,16 @@ pub async fn active(client_id: &str) -> laravel::Result<Option<Client>> {
     Client::query()
         .filter(Client::client_id.eq(client_id) & Client::status.eq("active"))
         .first()
+        .await
+}
+
+pub async fn published_by(user: &accounts::User) -> laravel::Result<Vec<Client>> {
+    let Some(owner) = integration_he4rt::subject(user.id, false).await? else {
+        return Ok(Vec::new());
+    };
+    Client::query()
+        .filter(Client::owner.eq(owner))
+        .order_by(Client::id.desc())
+        .get()
         .await
 }
