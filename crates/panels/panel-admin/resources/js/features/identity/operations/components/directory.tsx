@@ -1,0 +1,121 @@
+import { Form, Link, router } from '@inertiajs/react';
+import { SearchX } from 'lucide-react';
+import { useState } from 'react';
+import { EmptyState } from '@/components/feedback/empty-state';
+import { SubmitButton } from '@/components/forms/submit-button';
+import { ResultsPagination } from '@/components/navigation/results-pagination';
+import { buttonVariants } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { SearchField } from '@/components/ui/search-field';
+import type { Listing } from '../types';
+import { urls } from '../urls';
+import { Accounts } from './accounts';
+import { Applications } from './applications';
+import { Log } from './log';
+
+const copy = {
+    accounts: { label: 'Buscar contas', hint: 'Nome, e-mail ou número da conta', empty: 'Nenhuma conta cadastrada.' },
+    clients: {
+        label: 'Buscar aplicações',
+        hint: 'Nome, Client ID, domínio ou publicador',
+        empty: 'Os cadastros do Developers aparecerão aqui.',
+    },
+    activity: {
+        label: 'Buscar acessos',
+        hint: 'Número da conta, evento ou Client ID',
+        empty: 'Os eventos de login e consentimento aparecerão aqui.',
+    },
+    audit: {
+        label: 'Buscar operações',
+        hint: 'Número da conta, Client ID ou chave',
+        empty: 'As ações administrativas aparecerão aqui.',
+    },
+};
+
+const options = {
+    only: ['section', 'summary', 'status'],
+    preserveState: true,
+    preserveScroll: true,
+};
+
+export function Directory({ section }: { section: Listing }) {
+    const [pending, setPending] = useState(false);
+    const { page, pageSize, total, search, rows } = section.data;
+    const { label, hint, empty } = copy[section.value];
+
+    function changePage(next: number) {
+        if (pending) return;
+        router.visit(urls.section(section.value, search, next), {
+            ...options,
+            onStart: () => setPending(true),
+            onFinish: () => setPending(false),
+        });
+    }
+
+    return (
+        <Card className="min-w-0 gap-4 border border-border p-4 shadow-none sm:p-6">
+            <Form
+                key={search}
+                action={urls.directory()}
+                transform={(data) => ({ ...data, section: section.value })}
+                options={options}
+                onStart={() => setPending(true)}
+                onFinish={() => setPending(false)}
+                className="flex min-w-0 flex-wrap items-end gap-2"
+            >
+                <SearchField name="q" defaultValue={search} className="min-w-0 flex-1 basis-48" isReadOnly={pending}>
+                    <Label>{label}</Label>
+                    <SearchField.Group className="min-h-11">
+                        <SearchField.SearchIcon />
+                        <SearchField.Input
+                            placeholder={hint}
+                            maxLength={120}
+                            className="min-w-0 text-base md:text-sm"
+                        />
+                        <SearchField.ClearButton aria-label="Limpar campo de busca" />
+                    </SearchField.Group>
+                </SearchField>
+                <SubmitButton variant="secondary" className="min-h-11" isDisabled={pending}>
+                    Buscar
+                </SubmitButton>
+                {section.value === 'clients' && (
+                    <Link
+                        prefetch
+                        href={urls.section('clients', search === 'pending' ? '' : 'pending')}
+                        className={buttonVariants({ variant: 'outline', className: 'min-h-11' })}
+                    >
+                        {search === 'pending' ? 'Ver todas' : 'Em análise'}
+                    </Link>
+                )}
+            </Form>
+            {!rows.length ? (
+                search || total ? (
+                    <EmptyState
+                        icon={SearchX}
+                        title="Nenhum resultado"
+                        description="Tente outro termo ou volte à lista completa."
+                        action={
+                            <Link
+                                prefetch
+                                href={urls.section(section.value)}
+                                className={buttonVariants({ variant: 'secondary' })}
+                            >
+                                Limpar filtros
+                            </Link>
+                        }
+                    />
+                ) : (
+                    <EmptyState title="Ainda sem registros" description={empty} />
+                )
+            ) : (
+                <>
+                    {section.value === 'accounts' && <Accounts directory={section.data} />}
+                    {section.value === 'clients' && <Applications directory={section.data} />}
+                    {(section.value === 'activity' || section.value === 'audit') && <Log section={section} />}
+                    <ResultsPagination page={page} pageSize={pageSize} total={total} onPageChange={changePage} />
+                </>
+            )}
+        </Card>
+    );
+}
