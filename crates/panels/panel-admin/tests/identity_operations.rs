@@ -330,3 +330,28 @@ async fn monitoring_is_paginated_and_searchable_by_account(app: Application) -> 
         .missing("section.data.rows.0.email");
     Ok(())
 }
+
+#[laravel::test(app = identity_app)]
+async fn the_local_console_is_not_the_account_receiving_the_privilege(app: Application) -> laravel::Result<()> {
+    let admin = User::factory().admin().create().await?;
+    let user = User::factory().create().await?;
+    app.command(&format!("identity:admin {}", user.email))
+        .await
+        .assert_successful();
+    app.command(&format!("identity:admin --remove {}", user.email))
+        .await
+        .assert_successful();
+    app.get(format!("{ADMIN}?section=audit&q={}", user.id))
+        .acting_as(&admin)
+        .with_session(session(&admin))
+        .await
+        .assert_inertia()
+        .equals("section.data.total", 2)
+        .equals("section.data.rows.0.actor", Value::Null)
+        .equals("section.data.rows.0.operation.value", "admin.revoked")
+        .equals("section.data.rows.0.target", user.id.to_string())
+        .equals("section.data.rows.1.actor", Value::Null)
+        .equals("section.data.rows.1.operation.value", "admin.granted")
+        .equals("section.data.rows.1.target", user.id.to_string());
+    Ok(())
+}
