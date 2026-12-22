@@ -11,6 +11,8 @@ pub struct ListOperations {
     pub page: u32,
     #[validate(one_of(["accounts", "clients", "activity", "audit", "keys"]))]
     pub section: Option<String>,
+    #[validate(one_of(["all", "suspended", "active", "pending", "disabled", "rejected"]))]
+    pub state: Option<String>,
 }
 
 #[laravel::query]
@@ -22,6 +24,8 @@ pub struct ReturnPage {
     pub page: Option<u32>,
     #[validate(one_of(["accounts", "clients"]))]
     pub section: Option<String>,
+    #[validate(one_of(["all", "suspended", "active", "pending", "disabled", "rejected"]))]
+    pub state: Option<String>,
 }
 
 #[laravel::input]

@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react';
 import { ConfirmVisit } from '@/components/overlays/confirm-visit';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
@@ -24,10 +25,17 @@ export function Accounts({ directory }: { directory: Directory<Member> }) {
                             #{id} · {email}
                         </Typography.Paragraph>
                     </div>
-                    <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:gap-5">
+                    <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:gap-5">
                         <Chip color={admin ? 'accent' : suspended ? 'warning' : 'success'} size="sm">
                             {admin ? 'Administrador' : suspended ? 'Suspensa' : 'Ativa'}
                         </Chip>
+                        <Link
+                            prefetch
+                            className="inline-flex min-h-11 items-center text-sm text-accent hover:underline"
+                            href={urls.section('activity', String(id))}
+                        >
+                            Ver acessos
+                        </Link>
                         {canSuspend && (
                             <ConfirmVisit
                                 trigger={

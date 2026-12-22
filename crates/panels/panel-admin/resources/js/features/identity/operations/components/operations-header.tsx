@@ -26,10 +26,10 @@ const navigation = [
 ] as const;
 
 const counters = [
-    { key: 'accounts', label: 'Contas', icon: Users },
-    { key: 'suspended', label: 'Suspensas', icon: Ban },
-    { key: 'active', label: 'Apps ativos', icon: ShieldCheck },
-    { key: 'pending', label: 'Em análise', icon: CalendarClock },
+    { href: urls.section('accounts', '', 1, 'all'), key: 'accounts', label: 'Contas', icon: Users },
+    { href: urls.section('accounts', '', 1, 'suspended'), key: 'suspended', label: 'Suspensas', icon: Ban },
+    { href: urls.section('clients', '', 1, 'active'), key: 'active', label: 'Apps ativos', icon: ShieldCheck },
+    { href: urls.section('clients', '', 1, 'pending'), key: 'pending', label: 'Em análise', icon: CalendarClock },
 ] as const;
 
 export function OperationsHeader({
@@ -76,8 +76,21 @@ export function OperationsHeader({
                 description="Gerencie o acesso ao He4rt ID. Cada aplicação define as permissões das suas contas."
             />
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                {counters.map(({ key, label, icon }) => (
-                    <MetricCard key={key} title={label} icon={icon} value={summary[key].toLocaleString('pt-BR')} />
+                {counters.map(({ key, label, icon, href }) => (
+                    <Link
+                        key={key}
+                        href={href}
+                        prefetch
+                        className="min-w-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                        aria-label={'Abrir ' + label + ' (' + summary[key] + ')'}
+                    >
+                        <MetricCard
+                            className="h-full motion-safe:transition-colors hover:border-accent"
+                            title={label}
+                            icon={icon}
+                            value={summary[key].toLocaleString('pt-BR')}
+                        />
+                    </Link>
                 ))}
             </div>
             <nav

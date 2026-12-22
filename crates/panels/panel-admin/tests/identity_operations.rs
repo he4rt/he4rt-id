@@ -355,3 +355,78 @@ async fn the_local_console_is_not_the_account_receiving_the_privilege(app: Appli
         .equals("section.data.rows.1.target", user.id.to_string());
     Ok(())
 }
+
+#[laravel::test(app = identity_app)]
+async fn directory_filters_apply_before_pagination_and_preserve_search_on_review(
+    app: Application,
+) -> laravel::Result<()> {
+    use ::identity::Client;
+
+    let admin = User::factory().admin().create().await?;
+    let proof = session(&admin);
+    for id in 1..=11 {
+        let status = if id == 11 { "active" } else { "pending" };
+        let name = if id == 10 { "Outro" } else { "Clube" };
+        let key = format!("app{id}");
+        create!(Client {
+            client_id: &key,
+            owner: "publisher",
+            name,
+            project: &key,
+            callback: format!("https://exemplo.test/{id}"),
+            environment: "sandbox",
+            status
+        })
+        .await?;
+    }
+
+    let filter = "section=clients&state=pending&q=Clube";
+    app.get(format!("{ADMIN}?{filter}&page=2"))
+        .acting_as(&admin)
+        .with_session(&proof)
+        .await
+        .assert_inertia()
+        .equals("section.data.state", "pending")
+        .equals("section.data.page", 2)
+        .equals("section.data.total", 9)
+        .equals("section.data.rows.0.clientId", "app1");
+    let client = Client::query()
+        .filter(Client::client_id.eq("app1"))
+        .first_or_fail()
+        .await?;
+    let response = app
+        .post(format!("{ADMIN}/clients/{}/reviews?{filter}", client.id))
+        .acting_as(&admin)
+        .with_session(&proof)
+        .form([("confirmed", "1"), ("decision", "approve")])
+        .await;
+    response.assert_redirect();
+    app.get(format!("{ADMIN}?{filter}"))
+        .acting_as(&admin)
+        .with_session(&proof)
+        .await
+        .assert_inertia()
+        .equals("section.data.total", 8)
+        .equals("section.data.search", "Clube");
+    app.get(format!("{ADMIN}?section=clients&state=active&q=Clube"))
+        .acting_as(&admin)
+        .with_session(&proof)
+        .await
+        .assert_inertia()
+        .equals("section.data.total", 2);
+    app.get(format!("{ADMIN}?section=accounts&state=suspended"))
+        .acting_as(&admin)
+        .with_session(&proof)
+        .await
+        .assert_inertia()
+        .equals("section.data.total", 0)
+        .equals("section.data.state", "suspended");
+    app.get(format!("{ADMIN}?section=accounts&state=pending"))
+        .acting_as(&admin)
+        .with_session(&proof)
+        .await
+        .assert_inertia()
+        .equals("section.data.total", 1)
+        .equals("section.data.state", "all");
+    Ok(())
+}

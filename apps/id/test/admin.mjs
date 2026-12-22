@@ -158,12 +158,32 @@ async function confirm(page, container, trigger, action, notice) {
     await modal.waitFor({ state: 'hidden' });
 }
 
+async function approveFromQueue(page, client) {
+    await page.getByRole('link', { name: /^Abrir Em análise/ }).click();
+    const filters = page.getByRole('navigation', { name: 'Filtrar por situação' });
+    await filters.locator('[aria-current=page]').filter({ hasText: 'Em análise' }).waitFor();
+    await page.locator('input[name=q]').fill(client);
+    await page.getByRole('button', { name: 'Buscar', exact: true }).click();
+    await page.waitForURL((url) => url.searchParams.get('state') === 'pending' && url.searchParams.get('q') === client);
+    const item = page.getByRole('listitem').filter({ has: page.getByText(client, { exact: true }) });
+    await confirm(page, item, 'Aprovar', 'Aprovar aplicação', 'Aplicação aprovada.');
+    await page.getByText('Nenhum resultado', { exact: true }).waitFor();
+    const location = new URL(page.url());
+    assert.equal(location.searchParams.get('state'), 'pending');
+    assert.equal(location.searchParams.get('q'), client);
+    await filters.getByRole('link', { name: 'Ativas', exact: true }).click();
+    await item.getByText('Ativa', { exact: true }).waitFor();
+    await item.getByRole('link', { name: 'Ver auditoria' }).click();
+    await page.getByText('Aplicação aprovada', { exact: true }).waitFor();
+}
+
 async function review(page, client, trigger, notice, status) {
     await page.goto(admin + '?section=clients&q=' + client);
     const item = page.getByRole('listitem').filter({ has: page.getByText(client, { exact: true }) });
     await confirm(page, item, trigger, trigger + ' aplicação', notice);
     await item.getByText(status, { exact: true }).waitFor();
-    await page.goto(admin + '?section=audit&q=' + client);
+    await item.getByRole('link', { name: 'Ver auditoria' }).click();
+    await page.waitForURL(admin + '?section=audit&q=' + client);
     await page.getByText(notice.slice(0, -1), { exact: true }).waitFor();
 }
 
@@ -243,7 +263,7 @@ async function suite(browser) {
         step('Aprovar, desativar e recusar cadastros sintéticos com auditoria');
         await signIn(member, user, true);
         const app = await createClient(member);
-        await review(page, app.clientId, 'Aprovar', 'Aplicação aprovada.', 'Ativa');
+        await approveFromQueue(page, app.clientId);
         await publisherChecks(page, member, app);
         step('Desativar e recusar cadastros com auditoria');
         await review(page, app.clientId, 'Desativar', 'Aplicação desativada.', 'Desativada');

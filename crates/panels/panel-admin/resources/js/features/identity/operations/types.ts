@@ -52,6 +52,7 @@ export type SigningKey = {
 
 export type Directory<T> = {
     search: string;
+    state: string;
     page: number;
     pageSize: number;
     total: number;

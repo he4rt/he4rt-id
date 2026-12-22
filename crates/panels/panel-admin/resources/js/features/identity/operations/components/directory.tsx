@@ -12,13 +12,14 @@ import type { Listing } from '../types';
 import { urls } from '../urls';
 import { Accounts } from './accounts';
 import { Applications } from './applications';
+import { DirectoryFilters } from './directory-filters';
 import { Log } from './log';
 
 const copy = {
     accounts: { label: 'Buscar contas', hint: 'Nome, e-mail ou número da conta', empty: 'Nenhuma conta cadastrada.' },
     clients: {
         label: 'Buscar aplicações',
-        hint: 'Nome, Client ID, domínio ou publicador',
+        hint: 'Nome, projeto, Client ID ou domínio',
         empty: 'Os cadastros do Developers aparecerão aqui.',
     },
     activity: {
@@ -41,12 +42,12 @@ const options = {
 
 export function Directory({ section }: { section: Listing }) {
     const [pending, setPending] = useState(false);
-    const { page, pageSize, total, search, rows } = section.data;
+    const { page, pageSize, total, search, state, rows } = section.data;
     const { label, hint, empty } = copy[section.value];
 
     function changePage(next: number) {
         if (pending) return;
-        router.visit(urls.section(section.value, search, next), {
+        router.visit(urls.section(section.value, search, next, state), {
             ...options,
             onStart: () => setPending(true),
             onFinish: () => setPending(false),
@@ -56,9 +57,9 @@ export function Directory({ section }: { section: Listing }) {
     return (
         <Card className="min-w-0 gap-4 border border-border p-4 shadow-none sm:p-6">
             <Form
-                key={search}
+                key={JSON.stringify([search, state])}
                 action={urls.directory()}
-                transform={(data) => ({ ...data, section: section.value })}
+                transform={(data) => ({ ...data, section: section.value, state })}
                 options={options}
                 onStart={() => setPending(true)}
                 onFinish={() => setPending(false)}
@@ -79,29 +80,39 @@ export function Directory({ section }: { section: Listing }) {
                 <SubmitButton variant="secondary" className="min-h-11" isDisabled={pending}>
                     Buscar
                 </SubmitButton>
-                {section.value === 'clients' && (
+                {(search || state !== 'all') && (
                     <Link
                         prefetch
-                        href={urls.section('clients', search === 'pending' ? '' : 'pending')}
-                        className={buttonVariants({ variant: 'outline', className: 'min-h-11' })}
+                        preserveScroll
+                        href={urls.section(section.value)}
+                        className={buttonVariants({ variant: 'ghost', className: 'min-h-11' })}
                     >
-                        {search === 'pending' ? 'Ver todas' : 'Em análise'}
+                        Limpar filtros
                     </Link>
                 )}
             </Form>
+            <DirectoryFilters section={section} />
             {!rows.length ? (
-                search || total ? (
+                page > 1 || search || state !== 'all' ? (
                     <EmptyState
                         icon={SearchX}
-                        title="Nenhum resultado"
-                        description="Tente outro termo ou volte à lista completa."
+                        title={page > 1 ? 'Esta página ficou vazia' : 'Nenhum resultado'}
+                        description={
+                            page > 1
+                                ? 'Os registros podem ter mudado desde a última consulta.'
+                                : 'Confira o termo usado ou volte à lista completa.'
+                        }
                         action={
                             <Link
                                 prefetch
-                                href={urls.section(section.value)}
+                                href={
+                                    page > 1
+                                        ? urls.section(section.value, search, 1, state)
+                                        : urls.section(section.value)
+                                }
                                 className={buttonVariants({ variant: 'secondary' })}
                             >
-                                Limpar filtros
+                                {page > 1 ? 'Voltar à primeira página' : 'Ver lista completa'}
                             </Link>
                         }
                     />

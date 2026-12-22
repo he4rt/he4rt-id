@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react';
 import { ConfirmVisit } from '@/components/overlays/confirm-visit';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
@@ -35,7 +36,12 @@ function Review({
                 </Button>
             }
             title={label + ' ' + app.name + '?'}
-            description={[detail, app.callback, 'Publicador ' + app.owner].join('\n\n')}
+            description={[
+                app.environment.label + ' · ' + app.project,
+                detail,
+                app.callback,
+                'Publicador ' + app.owner,
+            ].join('\n\n')}
             confirmLabel={label + ' aplicação'}
             method="post"
             action={urls.review(app.id, directory)}
@@ -86,6 +92,22 @@ export function Applications({ directory }: { directory: Directory<Application> 
                             <dd className="wrap-anywhere">{app.callback}</dd>
                         </div>
                     </dl>
+                    <div className="flex flex-wrap gap-x-5 text-sm font-medium text-accent">
+                        <Link
+                            prefetch
+                            href={urls.section('activity', app.clientId)}
+                            className="inline-flex min-h-11 items-center hover:underline"
+                        >
+                            Ver acessos
+                        </Link>
+                        <Link
+                            prefetch
+                            href={urls.section('audit', app.clientId)}
+                            className="inline-flex min-h-11 items-center hover:underline"
+                        >
+                            Ver auditoria
+                        </Link>
+                    </div>
                     {app.cleanup && (
                         <Typography.Paragraph size="sm" color="muted">
                             Aguardando a confirmação do emissor para a retirada dos acessos.

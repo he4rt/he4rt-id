@@ -34,6 +34,7 @@ pub enum Section {
 pub struct Directory<T> {
     pub rows: Vec<T>,
     pub search: String,
+    pub state: String,
     pub page: u64,
     pub page_size: u64,
     pub total: u64,
