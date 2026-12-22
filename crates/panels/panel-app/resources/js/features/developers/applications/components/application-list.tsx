@@ -1,14 +1,15 @@
 import { router } from '@inertiajs/react';
 import { Boxes, FlaskConical, KeyRound, SearchX } from 'lucide-react';
 import { useState } from 'react';
+import { StatusAlert } from '@/components/feedback/status-alert';
 import { EmptyState } from '@/components/feedback/empty-state';
 import { ConfirmVisit } from '@/components/overlays/confirm-visit';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
+import { Typography } from '@/components/ui/typography';
 import { ActivityLog } from './activity-log';
 import { ApplicationFilters, type EnvironmentFilter } from './application-filters';
-import { Typography } from '@/components/ui/typography';
 import type { Application, ApplicationsPage } from '../types';
 import { urls } from '../urls';
 import { CopyValue } from './copy-value';
@@ -69,6 +70,7 @@ export function ApplicationList({ applications, issuer, activity }: Omit<Applica
     const [search, setSearch] = useState('');
     const [selected, setSelected] = useState<number>();
     const [pending, setPending] = useState(false);
+    const [stale, setStale] = useState(false);
     const term = normalize(search);
     const visible = applications.filter(
         (app) =>
@@ -84,6 +86,11 @@ export function ApplicationList({ applications, issuer, activity }: Omit<Applica
         setSearch('');
     }
 
+    function refreshFailed() {
+        setStale(true);
+        return false;
+    }
+
     function refresh() {
         if (pending) return;
         router.visit(urls.index(), {
@@ -91,6 +98,9 @@ export function ApplicationList({ applications, issuer, activity }: Omit<Applica
             preserveScroll: true,
             preserveState: true,
             onStart: () => setPending(true),
+            onSuccess: () => setStale(false),
+            onHttpException: refreshFailed,
+            onNetworkError: refreshFailed,
             onFinish: () => setPending(false),
         });
     }
@@ -111,6 +121,12 @@ export function ApplicationList({ applications, issuer, activity }: Omit<Applica
                         </Button>
                     )}
                 </div>
+                {stale && (
+                    <StatusAlert status="warning" title="Dados desatualizados">
+                        A consulta falhou. Mantivemos a última lista disponível. Confira sua conexão e selecione
+                        Atualizar para tentar de novo.
+                    </StatusAlert>
+                )}
                 {applications.length > 1 && (
                     <ApplicationFilters
                         search={search}
@@ -198,7 +214,8 @@ export function ApplicationList({ applications, issuer, activity }: Omit<Applica
                             {(app.status === 'pending' || app.status === 'active') && (
                                 <>
                                     <ClientSettings app={app} issuer={issuer} />
-                                    {app.status === 'active' &&
+                                    {!stale &&
+                                        app.status === 'active' &&
                                         (selected === app.id ? (
                                             <Playground
                                                 issuer={issuer}
@@ -215,7 +232,7 @@ export function ApplicationList({ applications, issuer, activity }: Omit<Applica
                                                 autorização
                                             </Button>
                                         ))}
-                                    <ApplicationActions app={app} />
+                                    {!stale && <ApplicationActions app={app} />}
                                 </>
                             )}
                         </Card>

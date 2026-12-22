@@ -274,11 +274,35 @@ async function inspectDirectory(page, client, productionClient) {
     const card = application(page, client);
     await card.waitFor();
     assert.equal(await application(page, productionClient).count(), 0);
+    const refresh = page.getByRole('button', { name: 'Atualizar', exact: true });
+    const warning = page.getByText('Dados desatualizados', { exact: true });
+    await page.route(id + '/app/developers', (route) => route.fulfill({ status: 503, body: 'Serviço indisponível' }), {
+        times: 1,
+    });
+    await refresh.click();
+    await warning.waitFor();
+    assert.equal(await apps.inputValue(), 'TERCEIRO.localhost');
+    assert.equal(await card.getByRole('button', { name: 'Trocar segredo' }).count(), 0);
+    await refresh.click();
+    await warning.waitFor({ state: 'detached' });
+    await card.getByRole('button', { name: 'Trocar segredo' }).waitFor();
+    assert.equal(await apps.inputValue(), 'TERCEIRO.localhost');
+    assert.equal(await application(page, productionClient).count(), 0);
     await apps.fill('inexistente.example');
     await page.getByRole('button', { name: 'Limpar filtros' }).click();
     await application(page, productionClient).waitFor();
     const settings = card.getByRole('button', { name: 'Configuração do cliente' });
     await settings.click();
+    const config = JSON.parse(await card.locator('code').filter({ hasText: 'redirect_uri' }).textContent());
+    assert.deepEqual(config, {
+        issuer: id,
+        client_id: client,
+        redirect_uri: callback,
+        response_type: 'code',
+        scope: 'openid',
+        code_challenge_method: 'S256',
+        token_endpoint_auth_method: 'client_secret_basic',
+    });
     const field = card.getByLabel('Conferir URL de retorno');
     for (const [value, expected] of [
         [callback + '/', 'barra no fim'],
