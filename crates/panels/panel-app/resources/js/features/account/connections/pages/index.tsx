@@ -22,7 +22,7 @@ export default function Connections({ account, products, grants, activity, passw
         >
             <ProductLinks products={products} />
             <div className="mt-6 grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-                <Applications grants={grants} />
+                <Applications grants={grants} activity={activity} />
                 <RecentActivity activity={activity} />
             </div>
         </IdentityLayout>

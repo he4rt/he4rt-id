@@ -8,7 +8,7 @@ import { Typography } from '@/components/ui/typography';
 import type { Grant } from '../types';
 import { urls } from '../urls';
 
-export function RevokeAccess({ grant }: { grant: Grant }) {
+export function RevokeAccess({ grant, afterRemoval }: { grant: Grant; afterRemoval: () => void }) {
     const [open, setOpen] = useState(false);
     const [failure, setFailure] = useState<string>();
     const description = useId();
@@ -30,6 +30,7 @@ export function RevokeAccess({ grant }: { grant: Grant }) {
             onSuccess={() => {
                 setOpen(false);
                 router.flushAll();
+                afterRemoval();
             }}
         >
             {({ processing, submit }) => (
@@ -55,6 +56,9 @@ export function RevokeAccess({ grant }: { grant: Grant }) {
                                 </AlertDialog.Header>
                                 <AlertDialog.Body>
                                     <Typography.Paragraph id={description} color="muted" size="sm">
+                                        <strong className="mb-2 block wrap-anywhere text-foreground">
+                                            {new URL(grant.callback).host}
+                                        </strong>
                                         A aplicação precisará da sua autorização no próximo login. Para encerrar sessões
                                         já abertas, saia também no próprio produto.
                                     </Typography.Paragraph>
