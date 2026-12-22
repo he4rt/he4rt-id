@@ -1,3 +1,5 @@
+use accounts::{User, identity};
+use laravel::auth::Auth;
 use laravel::http::{Next, middleware, middleware::Throttle};
 use laravel::prelude::*;
 
@@ -18,7 +20,32 @@ async fn require_identity_mode(request: Request, next: Next) -> laravel::Result<
     Ok(next.run(request).await)
 }
 
+#[middleware]
+async fn require_current_session(
+    Authenticated(user): Authenticated<User>,
+    auth: Auth<User>,
+    session: Session,
+    request: Request,
+    next: Next,
+) -> laravel::Result<Response> {
+    if identity_mode() && !identity::current(&user, &session) {
+        auth.logout().await?;
+        return Ok(redirect!(crate::features::account::auth::handlers::sessions::create).into_response());
+    }
+    Ok(next.run(request).await)
+}
+
+#[middleware]
+async fn require_starter(request: Request, next: Next) -> laravel::Result<Response> {
+    laravel::abort_unless(!identity_mode(), 404)?;
+    Ok(next.run(request).await)
+}
+
 pub fn guests(route: &mut Router) {
+    route.middleware(require_starter).group(guest_passkeys);
+}
+
+fn guest_passkeys(route: &mut Router) {
     route
         .post("/login/passkey/options", login_challenges::store)
         .middleware(Throttle::per_minute(5).bucket("passkey-login-options"));
@@ -28,9 +55,23 @@ pub fn guests(route: &mut Router) {
 }
 
 pub fn routes(route: &mut Router) {
+    route.middleware(require_current_session).group(verified_account);
+}
+
+fn verified_account(route: &mut Router) {
     route
         .get("/identity-proof", identity_proofs::show)
         .middleware(require_identity_mode);
+    route.middleware(require_second_factor).group(challenge);
+}
+
+#[middleware]
+async fn require_second_factor(request: Request, next: Next) -> laravel::Result<Response> {
+    laravel::abort_unless(!identity::password_only(), 404)?;
+    Ok(next.run(request).await)
+}
+
+fn challenge(route: &mut Router) {
     route.get("/two-factor", challenges::show);
     route
         .post("/two-factor/options", challenges::store)

@@ -130,10 +130,7 @@ async fn proof_requires_a_real_factor_survives_session_renewal_and_expires_on_lo
 async fn local_password_login_requires_a_password_and_preserves_the_attempt(app: Application) -> laravel::Result<()> {
     app.freeze_time();
     let user = User::factory().create().await?;
-    app.get(PROOF)
-        .acting_as(&user)
-        .await
-        .assert_json_path("auth_time", None::<i64>);
+    app.get(PROOF).acting_as(&user).await.assert_redirect_to("/login");
     let login = app
         .post(format!("/login?tx={TX}"))
         .form([("email", user.email.as_str()), ("password", "password")])
@@ -173,5 +170,68 @@ async fn local_registration_opens_the_identity_dashboard_without_a_team(app: App
         .await
         .assert_json_path("auth_time", laravel::now().timestamp().as_second());
     app.assert_database_count("teams", 0).await;
+    Ok(())
+}
+
+#[laravel::test(app = password_only)]
+async fn suspension_and_reactivation_never_restore_an_old_session(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let admin = User::factory().admin().create().await?;
+    let fields = [("email", user.email.as_str()), ("password", "password")];
+    let login = app.post("/login").form(fields).await;
+    app.get(PROOF)
+        .with_cookies_from(&login)
+        .await
+        .assert_json_path("identity_version", 0)
+        .assert_json_path("can_admin", false);
+    assert!(accounts::actions::set_suspension(&admin, &user, true).await?);
+    app.post("/login")
+        .form(fields)
+        .await
+        .assert_guest()
+        .assert_invalid(&["email"]);
+    app.get(PROOF)
+        .with_cookies_from(&login)
+        .await
+        .assert_redirect_to("/login");
+    assert!(accounts::actions::set_suspension(&admin, &user, false).await?);
+    app.get(PROOF)
+        .with_cookies_from(&login)
+        .await
+        .assert_redirect_to("/login");
+    let fresh = app.post("/login").form(fields).await;
+    app.get(PROOF)
+        .with_cookies_from(&fresh)
+        .await
+        .assert_json_path("identity_version", 2);
+    app.get("/app/account/security")
+        .with_cookies_from(&fresh)
+        .await
+        .assert_ok();
+    app.post("/app/two-factor/options")
+        .with_cookies_from(&fresh)
+        .json(json!({}))
+        .await
+        .assert_not_found();
+    app.post("/login/passkey/options")
+        .json(json!({"email":user.email}))
+        .await
+        .assert_not_found();
+    Ok(())
+}
+
+#[laravel::test(app = password_only)]
+async fn suspended_password_attempts_are_throttled(app: Application) -> laravel::Result<()> {
+    let admin = User::factory().admin().create().await?;
+    let user = User::factory().create().await?;
+    assert!(accounts::actions::set_suspension(&admin, &user, true).await?);
+    let fields = [("email", user.email.as_str()), ("password", "password")];
+    for _ in 0..5 {
+        app.post("/login").form(fields).await.assert_invalid(&["email"]);
+    }
+    app.post("/login")
+        .form(fields)
+        .await
+        .assert_invalid_messages(&[("email", "Muitas tentativas")]);
     Ok(())
 }

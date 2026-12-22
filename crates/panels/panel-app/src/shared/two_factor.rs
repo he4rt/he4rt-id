@@ -1,5 +1,7 @@
-use accounts::{User, flags, passkeys, second_factor};
-use laravel::config::{Section, app::Environment, session::Driver};
+use accounts::identity::{PASSWORD, PROOF, VERSION};
+pub use accounts::identity::{enabled as identity_mode, password_only as local_password_only};
+use accounts::{User, flags, identity, passkeys, second_factor};
+use laravel::config::{Section, session::Driver};
 use laravel::cookie::{Cookie, SameSite};
 use laravel::http::{Next, middleware};
 use laravel::inertia;
@@ -10,16 +12,10 @@ use sha2::{Digest, Sha256};
 use crate::features::account::two_factor;
 
 const COOKIE: &str = "trusted_browser";
-const PASSWORD: &str = "two_factor.password";
-const PROOF: &str = "two_factor.proof";
 pub const PENDING: &str = "two_factor.pending_totp";
 
 #[derive(Clone, Section)]
 struct TwoFactor {
-    #[env("HE4RT_ID", default = false)]
-    he4rt_id: bool,
-    #[env("HE4RT_ID_LOCAL_PASSWORD_ONLY", default = false)]
-    local_password_only: bool,
     #[env("TWO_FACTOR_REMEMBER_DAYS", default = 30)]
     remember_days: u32,
 }
@@ -30,34 +26,6 @@ struct Trust {
     binding: [u8; 32],
     issued: i64,
     expires: i64,
-}
-
-pub fn identity_mode() -> bool {
-    laravel::config().section::<TwoFactor>().he4rt_id
-}
-
-pub fn local_password_only() -> bool {
-    let config = laravel::config();
-    let settings = config.section::<TwoFactor>();
-    settings.he4rt_id
-        && settings.local_password_only
-        && matches!(config.app.env, Environment::Local | Environment::Testing)
-}
-
-pub fn identity_auth_time(user: &User, session: &Session) -> Option<i64> {
-    if local_password_only() {
-        let (id, time) = session.get::<(u64, i64)>(PASSWORD)?;
-        return (id == user.id && time <= now()).then_some(time);
-    }
-    proof_time(user, session)
-}
-
-fn proof_time(user: &User, session: &Session) -> Option<i64> {
-    if session.get::<u64>(flags::VERIFIED_USER) != Some(user.id) {
-        return None;
-    }
-    let (id, time) = session.get::<(u64, i64)>(PROOF)?;
-    (id == user.id && time <= now()).then_some(time)
 }
 
 pub async fn totp_enabled() -> laravel::Result<bool> {
@@ -111,6 +79,7 @@ pub async fn after_password(user: &User, session: &Session, cookie: Option<Strin
     session.forget("passkey_challenge");
     session.put(PASSWORD, (user.id, now()));
     if identity_mode() {
+        session.put(VERSION, user.identity_version);
         return Ok(true);
     }
     if !flags::verification_required(user.id, None).await? {
@@ -170,7 +139,7 @@ pub async fn require_verification(
     next: Next,
 ) -> laravel::Result<Response> {
     let pending = if identity_mode() {
-        proof_time(&user, &session).is_none()
+        !identity::verified(&user, &session)
     } else {
         flags::verification_required(user.id, session.get(flags::VERIFIED_USER)).await?
     };
