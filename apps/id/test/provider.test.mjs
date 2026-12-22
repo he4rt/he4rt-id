@@ -1,3 +1,6 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseRequest } from '../provider.mjs';
@@ -87,4 +90,46 @@ await test('Retirar o acesso invalida tentativas pendentes só para o par conta 
     assert.equal(store.withdrawn(8, app.id), false);
     store.allow(7, app.id);
     assert.equal(store.withdrawn(7, app.id), false);
+});
+
+await test('Uma tentativa sobrevive ao reinício, mas só uma instância pode concluí-la', async (t) => {
+    const dir = mkdtempSync(join(tmpdir(), 'he4rt-resume-'));
+    const path = join(dir, 'registry.sqlite');
+    const binding = random();
+    const first = new Store(null, path);
+    const tx = first.start(request, binding, 7, false);
+    first.db.close();
+    const reader = new Store(null, path);
+    const other = new Store(null, path);
+    t.after(() => {
+        reader.db.close();
+        other.db.close();
+        rmSync(dir, { recursive: true, force: true });
+    });
+    assert.equal((await reader.attempt(tx, binding)).account, 7);
+    assert.equal(await other.attempt(tx, random()), null);
+    assert.equal(other.bind(tx, 8), false);
+    assert.equal(other.complete(tx, 7), true);
+    assert.equal(reader.complete(tx, 7), false);
+    assert.equal(await reader.attempt(tx, binding), null);
+});
+
+await test('A retirada local persiste após falta de confirmação do emissor e exige reconciliação', async (t) => {
+    const dir = mkdtempSync(join(tmpdir(), 'he4rt-withdrawal-'));
+    const path = join(dir, 'registry.sqlite');
+    const first = new Store(async () => ({ error: 'indisponível' }), path);
+    const binding = random();
+    const mine = first.start(request, binding, 7, false);
+    const other = first.start(request, binding, 8, false);
+    await assert.rejects(first.revoke(7, app.id), /indisponível/);
+    first.db.close();
+    const next = new Store(null, path);
+    t.after(() => {
+        next.db.close();
+        rmSync(dir, { recursive: true, force: true });
+    });
+    assert.equal(next.withdrawn(7, app.id), true);
+    assert.equal(await next.attempt(mine, binding), null);
+    assert.equal(next.withdrawn(8, app.id), false);
+    assert.equal((await next.attempt(other, binding)).account, 8);
 });
