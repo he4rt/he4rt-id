@@ -75,6 +75,33 @@ async function openDirectory(page) {
     return props;
 }
 
+async function denyPublisherWrites(operatorPage, application) {
+    assert.ok(Number.isSafeInteger(application.id) && application.id > 0);
+    assert.equal(application.status, 'active');
+    const url = directory + '/' + application.id;
+    for (const [method, path] of [
+        ['POST', url + '/secrets'],
+        ['DELETE', url],
+    ]) {
+        const cookies = await operatorPage.context().cookies(path);
+        const token = cookies.find((cookie) => cookie.name === 'XSRF-TOKEN');
+        assert.ok(token?.value);
+        const response = await operatorPage.request.fetch(path, {
+            method,
+            maxRedirects: 0,
+            headers: {
+                Accept: 'application/json',
+                Origin: issuer,
+                Referer: directory,
+                'X-XSRF-TOKEN': decodeURIComponent(token.value),
+            },
+            data: { confirmed: 1 },
+        });
+        assert.equal(response.status(), 403);
+        assert.equal(response.headers()['x-csrf-error'], undefined);
+    }
+}
+
 async function publisherChecks(page, member, { clientId, callback, secret }) {
     step('Isolar a aplicação e a atividade do publicador até para outro titular com acesso administrativo');
     const other = await openDirectory(page);
@@ -85,6 +112,9 @@ async function publisherChecks(page, member, { clientId, callback, secret }) {
         owner.applications.map((app) => app.clientId),
         [clientId],
     );
+
+    step('Impedir que o operador troque o segredo ou desative uma aplicação alheia pelo Developers');
+    await denyPublisherWrites(page, owner.applications[0]);
 
     step('Conferir o link do playground com o PKCE S256 de openid-client');
     const card = member.locator('[data-client-id="' + clientId + '"]');
