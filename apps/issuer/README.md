@@ -19,7 +19,9 @@ O [teste integrado](tests/flow.mjs) inicia PostgreSQL descartável em loopback e
 
 ## Interface privada
 
-Cada linha em stdin contém um objeto JSON com campo `cmd`. Cada linha de stdout responde na mesma ordem. Um erro retorna apenas `error`. Não publique esta interface nem registre seu conteúdo. Somente o controlador confiável decide qual pessoa e qual cliente podem executar cada ação. As duas instâncias usam `ISSUER` como origem HTTPS canônica e `DATABASE_URL` para PostgreSQL. Use banco dedicado por ambiente e emissor. UserInfo precisa apenas de leitura em `authkestra.he4rt_access`. Separar privilégios antes de operar fora do ambiente local.
+Cada linha em stdin contém um objeto JSON com campo `cmd`. Cada linha de stdout responde na mesma ordem. Um erro retorna apenas `error`. Não publique esta interface nem registre seu conteúdo. Somente o controlador confiável decide qual pessoa e qual cliente podem executar cada ação. As duas instâncias usam `ISSUER` como origem HTTPS canônica e `DATABASE_URL` para PostgreSQL. Use banco dedicado por ambiente e emissor.
+
+Execute as migrations do Sycorax antes de `init`. A visão `authkestra.he4rt_active_identities` projeta somente o identificador e a versão de contas ativas de `public.users`. UserInfo precisa de leitura nessa visão, em `authkestra.he4rt_subjects` e em `authkestra.he4rt_access`. O piloto usa o mesmo usuário PostgreSQL nos processos. Separe os privilégios antes de operar fora do ambiente local.
 
 | Processo | Comando | Campos e resultado |
 | --- | --- | --- |
@@ -28,8 +30,10 @@ Cada linha em stdin contém um objeto JSON com campo `cmd`. Cada linha de stdout
 | issuer | disable | client_id. Remove o cadastro e todas as concessões associadas. |
 | issuer | activate | kid e pem RSA. Só o emissor recebe a chave privada. Retorna a JWK pública. |
 | issuer | discovery | Retorna os metadados do perfil restrito. |
-| issuer | authorize | user_id e auth_time em segundos Unix da prova efetiva, data com cliente, callback, state, nonce, scope, response_type e desafio S256. Retorna location. A ponte resolve prompt e max_age e os remove antes de chamar o processo. |
-| issuer | token | auth com o cabeçalho Basic e data com grant_type, code, redirect_uri e code_verifier. Retorna tokens de acesso e identidade. |
+| issuer | subject | user_id. Cria ou consulta o sub estável de uma conta ativa. Com create igual a false, faz apenas a consulta e devolve sub nulo se não houver vínculo ativo. |
+| issuer | authorize | user_id, identity_version e auth_time em segundos Unix da prova efetiva, data com cliente, callback, state, nonce, scope, response_type e desafio S256. Retorna location. A ponte resolve prompt e max_age e os remove antes de chamar o processo. |
+| issuer | token | auth com o cabeçalho Basic e data com grant_type, code, redirect_uri e code_verifier. Retorna tokens de acesso e identidade. Somente academy, conf e developers recebem a referência privada he4rt_session junto dos tokens. |
+| issuer | session_check | client_id interno autenticado pelo controlador, sub e session. Retorna active para a referência privada vinculada à combinação de cliente, sujeito e versão da conta. |
 | issuer | grants | user_id. Retorna clients com os identificadores autorizados. |
 | issuer | revoke | user_id e client_id. Invalida os códigos e acessos dessa combinação. |
 | userinfo | refresh | Recarrega o JWKS HTTPS e devolve kids para o controlador verificar a propagação. |
@@ -43,4 +47,10 @@ O [emissor](src/bin/issuer.rs) grava a concessão e o código na mesma transaç�
 
 Cada recurso usa `JWKS_URL` igual à origem do ID mais `/jwks.json`. Para certificados locais, `TLS_CA` aponta ao PEM de confiança. O cache expira em 20 segundos. Antes de ativar uma chave, publique a chave pública, execute refresh em cada réplica e confirme o novo kid. Preserve as chaves públicas anteriores durante os prazos de validade e propagação. A validação do [perfil JWT de acesso](https://www.rfc-editor.org/rfc/rfc9068.html#section-4) usa RS256, at+jwt, emissor, destinatário exclusivo de UserInfo e 5 segundos de tolerância de relógio. A consulta SQL adicional exige prazo vigente no relógio do banco. A política aceita exclusivamente Bearer e recusa tokens vinculados por cnf.
 
-O teste não certifica conformidade OIDC. Ainda são necessários auditoria de dependências, isolamento de credenciais, política de suspensão, proteção operacional dos processos e revisão de correlação de sujeitos para terceiros.
+## Suspensão e saída global
+
+A prova de login fixa a versão da conta. O emissor confere essa versão na autorização e na troca do código sob bloqueio compartilhado da conta. O PostgreSQL serializa essas operações com a suspensão. Cada chamada de UserInfo e cada consulta de sessão verificam o estado vigente no banco. Não há cache de conta ativa. Um pedido autorizado antes da confirmação da suspensão pode terminar depois dela. Uma conta suspensa perde o acesso na próxima verificação. A saída global e a suspensão incrementam a versão, de modo que reativar a conta exige novo login. Códigos e tokens antigos sem versão também deixam de valer.
+
+O teste integrado desliga uma réplica de UserInfo, suspende a conta e verifica a recusa na sobrevivente. Repete a consulta após restaurar a segunda instância. Verifica ainda o isolamento de outra conta e a recusa de códigos, tokens e referências de sessão após a reativação. Um cliente externo que já criou sessão própria precisa de uma estratégia de encerramento independente.
+
+O teste não certifica conformidade OIDC. Ainda são necessários auditoria de dependências, isolamento de credenciais, definição de prazos operacionais de suspensão, proteção dos processos e revisão de correlação de sujeitos para terceiros.

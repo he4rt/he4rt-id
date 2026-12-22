@@ -29,6 +29,7 @@ const run = (command, ...args) =>
         env: { ...process.env, POSTGRES_PASSWORD: password },
     }).trim();
 const docker = (...args) => run('docker', ...args);
+const sql = (query) => docker('exec', container, 'psql', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1', '-c', query);
 
 async function setup() {
     assert.ok(docker('context', 'inspect', '--format', '{{.Endpoints.docker.Host}}').startsWith('unix://'));
@@ -45,6 +46,9 @@ async function setup() {
     const address = docker('port', container, '5432/tcp');
     assert.match(address, /^127\.0\.0\.1:\d+$/);
     database = 'postgres://postgres:' + password + '@' + address + '/postgres?sslmode=disable';
+    // Minimal contract supplied by Sycorax in the full pilot.
+    sql(`CREATE TABLE public.users(id bigint PRIMARY KEY, identity_version bigint NOT NULL DEFAULT 0, suspended_at bigint);
+          INSERT INTO public.users (id) VALUES (1), (2);`);
     run(
         'openssl',
         'req',
@@ -137,9 +141,9 @@ function request(client) {
     };
     return { data, verifier };
 }
-async function authorize(worker, client, user_id = 1) {
+async function authorize(worker, client, user_id = 1, identity_version = 0) {
     const { data, verifier } = request(client);
-    const result = await worker('authorize', { user_id, auth_time, data });
+    const result = await worker('authorize', { user_id, auth_time, identity_version, data });
     assert.ok(result.location, result.error);
     const url = new URL(result.location);
     assert.equal(url.origin + url.pathname, client.callback);
@@ -190,8 +194,16 @@ async function exercise() {
     };
     const rejected = request(academy).data;
     rejected.scope = 'openid email';
-    assert.equal((await a('authorize', { user_id: 1, auth_time, data: rejected })).error, 'invalid_request');
+    assert.equal(
+        (await a('authorize', { user_id: 1, auth_time, identity_version: 0, data: rejected })).error,
+        'invalid_request',
+    );
     assert.deepEqual(await a('grants', { user_id: 1 }), { clients: [] });
+    const lookup = () => a('subject', { user_id: 1, create: false });
+    assert.deepEqual(await lookup(), { sub: null });
+    const owner = await b('subject', { user_id: 1 });
+    assert.deepEqual(await lookup(), owner);
+    assert.equal((await a('subject', { user_id: 3 })).error, 'invalid_request');
     const one = await authorize(a, academy);
     const responses = await Promise.all([a('token', one.args), b('token', one.args)]);
     assert.deepEqual(
@@ -200,6 +212,7 @@ async function exercise() {
     );
     const first = responses.find((r) => !r.error);
     const sub = check(first, academy, one.nonce, 'old');
+    assert.deepEqual(owner, { sub });
     await test(first.access_token, sub);
     await test(first.access_token, sub);
     await test(first.id_token);
@@ -252,6 +265,61 @@ async function exercise() {
     console.log(
         'OK revocation, no code/token resurrection after re-consent, account isolation, client disable and credential rotation',
     );
+    await a('register', academy);
+    const external = app('thirdparty');
+    await a('register', external);
+    const externalToken = await b('token', (await authorize(a, external)).args);
+    assert.ok(!('he4rt_session' in externalToken));
+    await test(externalToken.access_token, sub);
+    const current = await a('token', (await authorize(b, academy)).args);
+    const active = async (session, overrides = {}) =>
+        (await b('session_check', { client_id: 'academy', sub, session, ...overrides })).active;
+    assert.equal(await active(current.he4rt_session), true);
+    assert.equal(await active(current.he4rt_session, { client_id: 'conf' }), false);
+    assert.equal(await active(current.he4rt_session, { sub: 'another' }), false);
+    assert.equal(await active(first.he4rt_session), false);
+    const other = await b('token', (await authorize(a, academy, 2)).args);
+    const account2 = await a('subject', { user_id: 2 });
+    const before = await authorize(a, academy);
+    const delayed = await authorize(b, academy);
+    const canAuthorize = async (identity_version) =>
+        a('authorize', {
+            user_id: 1,
+            auth_time,
+            identity_version,
+            data: request(academy).data,
+        });
+    const stopped = processes.at(-1);
+    const closed = once(stopped, 'exit');
+    stopped.stdin.end();
+    await closed;
+    replicas.pop();
+    sql('UPDATE public.users SET suspended_at = 1, identity_version = 1 WHERE id = 1');
+    assert.equal((await a('subject', { user_id: 1 })).error, 'invalid_request');
+    assert.deepEqual(await lookup(), { sub: null });
+    assert.equal((await canAuthorize(1)).error, 'invalid_request');
+    assert.equal(await active(current.he4rt_session), false);
+    assert.equal((await b('token', before.args)).error, 'invalid_grant');
+    await test(current.access_token);
+    await test(externalToken.access_token);
+    replicas.push(start('userinfo'));
+    await test(current.access_token);
+    await test(other.access_token, account2.sub);
+    assert.equal(await active(other.he4rt_session, account2), true);
+    sql('UPDATE public.users SET suspended_at = NULL WHERE id = 1');
+    assert.equal((await canAuthorize(0)).error, 'invalid_request');
+    assert.equal((await canAuthorize(undefined)).error, 'invalid_request');
+    assert.equal((await b('token', delayed.args)).error, 'invalid_grant');
+    assert.equal(await active(current.he4rt_session), false);
+    await test(current.access_token);
+    const resumed = await a('token', (await authorize(b, academy, 1, 1)).args);
+    assert.equal(await active(resumed.he4rt_session), true);
+    await test(resumed.access_token, sub);
+    sql('UPDATE public.users SET identity_version=2 WHERE id=1');
+    assert.equal(await active(resumed.he4rt_session), false);
+    await test(resumed.access_token);
+    await test(other.access_token, account2.sub);
+    console.log('OK suspension with one replica down, recovery, reactivation without replay and global logout');
 }
 try {
     await setup();

@@ -138,8 +138,12 @@ impl UserInfo {
         }
         // Grant withdrawal cascades to this allowlist and remains effective after re-consent.
         let active: bool = sqlx::query_scalar(
-            "SELECT EXISTS(SELECT 1 FROM authkestra.he4rt_access
-            WHERE jti=$1 AND subject::text=$2 AND client_id=$3 AND expires_at>now())",
+            "SELECT EXISTS(
+                SELECT 1 FROM authkestra.he4rt_access
+                JOIN authkestra.he4rt_subjects USING (subject)
+                JOIN authkestra.he4rt_active_identities USING (account_id, identity_version)
+                WHERE jti=$1 AND subject::text=$2 AND client_id=$3 AND expires_at>now()
+            )",
         )
         .bind(claims.jti)
         .bind(&claims.sub)

@@ -41,12 +41,22 @@ enum Command {
     Grants {
         user_id: i64,
     },
+    Subject {
+        user_id: i64,
+        create: Option<bool>,
+    },
+    SessionCheck {
+        client_id: String,
+        sub: String,
+        session: String,
+    },
     Revoke {
         user_id: i64,
         client_id: String,
     },
     Authorize {
         user_id: i64,
+        identity_version: i64,
         auth_time: i64,
         data: AuthorizeRequest,
     },
@@ -123,6 +133,33 @@ struct Issuer {
 
 type Tx = SqlxOpStoreTx<Postgres>;
 
+fn builtin(id: &str) -> bool {
+    matches!(id, "academy" | "conf" | "developers")
+}
+
+async fn active_subject(tx: &mut Tx, user: i64, expected: Option<i64>) -> Result<String, &'static str> {
+    // Serialize proof consumption with suspension and global logout, including within the same second.
+    let version: Option<i64> = sqlx::query_scalar(
+        "SELECT identity_version FROM authkestra.he4rt_active_identities WHERE account_id=$1 FOR SHARE",
+    )
+    .bind(user)
+    .fetch_optional(tx.as_mut())
+    .await
+    .map_err(|_| SERVER)?;
+    let version = version.ok_or(INVALID)?;
+    if expected.is_some_and(|proof| proof != version) {
+        return Err(INVALID);
+    }
+    sqlx::query_scalar(
+        "INSERT INTO authkestra.he4rt_subjects (account_id)
+        VALUES ($1) ON CONFLICT(account_id) DO UPDATE SET account_id=EXCLUDED.account_id RETURNING subject::text",
+    )
+    .bind(user)
+    .fetch_one(tx.as_mut())
+    .await
+    .map_err(|_| SERVER)
+}
+
 impl Issuer {
     async fn command(&mut self, cmd: Command) -> Reply {
         match cmd {
@@ -177,13 +214,61 @@ impl Issuer {
                 Ok(json!({"clients":clients}))
             }
             Command::Revoke { user_id, client_id } => self.revoke(user_id, &client_id).await,
+            Command::Subject {
+                user_id,
+                create: Some(false),
+            } => {
+                let sub: Option<String> = sqlx::query_scalar(
+                    "SELECT subject::text FROM authkestra.he4rt_subjects
+                     JOIN authkestra.he4rt_active_identities USING (account_id)
+                     WHERE account_id=$1",
+                )
+                .bind(user_id)
+                .fetch_optional(&self.db)
+                .await
+                .map_err(|_| SERVER)?;
+                Ok(json!({"sub":sub}))
+            }
+            Command::Subject { user_id, .. } => {
+                let mut tx = self.store.begin_tx().await.map_err(|_| SERVER)?;
+                let sub = active_subject(&mut tx, user_id, None).await?;
+                tx.commit().await.map_err(|_| SERVER)?;
+                Ok(json!({"sub":sub}))
+            }
+            Command::SessionCheck {
+                client_id,
+                sub,
+                session,
+            } => self.check_session(&client_id, &sub, &session).await,
             Command::Authorize {
                 user_id,
+                identity_version,
                 auth_time,
                 data,
-            } => self.authorize(user_id, auth_time, data).await,
+            } => self.authorize(user_id, identity_version, auth_time, data).await,
             Command::Token { auth, data } => self.token(&auth, data).await,
         }
+    }
+
+    async fn check_session(&self, id: &str, sub: &str, session: &str) -> Reply {
+        if !builtin(id) {
+            return Err(BAD_CLIENT);
+        }
+        let active: bool = sqlx::query_scalar(
+            "SELECT EXISTS(
+                SELECT 1 FROM authkestra.he4rt_sessions p
+                JOIN authkestra.he4rt_subjects s USING (subject)
+                JOIN authkestra.he4rt_active_identities u USING (account_id, identity_version)
+                WHERE p.id=$1::uuid AND p.subject::text=$2 AND p.client_id=$3 AND p.expires_at>now()
+            )",
+        )
+        .bind(session)
+        .bind(sub)
+        .bind(id)
+        .fetch_one(&self.db)
+        .await
+        .map_err(|_| SERVER)?;
+        Ok(json!({"active":active}))
     }
 
     async fn register(&self, id: &str, callback: &str, secret: &str) -> Reply {
@@ -274,7 +359,7 @@ impl Issuer {
         Ok(tx)
     }
 
-    async fn authorize(&self, user: i64, time: i64, req: AuthorizeRequest) -> Reply {
+    async fn authorize(&self, user: i64, version: i64, time: i64, req: AuthorizeRequest) -> Reply {
         if user <= 0
             || time <= 0
             || time as u64 > get_current_timestamp() + 5
@@ -292,14 +377,7 @@ impl Issuer {
             return Err(INVALID);
         }
         let mut tx = self.client(&req.client_id, &req.redirect_uri).await?;
-        let subject: String = sqlx::query_scalar(
-            "INSERT INTO authkestra.he4rt_subjects (account_id)
-            VALUES ($1) ON CONFLICT(account_id) DO UPDATE SET account_id=EXCLUDED.account_id RETURNING subject::text",
-        )
-        .bind(user)
-        .fetch_one(tx.as_mut())
-        .await
-        .map_err(|_| SERVER)?;
+        let subject = active_subject(&mut tx, user, Some(version)).await?;
         sqlx::query(
             "INSERT INTO authkestra.he4rt_grants(subject, client_id) VALUES ($1::uuid,$2)
             ON CONFLICT DO NOTHING",
@@ -319,9 +397,17 @@ impl Issuer {
         let AuthorizeOutcome::Redirect(location) = handle_authorize(req, identity, &self.config, &mut tx).await else {
             return Err(INVALID);
         };
-        if !Url::parse(&location).is_ok_and(|u| u.query_pairs().any(|(k, v)| k == "code" && !v.is_empty())) {
-            return Err(INVALID);
-        }
+        let url = Url::parse(&location).map_err(|_| INVALID)?;
+        let (_, code) = url
+            .query_pairs()
+            .find(|(k, v)| k == "code" && !v.is_empty())
+            .ok_or(INVALID)?;
+        sqlx::query("INSERT INTO authkestra.he4rt_code_versions(code,identity_version) VALUES ($1,$2)")
+            .bind(code.as_ref())
+            .bind(version)
+            .execute(tx.as_mut())
+            .await
+            .map_err(|_| SERVER)?;
         sqlx::query("DELETE FROM authkestra.oauth_codes WHERE expires_at<now()")
             .execute(tx.as_mut())
             .await
@@ -347,7 +433,7 @@ impl Issuer {
         let mut tx = self.client(&id, &data.redirect_uri).await?;
         let mut req = TokenRequest::new(data.grant_type);
         req.redirect_uri = Some(data.redirect_uri);
-        req.code = Some(data.code);
+        req.code = Some(data.code.clone());
         req.code_verifier = Some(data.code_verifier);
         match handle_token(req, Some(&header), &self.config, &mut tx, keys).await {
             Ok(tokens) => {
@@ -357,23 +443,58 @@ impl Issuer {
                 if claims.extra["client_id"] != id || tokens.id_token.is_none() {
                     return Err(SERVER);
                 }
+                // A code must belong to the current generation even if the account has been reactivated.
+                let version: Option<i64> = sqlx::query_scalar(
+                    "SELECT u.identity_version FROM authkestra.he4rt_code_versions c
+                    JOIN authkestra.he4rt_active_identities u USING (identity_version)
+                    JOIN authkestra.he4rt_subjects s USING (account_id)
+                    WHERE c.code=$1 AND s.subject=$2::uuid FOR SHARE OF u",
+                )
+                .bind(data.code)
+                .bind(&claims.sub)
+                .fetch_optional(tx.as_mut())
+                .await
+                .map_err(|_| SERVER)?;
+                let Some(version) = version else {
+                    tx.commit().await.map_err(|_| SERVER)?;
+                    return Err(BAD_GRANT);
+                };
                 sqlx::query("DELETE FROM authkestra.he4rt_access WHERE expires_at<now()")
                     .execute(tx.as_mut())
                     .await
                     .map_err(|_| SERVER)?;
                 sqlx::query(
-                    "INSERT INTO authkestra.he4rt_access (jti,subject,client_id,expires_at)
-                    VALUES ($1, $2::uuid, $3, to_timestamp($4))",
+                    "INSERT INTO authkestra.he4rt_access (jti,subject,client_id,expires_at,identity_version)
+                    VALUES ($1, $2::uuid, $3, to_timestamp($4), $5)",
                 )
                 .bind(claims.jti.ok_or(SERVER)?)
-                .bind(claims.sub)
-                .bind(id)
+                .bind(&claims.sub)
+                .bind(&id)
                 .bind(claims.exp as f64)
+                .bind(version)
                 .execute(tx.as_mut())
                 .await
                 .map_err(|_| SERVER)?;
+                let mut response = json!(tokens);
+                if builtin(&id) {
+                    sqlx::query("DELETE FROM authkestra.he4rt_sessions WHERE expires_at<=now()")
+                        .execute(tx.as_mut())
+                        .await
+                        .map_err(|_| SERVER)?;
+                    let session: String = sqlx::query_scalar(
+                        "INSERT INTO authkestra.he4rt_sessions(subject,client_id,identity_version,expires_at)
+                        VALUES ($1::uuid,$2,$3,now()+interval '2 hours') RETURNING id::text",
+                    )
+                    .bind(claims.sub)
+                    .bind(id)
+                    .bind(version)
+                    .fetch_one(tx.as_mut())
+                    .await
+                    .map_err(|_| SERVER)?;
+                    response["he4rt_session"] = json!(session);
+                }
                 tx.commit().await.map_err(|_| SERVER)?;
-                Ok(json!(tokens))
+                Ok(response)
             }
             Err(error) => {
                 // Preserve the OP's one-use policy on an invalid verifier.

@@ -3,6 +3,17 @@ CREATE TABLE IF NOT EXISTS authkestra.he4rt_subjects (
     subject uuid NOT NULL UNIQUE DEFAULT gen_random_uuid()
 );
 
+-- The user table belongs to the application's migrations. Expose no profile data.
+CREATE OR REPLACE VIEW authkestra.he4rt_active_identities AS
+SELECT id AS account_id, identity_version
+FROM public.users
+WHERE suspended_at IS NULL;
+
+CREATE TABLE IF NOT EXISTS authkestra.he4rt_code_versions (
+    code varchar(255) PRIMARY KEY REFERENCES authkestra.oauth_codes(code) ON DELETE CASCADE,
+    identity_version bigint NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS authkestra.he4rt_grants (
     subject uuid NOT NULL REFERENCES authkestra.he4rt_subjects(subject) ON DELETE CASCADE,
     client_id varchar(255) NOT NULL REFERENCES authkestra.oauth_clients(client_id) ON DELETE CASCADE,
@@ -17,5 +28,17 @@ CREATE TABLE IF NOT EXISTS authkestra.he4rt_access (
     expires_at timestamptz NOT NULL,
     FOREIGN KEY (subject, client_id) REFERENCES authkestra.he4rt_grants(subject, client_id) ON DELETE CASCADE
 );
+-- Older tokens have no proof of version. They expire without being accepted again.
+ALTER TABLE authkestra.he4rt_access ADD COLUMN IF NOT EXISTS identity_version bigint;
 CREATE INDEX IF NOT EXISTS he4rt_access_expiry ON authkestra.he4rt_access(expires_at);
 CREATE INDEX IF NOT EXISTS he4rt_codes_expiry ON authkestra.oauth_codes(expires_at);
+
+-- The product's session outlives the token and can be checked independently of consent.
+CREATE TABLE IF NOT EXISTS authkestra.he4rt_sessions (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    subject uuid NOT NULL REFERENCES authkestra.he4rt_subjects(subject) ON DELETE CASCADE,
+    client_id varchar(255) NOT NULL REFERENCES authkestra.oauth_clients(client_id) ON DELETE CASCADE,
+    identity_version bigint NOT NULL,
+    expires_at timestamptz NOT NULL
+);
+CREATE INDEX IF NOT EXISTS he4rt_sessions_expiry ON authkestra.he4rt_sessions(expires_at);
