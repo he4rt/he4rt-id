@@ -111,8 +111,8 @@ async function suspension(page, member, user) {
 async function suite(browser) {
     const actor = fixture('operador');
     const user = fixture('membro');
-    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    const member = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+    const member = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
     page.setDefaultTimeout(15000);
     member.setDefaultTimeout(15000);
     step('Recusar um membro e exigir novo login após a promoção local');
