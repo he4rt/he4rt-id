@@ -25,23 +25,23 @@ async fn only_the_private_adapter_can_sync_registry(app: Application) -> laravel
         .assert_status(404);
     app.post(&url).token(TOKEN).json(data.clone()).await.assert_ok();
     let client = json!({"client_id":"app123"});
-    app.post(&format!("{ROOT}/lookup"))
+    app.post(format!("{ROOT}/lookup"))
         .token(TOKEN)
         .json(client.clone())
         .await
         .assert_json_path("app", None::<String>);
-    app.post(&format!("{ROOT}/approval"))
+    app.post(format!("{ROOT}/approval"))
         .token(TOKEN)
         .json(client.clone())
         .await
         .assert_json_path("approved", true);
     app.post(&url).token(TOKEN).json(data).await.assert_ok();
-    app.post(&format!("{ROOT}/approval"))
+    app.post(format!("{ROOT}/approval"))
         .token(TOKEN)
         .json(client.clone())
         .await
         .assert_json_path("approved", false);
-    app.post(&format!("{ROOT}/lookup"))
+    app.post(format!("{ROOT}/lookup"))
         .token(TOKEN)
         .json(client)
         .await
@@ -54,7 +54,7 @@ async fn only_the_private_adapter_can_sync_registry(app: Application) -> laravel
 #[laravel::test(app=gateway)]
 async fn interrupted_changes_block_authorization_even_while_issuer_offline(app: Application) -> laravel::Result<()> {
     let data = json!({"id":"app987","owner":"owner","name":"Clube","callback":"https://clube.test/retorno","status":"disabling"});
-    app.post(&format!("{ROOT}/clients"))
+    app.post(format!("{ROOT}/clients"))
         .token(TOKEN)
         .json(data)
         .await
