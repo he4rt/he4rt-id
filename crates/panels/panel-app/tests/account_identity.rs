@@ -443,3 +443,33 @@ async fn new_account_mutations_are_limited_to_the_identity_panel(app: Applicatio
         .assert_not_found();
     Ok(())
 }
+
+const GRANT: &str = "/app/account/grants/academy";
+
+#[laravel::test(app = common::create)]
+async fn the_starter_does_not_offer_grant_management(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    app.delete(GRANT).acting_as(&user).await.assert_not_found();
+    Ok(())
+}
+
+#[laravel::test(app = database_sessions)]
+async fn withdrawing_access_requires_verified_login_and_explicit_confirmation(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    app.delete(GRANT).await.assert_redirect_to("/login");
+    app.delete(GRANT)
+        .acting_as(&user)
+        .await
+        .assert_redirect_to("/app/two-factor");
+    let login = app
+        .post("/login")
+        .form([("email", user.email.as_str()), ("password", "password")])
+        .await;
+    app.delete(GRANT)
+        .with_cookies_from(&login)
+        .json(serde_json::json!({"confirmed": false}))
+        .await
+        .assert_invalid(&["confirmed"]);
+    app.assert_database_count("identity_activity", 0).await;
+    Ok(())
+}
