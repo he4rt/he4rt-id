@@ -97,7 +97,12 @@ export function ApplicationList({ applications, issuer, activity }: Omit<Applica
 
     return (
         <div className="grid min-w-0 grid-cols-1 gap-6">
-            <section aria-label="Aplicações" className="grid min-w-0 grid-cols-1 gap-4">
+            <section
+                id="registered-apps"
+                tabIndex={-1}
+                aria-label="Aplicações"
+                className="grid min-w-0 scroll-mt-4 grid-cols-1 gap-4 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+            >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <Typography.Heading level={2}>Minhas aplicações</Typography.Heading>
                     {applications.length > 0 && (
@@ -138,7 +143,13 @@ export function ApplicationList({ applications, issuer, activity }: Omit<Applica
                     </Card>
                 )}
                 {visible.map((app) => (
-                    <article key={app.id} data-client-id={app.clientId} className="min-w-0">
+                    <article
+                        key={app.id}
+                        id={'client-' + app.clientId}
+                        tabIndex={-1}
+                        data-client-id={app.clientId}
+                        className="min-w-0 scroll-mt-4 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+                    >
                         <Card className="min-w-0 gap-4 border border-border p-5 shadow-none sm:p-6">
                             <Card.Header className="flex-row flex-wrap items-start justify-between gap-2">
                                 <div className="min-w-0 flex-1 basis-44">

@@ -112,6 +112,7 @@ async function createClient(page, app) {
     await issued.getByRole('button', { name: 'Já salvei' }).click();
     await issued.waitFor({ state: 'detached' });
     const card = application(page, client);
+    await page.waitForFunction((id) => document.activeElement?.getAttribute('data-client-id') === id, client);
     await card.getByRole('heading', { name: app.name, exact: true }).waitFor();
     await card.getByText(app.environment + ' · ' + project, { exact: true }).waitFor();
     await card.getByText(app.callback, { exact: true }).waitFor();
@@ -311,6 +312,13 @@ async function exercise(page, api, credentials, published) {
     await blocked(api, published.client, production.callback);
     assert.equal(await page.locator('#client-secret').count(), 0);
 
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole('button', { name: /Ver minhas aplicações/ }).click();
+    await page.waitForFunction(
+        () =>
+            document.activeElement?.id === 'registered-apps' &&
+            document.activeElement.getBoundingClientRect().top < 100,
+    );
     step('Filtrar por ambiente e diagnosticar divergências no retorno');
     await inspectDirectory(page, client, published.client);
     step('Recusar o primeiro pedido e autorizar outro com PKCE S256');

@@ -21,7 +21,7 @@ export function ActivityLog({
     const names = new Map(
         applications.map((app) => [
             app.clientId,
-            app.name + (app.environment === 'production' ? ' · Produção' : ' · Teste'),
+            app.name + (app.environment === 'production' ? ' · Produção' : ' · Teste') + ' · ' + app.project,
         ]),
     );
     return (

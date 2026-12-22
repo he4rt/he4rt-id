@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Typography } from '@/components/ui/typography';
 import type { Credentials, Application } from '../types';
+import { focusApplication } from '../focus-application';
 import { CopyValue } from './copy-value';
 
 function isCredentials(value: unknown): value is Credentials {
@@ -25,6 +26,12 @@ function dismiss() {
 function IssuedSecret({ credentials, app }: { credentials: Credentials; app?: Application }) {
     const [revealed, setRevealed] = useState(false);
     const region = useRef<HTMLElement>(null);
+
+    function acknowledge() {
+        dismiss();
+        requestAnimationFrame(() => focusApplication(credentials.clientId));
+    }
+
     useEffect(() => {
         // A confirmação da troca devolve o foco ao botão depois da animação de saída.
         let frame: number;
@@ -76,7 +83,7 @@ function IssuedSecret({ credentials, app }: { credentials: Credentials; app?: Ap
                         {revealed ? 'Ocultar' : 'Mostrar'}
                     </Button>
                 </CopyValue>
-                <Button variant="secondary" className="min-h-11 self-start" onPress={dismiss}>
+                <Button variant="secondary" className="min-h-11 self-start" onPress={acknowledge}>
                     Já salvei
                 </Button>
             </Card>

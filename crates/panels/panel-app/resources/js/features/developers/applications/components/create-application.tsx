@@ -76,7 +76,7 @@ export function CreateApplication({ count }: { count: number }) {
                                     </div>
                                     <FieldFeedback
                                         error={errors.environment}
-                                        hint="Um cadastro por ambiente em cada projeto."
+                                        hint="Um cadastro por ambiente. Teste e Produção usam o mesmo emissor local."
                                     />
                                 </RadioGroup>
                                 <div className="mt-4">
