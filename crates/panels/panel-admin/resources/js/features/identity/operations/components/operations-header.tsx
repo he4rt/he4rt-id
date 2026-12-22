@@ -1,115 +1,85 @@
 import { Link } from '@inertiajs/react';
-import {
-    Activity,
-    AppWindow,
-    ArrowUpRight,
-    Ban,
-    CalendarClock,
-    History,
-    KeyRound,
-    ShieldCheck,
-    Users,
-} from 'lucide-react';
-import { Link as NativeLink } from '@/components/ui/link';
-import { MetricCard } from '@/components/data-display/metric-card';
+import { AppWindow, ArrowUpRight, Ban, Inbox, Users } from 'lucide-react';
 import { PageHeader } from '@/components/layouts/page-header';
 import { Typography } from '@/components/ui/typography';
-import type { Summary, Section } from '../types';
+import type { OperationsPage } from '../types';
 import { urls } from '../urls';
 
-const navigation = [
-    { key: 'accounts', label: 'Contas', icon: Users },
-    { key: 'clients', label: 'Aplicações', icon: AppWindow },
-    { key: 'activity', label: 'Acessos', icon: Activity },
-    { key: 'audit', label: 'Auditoria', icon: History },
-    { key: 'keys', label: 'Chaves', icon: KeyRound },
-] as const;
+const pages = {
+    accounts: { title: 'Contas', description: 'Consulte os acessos e gerencie a situação das contas do He4rt ID.' },
+    clients: { title: 'Aplicações', description: 'Confira os cadastros e os endereços de retorno de cada aplicação.' },
+    pending: {
+        title: 'Em análise',
+        description: 'Verifique o publicador e o domínio de retorno antes de aprovar cada aplicação.',
+    },
+    activity: { title: 'Acessos', description: 'Acompanhe os logins e as autorizações de cada conta.' },
+    audit: { title: 'Auditoria', description: 'Confira quem fez cada alteração e quando ela aconteceu.' },
+    keys: { title: 'Chaves', description: 'Consulte a chave usada pelo He4rt ID para assinar tokens.' },
+};
 
 const counters = [
-    { href: urls.section('accounts', '', 1, 'all'), key: 'accounts', label: 'Contas', icon: Users },
-    { href: urls.section('accounts', '', 1, 'suspended'), key: 'suspended', label: 'Suspensas', icon: Ban },
-    { href: urls.section('clients', '', 1, 'active'), key: 'active', label: 'Apps ativos', icon: ShieldCheck },
-    { href: urls.section('clients', '', 1, 'pending'), key: 'pending', label: 'Em análise', icon: CalendarClock },
+    { href: urls.section('accounts'), key: 'accounts', label: 'Contas', icon: Users, tone: 'bg-accent/15 text-accent' },
+    {
+        href: urls.section('accounts', '', 1, 'suspended'),
+        key: 'suspended',
+        label: 'Suspensas',
+        icon: Ban,
+        tone: 'bg-danger/10 text-danger',
+    },
+    {
+        href: urls.section('clients', '', 1, 'active'),
+        key: 'active',
+        label: 'Apps ativos',
+        icon: AppWindow,
+        tone: 'bg-success/10 text-success',
+    },
+    {
+        href: urls.section('clients', '', 1, 'pending'),
+        key: 'pending',
+        label: 'Em análise',
+        icon: Inbox,
+        tone: 'bg-warning/10 text-warning',
+    },
 ] as const;
 
-export function OperationsHeader({
-    summary,
-    operator,
-    current,
-}: {
-    summary: Summary;
-    operator: string;
-    current: Section['value'];
-}) {
+export function OperationsHeader({ summary, section }: Pick<OperationsPage, 'summary' | 'section'>) {
+    const queue = section.value === 'clients' && section.data.state === 'pending';
     return (
         <>
-            <header className="flex items-center justify-between gap-3 border-b border-border py-5">
-                <div className="flex items-center gap-2 font-semibold tracking-tight">
-                    <svg aria-hidden="true" viewBox="0 0 32 28" className="h-6 w-7 fill-accent">
-                        <path d="M4 0h8v4h8V0h8v4h4v12h-4v4h-4v4h-4v4h-8v-4H8v-4H4v-4H0V4h4Z" />
-                    </svg>
-                    <span>
-                        He4rt <span className="text-accent">Admin</span>
-                    </span>
+            <PageHeader {...pages[queue ? 'pending' : section.value]} />
+            {(section.value === 'accounts' || section.value === 'clients') && (
+                <div className="grid grid-cols-2 gap-2 sm:gap-4 md:grid-cols-4">
+                    {counters.map(({ key, label, icon: Icon, href, tone }) => (
+                        <Link
+                            key={key}
+                            href={href}
+                            prefetch
+                            className="group relative flex min-w-0 items-center gap-2 rounded-2xl border border-border bg-surface p-3 hover:border-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:transition-colors sm:p-4 xl:gap-4 xl:p-5"
+                            aria-label={'Abrir ' + label + ' (' + summary[key] + ')'}
+                        >
+                            <span className={`grid size-8 shrink-0 place-items-center rounded-xl xl:size-11 ${tone}`}>
+                                <Icon className="size-4 xl:size-5" aria-hidden="true" />
+                            </span>
+                            <div className="min-w-0">
+                                <Typography.Paragraph size="sm" color="muted" className="max-xl:text-xs">
+                                    {label}
+                                </Typography.Paragraph>
+                                <Typography.Paragraph
+                                    weight="semibold"
+                                    className="mt-1 truncate text-2xl tracking-tight tabular-nums"
+                                    title={String(summary[key])}
+                                >
+                                    {summary[key].toLocaleString('pt-BR')}
+                                </Typography.Paragraph>
+                            </div>
+                            <ArrowUpRight
+                                aria-hidden="true"
+                                className="absolute end-3 top-3 hidden size-4 xl:block text-muted/70 group-hover:text-accent"
+                            />
+                        </Link>
+                    ))}
                 </div>
-                <div className="flex min-w-0 items-center gap-5">
-                    <Typography.Paragraph
-                        title={operator}
-                        truncate
-                        size="sm"
-                        color="muted"
-                        className="hidden max-w-60 sm:block"
-                    >
-                        {operator}
-                    </Typography.Paragraph>
-                    <NativeLink
-                        href={urls.account()}
-                        className="inline-flex min-h-11 shrink-0 items-center gap-1 text-sm text-foreground"
-                    >
-                        Minha conta <ArrowUpRight aria-hidden="true" className="size-4 text-muted" />
-                    </NativeLink>
-                </div>
-            </header>
-            <PageHeader
-                className="my-8 sm:my-10"
-                title="Central de identidade"
-                description="Gerencie o acesso ao He4rt ID. Cada aplicação define as permissões das suas contas."
-            />
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                {counters.map(({ key, label, icon, href }) => (
-                    <Link
-                        key={key}
-                        href={href}
-                        prefetch
-                        className="min-w-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                        aria-label={'Abrir ' + label + ' (' + summary[key] + ')'}
-                    >
-                        <MetricCard
-                            className="h-full motion-safe:transition-colors hover:border-accent"
-                            title={label}
-                            icon={icon}
-                            value={summary[key].toLocaleString('pt-BR')}
-                        />
-                    </Link>
-                ))}
-            </div>
-            <nav
-                aria-label="Administração de identidade"
-                className="my-6 flex flex-wrap gap-1 border-b border-border pb-4 sm:my-8"
-            >
-                {navigation.map(({ key, label, icon: Icon }) => (
-                    <Link
-                        key={key}
-                        href={urls.section(key)}
-                        prefetch
-                        aria-current={key === current ? 'page' : undefined}
-                        className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted transition-colors hover:bg-surface hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-[current=page]:bg-accent/15 aria-[current=page]:text-accent"
-                    >
-                        <Icon aria-hidden="true" className="size-4" />
-                        {label}
-                    </Link>
-                ))}
-            </nav>
+            )}
         </>
     );
 }

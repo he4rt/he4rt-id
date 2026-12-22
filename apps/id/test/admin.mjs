@@ -158,6 +158,35 @@ async function confirm(page, container, trigger, action, notice) {
     await modal.waitFor({ state: 'hidden' });
 }
 
+async function navigation(page) {
+    const menu = page.getByRole('navigation', { name: 'Administração' });
+    const active = menu.locator('[aria-current=page]');
+    await page.getByRole('heading', { name: 'Contas', level: 1 }).waitFor();
+    assert.equal(await active.textContent(), 'Contas');
+    await page.getByRole('button', { name: 'Recolher menu' }).click();
+    await menu.getByRole('link', { name: 'Auditoria' }).press('Enter');
+    await page.getByRole('heading', { name: 'Auditoria', level: 1 }).waitFor();
+    assert.equal(await active.textContent(), 'Auditoria');
+    await page.getByRole('button', { name: 'Expandir menu' }).click();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const open = page.getByRole('button', { name: 'Abrir menu' });
+    const drawer = page.getByRole('dialog', { name: 'Administração' });
+    await open.press('Enter');
+    await drawer.waitFor();
+    await page.keyboard.press('Escape');
+    await drawer.waitFor({ state: 'hidden' });
+    await page.waitForFunction((button) => button === document.activeElement, await open.elementHandle());
+    await open.tap();
+    await drawer.getByRole('link', { name: /^Em análise/ }).tap();
+    await drawer.waitFor({ state: 'hidden' });
+    await page.getByRole('heading', { name: 'Em análise', level: 1 }).waitFor();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    assert.match(await active.textContent(), /^Em análise/);
+    await menu.getByRole('link', { name: 'Contas' }).click();
+    await page.getByRole('heading', { name: 'Contas', level: 1 }).waitFor();
+}
+
 async function approveFromQueue(page, client) {
     await page.getByRole('link', { name: /^Abrir Em análise/ }).click();
     const filters = page.getByRole('navigation', { name: 'Filtrar por situação' });
@@ -165,6 +194,8 @@ async function approveFromQueue(page, client) {
     await page.locator('input[name=q]').fill(client);
     await page.getByRole('button', { name: 'Buscar', exact: true }).click();
     await page.waitForURL((url) => url.searchParams.get('state') === 'pending' && url.searchParams.get('q') === client);
+    const active = page.getByRole('navigation', { name: 'Administração' }).locator('[aria-current=page]');
+    assert.match(await active.textContent(), /^Em análise/);
     const item = page.getByRole('listitem').filter({ has: page.getByText(client, { exact: true }) });
     await confirm(page, item, 'Aprovar', 'Aprovar aplicação', 'Aplicação aprovada.');
     await page.getByText('Nenhum resultado', { exact: true }).waitFor();
@@ -173,6 +204,7 @@ async function approveFromQueue(page, client) {
     assert.equal(location.searchParams.get('q'), client);
     await filters.getByRole('link', { name: 'Ativas', exact: true }).click();
     await item.getByText('Ativa', { exact: true }).waitFor();
+    assert.equal(await active.textContent(), 'Aplicações');
     await item.getByRole('link', { name: 'Ver auditoria' }).click();
     await page.getByText('Aplicação aprovada', { exact: true }).waitFor();
 }
@@ -245,7 +277,7 @@ async function suspension(page, member, user) {
 async function suite(browser) {
     const actor = fixture('operador');
     const user = fixture('membro');
-    const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+    const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, hasTouch: true })).newPage();
     const member = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
     page.setDefaultTimeout(15000);
     member.setDefaultTimeout(15000);
@@ -258,7 +290,8 @@ async function suite(browser) {
         await page.waitForURL(login);
         await signIn(page, actor);
         await page.goto(admin);
-        await page.getByRole('heading', { name: 'Central de identidade' }).waitFor();
+        step('Navegar com o menu recolhido e abrir a fila no celular');
+        await navigation(page);
 
         step('Aprovar, desativar e recusar cadastros sintéticos com auditoria');
         await signIn(member, user, true);
