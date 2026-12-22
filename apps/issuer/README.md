@@ -23,7 +23,7 @@ Cada linha em stdin contém um objeto JSON com campo `cmd`. Cada linha de stdout
 
 Execute as migrations do Sycorax antes de `init`. A visão `authkestra.he4rt_active_identities` projeta somente o identificador e a versão de contas ativas de `public.users`. A visão `authkestra.he4rt_active_clients` inclui os três clientes internos registrados e os clientes externos ativos em `public.identity_clients`. UserInfo precisa de leitura nessas visões, em `authkestra.he4rt_subjects` e em `authkestra.he4rt_access`. O piloto usa o mesmo usuário PostgreSQL nos processos. Separe os privilégios antes de operar fora do ambiente local.
 
-O supervisor define `HE4RT_ID_REGISTRY=true` para exigir o registro de clientes no início do serviço. A ausência da tabela impede a inicialização do piloto. Somente a bancada isolada sem essa variável e sem essa tabela aceita o cadastro direto no emissor. A presença da tabela sempre ativa a consulta ao registro. Ao desativar um cliente, o emissor e o UserInfo consultam a decisão persistida mesmo que a limpeza de códigos, concessões e tokens ainda esteja pendente.
+O supervisor define `HE4RT_ID_REGISTRY=true` para exigir o registro de clientes e a tabela `public.identity_device_revocations` no início do serviço. A ausência de qualquer uma impede a inicialização do piloto. Somente a bancada isolada sem essa variável e sem o registro de clientes aceita o cadastro direto no emissor. A presença do registro sempre ativa a consulta ao estado do cliente e à revogação por sessão. Ao desativar um cliente, o emissor e o UserInfo consultam a decisão persistida mesmo que a limpeza de códigos, concessões e tokens ainda esteja pendente.
 
 | Processo | Comando | Campos e resultado |
 | --- | --- | --- |
@@ -33,9 +33,9 @@ O supervisor define `HE4RT_ID_REGISTRY=true` para exigir o registro de clientes 
 | issuer | activate | kid e pem RSA. Só o emissor recebe a chave privada. Retorna a JWK pública. |
 | issuer | discovery | Retorna os metadados do perfil restrito. |
 | issuer | subject | user_id. Cria ou consulta o sub estável de uma conta ativa. Com create igual a false, faz apenas a consulta e devolve sub nulo se não houver vínculo ativo. |
-| issuer | authorize | user_id, identity_version e auth_time em segundos Unix da prova efetiva, data com cliente, callback, state, nonce, scope, response_type e desafio S256. Retorna location. A ponte resolve prompt e max_age e os remove antes de chamar o processo. |
+| issuer | authorize | user_id, identity_version, auth_time em segundos Unix e device da prova efetiva para clientes internos do piloto. data contém cliente, callback, state, nonce, scope, response_type e desafio S256. Retorna location. A ponte resolve prompt e max_age e os remove antes de chamar o processo. |
 | issuer | token | auth com o cabeçalho Basic e data com grant_type, code, redirect_uri e code_verifier. Retorna tokens de acesso e identidade. Somente academy, conf e developers recebem a referência privada he4rt_session junto dos tokens. |
-| issuer | session_check | client_id interno autenticado pelo controlador, sub e session. Retorna active para a referência privada vinculada à combinação de cliente, sujeito e versão da conta. |
+| issuer | session_check | client_id interno autenticado pelo controlador, sub e session. Retorna active para a referência privada vinculada à combinação de cliente, sujeito, dispositivo e versão da conta. |
 | issuer | grants | user_id. Retorna clients com os identificadores autorizados. |
 | issuer | revoke | user_id e client_id. Invalida os códigos e acessos dessa combinação. |
 | userinfo | refresh | Recarrega o JWKS HTTPS e devolve kids para o controlador verificar a propagação. |
@@ -54,5 +54,13 @@ Cada recurso usa `JWKS_URL` igual à origem do ID mais `/jwks.json`. Para certif
 A prova de login fixa a versão da conta. O emissor confere essa versão na autorização e na troca do código sob bloqueio compartilhado da conta. O PostgreSQL serializa essas operações com a suspensão. Cada chamada de UserInfo e cada consulta de sessão verificam o estado vigente no banco. Não há cache de conta ativa. Um pedido autorizado antes da confirmação da suspensão pode terminar depois dela. Uma conta suspensa perde o acesso na próxima verificação. A saída global e a suspensão incrementam a versão, de modo que reativar a conta exige novo login. Códigos e tokens antigos sem versão também deixam de valer.
 
 O teste integrado desliga uma réplica de UserInfo, suspende a conta e verifica a recusa na sobrevivente. Repete a consulta após restaurar a segunda instância. Verifica ainda o isolamento de outra conta e a recusa de códigos, tokens e referências de sessão após a reativação. Um cliente externo que já criou sessão própria precisa de uma estratégia de encerramento independente.
+
+## Encerrar uma sessão remota
+
+Nos produtos internos, `device` é o SHA-256 da sessão do ID em 64 caracteres hexadecimais minúsculos. Fica nas tabelas privadas de códigos, acessos e sessões. Não entra nos tokens, no retorno de autorização nem na resposta de UserInfo. Ao atualizar o piloto, sessões e credenciais internas sem esse vínculo exigem novo login.
+
+Somente a ação explícita de encerrar uma sessão remota grava a revogação junto com a exclusão da sessão do ID. A saída comum e a reautenticação preservam as sessões independentes dos produtos. A função `authkestra.he4rt_device_active` consulta a visão `authkestra.he4rt_revoked_devices` na autorização, troca do código, consulta da sessão e leitura de UserInfo. Conceda leitura dessa visão e execução da função aos dois processos. A próxima verificação recusa o acesso vinculado àquela sessão. As demais sessões e permissões permanecem intactas.
+
+A revogação expira em três horas e a próxima revogação remove registros vencidos. Mantenha esse prazo acima da duração combinada de uma tentativa em andamento, um código, um token e uma sessão de produto de duas horas.
 
 O teste não certifica conformidade OIDC. Ainda são necessários auditoria de dependências, isolamento de credenciais, definição de prazos operacionais de suspensão, proteção dos processos e revisão de correlação de sujeitos para terceiros.

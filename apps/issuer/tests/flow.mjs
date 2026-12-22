@@ -142,9 +142,9 @@ function request(client) {
     };
     return { data, verifier };
 }
-async function authorize(worker, client, user_id = 1, identity_version = 0) {
+async function authorize(worker, client, user_id = 1, identity_version = 0, device) {
     const { data, verifier } = request(client);
-    const result = await worker('authorize', { user_id, auth_time, identity_version, data });
+    const result = await worker('authorize', { user_id, auth_time, identity_version, device, data });
     assert.ok(result.location, result.error);
     const url = new URL(result.location);
     assert.equal(url.origin + url.pathname, client.callback);
@@ -279,7 +279,9 @@ async function exercise() {
     assert.equal(await active(current.he4rt_session, { client_id: 'conf' }), false);
     assert.equal(await active(current.he4rt_session, { sub: 'another' }), false);
     assert.equal(await active(first.he4rt_session), false);
-    const other = await b('token', (await authorize(a, academy, 2)).args);
+    const local = 'a'.repeat(64);
+    const remote = 'b'.repeat(64);
+    const other = await b('token', (await authorize(a, academy, 2, 0, local)).args);
     const account2 = await a('subject', { user_id: 2 });
     const before = await authorize(a, academy);
     const delayed = await authorize(b, academy);
@@ -322,11 +324,19 @@ async function exercise() {
     await test(other.access_token, account2.sub);
     console.log('OK suspension with one replica down, recovery, reactivation without replay and global logout');
 
+    const unbound = await b('token', (await authorize(a, academy, 2)).args);
+    assert.equal(await active(unbound.he4rt_session, account2), true);
     const pilot = start('issuer', { HE4RT_ID_REGISTRY: 'true' });
     assert.deepEqual(await pilot('init'), { error: 'server_error' });
     sql(`CREATE TABLE public.identity_clients(client_id varchar(255) PRIMARY KEY, status varchar(255) NOT NULL)`);
+    assert.deepEqual(await pilot('init'), { error: 'server_error' });
+    sql(`CREATE TABLE public.identity_device_revocations(
+            account_id bigint, device varchar(64), expires_at bigint, UNIQUE(account_id,device)
+        )`);
     assert.deepEqual(await pilot('init'), { ok: true });
     assert.deepEqual(await b('init'), { ok: true });
+    assert.equal(await active(unbound.he4rt_session, account2), false);
+    await test(unbound.access_token);
     await test(other.access_token, account2.sub);
     const beginExternal = () =>
         pilot('authorize', {
@@ -353,6 +363,41 @@ async function exercise() {
     assert.deepEqual(await pilot('disable', { client_id: 'thirdparty' }), { ok: true });
     assert.deepEqual(await pilot('disable', { client_id: 'thirdparty' }), { ok: true });
     console.log('OK registry upgrade, inactive and pending clients, disabled before cleanup, repeated cleanup');
+
+    const beginDevice = (device) =>
+        pilot('authorize', { user_id: 2, auth_time, identity_version: 0, device, data: request(academy).data });
+    assert.equal((await beginDevice()).error, 'invalid_request');
+    assert.equal((await beginDevice('B'.repeat(64))).error, 'invalid_request');
+    assert.deepEqual(await pilot('register', conf), { ok: true });
+    const pendingDevice = await authorize(pilot, academy, 2, 0, remote);
+    const apps = [];
+    for (const client of [academy, conf]) {
+        const grant = await authorize(pilot, client, 2, 0, remote);
+        const tokens = await b('token', grant.args);
+        const binding = { ...account2, client_id: client.client_id };
+        assert.equal(await active(tokens.he4rt_session, binding), true);
+        for (const token of [tokens.id_token, tokens.access_token]) {
+            assert.ok(!Buffer.from(token.split('.')[1], 'base64url').toString().includes(remote));
+        }
+        await test(tokens.access_token, account2.sub);
+        apps.push({ tokens, binding });
+    }
+    sql(`INSERT INTO public.identity_device_revocations VALUES
+        (2,'${remote}',extract(epoch FROM now()) + 10800),
+        (1,'${local}',extract(epoch FROM now()) + 10800),
+        (2,'${local}',extract(epoch FROM now()) - 1)`);
+    assert.equal((await beginDevice(remote)).error, 'invalid_request');
+    assert.equal((await a('token', pendingDevice.args)).error, 'invalid_grant');
+    for (const { tokens, binding } of apps) {
+        assert.equal(await active(tokens.he4rt_session, binding), false);
+        await test(tokens.access_token);
+    }
+    assert.equal(await active(other.he4rt_session, account2), true);
+    await test(other.access_token, account2.sub);
+    assert.ok((await beginDevice(local)).location);
+    console.log(
+        'OK remote device revokes stale proof, code, tokens and product sessions without affecting other devices',
+    );
 }
 try {
     await setup();

@@ -144,6 +144,7 @@ impl UserInfo {
                 JOIN authkestra.he4rt_subjects USING (subject)
                 JOIN authkestra.he4rt_active_identities USING (account_id, identity_version)
                 WHERE jti=$1 AND subject::text=$2 AND client_id=$3 AND expires_at>now()
+                AND authkestra.he4rt_device_active(account_id,device,client_id)
             )",
         )
         .bind(claims.jti)

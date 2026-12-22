@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS authkestra.he4rt_code_versions (
     code varchar(255) PRIMARY KEY REFERENCES authkestra.oauth_codes(code) ON DELETE CASCADE,
     identity_version bigint NOT NULL
 );
+ALTER TABLE authkestra.he4rt_code_versions ADD COLUMN IF NOT EXISTS device varchar(64);
 
 CREATE TABLE IF NOT EXISTS authkestra.he4rt_grants (
     subject uuid NOT NULL REFERENCES authkestra.he4rt_subjects(subject) ON DELETE CASCADE,
@@ -30,6 +31,7 @@ CREATE TABLE IF NOT EXISTS authkestra.he4rt_access (
 );
 -- Older tokens have no proof of version. They expire without being accepted again.
 ALTER TABLE authkestra.he4rt_access ADD COLUMN IF NOT EXISTS identity_version bigint;
+ALTER TABLE authkestra.he4rt_access ADD COLUMN IF NOT EXISTS device varchar(64);
 CREATE INDEX IF NOT EXISTS he4rt_access_expiry ON authkestra.he4rt_access(expires_at);
 CREATE INDEX IF NOT EXISTS he4rt_codes_expiry ON authkestra.oauth_codes(expires_at);
 
@@ -42,3 +44,4 @@ CREATE TABLE IF NOT EXISTS authkestra.he4rt_sessions (
     expires_at timestamptz NOT NULL
 );
 CREATE INDEX IF NOT EXISTS he4rt_sessions_expiry ON authkestra.he4rt_sessions(expires_at);
+ALTER TABLE authkestra.he4rt_sessions ADD COLUMN IF NOT EXISTS device varchar(64);
