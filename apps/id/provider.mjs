@@ -100,6 +100,7 @@ export function provider({ store, op, resources, ring, metadata }) {
         const app = await store.lookup(client);
         const uid = user?.user_id;
         if (!app || !uid || !Number.isSafeInteger(user.auth_time) || !store.bind(id, uid)) return invalid(res);
+        if (app.internal && !/^[a-f0-9]{64}$/.test(user.device)) return invalid(res);
         if (item.reauth === 2 && user.auth_time < Math.floor(item.created / 1000)) return invalid(res);
         if (item.reauth === 1) {
             if (choice === 'reauth') {
@@ -127,6 +128,7 @@ export function provider({ store, op, resources, ring, metadata }) {
             user_id: uid,
             identity_version: user.identity_version,
             auth_time: user.auth_time,
+            device: app.internal ? user.device : undefined,
             data,
         });
         if (!result.location) return invalid(res);
