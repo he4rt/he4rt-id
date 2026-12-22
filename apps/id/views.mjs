@@ -7,6 +7,10 @@ const shapes = {
     academy: 'M2 8l10-5 10 5-10 5z M6 10v7q6 5 12 0v-7 M22 9v7',
     conf: 'M4 10v4m4-9v14m4-17v20m4-16v12m4-9v6',
     developers: 'M7 6l-6 6 6 6 M17 6l6 6-6 6 M14 3l-4 18',
+    code: 'M7 6l-6 6 6 6 M17 6l6 6-6 6 M14 3l-4 18',
+    heart: 'M12 21L3 12C-3 4 7-1 12 6C17-1 27 4 21 12Z',
+    rocket: 'M8 12Q12 2 22 2Q22 12 12 16Z M8 12H2L6 8H10 M12 16V22L16 18V14 M4 17L2 22L7 20 M16 8h.1',
+    cat: 'M3 10L4 3L9 6Q12 5 15 6L20 3L21 11Q23 21 12 21Q1 21 3 10Z M8 12v1 M16 12v1 M11 16h2',
     app: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
     arrow: 'M5 12h14m-6-6 6 6-6 6',
     external: 'M6 18 18 6M6 6h12v12',
@@ -75,13 +79,19 @@ export function central(user, grants, events, csrf, removed) {
         .join('');
     return layout(
         'Minha conta',
-        `<section class="profile"><span class="avatar" aria-hidden="true">${esc(Array.from(user.name)[0]?.toUpperCase() ?? '')}</span><div><small>Minha conta</small><h1>${esc(user.name)}</h1><p>${esc(user.email)}</p></div><span class="tag ${user.password_only ? 'local' : ''}">${icon('shield')} ${user.password_only ? 'Teste local · Somente senha' : 'Dois fatores ativos'}</span></section>
+        `<section class="profile"><span class="avatar" aria-hidden="true">${user.avatar ? icon(user.avatar) : esc(Array.from(user.name)[0]?.toUpperCase() ?? '')}</span><div><small>Minha conta</small><h1>${esc(user.name)}</h1><p>${esc(user.email)}</p></div><span class="tag ${user.password_only ? 'local' : ''}">${icon('shield')} ${user.password_only ? 'Teste local · Somente senha' : 'Dois fatores ativos'}</span></section>
+ <nav class="account-links" aria-label="Gerenciar conta">
+ <a href="/app/account/profile">${icon('app')} Meu perfil</a>
+ <a href="/app/account/security">${icon('shield')} Segurança e sessões</a>
+ <a href="/app/developers">${icon('developers')} Developers</a>
+ ${user.can_admin ? '<a href="/admin/identity">' + icon('key') + ' He4rt Admin</a>' : ''}
+ </nav>
  ${removed ? '<p role="status" class="notice">Acesso retirado. As sessões já abertas são gerenciadas pelo produto.</p>' : ''}
  ${products()}<div class="columns"><section class="card"><h2>${icon('shield')} Aplicações conectadas <span class="count">${grants.length}</span></h2><p>Os aplicativos recebem o mesmo identificador. Seu nome, e-mail e permissões ficam privados.</p>
  ${items || '<div class="empty">Entre em uma aplicação para vê-la aqui.</div>'}</section>
  <section class="card"><h2>${icon('time')} Atividade recente</h2><p>Horário de Brasília</p>
  ${events.map((e) => `<div class="row event"><span class="glyph ${esc(e.client)}">${icon(e.client)}</span><div><strong>${esc(e.name)}</strong><small>${esc(e.action)}</small></div><time>${time(e.at)}</time></div>`).join('') || '<div class="empty">Nenhuma conexão registrada.</div>'}</section></div>`,
-        `<a class="navlink" href="${origins.developers}">Developers</a>${logout(csrf)}`,
+        logout(csrf),
     );
 }
 export function decision(app, user, csrf, tx, kind) {
@@ -106,7 +116,7 @@ const copyButton = (id, label) =>
     `<button type="button" class="copy ghost" aria-label="${label}" title="${label}" data-copy="${id}">${icon('copy')}</button>`;
 const docs = `<a class="navlink" href="${issuer}/.well-known/openid-configuration">OpenID Connect ${icon('external')}</a>`;
 
-function developerIntro() {
+export function developers() {
     return layout(
         'Desenvolvedores',
         `<section class="hero for-devs">
@@ -131,63 +141,5 @@ function developerIntro() {
     </ol>`,
         docs,
         'welcome',
-    );
-}
-
-function clientRow(a, csrf) {
-    const status = {
-        active: 'Ativa',
-        pending: 'Em revisão',
-        disabled: 'Desativada',
-        creating: 'Cadastrando',
-        disabling: 'Desativação pendente',
-    };
-    const ref = 'client-' + a.id;
-    return `<article class="card client" data-client="${esc(a.name)}">
-      <div class="client-heading"><span class="glyph">${icon('app')}</span>
-        <h2>${esc(a.name)}</h2><span class="badge ${esc(a.status)}">${status[a.status]}</span></div>
-      <small>Client ID</small><div class="value"><code id="${ref}">${esc(a.id)}</code>${copyButton(ref, 'Copiar Client ID de ' + esc(a.name))}</div>
-      <small>URL de retorno</small><div class="value"><code id="${ref}-uri">${esc(a.callback)}</code>${copyButton(ref + '-uri', 'Copiar retorno de ' + esc(a.name))}</div>
-      ${a.status === 'pending' ? '<p class="hint">Aguardando aprovação do operador do He4rt ID.</p>' : ''}
-      ${
-          !['active', 'pending'].includes(a.status)
-              ? ''
-              : `<div class="actions">${post('/rotate', csrf, icon('key') + ' Trocar segredo', 'secondary', field('id', a.id), 'Trocar o segredo de ' + a.name + '? O anterior deixará de funcionar e os acessos concedidos serão removidos.')}
-      ${post('/disable', csrf, 'Desativar', 'destructive', field('id', a.id), 'Desativar ' + a.name + '? A aplicação perderá os acessos concedidos e deixará de aceitar novos logins.')}</div>`
-      }</article>`;
-}
-
-function credentials(created) {
-    return `<section class="card credential" aria-labelledby="credentials-title"><h2 id="credentials-title">${icon('key')} Salve suas credenciais</h2>
-    <p>O segredo aparece apenas nesta resposta. Guarde-o no backend antes de sair desta página.</p>
-    <small>Client ID</small><div class="value"><code id="client-id">${esc(created.id)}</code>${copyButton('client-id', 'Copiar Client ID')}</div>
-    <small>Client secret</small><div class="value"><code id="client-secret" class="masked" aria-hidden="true">${esc(created.token)}</code><button type="button" data-reveal aria-controls="client-secret" aria-expanded="false" class="ghost">Mostrar</button>${copyButton('client-secret', 'Copiar segredo')}</div></section>`;
-}
-export function developers({ owner, apps, csrf, warning, created, draft = {} }) {
-    if (!owner) return developerIntro();
-    return layout(
-        'Aplicações',
-        `<div class="compact"><span class="eyebrow">He4rt Developers</span><h1>Minhas aplicações</h1>
-    <p>Registre clientes web e gerencie as credenciais de acesso ao He4rt ID.</p></div>
-    ${created ? credentials(created) : ''}
-    <div class="columns console"><section class="card"><h2>${icon('plus')} Nova aplicação</h2>
-    <form method="post" action="/apps" class="fields">${field('csrf', csrf)}
-      <label>Nome da aplicação<input name="name" required minlength="2" maxlength="60" placeholder="Clube de projetos" value="${esc(draft.name ?? '')}"></label>
-      <label>URL de retorno HTTPS<input name="callback" required type="url" maxlength="500" placeholder="https://clube.localhost:19990/callback" value="${esc(draft.callback ?? '')}" aria-describedby="callback-tip"></label>
-      <small id="callback-tip">Use o endereço exato, sem parâmetros nem fragmento.</small>
-      ${warning ? `<p role="alert">${esc(warning)}</p>` : ''}
-      <button>Cadastrar aplicação ${icon('arrow')}</button>
-    </form>
-    <details><summary>Configuração do cliente</summary>
-    <small>Emissor</small><div class="value"><code id="issuer">${issuer}</code>${copyButton('issuer', 'Copiar emissor')}</div>
-    <small>Authorization Code · PKCE S256 · Basic</small>
-    <small>Escopo <b>openid</b></small></details></section>
-    <section class="stack"><div class="tools"><h2>Aplicações <span class="count">${apps.length}</span></h2>
-    ${apps.length > 1 ? '<input type="search" aria-label="Buscar aplicações" placeholder="Buscar pelo nome" data-filter>' : ''}</div>
-    ${apps.map((a) => clientRow(a, csrf)).join('')}
-    <div class="card empty" data-empty ${apps.length ? 'hidden' : ''}>${icon('app')}<strong>${apps.length ? 'Nenhum resultado' : 'Nenhuma aplicação ainda'}</strong>
-    <small>${apps.length ? 'Experimente outro nome.' : 'Cadastre a primeira aplicação para acompanhar a aprovação e consultar o Client ID.'}</small></div>
-    </section></div>`,
-        docs + logout(csrf),
     );
 }

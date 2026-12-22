@@ -1102,3 +1102,37 @@ form[aria-busy] button {
         font-size: 12px;
     }
 }
+
+.account-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin: 0 0 20px;
+    color: var(--muted);
+}
+.account-links a {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 540;
+}
+.account-links a:hover {
+    color: var(--text);
+}
+.account-links svg {
+    width: 18px;
+    color: var(--accent);
+}
+
+@media (max-width: 570px) {
+    .account-links {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0 16px;
+    }
+    .account-links a {
+        font-size: 13px;
+    }
+}

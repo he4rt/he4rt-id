@@ -44,30 +44,6 @@ for (const copy of document.querySelectorAll('[data-copy]')) {
         timer = setTimeout(() => (notice.textContent = ''), 2400);
     };
 }
-const reveal = document.querySelector('[data-reveal]');
-function hideSecret(hidden) {
-    const secret = document.getElementById('client-secret');
-    secret.classList.toggle('masked', hidden);
-    secret.setAttribute('aria-hidden', String(hidden));
-    reveal.setAttribute('aria-expanded', String(!hidden));
-    reveal.textContent = hidden ? 'Mostrar' : 'Ocultar';
-}
-if (reveal) reveal.onclick = () => hideSecret(reveal.getAttribute('aria-expanded') === 'true');
 window.addEventListener('pageshow', () => {
-    if (reveal) hideSecret(true);
     for (const form of document.querySelectorAll('form[aria-busy]')) form.removeAttribute('aria-busy');
 });
-const filter = document.querySelector('[data-filter]');
-if (filter) {
-    const clients = document.querySelectorAll('[data-client]');
-    const normalize = (s) => s.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/\p{M}/gu, '');
-    filter.oninput = () => {
-        const term = normalize(filter.value.trim());
-        let visible = 0;
-        for (const card of clients) {
-            card.hidden = !normalize(card.dataset.client).includes(term);
-            if (!card.hidden) visible++;
-        }
-        document.querySelector('[data-empty]').hidden = visible !== 0;
-    };
-}

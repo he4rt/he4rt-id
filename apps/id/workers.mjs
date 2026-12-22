@@ -5,7 +5,7 @@ import { home, issuer } from './settings.mjs';
 
 // Um pedido por linha, respostas em ordem. Uma falha encerra a instância inteira.
 export function worker(name, database, abort) {
-    const env = { DATABASE_URL: database, ISSUER: issuer };
+    const env = { DATABASE_URL: database, ISSUER: issuer, HE4RT_ID_REGISTRY: 'true' };
     if (name === 'userinfo')
         Object.assign(env, { JWKS_URL: issuer + '/jwks.json', TLS_CA: process.env.NODE_EXTRA_CA_CERTS });
     const proc = spawn(join(home, 'bin', name), [], { env, stdio: ['pipe', 'pipe', 'inherit'] });

@@ -1,7 +1,8 @@
 import { spawn, execFileSync } from 'node:child_process';
-import { createServer } from 'node:net';
+import { listen, issuerAdapter } from './bridge.mjs';
+import { gatewayToken, registry } from './registry.mjs';
 import { join, resolve } from 'node:path';
-import { rmSync, chmodSync } from 'node:fs';
+
 import { setTimeout as sleep } from 'node:timers/promises';
 import { home, issuer, origins, cert, key, secret, passwordOnly } from './settings.mjs';
 import { localTransport } from '../products/oidc.mjs';
@@ -16,6 +17,7 @@ process.umask(0o077);
 const address = process.argv[2];
 if (!/^127\.0\.0\.1:\d+$/.test(address)) throw Error('Banco deve ser local');
 const database = 'postgres://postgres:' + secret('db') + '@' + address + '/he4rt_id?sslmode=disable';
+const transport = join(home, 'issuer.sock');
 const socket = join(home, 'control.sock');
 const base = { PATH: process.env.PATH, NODE_EXTRA_CA_CERTS: process.env.NODE_EXTRA_CA_CERTS };
 function abort(name) {
@@ -52,6 +54,8 @@ async function accounts() {
             DATABASE_URL: database,
             APP_NAME: 'He4rt ID',
             HE4RT_ID: 'true',
+            HE4RT_SOCKET: transport,
+            HE4RT_GATEWAY_TOKEN: gatewayToken,
             HE4RT_ID_LOCAL_PASSWORD_ONLY: String(passwordOnly),
             APP_URL: issuer,
             APP_KEY: 'base64:' + Buffer.from(secret('app'), 'hex').toString('base64'),
@@ -65,8 +69,10 @@ async function accounts() {
             SESSION_SECURE_COOKIE: 'true',
             CACHE_STORE: 'database',
             FEATURE_STORE: 'database',
-            QUEUE_CONNECTION: 'database',
-            MAIL_MAILER: 'log',
+            QUEUE_CONNECTION: 'sync',
+            LOG_LEVEL: 'warn',
+            MAIL_MAILER: 'he4rt-local',
+            HE4RT_MAIL_DIR: join(home, 'mail'),
             INERTIA_SSR: 'false',
             OTEL_SDK_DISABLED: 'true',
         },
@@ -74,6 +80,15 @@ async function accounts() {
     execFileSync(bin, ['migrate'], { ...options, stdio: ['ignore', 'inherit', 'inherit'] });
     launch('accounts', bin, [], options);
     await waitFor(19440, 'http');
+    return (email, remove) => {
+        if (!/^[^\s@-][^\s@]*@[^\s@]+$/.test(email ?? '')) throw Error();
+        execFileSync(bin, ['identity:admin', ...(remove ? ['--remove'] : []), email], {
+            ...options,
+            stdio: 'ignore',
+            timeout: 12000,
+        });
+        return { updated: true, loginRequired: true };
+    };
 }
 async function product(id, other) {
     const origin = origins[id];
@@ -94,37 +109,31 @@ async function product(id, other) {
     });
     await waitFor(port, 'https', hostname);
 }
-await accounts();
+const setAdmin = await accounts();
 const op = worker('issuer', database, abort);
 await required(op('init'));
 const store = new Store(op);
-await store.ready();
+
 const resources = [worker('userinfo', database, abort), worker('userinfo', database, abort)];
 const ring = await keyRing(op, resources);
+await listen(transport, issuerAdapter({ op, ring, store, resources }));
+await store.ready();
 const metadata = await required(op('discovery'));
 await serve(issuer, provider({ op, store, resources, ring, metadata }));
 await ring.refresh();
-await serve(origins.developers, consoleApp(store));
+await serve(origins.developers, consoleApp());
 await Promise.all([product('academy', 'conf'), product('conf', 'academy')]);
 const actions = {
     status: async () => ({ issuer, ...origins, passwordOnly, kid: ring.keys()[0].kid }),
     rotate: () => ring.rotate(),
-    pending: () => store.pending(),
-    approve: async (id) => ({ approved: store.approve(id) }),
+    pending: () => registry('pending'),
+    approve: (client_id) => registry('approval', { client_id }),
+    admin: (email) => setAdmin(email, false),
+    unadmin: (email) => setAdmin(email, true),
 };
-rmSync(socket, { force: true });
-const admin = createServer((connection) => {
-    connection.on('error', () => {});
-    connection.setTimeout(30000, () => connection.destroy());
-    connection.once('data', async (data) => {
-        const [action, id] = data.toString().trim().split(' ');
-        try {
-            if (!Object.hasOwn(actions, action)) throw Error();
-            connection.end(JSON.stringify(await actions[action](id)));
-        } catch {
-            connection.end(JSON.stringify({ error: 'Operação indisponível' }));
-        }
-    });
+await listen(socket, async (input) => {
+    const [action, id, ...extra] = input.split(' ');
+    if (extra.length || !Object.hasOwn(actions, action)) throw Error();
+    return actions[action](id);
 });
-admin.listen(socket, () => chmodSync(socket, 0o600));
 console.log('He4rt ID disponível', issuer);

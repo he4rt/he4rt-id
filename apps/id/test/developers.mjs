@@ -61,16 +61,16 @@ async function register(page) {
         .locator('a[href="' + developers + '"]')
         .click();
     await page.locator('a[href="/login"]').click();
-    await page.waitForURL(developers + '/');
+    await page.waitForURL(id + '/app/developers');
 }
 
 async function createClient(page) {
-    const form = page.locator('form[action="/apps"]');
+    const form = page.locator('form[action="/app/developers"]');
     await form.locator('[name=name]').fill(appName);
     const invalid = callback + '?param=1';
     await form.locator('[name=callback]').fill(invalid);
     await form.getByRole('button').click();
-    await page.getByRole('alert').waitFor();
+    await form.locator('[name=callback][aria-invalid=true]').waitFor();
     assert.equal(await form.locator('[name=name]').inputValue(), appName);
     assert.equal(await form.locator('[name=callback]').inputValue(), invalid);
     await form.locator('[name=callback]').fill(callback);
@@ -229,7 +229,7 @@ async function suite(page, api) {
         stdio: 'ignore',
         timeout: 30000,
     });
-    await page.goto(developers);
+    await page.goto(id + '/app/developers');
     await page.getByText('Ativa', { exact: true }).waitFor();
     assert.equal(await page.locator('#client-secret').count(), 0);
 
@@ -256,8 +256,10 @@ async function suite(page, api) {
     assert.ok(!target.searchParams.has('code'));
 
     step('Desativar a aplicação e verificar bloqueio no emissor');
-    await page.goto(developers);
-    await confirm(page, 'disable', 'id', client);
+    await page.goto(id + '/app/developers');
+    const card = page.locator('[data-client-id="' + client + '"]');
+    await card.getByRole('button', { name: 'Desativar', exact: true }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Desativar aplicação', exact: true }).click();
     await page.getByText('Desativada', { exact: true }).waitFor();
     await blocked();
 }

@@ -51,7 +51,7 @@ tls() {
 
 prepare() {
     chmod 700 "$h"
-    mkdir -p "$h"/{host,products,bin}
+    mkdir -p "$h"/{host,products,bin,mail}
     for key in db app academy conf developers; do
         if [[ ! -s "$h/$key.secret" ]]; then openssl rand -hex 32 > "$h/$key.secret"; fi
     done
@@ -120,6 +120,6 @@ case "${1:-up}" in
         npm --prefix apps/products test
         npm --prefix apps/id run e2e ;;
     logs) journalctl --user -u "$unit" --no-pager -n 40 ;;
-    status|rotate|approve|pending) node apps/id/control.mjs "$@" ;;
-    *) echo "Uso: $0 [up|test|2fa on|2fa off|prepare|build|start|down|logs|status|rotate|pending|approve CLIENT_ID]" >&2; exit 2 ;;
+    status|rotate|approve|pending|admin|unadmin) node apps/id/control.mjs "$@" ;;
+    *) echo "Uso: $0 [up|test|2fa on|2fa off|prepare|build|start|down|logs|status|rotate|pending|approve CLIENT_ID|admin EMAIL|unadmin EMAIL]" >&2; exit 2 ;;
 esac
