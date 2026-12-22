@@ -20,3 +20,9 @@ pub async fn published_by(user: &accounts::User) -> laravel::Result<Vec<Client>>
         .get()
         .await
 }
+
+pub async fn connections(user: &accounts::User) -> laravel::Result<integration_he4rt::Directory> {
+    use laravel::auth::Authorizable;
+    user.authorize(crate::ClientPolicy::connections, ()).await?;
+    integration_he4rt::directory(user.id).await
+}

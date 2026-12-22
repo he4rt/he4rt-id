@@ -22,6 +22,10 @@ pub struct ClientPolicy;
 
 #[policy]
 impl ClientPolicy {
+    pub fn connections(user: &User) -> bool {
+        accounts::identity::enabled() && user.suspended_at.is_none()
+    }
+
     pub fn publish(user: &User) -> bool {
         accounts::identity::enabled() && user.suspended_at.is_none()
     }

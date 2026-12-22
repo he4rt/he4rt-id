@@ -1,3 +1,4 @@
+import { builtins } from './store.mjs';
 import { createServer } from 'node:net';
 import { once } from 'node:events';
 import { chmodSync, rmSync } from 'node:fs';
@@ -35,6 +36,15 @@ export function issuerAdapter({ op, ring, store, resources }) {
             case 'rotate':
                 if (!expected || ring.keys()[0].kid !== expected) throw Error();
                 return ring.rotate();
+            case 'directory':
+                return {
+                    products: builtins,
+                    grants: await store.grants(fields.user_id),
+                    history: store.history(fields.user_id),
+                };
+            case 'revoke':
+                await store.revoke(fields.user_id, fields.client_id);
+                return { ok: true };
             case 'subject':
                 return op(command, fields);
             case 'register':

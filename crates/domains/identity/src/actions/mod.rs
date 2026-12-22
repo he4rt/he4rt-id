@@ -17,3 +17,5 @@ pub use record_activity::record_activity;
 mod import_client;
 pub use import_client::import_client;
 mod provision;
+mod revoke_access;
+pub use revoke_access::revoke_access;

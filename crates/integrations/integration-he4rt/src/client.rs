@@ -75,7 +75,7 @@ async fn exchange(socket: &str, mut body: String) -> Option<Vec<u8>> {
         let mut stream = UnixStream::connect(socket).await.ok()?;
         stream.write_all(body.as_bytes()).await.ok()?;
         let mut response = Vec::new();
-        stream.take(8192).read_to_end(&mut response).await.ok()?;
+        stream.take(65536).read_to_end(&mut response).await.ok()?;
         Some(response)
     })
     .await
@@ -85,4 +85,37 @@ async fn exchange(socket: &str, mut body: String) -> Option<Vec<u8>> {
 #[cfg(not(unix))]
 async fn exchange(_: &str, _: String) -> Option<Vec<u8>> {
     None
+}
+
+#[derive(Deserialize)]
+pub struct Directory {
+    pub products: Vec<Product>,
+    pub grants: Vec<String>,
+    pub history: Vec<PreviousEvent>,
+}
+
+#[derive(Deserialize)]
+pub struct Product {
+    pub id: String,
+    pub name: String,
+    pub origin: String,
+    pub callback: String,
+}
+
+#[derive(Deserialize)]
+pub struct PreviousEvent {
+    pub id: i64,
+    pub client: Option<String>,
+    pub action: String,
+    pub at: i64,
+}
+
+pub async fn directory(user_id: u64) -> laravel::Result<Directory> {
+    request(json!({"command":"directory","user_id":user_id}))
+        .await
+        .ok_or_else(unavailable)
+}
+
+pub async fn revoke(user_id: u64, client_id: &str) -> laravel::Result<()> {
+    mutation(json!({"command":"revoke","user_id":user_id,"client_id":client_id})).await
 }
