@@ -16,20 +16,20 @@ import { DirectoryFilters } from './directory-filters';
 import { Log } from './log';
 
 const copy = {
-    accounts: { label: 'Buscar contas', hint: 'Nome, e-mail ou número da conta', empty: 'Nenhuma conta cadastrada.' },
+    accounts: { label: 'Buscar contas', hint: 'Nome, e-mail ou ID', empty: 'Nenhuma conta cadastrada.' },
     clients: {
         label: 'Buscar aplicações',
-        hint: 'Nome, projeto, Client ID ou domínio',
+        hint: 'Nome, projeto, ID ou domínio',
         empty: 'Os cadastros do Developers aparecerão aqui.',
     },
     activity: {
         label: 'Buscar acessos',
-        hint: 'Número da conta, evento ou Client ID',
+        hint: 'Conta, evento ou Client ID',
         empty: 'Os eventos de login e consentimento aparecerão aqui.',
     },
     audit: {
         label: 'Buscar operações',
-        hint: 'Número da conta, Client ID ou chave',
+        hint: 'Conta, Client ID ou chave',
         empty: 'As ações administrativas aparecerão aqui.',
     },
 };
@@ -55,43 +55,61 @@ export function Directory({ section }: { section: Listing }) {
     }
 
     return (
-        <Card className="min-w-0 gap-4 border border-border p-4 shadow-none sm:p-6">
-            <Form
-                key={JSON.stringify([search, state])}
-                action={urls.directory()}
-                transform={(data) => ({ ...data, section: section.value, state })}
-                options={options}
-                onStart={() => setPending(true)}
-                onFinish={() => setPending(false)}
-                className="flex min-w-0 flex-wrap items-end gap-2"
+        <Card className="min-w-0 gap-4 border border-border p-4 shadow-none sm:p-5">
+            <div
+                className={
+                    section.value === 'accounts'
+                        ? 'flex flex-wrap items-center justify-between gap-3'
+                        : 'flex flex-col gap-3'
+                }
             >
-                <SearchField name="q" defaultValue={search} className="min-w-0 flex-1 basis-48" isReadOnly={pending}>
-                    <Label>{label}</Label>
-                    <SearchField.Group className="min-h-11">
-                        <SearchField.SearchIcon />
-                        <SearchField.Input
-                            placeholder={hint}
-                            maxLength={120}
-                            className="min-w-0 text-base md:text-sm"
-                        />
-                        <SearchField.ClearButton aria-label="Limpar campo de busca" />
-                    </SearchField.Group>
-                </SearchField>
-                <SubmitButton variant="secondary" className="min-h-11" isDisabled={pending}>
-                    Buscar
-                </SubmitButton>
-                {(search || state !== 'all') && (
-                    <Link
-                        prefetch
-                        preserveScroll
-                        href={urls.section(section.value)}
-                        className={buttonVariants({ variant: 'ghost', className: 'min-h-11' })}
+                <Form
+                    key={JSON.stringify([search, state])}
+                    action={urls.directory()}
+                    transform={(data) => ({ ...data, section: section.value, state })}
+                    options={options}
+                    onStart={() => setPending(true)}
+                    onFinish={() => setPending(false)}
+                    className="flex min-w-0 flex-1 basis-auto flex-wrap items-end gap-2"
+                >
+                    <SearchField
+                        name="q"
+                        defaultValue={search}
+                        className="min-w-0 flex-1 basis-36"
+                        isReadOnly={pending}
                     >
-                        Limpar filtros
-                    </Link>
-                )}
-            </Form>
-            <DirectoryFilters section={section} />
+                        <Label className="sr-only">{label}</Label>
+                        <SearchField.Group className="min-h-11">
+                            <SearchField.SearchIcon />
+                            <SearchField.Input
+                                placeholder={hint}
+                                maxLength={120}
+                                className="min-w-0 text-base md:text-sm"
+                            />
+                            <SearchField.ClearButton aria-label="Limpar campo de busca" />
+                        </SearchField.Group>
+                    </SearchField>
+                    <SubmitButton variant="primary" className="min-h-11 rounded-xl max-sm:px-4" isDisabled={pending}>
+                        Buscar
+                    </SubmitButton>
+                    {(search || state !== 'all') && (
+                        <Link
+                            prefetch
+                            preserveScroll
+                            href={urls.section(section.value)}
+                            className={buttonVariants({ variant: 'ghost', className: 'min-h-11' })}
+                        >
+                            Limpar filtros
+                        </Link>
+                    )}
+                </Form>
+                <DirectoryFilters section={section} />
+            </div>
+            {(search || state !== 'all') && (
+                <span role="status" className="text-sm text-muted tabular-nums">
+                    {total.toLocaleString('pt-BR')} {total === 1 ? 'resultado' : 'resultados'}
+                </span>
+            )}
             {!rows.length ? (
                 page > 1 || search || state !== 'all' ? (
                     <EmptyState

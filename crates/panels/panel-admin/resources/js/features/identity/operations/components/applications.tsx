@@ -31,7 +31,7 @@ function Review({
     return (
         <ConfirmVisit
             trigger={
-                <Button className="min-h-11" variant={decision === 'approve' ? 'primary' : 'outline'}>
+                <Button className="min-h-11 rounded-xl" variant={decision === 'approve' ? 'primary' : 'outline'}>
                     {label}
                 </Button>
             }
@@ -55,7 +55,7 @@ export function Applications({ directory }: { directory: Directory<Application> 
     return (
         <ul className="min-w-0 divide-y divide-border">
             {directory.rows.map((app) => (
-                <li key={app.id} className="min-w-0 space-y-4 py-5">
+                <li key={app.id} className="min-w-0 space-y-3 py-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="min-w-0">
                             <Typography.Heading level={2} title={app.name} className="line-clamp-2 wrap-anywhere">
@@ -92,38 +92,40 @@ export function Applications({ directory }: { directory: Directory<Application> 
                             <dd className="wrap-anywhere">{app.callback}</dd>
                         </div>
                     </dl>
-                    <div className="flex flex-wrap gap-x-5 text-sm font-medium text-accent">
-                        <Link
-                            prefetch
-                            href={urls.section('activity', app.clientId)}
-                            className="inline-flex min-h-11 items-center hover:underline"
-                        >
-                            Ver acessos
-                        </Link>
-                        <Link
-                            prefetch
-                            href={urls.section('audit', app.clientId)}
-                            className="inline-flex min-h-11 items-center hover:underline"
-                        >
-                            Ver auditoria
-                        </Link>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap gap-x-5 text-sm font-medium text-accent">
+                            <Link
+                                prefetch
+                                href={urls.section('activity', app.clientId)}
+                                className="inline-flex min-h-11 items-center hover:underline"
+                            >
+                                Ver acessos
+                            </Link>
+                            <Link
+                                prefetch
+                                href={urls.section('audit', app.clientId)}
+                                className="inline-flex min-h-11 items-center hover:underline"
+                            >
+                                Ver auditoria
+                            </Link>
+                        </div>
+                        {app.cleanup && (
+                            <Typography.Paragraph size="sm" color="muted">
+                                Aguardando a confirmação do emissor para a retirada dos acessos.
+                            </Typography.Paragraph>
+                        )}
+                        {app.status.value === 'pending' && (
+                            <div className="flex flex-wrap justify-end gap-2">
+                                <Review decision="reject" app={app} directory={directory} />
+                                <Review decision="approve" app={app} directory={directory} />
+                            </div>
+                        )}
+                        {app.status.value === 'active' && (
+                            <div className="flex justify-end">
+                                <Review decision="disable" app={app} directory={directory} />
+                            </div>
+                        )}
                     </div>
-                    {app.cleanup && (
-                        <Typography.Paragraph size="sm" color="muted">
-                            Aguardando a confirmação do emissor para a retirada dos acessos.
-                        </Typography.Paragraph>
-                    )}
-                    {app.status.value === 'pending' && (
-                        <div className="flex flex-wrap justify-end gap-2">
-                            <Review decision="reject" app={app} directory={directory} />
-                            <Review decision="approve" app={app} directory={directory} />
-                        </div>
-                    )}
-                    {app.status.value === 'active' && (
-                        <div className="flex justify-end">
-                            <Review decision="disable" app={app} directory={directory} />
-                        </div>
-                    )}
                 </li>
             ))}
         </ul>
