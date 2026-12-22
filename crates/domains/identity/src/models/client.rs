@@ -1,0 +1,35 @@
+use accounts::User;
+use laravel::auth::{Access, policy};
+use laravel::model::model;
+
+#[model(table = "identity_clients")]
+pub struct Client {
+    pub id: u64,
+    pub client_id: String,
+    pub owner: String,
+    #[default]
+    pub project: String,
+    pub name: String,
+    pub callback: String,
+    #[default]
+    pub environment: String,
+    pub status: String,
+    #[default]
+    pub cleanup: bool,
+}
+
+pub struct ClientPolicy;
+
+#[policy]
+impl ClientPolicy {
+    pub fn publish(user: &User) -> bool {
+        accounts::identity::enabled() && user.suspended_at.is_none()
+    }
+
+    pub async fn manage(user: &User, client: &Client) -> laravel::Result<Access> {
+        if Self::publish(user) && integration_he4rt::subject(user.id, false).await?.as_deref() == Some(&client.owner) {
+            return Ok(Access::allow());
+        }
+        Ok(Access::deny("Aplicação indisponível."))
+    }
+}

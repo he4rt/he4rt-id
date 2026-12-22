@@ -10,6 +10,7 @@ dependencies = [
  "laravel-rust-starter",
  "serde",
  "serde_json",
+ "sha2 0.11.3",
  "totp-rs",
  "webauthn-authenticator-rs",
  "webauthn-rs",
@@ -2387,6 +2388,32 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b9e0384b61958566e926dc50660321d12159025e767c18e043daf26b70104c39"
 
 [[package]]
+name = "identity"
+version = "0.1.0"
+dependencies = [
+ "accounts",
+ "hex",
+ "integration-he4rt",
+ "laravel-rust",
+ "laravel-rust-starter",
+ "rand 0.10.5",
+ "regex",
+ "serde",
+ "serde_json",
+ "url",
+]
+
+[[package]]
+name = "identity-admin"
+version = "0.1.0"
+dependencies = [
+ "accounts",
+ "identity",
+ "laravel-rust",
+ "laravel-rust-starter",
+]
+
+[[package]]
 name = "idna"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2492,6 +2519,17 @@ checksum = "3a580c13f0ffc335ef42dd3f6b1a41b726051c5e1656d9a3aa6fddb3c5dfbbf9"
 dependencies = [
  "block-padding",
  "hybrid-array",
+]
+
+[[package]]
+name = "integration-he4rt"
+version = "0.1.0"
+dependencies = [
+ "laravel-rust",
+ "serde",
+ "serde_json",
+ "subtle",
+ "tokio",
 ]
 
 [[package]]
@@ -3292,9 +3330,12 @@ name = "laravel-rust-starter"
 version = "0.1.0"
 dependencies = [
  "accounts",
+ "identity",
+ "integration-he4rt",
  "integration-resend",
  "laravel-rust",
  "notifications",
+ "serde",
  "serde_json",
  "standardwebhooks",
 ]
@@ -3775,6 +3816,8 @@ dependencies = [
  "accounts",
  "async-trait",
  "feature-flags",
+ "identity",
+ "identity-admin",
  "laravel-rust",
  "laravel-rust-starter",
  "notifications",
@@ -3788,6 +3831,7 @@ name = "panel-app"
 version = "0.1.0"
 dependencies = [
  "accounts",
+ "identity",
  "laravel-rust",
  "laravel-rust-starter",
  "serde",
