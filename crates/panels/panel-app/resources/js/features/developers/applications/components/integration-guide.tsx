@@ -6,6 +6,7 @@ import { Link } from '@/components/ui/link';
 import { Typography } from '@/components/ui/typography';
 import type { Application } from '../types';
 import { urls } from '../urls';
+import { CallbackCheck } from './callback-check';
 import { CopyValue } from './copy-value';
 
 export function IntegrationGuide({ issuer }: { issuer: string }) {
@@ -78,6 +79,7 @@ export function ClientSettings({ issuer, app }: { issuer: string; app: Applicati
                     <Typography.Paragraph size="sm" color="muted" className="mt-2">
                         Adicione o segredo no servidor usando uma variável de ambiente.
                     </Typography.Paragraph>
+                    <CallbackCheck callback={app.callback} />
                 </Disclosure.Body>
             </Disclosure.Content>
         </Disclosure>

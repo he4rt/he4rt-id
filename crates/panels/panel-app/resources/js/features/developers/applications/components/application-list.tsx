@@ -6,9 +6,10 @@ import { ConfirmVisit } from '@/components/overlays/confirm-visit';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
-import { SearchField } from '@/components/ui/search-field';
+import { ActivityLog } from './activity-log';
+import { ApplicationFilters, type EnvironmentFilter } from './application-filters';
 import { Typography } from '@/components/ui/typography';
-import type { Application } from '../types';
+import type { Application, ApplicationsPage } from '../types';
 import { urls } from '../urls';
 import { CopyValue } from './copy-value';
 import { ClientSettings } from './integration-guide';
@@ -24,6 +25,7 @@ const labels: Record<string, string> = {
 };
 
 function ApplicationActions({ app }: { app: Application }) {
+    const target = app.name + ' em ' + (app.environment === 'production' ? 'Produção' : 'Teste');
     return (
         <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
             <ConfirmVisit
@@ -33,7 +35,7 @@ function ApplicationActions({ app }: { app: Application }) {
                         Trocar segredo
                     </Button>
                 }
-                title={'Trocar o segredo de ' + app.name + '?'}
+                title={'Trocar o segredo de ' + target + '?'}
                 description="O segredo atual deixará de funcionar e as autorizações anteriores serão removidas. Atualize o servidor com o novo segredo antes de testar novamente."
                 confirmLabel="Trocar segredo"
                 action={urls.rotate(app.id)}
@@ -46,7 +48,7 @@ function ApplicationActions({ app }: { app: Application }) {
                         Desativar
                     </Button>
                 }
-                title={'Desativar ' + app.name + '?'}
+                title={'Desativar ' + target + '?'}
                 description="Os logins serão bloqueados e os acessos concedidos serão retirados. O endereço de retorno continuará reservado e este cadastro não poderá ser reativado."
                 confirmLabel="Desativar aplicação"
                 destructive
@@ -62,14 +64,25 @@ function normalize(value: string) {
     return value.trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/\p{M}/gu, '');
 }
 
-export function ApplicationList({ applications, issuer }: { applications: Application[]; issuer: string }) {
+export function ApplicationList({ applications, issuer, activity }: Omit<ApplicationsPage, 'account'>) {
+    const [environment, setEnvironment] = useState<EnvironmentFilter>('all');
     const [search, setSearch] = useState('');
     const [selected, setSelected] = useState<number>();
     const [pending, setPending] = useState(false);
     const term = normalize(search);
-    const visible = applications.filter((app) =>
-        [app.name, app.project, app.clientId].some((value) => normalize(value).includes(term)),
+    const visible = applications.filter(
+        (app) =>
+            (environment === 'all' || app.environment === environment) &&
+            [app.name, app.project, app.clientId, new URL(app.callback).host].some((value) =>
+                normalize(value).includes(term),
+            ),
     );
+    const clientIds = new Set(visible.map((app) => app.clientId));
+    const filtered = environment !== 'all' || !!term;
+    function resetFilters() {
+        setEnvironment('all');
+        setSearch('');
+    }
 
     function refresh() {
         if (pending) return;
@@ -83,102 +96,128 @@ export function ApplicationList({ applications, issuer }: { applications: Applic
     }
 
     return (
-        <section aria-label="Aplicações" className="grid min-w-0 grid-cols-1 gap-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <Typography.Heading level={2}>Minhas aplicações</Typography.Heading>
-                {applications.length > 0 && (
-                    <Button onPress={refresh} variant="outline" className="min-h-11" isDisabled={pending}>
-                        Atualizar
-                    </Button>
-                )}
-            </div>
-            {applications.length > 1 && (
-                <SearchField aria-label="Buscar aplicações" className="min-w-0" value={search} onChange={setSearch}>
-                    <SearchField.Group className="min-h-11 min-w-0">
-                        <SearchField.SearchIcon />
-                        <SearchField.Input
-                            placeholder="Nome, projeto ou Client ID"
-                            className="min-w-0 text-base md:text-sm"
-                        />
-                        <SearchField.ClearButton aria-label="Limpar busca" />
-                    </SearchField.Group>
-                </SearchField>
-            )}
-            {!visible.length && (
-                <Card className="min-w-0 border border-dashed border-border bg-surface/60 shadow-none">
-                    {applications.length ? (
-                        <EmptyState
-                            icon={SearchX}
-                            title="Nenhum resultado"
-                            description="Tente outro nome ou limpe o campo de busca."
-                        />
-                    ) : (
-                        <EmptyState
-                            icon={Boxes}
-                            title="Nenhuma aplicação ainda"
-                            description="Cadastre seu primeiro projeto para acompanhar a aprovação, configurar o login e testar a autorização."
-                        />
+        <div className="grid min-w-0 grid-cols-1 gap-6">
+            <section aria-label="Aplicações" className="grid min-w-0 grid-cols-1 gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Typography.Heading level={2}>Minhas aplicações</Typography.Heading>
+                    {applications.length > 0 && (
+                        <Button onPress={refresh} variant="outline" className="min-h-11" isDisabled={pending}>
+                            Atualizar
+                        </Button>
                     )}
-                </Card>
-            )}
-            {visible.map((app) => (
-                <article key={app.id} data-client-id={app.clientId} className="min-w-0">
-                    <Card className="min-w-0 gap-4 border border-border p-5 shadow-none sm:p-6">
-                        <Card.Header className="flex-row flex-wrap items-start justify-between gap-2">
-                            <div className="min-w-0 flex-1 basis-44">
-                                <Typography.Heading level={3} title={app.name} className="line-clamp-2 wrap-anywhere">
-                                    {app.name}
-                                </Typography.Heading>
-                                <Typography.Paragraph
-                                    size="sm"
-                                    color="muted"
-                                    title={app.project}
-                                    className="mt-1 line-clamp-2 wrap-anywhere"
-                                >
-                                    {app.environment === 'production' ? 'Produção' : 'Teste'} · {app.project}
-                                </Typography.Paragraph>
-                            </div>
-                            <Chip
-                                color={
-                                    app.status === 'active'
-                                        ? 'success'
-                                        : app.status === 'pending'
-                                          ? 'warning'
-                                          : 'default'
+                </div>
+                {applications.length > 1 && (
+                    <ApplicationFilters
+                        search={search}
+                        onSearch={setSearch}
+                        environment={environment}
+                        onEnvironment={setEnvironment}
+                        total={visible.length}
+                    />
+                )}
+                {!visible.length && (
+                    <Card className="min-w-0 border border-dashed border-border bg-surface/60 shadow-none">
+                        {applications.length ? (
+                            <EmptyState
+                                icon={SearchX}
+                                title="Nenhum resultado"
+                                description="Tente outro nome ou consulte todos os ambientes."
+                                action={
+                                    <Button variant="secondary" onPress={resetFilters} className="min-h-11">
+                                        Limpar filtros
+                                    </Button>
                                 }
-                                size="sm"
-                            >
-                                {labels[app.status] ?? 'Indisponível'}
-                            </Chip>
-                        </Card.Header>
-                        <CopyValue label="Client ID" value={app.clientId} />
-                        <CopyValue label="URL de retorno" value={app.callback} />
-                        {app.status === 'pending' && (
-                            <Typography.Paragraph color="muted" size="sm">
-                                O login será liberado após a aprovação pela equipe do He4rt ID.
-                            </Typography.Paragraph>
-                        )}
-                        {(app.status === 'pending' || app.status === 'active') && (
-                            <>
-                                <ClientSettings app={app} issuer={issuer} />
-                                {app.status === 'active' &&
-                                    (selected === app.id ? (
-                                        <Playground issuer={issuer} app={app} close={() => setSelected(undefined)} />
-                                    ) : (
-                                        <Button
-                                            variant="outline"
-                                            className="min-h-11 self-start"
-                                            onPress={() => setSelected(app.id)}
-                                        >
-                                            <FlaskConical aria-hidden="true" className="size-4" /> Testar autorização
-                                        </Button>
-                                    ))}
-                                <ApplicationActions app={app} />
-                            </>
+                            />
+                        ) : (
+                            <EmptyState
+                                icon={Boxes}
+                                title="Nenhuma aplicação ainda"
+                                description="Cadastre seu primeiro projeto para acompanhar a aprovação, configurar o login e testar a autorização."
+                            />
                         )}
                     </Card>
-                </article>
-            ))}
-        </section>
+                )}
+                {visible.map((app) => (
+                    <article key={app.id} data-client-id={app.clientId} className="min-w-0">
+                        <Card className="min-w-0 gap-4 border border-border p-5 shadow-none sm:p-6">
+                            <Card.Header className="flex-row flex-wrap items-start justify-between gap-2">
+                                <div className="min-w-0 flex-1 basis-44">
+                                    <Typography.Heading
+                                        level={3}
+                                        title={app.name}
+                                        className="line-clamp-2 wrap-anywhere"
+                                    >
+                                        {app.name}
+                                    </Typography.Heading>
+                                    <Typography.Paragraph
+                                        size="sm"
+                                        color="muted"
+                                        title={app.project}
+                                        className="mt-1 line-clamp-2 wrap-anywhere"
+                                    >
+                                        {app.environment === 'production' ? 'Produção' : 'Teste'} · {app.project}
+                                    </Typography.Paragraph>
+                                </div>
+                                <Chip
+                                    color={
+                                        app.status === 'active'
+                                            ? 'success'
+                                            : app.status === 'pending'
+                                              ? 'warning'
+                                              : 'default'
+                                    }
+                                    size="sm"
+                                >
+                                    {labels[app.status] ?? 'Indisponível'}
+                                </Chip>
+                            </Card.Header>
+                            <CopyValue label="Client ID" value={app.clientId} />
+                            <CopyValue label="URL de retorno" value={app.callback} />
+                            {app.status === 'pending' && (
+                                <Typography.Paragraph color="muted" size="sm">
+                                    O login será liberado após a aprovação pela equipe do He4rt ID.
+                                </Typography.Paragraph>
+                            )}
+                            {(app.status === 'disabled' || app.status === 'rejected') && (
+                                <Typography.Paragraph color="muted" size="sm">
+                                    Este cadastro está encerrado. Para tentar de novo, use outra URL e um projeto ou
+                                    ambiente disponível.
+                                </Typography.Paragraph>
+                            )}
+                            {(app.status === 'pending' || app.status === 'active') && (
+                                <>
+                                    <ClientSettings app={app} issuer={issuer} />
+                                    {app.status === 'active' &&
+                                        (selected === app.id ? (
+                                            <Playground
+                                                issuer={issuer}
+                                                app={app}
+                                                close={() => setSelected(undefined)}
+                                            />
+                                        ) : (
+                                            <Button
+                                                variant="outline"
+                                                className="min-h-11 self-start"
+                                                onPress={() => setSelected(app.id)}
+                                            >
+                                                <FlaskConical aria-hidden="true" className="size-4" /> Testar
+                                                autorização
+                                            </Button>
+                                        ))}
+                                    <ApplicationActions app={app} />
+                                </>
+                            )}
+                        </Card>
+                    </article>
+                ))}
+            </section>
+            {!!visible.length && (
+                <ActivityLog
+                    applications={visible}
+                    filtered={filtered}
+                    activity={activity.filter((event) => clientIds.has(event.clientId))}
+                />
+            )}
+        </div>
     );
 }

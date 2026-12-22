@@ -98,6 +98,7 @@ async function createClient(page, app) {
     }
     await submit.click();
     const issued = page.getByRole('region', { name: 'Credenciais emitidas' });
+    await issued.getByText(app.name + ' · ' + app.environment, { exact: true }).waitFor();
     const client = await issued.locator('#client-id').textContent();
     const value = issued.locator('#client-secret');
     assert.equal(await value.getAttribute('aria-hidden'), 'true');
@@ -255,12 +256,41 @@ async function withdraw(page, client) {
     const dialog = page.getByRole('alertdialog');
     await button.click();
     await dialog.waitFor();
+    await dialog.getByText(new URL(callback).host, { exact: true }).waitFor();
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden' });
     await page.waitForFunction((el) => el === document.activeElement, await button.elementHandle());
     await button.click();
     await dialog.getByRole('button', { name: 'Retirar acesso' }).click();
     await grant.waitFor({ state: 'detached' });
+}
+
+async function inspectDirectory(page, client, productionClient) {
+    const filters = page.getByRole('group', { name: 'Filtrar por ambiente' });
+    const apps = page.getByRole('searchbox', { name: 'Buscar aplicações' });
+    await filters.getByRole('button', { name: 'Teste', exact: true }).click();
+    await apps.fill('TERCEIRO.localhost');
+    const card = application(page, client);
+    await card.waitFor();
+    assert.equal(await application(page, productionClient).count(), 0);
+    await apps.fill('inexistente.example');
+    await page.getByRole('button', { name: 'Limpar filtros' }).click();
+    await application(page, productionClient).waitFor();
+    const settings = card.getByRole('button', { name: 'Configuração do cliente' });
+    await settings.click();
+    const field = card.getByLabel('Conferir URL de retorno');
+    for (const [value, expected] of [
+        [callback + '/', 'barra no fim'],
+        [callback.replace('19990', '19991'), 'porta é diferente'],
+        [callback.replace('terceiro', 'outro'), 'domínio é diferente'],
+        [callback + '/auth', 'caminho é diferente'],
+        [callback + '?test=1', 'sem parâmetros'],
+        [callback, 'corresponde exatamente'],
+    ]) {
+        await field.fill(value);
+        await card.getByText(expected, { exact: false }).waitFor();
+    }
+    await settings.click();
 }
 
 async function exercise(page, api, credentials, published) {
@@ -281,6 +311,8 @@ async function exercise(page, api, credentials, published) {
     await blocked(api, published.client, production.callback);
     assert.equal(await page.locator('#client-secret').count(), 0);
 
+    step('Filtrar por ambiente e diagnosticar divergências no retorno');
+    await inspectDirectory(page, client, published.client);
     step('Recusar o primeiro pedido e autorizar outro com PKCE S256');
     await consent(page, client, 'deny');
     const grant = await consent(page, client, 'allow');
@@ -289,7 +321,13 @@ async function exercise(page, api, credentials, published) {
 
     step('Retirar a concessão e verificar as duas réplicas de /userinfo');
     await page.goto(id + '/app');
+    const search = page.getByRole('searchbox', { name: 'Buscar conexões' });
+    await search.fill('inexistente.example');
+    await page.getByRole('button', { name: 'Ver todas', exact: true }).click();
+    await search.fill('terceiro.localhost');
+    assert.equal(await page.locator('[data-grant]').count(), 1);
     await withdraw(page, client);
+    await page.locator('[data-grant="developers"]').waitFor();
     for (let i = 0; i < 2; i++) {
         const invalid = await userinfo();
         assert.equal(invalid.status(), 401);

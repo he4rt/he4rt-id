@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Typography } from '@/components/ui/typography';
-import type { Credentials } from '../types';
+import type { Credentials, Application } from '../types';
 import { CopyValue } from './copy-value';
 
 function isCredentials(value: unknown): value is Credentials {
@@ -22,7 +22,7 @@ function dismiss() {
     router.flash('credentials', null);
 }
 
-function IssuedSecret({ credentials }: { credentials: Credentials }) {
+function IssuedSecret({ credentials, app }: { credentials: Credentials; app?: Application }) {
     const [revealed, setRevealed] = useState(false);
     const region = useRef<HTMLElement>(null);
     useEffect(() => {
@@ -55,6 +55,11 @@ function IssuedSecret({ credentials }: { credentials: Credentials }) {
                     <KeyRound className="size-5 shrink-0 text-accent" aria-hidden="true" />
                     Salve suas credenciais
                 </Typography.Heading>
+                {app && (
+                    <Typography.Paragraph weight="semibold" className="wrap-anywhere">
+                        {app.name} · {app.environment === 'production' ? 'Produção' : 'Teste'}
+                    </Typography.Paragraph>
+                )}
                 <Typography.Paragraph size="sm" color="muted">
                     O segredo só aparece agora. Guarde-o no servidor antes de sair ou atualizar a página. Se perder o
                     valor, será preciso gerar outro.
@@ -79,7 +84,13 @@ function IssuedSecret({ credentials }: { credentials: Credentials }) {
     );
 }
 
-export function IssuedCredentials() {
+export function IssuedCredentials({ applications }: { applications: Application[] }) {
     const { credentials } = usePage().flash;
-    return isCredentials(credentials) ? <IssuedSecret credentials={credentials} /> : null;
+    return isCredentials(credentials) ? (
+        <IssuedSecret
+            key={credentials.clientId}
+            credentials={credentials}
+            app={applications.find((app) => app.clientId === credentials.clientId)}
+        />
+    ) : null;
 }

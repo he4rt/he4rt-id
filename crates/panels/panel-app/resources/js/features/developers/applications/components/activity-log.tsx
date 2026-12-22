@@ -9,8 +9,21 @@ const date = new Intl.DateTimeFormat('pt-BR', {
     timeZone: 'America/Sao_Paulo',
 });
 
-export function ActivityLog({ applications, activity }: { applications: Application[]; activity: Activity[] }) {
-    const names = new Map(applications.map((app) => [app.clientId, app.name]));
+export function ActivityLog({
+    applications,
+    activity,
+    filtered,
+}: {
+    applications: Application[];
+    activity: Activity[];
+    filtered: boolean;
+}) {
+    const names = new Map(
+        applications.map((app) => [
+            app.clientId,
+            app.name + (app.environment === 'production' ? ' · Produção' : ' · Teste'),
+        ]),
+    );
     return (
         <Card className="min-w-0 gap-3 border border-border p-5 shadow-none sm:p-6">
             <Typography.Heading level={2} className="flex items-center gap-2">
@@ -19,7 +32,8 @@ export function ActivityLog({ applications, activity }: { applications: Applicat
             {activity.length ? (
                 <>
                     <Typography.Paragraph size="sm" color="muted">
-                        Horário de Brasília
+                        {filtered ? 'Filtrando os últimos 30 eventos da conta' : 'Até 30 eventos da conta'} · Horário de
+                        Brasília
                     </Typography.Paragraph>
                     <ol className="min-w-0 divide-y divide-border">
                         {activity.map((entry) => (
@@ -44,7 +58,9 @@ export function ActivityLog({ applications, activity }: { applications: Applicat
                 </>
             ) : (
                 <Typography.Paragraph size="sm" color="muted">
-                    Aqui você verá os acessos e as autorizações das suas aplicações.
+                    {filtered
+                        ? 'Nenhum dos últimos 30 eventos corresponde aos filtros.'
+                        : 'Aqui você verá os acessos e as autorizações das suas aplicações.'}
                 </Typography.Paragraph>
             )}
         </Card>
