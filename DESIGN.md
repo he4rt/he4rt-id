@@ -1,10 +1,10 @@
 ---
 version: alpha
-name: Laravel Rust Starter
+name: He4rt ID
 description: Identidade e interação compartilhada entre o painel do usuário e o painel administrativo.
 ---
 
-# Laravel Rust Starter
+# He4rt ID
 
 ## Overview
 
