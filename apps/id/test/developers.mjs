@@ -193,19 +193,18 @@ async function exchange(api, credentials, grant) {
     return userinfo;
 }
 
-async function confirm(page, action, field, client) {
-    const form = page.locator('form[action="/' + action + '"]').filter({
-        has: page.locator('input[name="' + field + '"][value="' + client + '"]'),
-    });
-    const button = form.getByRole('button');
-    const dialog = page.getByRole('dialog');
+async function withdraw(page, client) {
+    const grant = page.locator('[data-grant="' + client + '"]');
+    const button = grant.getByRole('button', { name: 'Retirar acesso' });
+    const dialog = page.getByRole('alertdialog');
     await button.click();
     await dialog.waitFor();
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden' });
-    assert.ok(await button.evaluate((element) => element === document.activeElement));
+    await page.waitForFunction((el) => el === document.activeElement, await button.elementHandle());
     await button.click();
-    await dialog.locator('[data-accept]').click();
+    await dialog.getByRole('button', { name: 'Retirar acesso' }).click();
+    await grant.waitFor({ state: 'detached' });
 }
 
 async function suite(page, api) {
@@ -241,8 +240,7 @@ async function suite(page, api) {
 
     step('Retirar a concessão e verificar as duas réplicas de /userinfo');
     await page.goto(id + '/app');
-    await confirm(page, 'revoke', 'client', client);
-    await page.waitForURL(id + '/app?removed=1');
+    await withdraw(page, client);
     for (let i = 0; i < 2; i++) {
         const invalid = await userinfo();
         assert.equal(invalid.status(), 401);

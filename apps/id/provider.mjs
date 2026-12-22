@@ -2,7 +2,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { isAuth, accountProxy, proof, logout } from './accounts.mjs';
 import { random, cookie, html, json, go, bad, params, form } from './http.mjs';
 import { origins, secret } from './settings.mjs';
-import { landing, central, decision, problem } from './views.mjs';
+import { landing, decision, problem } from './views.mjs';
 
 const txCookie = (id) => '__Host-flow-' + id;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -144,7 +144,7 @@ export function provider({ store, op, resources, ring, metadata }) {
         return go(res, target.href);
     }
     return async (ctx) => {
-        const { req, res, url, get, c, csrf, post } = ctx;
+        const { req, res, url, get, c, post } = ctx;
         const path = url.pathname;
         const address = path === '/.well-known/openid-configuration';
         if (get && path === '/health') return json(res, { ok: true });
@@ -196,36 +196,23 @@ export function provider({ store, op, resources, ring, metadata }) {
         const tx = url.searchParams.get('tx');
         const item = tx ? await store.attempt(tx, c[txCookie(tx)]) : null;
         if (tx && !item) return invalid(res);
-        if (isAuth(path, req.method)) return accountProxy(ctx, store, item);
-        if (get && path === '/app' && req.headers['x-inertia']) {
-            // Concluir a navegação fora do Inertia antes de consumir a tentativa OIDC.
-            return res.writeHead(409, { 'X-Inertia-Location': item ? '/app?tx=' + item.id : '/app' }).end();
+        const resume = get && path === '/app' && item;
+        if (!resume && isAuth(path, req.method)) return accountProxy(ctx, store, item);
+        if (resume && req.headers['x-inertia']) {
+            // Complete the full navigation before consuming a single-use OIDC attempt.
+            return res.writeHead(409, { 'X-Inertia-Location': '/app?tx=' + item.id }).end();
         }
-        if (!['/', '/app', '/decision', '/logout', '/revoke'].includes(path)) return bad(res, 'not_found', 404);
+        if (!resume && !(get && path === '/') && !(req.method === 'POST' && path === '/decision' && item))
+            return bad(res, 'not_found', 404);
         const user = await proof(req.headers);
         if (!get) {
             const data = await post();
-            if (path === '/logout') {
-                if (user) await logout(ctx);
-                return go(res, '/');
-            }
-            if (!user?.auth_time) return invalid(res);
-            if (path === '/decision' && item && ['allow', 'deny', 'reauth'].includes(data.choice))
-                return resolve(ctx, item, user, data.choice);
-            if (path === '/revoke' && (await store.grants(user.user_id)).includes(data.client)) {
-                await store.revoke(user.user_id, data.client);
-                return go(res, '/app?removed=1');
-            }
-            return invalid(res);
+            if (!user?.auth_time || !['allow', 'deny', 'reauth'].includes(data.choice)) return invalid(res);
+            return resolve(ctx, item, user, data.choice);
         }
         if (!user) return item ? invalid(res) : html(res, landing());
         if (!user.auth_time) return go(res, '/app/two-factor' + (item ? '?tx=' + tx : ''));
         if (item) return resolve(ctx, item, user);
-        const [clients, recent] = await Promise.all([store.grants(user.user_id), store.recent(user.user_id)]);
-        const ids = [...new Set([...clients, ...recent.map((e) => e.client).filter(Boolean)])];
-        const apps = new Map(await Promise.all(ids.map(async (id) => [id, await store.lookup(id)])));
-        const grants = clients.map((id) => apps.get(id)).filter(Boolean);
-        const events = recent.map((e) => ({ ...e, name: apps.get(e.client)?.name ?? 'Aplicação' }));
-        return html(res, central(user, grants, events, csrf, url.searchParams.has('removed')));
+        return go(res, '/app');
     };
 }

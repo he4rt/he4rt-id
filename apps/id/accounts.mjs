@@ -58,6 +58,7 @@ export async function logout({ req, res, c }) {
 // Expose individual resources. The proof and the internal service endpoints stay on loopback.
 const nativeRoutes = {
     GET: [
+        /^\/app$/,
         /^\/(login|register|forgot-password|reset-password\/[\w-]{43}|favicon\.svg)$/,
         /^\/build\/(?:[\w-][\w.-]*\/)*[\w-][\w.-]*$/,
         /^\/app\/(two-factor|account\/(profile|security)|developers)$/,
@@ -69,7 +70,10 @@ const nativeRoutes = {
         /^\/admin\/identity\/(accounts\/[1-9]\d*\/(suspensions|reactivations)|clients\/[1-9]\d*\/reviews|keys)$/,
     ],
     PUT: [/^\/app\/account\/(profile|security|avatar)$/],
-    DELETE: [/^\/app\/(account\/sessions(\/[0-9a-f]{64})?|developers\/[1-9]\d*)$/],
+    DELETE: [
+        /^\/app\/account\/grants\/(?:academy|conf|developers|app[a-f0-9]{24})$/,
+        /^\/app\/(account\/sessions(\/[0-9a-f]{64})?|developers\/[1-9]\d*)$/,
+    ],
 };
 export const isAuth = (path, method) =>
     Object.hasOwn(nativeRoutes, method) && nativeRoutes[method].some((rule) => rule.test(path));
@@ -80,7 +84,7 @@ export async function accountProxy(ctx, store, attempt) {
     if (!isAuth(path, req.method) || req.url.split('?')[0] !== path) return bad(res);
     const guest = path === '/login' || path === '/register';
     const query = attempt ? '?tx=' + attempt.id : '';
-    const verified = /^\/(admin\/|app\/(account\/|developers))/.test(path);
+    const verified = path === '/app' || /^\/(admin\/|app\/(account\/|developers))/.test(path);
     const navigate = (to) =>
         req.headers['x-inertia'] ? res.writeHead(409, { 'X-Inertia-Location': to }).end() : go(res, to);
     if (verified || ((guest || path === '/app/two-factor') && get)) {

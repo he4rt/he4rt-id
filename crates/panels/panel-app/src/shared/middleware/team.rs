@@ -13,6 +13,9 @@ pub async fn require_team(
     request: Request,
     next: Next,
 ) -> laravel::Result<Response> {
+    if accounts::identity::enabled() && request.path().trim_end_matches('/') == "/app" {
+        return Ok(next.run(request).await);
+    }
     let selected = session.get::<u64>(CURRENT_TEAM);
     let current = teams::queries::current(&user, selected).await?;
     if request.route("team").is_some() {

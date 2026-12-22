@@ -1,5 +1,5 @@
 //! Private adapter for the local OIDC process. No session or browser routes.
-use identity::{Activity, Client, actions, queries};
+use identity::{Client, actions, queries};
 use laravel::http::{Next, middleware};
 use laravel::prelude::*;
 use serde_json::{Value, json};
@@ -12,7 +12,6 @@ pub fn routes(route: &mut Router) {
         route.post("/pending", pending);
         route.post("/approval", approve);
         route.post("/activity", record);
-        route.post("/recent", recent);
     });
 }
 
@@ -86,25 +85,4 @@ struct RecordActivity {
 async fn record(Valid(input): Valid<RecordActivity>) -> laravel::Result<Json<Value>> {
     actions::record_activity(input.account, &input.client_id, &input.action).await?;
     Ok(Json(json!({"ok":true})))
-}
-
-#[laravel::input]
-#[validate(anyone)]
-struct Recent {
-    account: u64,
-}
-
-async fn recent(Valid(input): Valid<Recent>) -> laravel::Result<Json<Value>> {
-    let events = Activity::query()
-        .filter(Activity::account.eq(input.account))
-        .order_by(Activity::id.desc())
-        .limit(8)
-        .get()
-        .await?;
-    Ok(Json(json!(
-        events
-            .into_iter()
-            .map(|e| json!({"client":e.client_id,"action":e.action,"at":e.occurred_at*1000}))
-            .collect::<Vec<_>>()
-    )))
 }

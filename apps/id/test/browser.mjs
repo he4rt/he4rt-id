@@ -297,8 +297,8 @@ async function suite(browser) {
     step('Encerrar a sessão central e exigir login no modo silencioso');
     await second.goto(id + '/app');
     await fits(second);
-    await second.locator('form[action="/logout"] button').click();
-    await second.waitForURL(id + '/');
+    await second.locator('form[action="/app/logout"] button').click();
+    await second.waitForURL(id + '/login');
     await second.goto(conf + '/login?prompt=none');
     assert.equal(second.url(), conf + '/?notice=login_required');
     await second.getByTestId('login-error').waitFor();

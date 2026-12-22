@@ -16,6 +16,9 @@ const { provider } = await import('../provider.mjs');
 await test('A ponte expõe apenas operações nativas de caminhos explícitos', () => {
     const session = 'a'.repeat(64);
     for (const [path, method] of [
+        ['/app', 'GET'],
+        ['/app/account/grants/academy', 'DELETE'],
+        ['/app/account/grants/app' + '0'.repeat(24), 'DELETE'],
         ['/app/account/profile', 'GET'],
         ['/app/account/security', 'PUT'],
         ['/app/account/sessions/' + session, 'DELETE'],
@@ -33,6 +36,8 @@ await test('A ponte expõe apenas operações nativas de caminhos explícitos', 
         '/admin',
         '/admin/setup/mail',
         '/app/teams',
+        '/app/account/grants/unknown',
+        '/app/account/grants/academy/other',
         '/build/../internal',
         '/admin/identity/clients/name/reviews',
         '/app/developers/a',

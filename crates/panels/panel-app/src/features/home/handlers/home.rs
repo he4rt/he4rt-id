@@ -13,6 +13,9 @@ pub async fn show(
     Authenticated(user): Authenticated<User>,
     session: laravel::session::Session,
 ) -> laravel::Result<Page> {
+    if accounts::identity::enabled() {
+        return crate::features::account::connections::index(user, session).await;
+    }
     head::merge(Head::new().title("Visão geral"));
     let flags = DashboardFlags {
         compact_dashboard: user.features().active(flags::compact_dashboard).await?,

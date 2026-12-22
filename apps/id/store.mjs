@@ -79,13 +79,11 @@ export class Store {
     async event(account, action, client_id) {
         await this.registry('activity', { account, action, client_id });
     }
-    async recent(account) {
-        const current = await this.registry('recent', { account });
+    history(account) {
         this.db.prepare('DELETE FROM events WHERE at<?').run(Date.now() - 30 * 86400000);
-        const history = this.db
-            .prepare('SELECT * FROM events WHERE account=? ORDER BY rowid DESC LIMIT 8')
+        return this.db
+            .prepare('SELECT rowid AS id, client, action, at FROM events WHERE account=? ORDER BY rowid DESC LIMIT 8')
             .all(account);
-        return [...current, ...history].slice(0, 8);
     }
     withdrawn(account, client) {
         return !!this.db.prepare('SELECT 1 FROM withdrawn WHERE account=? AND client=?').get(account, client);
@@ -97,7 +95,6 @@ export class Store {
         this.db.prepare('INSERT OR IGNORE INTO withdrawn VALUES(?,?)').run(user_id, client_id);
         this.db.prepare('DELETE FROM attempts WHERE account=? AND client=?').run(user_id, client_id);
         await required(this.op('revoke', { user_id, client_id }));
-        await this.event(user_id, 'Acesso retirado', client_id);
     }
     async grants(user_id) {
         return (await required(this.op('grants', { user_id }))).clients;

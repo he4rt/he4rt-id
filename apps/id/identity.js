@@ -1,31 +1,11 @@
-const dialog = document.querySelector('dialog');
-let pending;
 document.addEventListener('submit', (event) => {
     const form = event.target;
     if (form.hasAttribute('aria-busy')) {
         event.preventDefault();
         return;
     }
-    if (form.dataset.confirm && form !== pending) {
-        event.preventDefault();
-        pending = form;
-        const action = form.querySelector('button').textContent.trim();
-        dialog.querySelector('h2').textContent = action + '?';
-        dialog.querySelector('[data-accept]').textContent = action;
-        dialog.querySelector('p').textContent = form.dataset.confirm;
-        dialog.showModal();
-        return;
-    }
     form.setAttribute('aria-busy', 'true');
 });
-dialog.addEventListener('close', () => {
-    pending = undefined;
-});
-dialog.querySelector('[data-close]').onclick = () => dialog.close();
-dialog.querySelector('[data-accept]').onclick = () => {
-    if (pending) pending.requestSubmit();
-    dialog.close();
-};
 const notice = document.createElement('div');
 notice.className = 'toast';
 notice.setAttribute('role', 'status');

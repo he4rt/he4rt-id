@@ -31,6 +31,7 @@ pub fn routes(route: &mut Router) {
                             .group(home::routes);
                         account::teams::routes(route);
                         account::profile::routes(route);
+                        account::connections::routes(route);
                         developers::applications::routes(route);
                     });
                 route.fallback(async || laravel::abort(404));
