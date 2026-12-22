@@ -2,9 +2,9 @@
 
 Teste o login único entre Academy e Conf e conecte um terceiro projeto pelo Developers. Cada aplicação recebe a identidade da pessoa e decide suas próprias permissões.
 
-**Use dados fictícios e uma senha exclusiva de teste.** Este ambiente não oferece recuperação de conta. Todos os servidores escutam em `127.0.0.1`. Rode o ID, o navegador e o projeto de exemplo na mesma máquina Linux.
+**Use dados fictícios e uma senha exclusiva de teste.** A recuperação de senha entrega a mensagem em uma caixa privada no disco desta máquina. Todos os servidores escutam em `127.0.0.1`. Rode o ID, o navegador e o projeto de exemplo na mesma máquina Linux.
 
-[Instalar](#instalar-em-outra-máquina) · [Testar SSO](#testar-o-login-único) · [Criar o Clube](#criar-um-projeto-independente) · [Adaptar o conector](#adaptar-o-conector-ao-seu-projeto) · [Operar](#operar-o-ambiente) · [Diagnosticar](#resolver-problemas)
+[Instalar](#instalar-em-outra-máquina) · [Testar SSO](#testar-o-login-único) · [Minha conta](#minha-conta) · [He4rt Admin](#he4rt-admin) · [Criar o Clube](#criar-um-projeto-independente) · [Adaptar o conector](#adaptar-o-conector-ao-seu-projeto) · [Operar](#operar-o-ambiente) · [Diagnosticar](#resolver-problemas)
 
 ## Instalar em outra máquina
 
@@ -68,7 +68,7 @@ Confira `"passwordOnly": true` e as quatro URLs abaixo. **Uma instalação nova 
 | He4rt ID | [id.he4rt.localhost:19443](https://id.he4rt.localhost:19443/) | Criar a conta e controlar acessos |
 | Academy | [academy.he4rt.localhost:19101](https://academy.he4rt.localhost:19101/) | Marcar uma aula e testar o papel de instrutor |
 | Conf | [conf.he4rt.localhost:19102](https://conf.he4rt.localhost:19102/) | Entrar como participante e marcar uma palestra |
-| Developers | [developers.he4rt.localhost:19103](https://developers.he4rt.localhost:19103/) | Cadastrar clientes e gerenciar credenciais |
+| Developers | [developers.he4rt.localhost:19103](https://developers.he4rt.localhost:19103/) | Entrar por SSO e abrir o [console Rust](https://id.he4rt.localhost:19443/app/developers) |
 
 Verifique se o emissor responde por HTTPS. O JSON deve conter `"issuer":"https://id.he4rt.localhost:19443"`.
 
@@ -85,7 +85,55 @@ curl -fsS --cacert "${HE4RT_HOME:-$HOME/.local/state/he4rt-id}/ca.pem" \
 4. Saia da Academy. A Conf continua aberta. Entre na Academy novamente e confira se seu progresso foi mantido.
 5. Na [central](https://id.he4rt.localhost:19443/app), retire o acesso da Academy. Saia da Academy e entre de novo. Agora o ID pede autorização. Sair do ID impede novo SSO silencioso e preserva as sessões já abertas nos produtos.
 
-Para repetir as jornadas automaticamente, execute `./scripts/he4rt-id test`. A suíte cria contas sintéticas, gira a chave local e cadastra, aprova e desativa um cliente de teste.
+Para repetir as jornadas automaticamente, execute `./scripts/he4rt-id test`. A suíte cria contas e clientes sintéticos, altera permissões de teste, gera mensagens de recuperação e gira a chave local. Os registros permanecem no piloto. Rode uma suíte por vez para respeitar o limite de cadastros.
+
+## Minha conta
+
+Em [Minha conta](https://id.he4rt.localhost:19443/app), abra um produto, confira os últimos oito eventos de acesso e retire permissões pessoais. [Meu perfil](https://id.he4rt.localhost:19443/app/account/profile) permite escolher um avatar e alterar o nome ou o e-mail. A edição de nome e e-mail exige a senha atual. A identidade OIDC permanece a mesma após a troca de e-mail.
+
+Abra [Segurança](https://id.he4rt.localhost:19443/app/account/security) em dois perfis de navegador com a mesma conta. Confira os efeitos na próxima requisição autenticada.
+
+| Ação | Resultado |
+| --- | --- |
+| Sair de um produto | Encerra a sessão daquele produto. |
+| Sair do ID | Impede novo SSO silencioso nesse navegador. As sessões de produto já abertas continuam até expirar ou sofrer revogação global. |
+| Encerrar outra sessão em Segurança | Encerra a sessão selecionada e os acessos da Academy e da Conf vinculados àquele login. A lista identifica cada sessão do ID. Um aparelho pode aparecer mais de uma vez. |
+| Sair de todos | Invalida as sessões do ID, Academy e Conf, inclusive a atual. Os papéis locais continuam salvos. |
+| Alterar a senha em Segurança | Mantém só a sessão atual no ID e invalida os acessos anteriores nos produtos internos. |
+| Retirar acesso em Minha conta | Revoga a concessão do cliente e exige nova autorização. O produto controla suas sessões já abertas. |
+
+Uma aplicação externa pode manter uma sessão própria mesmo depois de suspensão, saída global ou recuperação de senha. O exemplo [Clube](#criar-um-projeto-independente) mostra esse limite. Consulte o [contrato das sessões internas](../products/README.md) para Academy e Conf.
+
+### Recuperar a senha
+
+1. Saia do ID e abra [Esqueci minha senha](https://id.he4rt.localhost:19443/forgot-password). Informe o endereço da conta de teste.
+2. No mesmo usuário Linux que iniciou o serviço, localize a mensagem recente no diretório abaixo. Confira o destinatário em `to` e abra o link de redefinição em `html` no navegador desse perfil. Trate o link como senha. A pasta usa permissão `0700` e os arquivos `0600`. Não envie esses arquivos para o Git, suporte ou logs.
+
+```bash
+ls -lt "${HE4RT_HOME:-$HOME/.local/state/he4rt-id}/mail"
+```
+
+3. Salve uma nova senha e entre de novo. O link é de uso único e as sessões anteriores são invalidadas. A caixa local dispensa SMTP. Não há entrega ao endereço externo nem recuperação de um autenticador perdido.
+
+## He4rt Admin
+
+Crie duas contas de teste. Use uma como operadora e a outra como publicadora. Na raiz do repositório, substitua o endereço pelo da conta operadora **já cadastrada**. O privilégio exige concessão explícita.
+
+```bash
+./scripts/he4rt-id admin operadora@example.test
+```
+
+Entre de novo e abra o [He4rt Admin](https://id.he4rt.localhost:19443/admin/identity). Uma conta comum autenticada recebe HTTP 403. O privilégio vale para a administração do ID. O Developers limita a edição e a troca de segredo ao titular da aplicação.
+
+| Aba | Roteiro de verificação |
+| --- | --- |
+| Contas | Busque uma conta comum por nome, e-mail ou ID. Suspenda com Academy e Conf abertas. Recarregue as duas. Reative a conta e entre de novo. A reativação não restaura sessões antigas. |
+| Aplicações | Confira titular, projeto, ambiente e callback. Verifique o controle do domínio antes de aprovar. Também é possível recusar um pedido ou desativar um cliente ativo. |
+| Acessos | Confira logins OIDC, consentimentos, recusas e retiradas. Essa visão cobre o uso das aplicações. Não contabiliza cada erro de senha. |
+| Auditoria | Confira operação, responsável, alvo e horário. Promoção, remoção de privilégio, aprovação e rotação por terminal aparecem como **Console local**. |
+| Chaves | Confira o identificador ativo, as chaves públicas e as réplicas. Depois de girar a chave, confira o novo `kid` e o anterior no [JWKS](https://id.he4rt.localhost:19443/jwks.json). |
+
+Para remover o privilégio, use `./scripts/he4rt-id unadmin operadora@example.test`. Tanto conceder quanto remover o acesso invalida as sessões anteriores. Os comandos de operação exigem acesso ao socket privado do usuário Linux que iniciou o piloto. Proteja essa conta local.
 
 ## Criar um projeto independente
 
@@ -120,15 +168,19 @@ Abra o [Developers](https://developers.he4rt.localhost:19103/), entre com a cont
 | Campo | Valor exato |
 | --- | --- |
 | Nome da aplicação | `Clube` |
+| Projeto (opcional) | `Clube` |
+| Ambiente | **Teste** |
 | URL de retorno HTTPS | `https://clube.localhost:19990/callback` |
 
 Clique em **Cadastrar aplicação**. Guarde o **Client ID** e o **Client secret** em um gerenciador de senhas antes de sair da página. O segredo aparece apenas nessa resposta. O status inicial é **Em revisão**.
 
 A URL de retorno, também chamada de callback, recebe o código temporário após o login. Cada cadastro aceita uma única URL HTTPS canônica, em host próprio, sem credenciais, consulta ou fragmento. A porta e a barra final fazem diferença.
 
+O projeto agrupa até um cliente de **Teste** (`sandbox`) e um de **Produção** (`production`) por titular. Use callbacks distintos para separar os ambientes. Cada cliente tem ID, segredo, aprovação e histórico próprios. As duas opções usam o mesmo emissor local. O rótulo Produção não publica nada fora da máquina. O piloto aceita até 20 cadastros por titular, incluindo os desativados.
+
 ### 3. Aprovar o cliente
 
-No primeiro terminal, na raiz do ID, liste os cadastros pendentes. O operador deve conferir `owner`, `name` e `callback` e verificar o controle do domínio antes de aprovar. A demonstração deixa essa verificação a cargo do operador.
+No [He4rt Admin](#he4rt-admin), entre em **Aplicações**, localize o Client ID e aprove o pedido. Se preferir usar o terminal, na raiz do ID, liste os cadastros pendentes. O operador deve conferir `owner`, `name` e `callback` e verificar o controle do domínio antes de aprovar. A demonstração deixa essa verificação a cargo do operador.
 
 ```bash
 ./scripts/he4rt-id pending
@@ -138,7 +190,9 @@ No primeiro terminal, na raiz do ID, liste os cadastros pendentes. O operador de
 )
 ```
 
-Espere `"approved": true`. Recarregue o Developers e confirme **Ativa**. Essa aprovação permite que o Clube peça login. Cada pessoa ainda decide se concede acesso à própria identidade.
+Pelo terminal, espere `"approved": true`. Recarregue o Developers e confirme **Ativa**. Essa aprovação permite que o Clube peça login. Cada pessoa ainda decide se concede acesso à própria identidade.
+
+O console traz **Como integrar** e um gerador de URL de autorização com PKCE S256. O gerador exibe `state`, `nonce` e `code_verifier` para inspeção. Abrir a URL envia o navegador ao callback cadastrado. Para testar o fluxo inteiro, inicie o login pelo Clube, que guarda os valores da própria tentativa e valida a resposta.
 
 ### 4. Iniciar e testar o Clube
 
@@ -234,7 +288,7 @@ Execute na raiz do ID com o mesmo usuário que iniciou o serviço.
 
 A opção de senha persiste em `local-password-only` no diretório privado de estado. O processo dedicado define `HE4RT_ID_LOCAL_PASSWORD_ONLY`. A exceção depende do modo de identidade e do ambiente Laravel local ou de testes. O starter padrão mantém sua política.
 
-**Trocar segredo** no Developers gera outra credencial, cancela códigos e concessões anteriores e exige reiniciar o projeto com o novo segredo. **Desativar** bloqueia o cliente. A URL continua reservada no registro. Para um novo cadastro, use outra URL. **Retirar acesso** na central afeta apenas a concessão pessoal.
+**Trocar segredo** no Developers gera outra credencial, cancela códigos e concessões anteriores e exige reiniciar o projeto com o novo segredo. **Desativar** bloqueia o cliente. A URL e o par projeto e ambiente continuam reservados. Para um novo cadastro, use outra URL e um par disponível. **Retirar acesso** na central afeta apenas a concessão pessoal.
 
 ## Resolver problemas
 
@@ -253,32 +307,61 @@ A opção de senha persiste em `local-password-only` no diretório privado de es
 
 ```mermaid
 flowchart LR
-    A[Academy] -->|OIDC| ID[He4rt ID]
-    C[Conf] -->|OIDC| ID
-    D[Developers] -->|OIDC| ID
-    D --> R[(Registro local)]
-    ID --> R
-    ID -->|Prova de sessão| S[Sycorax e autenticação]
-    ID -->|IPC| OP[Emissor Rust]
-    ID -->|Bearer| U[UserInfo x2]
+    A[Academy] -->|OIDC e sessão| ID[Gateway TLS]
+    C[Conf] -->|OIDC e sessão| ID
+    D[Entrada Developers] -->|OIDC| ID
+    ID -->|Inertia e prova de sessão| S[Sycorax]
+    S --> APP[panel-app]
+    S --> ADM[panel-admin]
+    APP --> DOM[accounts e identity]
+    ADM --> OPS[identity-admin]
+    OPS --> DOM
+    DOM --> P[(PostgreSQL)]
+    DOM -->|integration-he4rt| IPC[Socket privado]
+    IPC --> OP[Emissor Rust]
+    ID --> OP
+    ID --> U[UserInfo x2]
     U -->|JWKS por HTTPS| ID
-    S --> P[(PostgreSQL)]
     OP --> P
     U --> P
 ```
 
-O [supervisor](main.mjs) executa ID e Developers em Node. O [starter](../../crates/panels/panel-app/) usa `HE4RT_ID=true` somente no processo dedicado. O [emissor](../issuer/README.md) integra Authkestra em workspace Rust separado. [Academy e Conf](../products/README.md) são processos Node independentes com SQLite e cookies próprios.
+### O que roda em Rust
 
-- O estado privado fica em `~/.local/state/he4rt-id` ou no diretório dedicado informado em `HE4RT_HOME`. Mantenha o mesmo caminho entre comandos. Ele determina o nome da unidade e do volume PostgreSQL. Proteja esse diretório e o volume como um conjunto. A chave de assinatura local fica em arquivo, sem KMS. Não publique esses dados.
-- A tentativa dura cinco minutos. O código vale 60 segundos e os tokens valem cinco minutos. A rotação conserva chaves públicas anteriores por 15 minutos. O UserInfo usa cache de 20 segundos e consulta a concessão persistida a cada chamada.
-- O console mantém sessões em memória por 15 minutos. Os produtos mantêm sessões locais por duas horas. O console pode exigir novo SSO após reinício. O ID guarda eventos recentes com limpeza de registros acima de 30 dias na próxima gravação.
+O servidor monta os painéis existentes com `HE4RT_ID=true`. O starter comum mantém o fluxo de equipes. Os recursos de identidade usam as APIs documentadas na versão instalada do Laravel para Rust. Para localizar essas páginas no ambiente de desenvolvimento, rode `node .agents/skills/writing-laravel-rust-apps/scripts/docs-path.mjs`.
+
+| Parte | Responsabilidade e recursos usados |
+| --- | --- |
+| [accounts](../../crates/domains/accounts/src/) | Autenticação, política de administração, versões da sessão, suspensão e revogação. Transações combinam mudanças de estado e remoção de sessões. |
+| [identity](../../crates/domains/identity/src/) | Modelos dos clientes e da atividade, política de titularidade, consultas tipadas e ações de provisionamento, revisão e revogação. |
+| [identity-admin](../../crates/domains/identity-admin/src/) | Orquestra mudanças administrativas e grava a auditoria. Para uma rotação externa, distingue a solicitação da confirmação. |
+| [integration-he4rt](../../crates/integrations/integration-he4rt/src/) | Provedor de serviço, configuração e mensagens tipadas por socket Unix. O painel não recebe a chave privada. |
+| [panel-app](../../crates/panels/panel-app/src/features/) | Conta, dispositivos, conexões e Developers sob a mesma sessão. Validação de entrada, políticas, limites de frequência e formulários Inertia. Credenciais novas saem em flash de uso único. |
+| [panel-admin](../../crates/panels/panel-admin/src/features/identity/) | Rotas administrativas protegidas, busca, paginação e confirmações de operações. |
+| [notifications](../../crates/infrastructure/notifications/src/mail/local.rs) | Transporte de e-mail local do Laravel. O piloto usa fila síncrona e grava as mensagens no diretório protegido. |
+| [Emissor e UserInfo](../issuer/README.md) | Workspace Rust independente para códigos, tokens, concessões e verificação do estado de clientes, contas e sessões. |
+
+### Limites entre processos
+
+O [supervisor](main.mjs) ainda usa Node para TLS, descoberta, coordenação das tentativas OIDC, tela de consentimento, distribuição de chaves e entrada pública do Developers. Depois do callback, o console abre no ID e usa a sessão do Laravel. As [rotas internas](../../src/routes/identity.rs) exigem uma credencial de serviço criada na inicialização e ficam fora da lista de rotas publicadas pelo gateway. [Academy e Conf](../products/README.md) são processos Node com SQLite e cookies próprios.
+
+- **Atualização de instalações antigas.** Antes de atualizar, pare o ambiente e preserve uma cópia consistente do diretório privado e do volume PostgreSQL. O script aplica as migrações. Clientes ausentes são importados de `registry.sqlite` sem sobrescrever revisões nativas. O SQLite ainda guarda tentativas, retiradas e o histórico anterior. Sessões antigas sem vínculo exigem novo login. Reiniciar não deve recriar uma concessão retirada.
+- **Estado.** Use sempre o mesmo `HE4RT_HOME`. O padrão é `~/.local/state/he4rt-id`. O caminho determina a unidade e o volume PostgreSQL. O diretório contém credenciais, chaves de assinatura e mensagens de recuperação. A chave local fica em arquivo, sem KMS. Não publique esses dados.
+- **Prazos.** A tentativa dura cinco minutos. O código vale 60 segundos e os tokens valem cinco minutos. A rotação conserva chaves públicas anteriores por 15 minutos. O UserInfo usa cache de chaves de 20 segundos e consulta a concessão persistida a cada chamada. Os produtos mantêm sessões locais por duas horas. Os eventos de acesso com mais de 30 dias são limpos na próxima gravação. A auditoria administrativa tem armazenamento separado.
 
 ## Verificação e limites
 
 ```bash
 ./scripts/he4rt-id test
 cargo test --workspace --locked
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo fmt --all --check
+npm run types:check
+npm run design:check
+npm run build
 (cd apps/issuer && cargo test --locked && node tests/flow.mjs)
 ```
 
-O [relatório do EXP-008](../../docs/research/3-step/experiments/EXP-008/README.md) distingue a demonstração local das condições para operar com pessoas reais. Antes de qualquer abertura, tratar os [alertas transitivos](../issuer/DEPENDENCIES.md), revisar isolamento, recuperação de conta, abuso, custódia das chaves, correlação entre clientes e suspensão de sessões, ensaiar restauração e executar a suíte de conformidade aplicável.
+O comando do piloto executa os testes Node e quatro cenários no Chromium. [Conta e SSO](test/browser.mjs) também verifica a recuperação em modo somente senha. [Developers](test/developers.mjs) testa um conector externo, troca de código, consentimento e as duas réplicas após revogação. [Sessões](test/sessions.mjs) usa dois perfis de navegador para distinguir revogação individual e global. [Admin](test/admin.mjs) verifica as políticas, o isolamento de titulares, o PKCE, o segredo de uso único, a auditoria e as chaves. O intervalo de suspensão mede a primeira recusa observada localmente após a confirmação. Não é uma garantia de latência.
+
+O [relatório histórico do EXP-008](../../docs/research/3-step/experiments/EXP-008/README.md) distingue a demonstração local das condições para operar com pessoas reais. Antes de qualquer abertura, tratar os [alertas transitivos](../issuer/DEPENDENCIES.md), revisar isolamento, recuperação de conta, abuso, custódia das chaves, correlação entre clientes e suspensão de sessões, ensaiar restauração e executar a suíte de conformidade aplicável.

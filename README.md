@@ -6,6 +6,8 @@ Aplicação em português com Laravel para Rust, Inertia, React, TypeScript, Tai
 
 Siga o [guia do He4rt ID](apps/id/README.md) para [instalar em outra máquina](apps/id/README.md#instalar-em-outra-máquina), [testar o login único entre Academy e Conf](apps/id/README.md#testar-o-login-único) e [conectar um projeto independente](apps/id/README.md#criar-um-projeto-independente). O guia inclui um backend Node executável e o contrato OpenID Connect para outras linguagens.
 
+O piloto usa [Minha conta](apps/id/README.md#minha-conta), [Developers](apps/id/README.md#2-cadastrar-o-cliente-no-developers) e [He4rt Admin](apps/id/README.md#he4rt-admin) nos painéis Rust. A promoção é feita com `./scripts/he4rt-id admin operadora@example.test` para uma conta de teste já criada. Entre de novo após conceder acesso. As instruções de SQLite na seção do starter se aplicam ao banco do starter.
+
 Para reproduzir os testes locais só com senha, após preparar os certificados, execute na raiz do projeto.
 
 ```bash
