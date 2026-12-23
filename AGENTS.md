@@ -41,6 +41,15 @@ Follow [architecture.md](.ai/rules/architecture.md) for the workspace layout and
 - Lint/format frontend: `npm run check` / `npm run check:fix`
 - Build frontend assets: `npm run build` (or `npm run build:ssr` for SSR)
 
+## In an Orb
+
+`.agents/setup` installs the toolchains and dependencies, creates `.env` and the SQLite database, and compiles the workspace and `apps/issuer`. Times below are for two CPUs with warm builds.
+
+- Start the starter app, queue, asset watcher and Storybook with `amp orb services ensure`. It prints the portal URLs. Read logs with `amp orb service logs <web|queue|assets|storybook>`. Create an account at `/register`.
+- Reload the page after a frontend change. The `assets` service rebuilds `public/build`. Do not run `npm run dev:vite` for a portal, because browsers cannot load its modules from there.
+- Start the He4rt ID pilot with `./scripts/he4rt-id up`. It takes about 30 seconds after setup. Then `./scripts/he4rt-id test` runs its browser suites in about 4 minutes. The pilot has no portal, because its hosts are fixed to `*.he4rt.localhost`. Open them with `agent-browser`, or show them to a person in the Desktop tab, which starts the pilot and opens it. On a 4 GB orb, stop the starter services first.
+- `cargo test --workspace --locked` takes about 30 seconds and `npm run test:stories` about 45 seconds.
+
 ## Conventions
 
 - Check the installed framework docs first. Never guess Laravel for Rust APIs from Laravel PHP or other Rust frameworks—use the `writing-laravel-rust-apps` skill to locate and read the exact Markdown docs for the installed `laravel-rust` version.

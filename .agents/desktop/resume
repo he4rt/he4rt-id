@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Starts the He4rt ID pilot and opens it in the Desktop's Chrome, the only browser a person can use to
+# reach the pilot in an orb: its issuer is fixed to https://id.he4rt.localhost:19443.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+
+sudo -n /opt/amp-desktop/install-app chrome
+# A login shell has the Rust toolchain on PATH. The Desktop may use its own runtime directory.
+XDG_RUNTIME_DIR="/run/user/$(id -u)" bash -lc './scripts/he4rt-id up'
+exec /opt/amp-desktop/google-chrome https://id.he4rt.localhost:19443/

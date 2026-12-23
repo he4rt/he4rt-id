@@ -1,0 +1,19 @@
+services:
+    web:
+        command: APP_URL="$PUBLIC_URL" SERVER_PORT="$PORT" npm run dev:server
+        health: /up
+        portal:
+            title: App
+            description: Starter app with SQLite. Create an account at /register. Reload the page to see frontend changes.
+    queue:
+        command: APP_URL="$APP_ORIGIN" npm run dev:queue
+        env:
+            APP_ORIGIN: ${services.web.publicURL}
+    # Browsers cannot load Vite's modules from a second portal, so the app serves rebuilt assets instead of using HMR.
+    assets:
+        command: npx vp build --watch
+    storybook:
+        command: npm run storybook -- --port "$PORT" --ci
+        health: /iframe.html
+        portal:
+            title: Storybook

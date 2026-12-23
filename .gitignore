@@ -5,6 +5,8 @@
 !.env.example
 *.sqlite
 *.sqlite-*
+/.amp/in/
+/.amp/portals/
 /.cargo/config.local.toml
 /.codex
 /.cursor/

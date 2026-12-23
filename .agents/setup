@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+# Prepares an Amp orb. Amp reruns it on top of older snapshots, so every step skips finished work.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+step() {
+    local name="$1" started=$SECONDS
+    shift
+    echo "==> $name"
+    "$@"
+    echo "<== $name: $((SECONDS - started))s"
+}
+
+# libnss-myhostname resolves *.localhost, which the pilot's hosts need outside the browser.
+system_packages() {
+    local package missing=()
+    for package in cmake libnss-myhostname libnss3-tools libssl-dev mkcert pkg-config rsync sqlite3 xxd; do
+        dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -q 'ok installed' || missing+=("$package")
+    done
+    if ((${#missing[@]})); then
+        sudo apt-get update -qq
+        sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends "${missing[@]}"
+    fi
+}
+
+# scripts/he4rt-id calls docker without sudo and runs the pilot as a systemd user unit.
+system_services() {
+    local dropin=/etc/systemd/system/docker.socket.d/orb.conf
+    if [[ ! -f "$dropin" ]]; then
+        sudo install -d "$(dirname "$dropin")"
+        printf '[Socket]\nSocketGroup=%s\n' "$(id -gn)" | sudo tee "$dropin" >/dev/null
+        sudo systemctl daemon-reload
+        sudo systemctl stop docker.service docker.socket
+    fi
+    sudo systemctl enable --now docker.socket docker.service
+    # Vite, Storybook and nodemon together exceed the image's limit of file watchers.
+    echo 'fs.inotify.max_user_watches=524288' | sudo tee /etc/sysctl.d/60-orb-inotify.conf >/dev/null
+    sudo /sbin/sysctl -q -p /etc/sysctl.d/60-orb-inotify.conf
+    sudo loginctl enable-linger "$(id -un)"
+
+    local image
+    image="$(sed -n 's/^image=//p' scripts/he4rt-id)"
+    docker image inspect "$image" >/dev/null 2>&1 || docker pull --quiet "$image"
+}
+
+rust_toolchain() {
+    export PATH="$HOME/.cargo/bin:$PATH"
+    if ! command -v rustup >/dev/null; then
+        curl --proto '=https' --tlsv1.2 -fsS --compressed https://sh.rustup.rs |
+            sh -s -- -y --profile minimal --component clippy,rustfmt --default-toolchain stable
+    fi
+    local required
+    required="$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml)"
+    if ! printf '%s\n' "$required" "$(rustc --version | cut -d' ' -f2)" | sort -VC; then
+        rustup update stable --no-self-update
+    fi
+}
+
+node_dependencies() {
+    local dir stamp
+    for dir in . apps/id apps/products; do
+        stamp="$(cat "$dir/package-lock.json" "$dir/package.json" <(node --version) | sha256sum | cut -d' ' -f1)"
+        if [[ "$(cat "$dir/node_modules/.orb-stamp" 2>/dev/null)" != "$stamp" ]]; then
+            npm ci --prefix "$dir" --ignore-scripts --no-audit --no-fund
+            echo "$stamp" >"$dir/node_modules/.orb-stamp"
+        fi
+    done
+}
+
+browsers() {
+    npx playwright install --only-shell chromium
+    # The pilot's browser suite looks for /usr/bin/chromium.
+    local chrome
+    chrome="$(find "$HOME/.agent-browser/browsers" -maxdepth 3 -type f -name chrome | sort -V | tail -1)"
+    [[ -n "$chrome" ]]
+    sudo ln -sfn "$chrome" /usr/bin/chromium
+}
+
+# Creates .env, the application key and the SQLite database, and leaves the server compiled.
+application() {
+    node scripts/setup.mjs
+    npm run build
+}
+
+# Leaves test binaries and the issuer compiled, so the first check in a new orb is incremental.
+rust_builds() {
+    cargo test --workspace --locked --no-run
+    cargo build --locked --manifest-path apps/issuer/Cargo.toml
+    # The same build as scripts/he4rt-id, which uses its own profile and PostgreSQL.
+    CARGO_PROFILE_DEV_DEBUG=0 cargo build --locked -p server -p laravel-rust-starter \
+        --features laravel-rust-starter/postgres
+    # The pilot compiles into its state directory. Share the workspace's target, as scripts/test-he4rt-gateway does.
+    local state="$HOME/.local/state/he4rt-id"
+    if [[ ! -e "$state/target" ]]; then
+        mkdir -p -m 700 "$state"
+        ln -s "$PWD/target" "$state/target"
+    fi
+}
+
+step 'System packages' system_packages
+step 'Docker and systemd user session' system_services
+step 'Rust toolchain' rust_toolchain
+step 'Node dependencies' node_dependencies
+step 'Browsers' browsers
+step 'Application' application
+step 'Rust builds' rust_builds

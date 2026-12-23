@@ -9,6 +9,8 @@ const config: StorybookConfig = {
     },
     addons: ['@storybook/addon-docs', '@storybook/addon-a11y', '@storybook/addon-vitest'],
     typescript: { reactDocgen: false },
+    // Amp sets PUBLIC_URL when it serves the catalog through a portal.
+    core: { allowedHosts: process.env.PUBLIC_URL ? [new URL(process.env.PUBLIC_URL).hostname] : [] },
 };
 
 export default config;

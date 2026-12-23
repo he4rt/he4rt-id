@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Creates the local HTTPS authority for scripts/he4rt-id. It runs here, not in setup, so the shared
+# snapshot never holds the authority's private key.
+set -euo pipefail
+
+if [[ ! -f "$(mkcert -CAROOT)/rootCA-key.pem" ]]; then
+    # Chromium trusts the authority only when this database exists.
+    if [[ ! -d "$HOME/.pki/nssdb" ]]; then
+        mkdir -p "$HOME/.pki/nssdb"
+        certutil -d "sql:$HOME/.pki/nssdb" -N --empty-password
+    fi
+    mkcert -install
+fi
