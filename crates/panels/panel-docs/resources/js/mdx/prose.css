@@ -59,6 +59,11 @@
     content: counter(line);
 }
 
+/* The light syntax palette gives environment variable names too little contrast. */
+[data-theme='light'] .docs-prose .language-dotenv .line > span:first-child {
+    color: var(--accent) !important;
+}
+
 [data-theme='dark'] .docs-prose pre span[style] {
     color: var(--shiki-dark) !important;
 }

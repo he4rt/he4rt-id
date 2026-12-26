@@ -47,6 +47,7 @@ export function CodeBlock({ children }: { children?: ReactNode }) {
             </div>
             <pre
                 ref={code}
+                role="group"
                 aria-label={language && language !== 'text' ? `Exemplo em ${language}` : 'Exemplo de código'}
                 tabIndex={0}
                 className="min-w-0 flex-1 overflow-x-auto px-3 py-4 text-sm leading-6 outline-offset-[-2px] sm:px-5 sm:py-5 sm:text-base sm:leading-7 focus-visible:outline-2 focus-visible:outline-focus"

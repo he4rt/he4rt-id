@@ -71,14 +71,13 @@ export function SearchDialog({ navigation }: Pick<ArticlePage, 'navigation'>) {
     return (
         <>
             <Button
-                aria-label="Buscar na documentação"
                 aria-keyshortcuts="Control+K Meta+K"
                 variant="ghost"
                 onPress={() => toggle(true)}
                 className="size-11 shrink-0 gap-2 px-0 text-muted sm:w-64 sm:justify-start sm:rounded-xl sm:border sm:border-border sm:bg-surface sm:px-3 lg:w-full lg:max-w-md"
             >
                 <Search aria-hidden="true" className="size-4.5 shrink-0" />
-                <span className="hidden truncate text-sm font-normal sm:inline">Buscar na documentação</span>
+                <span className="sr-only text-sm font-normal sm:not-sr-only sm:truncate">Buscar na documentação</span>
                 <kbd
                     aria-hidden="true"
                     className="ms-auto hidden rounded-md border border-border bg-background px-2 py-0.5 text-xs lg:block"
