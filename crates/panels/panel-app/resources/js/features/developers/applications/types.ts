@@ -8,6 +8,7 @@ export type Application = {
     environment: 'sandbox' | 'production';
     callback: string;
     status: string;
+    statusLabel: string;
     profile: ProjectInfo;
     published: boolean;
 };

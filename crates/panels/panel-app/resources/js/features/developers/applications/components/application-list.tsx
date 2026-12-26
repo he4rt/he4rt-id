@@ -52,7 +52,7 @@ function ApplicationRow({ app }: { app: Application }) {
                     {host}
                 </Typography.Paragraph>
                 <div className="flex shrink-0 justify-end sm:w-32">
-                    <ApplicationStatus status={app.status} />
+                    <ApplicationStatus app={app} />
                 </div>
                 <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted" />
             </Link>

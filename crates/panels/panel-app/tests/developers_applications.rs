@@ -192,6 +192,7 @@ async fn a_new_application_opens_with_its_secret_only_once(app: Application) -> 
         .component("applications/show")
         .equals("application.clientId", &client.client_id)
         .equals("application.status", "active")
+        .equals("application.statusLabel", "Ativa")
         .missing("application.secretHash")
         .has_count("activity", 0);
     app.get(&path)

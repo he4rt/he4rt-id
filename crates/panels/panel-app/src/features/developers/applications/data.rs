@@ -38,6 +38,7 @@ pub struct Application {
     environment: String,
     callback: String,
     status: String,
+    status_label: &'static str,
     profile: ProjectInfo,
     published: bool,
 }
@@ -46,6 +47,7 @@ impl From<Client> for Application {
     fn from(client: Client) -> Self {
         Self {
             profile: ProjectInfo::from(&client),
+            status_label: client.status_label(),
             published: client.published,
             id: client.id,
             client_id: client.client_id,

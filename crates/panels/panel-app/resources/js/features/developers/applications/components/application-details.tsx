@@ -36,7 +36,7 @@ export function ApplicationDetails({ application: app, issuer }: Pick<Applicatio
                     <div className="min-w-0 flex-1 basis-44">
                         <div className="flex flex-wrap items-center gap-2">
                             <Typography.Heading level={2}>Cadastro</Typography.Heading>
-                            <ApplicationStatus status={app.status} />
+                            <ApplicationStatus app={app} />
                         </div>
                         <Typography.Paragraph size="sm" color="muted" className="mt-1 wrap-anywhere">
                             {environmentLabels[app.environment]} · {app.project}

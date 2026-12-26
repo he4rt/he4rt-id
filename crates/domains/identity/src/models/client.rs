@@ -27,6 +27,18 @@ pub struct Client {
 pub(crate) const SANDBOX: &str = "sandbox";
 
 impl Client {
+    pub fn status_label(&self) -> &'static str {
+        match self.status.as_str() {
+            "active" => "Ativa",
+            "pending" => "Em análise",
+            "disabled" => "Desativada",
+            "rejected" => "Recusada",
+            "creating" => "Cadastrando",
+            "rotating" => "Trocando segredo",
+            _ => "Indisponível",
+        }
+    }
+
     pub fn is_sandbox(&self) -> bool {
         self.environment == SANDBOX
     }
