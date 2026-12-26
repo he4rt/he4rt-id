@@ -1,5 +1,5 @@
 use crate::issuer::{self, Approval};
-use crate::{Attempt, Withdrawal, actions, digest, now, queries, random};
+use crate::{Attempt, Scopes, Withdrawal, actions, digest, now, queries, random};
 use accounts::User;
 use base64::prelude::{BASE64_URL_SAFE_NO_PAD, Engine};
 use laravel::db;
@@ -20,6 +20,8 @@ pub struct Authorization {
     pub code_challenge: String,
     pub prompt: Option<String>,
     pub max_age: Option<i64>,
+    #[serde(default)]
+    pub scopes: Scopes,
 }
 
 pub struct Application {
@@ -72,9 +74,9 @@ pub fn parse(mut fields: BTreeMap<String, String>, app: &Application) -> Result<
     {
         return Err(error("invalid_request"));
     }
-    if scope != "openid" {
+    let Some(scopes) = Scopes::parse(&scope) else {
         return Err(error("invalid_scope"));
-    }
+    };
     if response_type != "code" {
         return Err(error("unsupported_response_type"));
     }
@@ -102,6 +104,7 @@ pub fn parse(mut fields: BTreeMap<String, String>, app: &Application) -> Result<
         code_challenge,
         prompt,
         max_age: max_age.and_then(|v| v.parse().ok()),
+        scopes,
     })
 }
 
@@ -140,7 +143,11 @@ pub async fn resume(flow: &str, binding: &str) -> laravel::Result<Option<Attempt
 }
 
 pub enum Outcome {
-    Confirm { application: Application, reauth: bool },
+    Confirm {
+        application: Application,
+        scopes: Scopes,
+        reauth: bool,
+    },
     Login,
     Redirect(String),
 }
@@ -183,6 +190,7 @@ impl Attempt {
             if choice.is_none() {
                 return Ok(Outcome::Confirm {
                     application: app,
+                    scopes: body.scopes,
                     reauth: true,
                 });
             }
@@ -204,7 +212,7 @@ impl Attempt {
             || !queries::connections(user)
                 .await?
                 .iter()
-                .any(|grant| grant.client_id == self.client_id);
+                .any(|grant| grant.client_id == self.client_id && grant.shared().covers(body.scopes));
         if consent && body.prompt.as_deref() == Some("none") {
             laravel::abort_unless(current().delete().await? == 1, 400)?;
             return Ok(Outcome::Redirect(body.error("consent_required")));
@@ -212,6 +220,7 @@ impl Attempt {
         if consent && choice.is_none() {
             return Ok(Outcome::Confirm {
                 application: app,
+                scopes: body.scopes,
                 reauth: false,
             });
         }

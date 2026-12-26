@@ -16,7 +16,7 @@ A ferramenta de teste cria uma tentativa própria. Ela serve para exercitar a au
 
 ## Como faço para mostrar o nome da pessoa?
 
-Pergunte qual nome ela prefere usar no seu projeto. O login OIDC entrega o identificador `sub`. O token pessoal de [`/api/me`](/docs/api/me) é para uso da própria pessoa em uma ferramenta privada.
+Peça o escopo `openid profile`. Se a pessoa permitir, leia `name` em [`/userinfo`](/docs/api/userinfo). Para um apelido próprio do projeto, pergunte qual ela prefere. O token pessoal de [`/api/me`](/docs/api/me) é para uso da própria pessoa em uma ferramenta privada.
 
 ## Preciso pedir consentimento em toda visita?
 

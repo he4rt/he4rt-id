@@ -14,7 +14,7 @@ Imagine que você vai votar no próximo livro do clube de leitura da He4rt.
 2. Você confere o pedido de acesso e, se aceitar, volta ao clube para votar.
 3. Na próxima visita, o clube reconhece você e mostra em qual livro você votou.
 
-O He4rt ID envia ao clube um identificador que permite reconhecer sua conta sem revelar seu nome ou e-mail. Em [Minha conta](https://id.heartdevs.com/app), você pode ver quais apps autorizou e retirar o acesso quando quiser.
+O He4rt ID envia ao clube um identificador que permite reconhecer sua conta sem revelar seu e-mail. Se o app também pedir seu nome, você vê o pedido antes de permitir. Em [Minha conta](https://id.heartdevs.com/app), você pode ver quais apps autorizou e retirar o acesso quando quiser.
 
 ## Quero usar o login no meu projeto
 

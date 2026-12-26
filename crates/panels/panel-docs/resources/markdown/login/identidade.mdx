@@ -29,4 +29,4 @@ Use os dois valores juntos como chave única no banco do clube. Trate `sub` como
 
 ## Defina as permissões no seu app
 
-O ID não envia nome, e-mail ou cargo da comunidade nesse fluxo. Peça um apelido ao membro quando ele entrar no clube pela primeira vez. Defina no clube quem pode sugerir livros, votar e moderar encontros.
+Com o escopo `openid`, o ID envia só o identificador. Para receber o nome, peça também [`profile`](/docs/api/authorize#dados-do-membro). O ID não envia e-mail ou cargo da comunidade. Se o clube usa apelidos, pergunte ao membro na primeira visita. Defina no clube quem pode sugerir livros, votar e moderar encontros.

@@ -4,6 +4,7 @@ mod data;
 pub mod issuer;
 mod models;
 pub mod queries;
+mod scopes;
 
 use base64::prelude::{BASE64_URL_SAFE_NO_PAD, Engine};
 use sha2::{Digest, Sha256};
@@ -11,6 +12,7 @@ use sha2::{Digest, Sha256};
 pub use data::{ClientProfile, Credentials, NewClient};
 pub use models::{Activity, Attempt, Client, ClientPolicy, Grant, Withdrawal};
 pub(crate) use models::{Code, SigningKey, Subject, Token};
+pub use scopes::Scopes;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Decision {

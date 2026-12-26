@@ -1,3 +1,5 @@
+import type { SharedData } from '../../../lib/types';
+
 export type Confirmation = {
     tx: string;
     application: string;
@@ -5,6 +7,7 @@ export type Confirmation = {
     email: string;
     reauth: boolean;
     sandbox: boolean;
+    shared: SharedData;
 };
 
 export type AgentConfirmation = {

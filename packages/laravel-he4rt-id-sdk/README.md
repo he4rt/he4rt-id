@@ -69,7 +69,13 @@ Route::get('/auth/he4rt/callback', function () {
 });
 ```
 
-Em `/boas-vindas`, peça o que falta para criar a conta, como um apelido. O He4rt ID ainda não envia nome nem e-mail.
+Em `/boas-vindas`, peça o que falta para criar a conta, como um apelido. O He4rt ID ainda não envia e-mail.
+
+Para receber o nome, peça o scope `profile` e leia `$member->getName()` no retorno. A pessoa vê o pedido antes de permitir.
+
+```php
+Route::get('/login', fn () => Socialite::driver('he4rt')->scopes(['profile'])->redirect())->name('login');
+```
 
 No botão de entrada, use um link comum. O `<Link>` do Inertia não consegue sair do seu site.
 

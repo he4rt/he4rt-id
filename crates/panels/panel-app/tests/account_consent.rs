@@ -61,12 +61,16 @@ impl Club {
     }
 
     fn authorize_url(&self) -> String {
+        self.authorize_url_for("openid")
+    }
+
+    fn authorize_url_for(&self, scope: &str) -> String {
         let mut url = url::Url::parse(ISSUER).unwrap().join("/authorize").unwrap();
         url.query_pairs_mut()
             .append_pair("client_id", &self.credentials.client_id)
             .append_pair("redirect_uri", CALLBACK)
             .append_pair("response_type", "code")
-            .append_pair("scope", "openid")
+            .append_pair("scope", scope)
             .append_pair("state", "the-state")
             .append_pair("nonce", "the-nonce")
             .append_pair("code_challenge_method", "S256")
@@ -79,7 +83,11 @@ impl Club {
 
     /// Sign in to the club and return the code its callback receives.
     async fn code(&self, app: &Application, member: &TestResponse) -> String {
-        let answer = app.get(self.authorize_url()).with_cookies_from(member).await;
+        self.code_for(app, member, "openid").await
+    }
+
+    async fn code_for(&self, app: &Application, member: &TestResponse, scope: &str) -> String {
+        let answer = app.get(self.authorize_url_for(scope)).with_cookies_from(member).await;
         if answer.status() == 303 {
             return code(answer.header("location").unwrap());
         }
@@ -108,7 +116,11 @@ impl Club {
     }
 
     async fn tokens(&self, app: &Application, member: &TestResponse) -> Value {
-        let code = self.code(app, member).await;
+        self.tokens_for(app, member, "openid").await
+    }
+
+    async fn tokens_for(&self, app: &Application, member: &TestResponse, scope: &str) -> Value {
+        let code = self.code_for(app, member, scope).await;
         let answer = self.exchange(app, &code, VERIFIER, &self.credentials.secret).await;
         answer.assert_ok();
         answer.json()
@@ -149,7 +161,7 @@ async fn discovery_describes_only_what_the_issuer_accepts(app: Application) {
         .assert_json_path("token_endpoint", format!("{ISSUER}/token"))
         .assert_json_path("userinfo_endpoint", format!("{ISSUER}/userinfo"))
         .assert_json_path("jwks_uri", format!("{ISSUER}/jwks.json"))
-        .assert_json_path("scopes_supported", ["openid"])
+        .assert_json_path("scopes_supported", ["openid", "profile"])
         .assert_json_path("response_types_supported", ["code"])
         .assert_json_path("grant_types_supported", ["authorization_code"])
         .assert_json_path("code_challenge_methods_supported", ["S256"])
@@ -239,6 +251,71 @@ async fn an_application_receives_the_subject_once_per_code(app: Application) -> 
     let code = club.code(&app, &browser).await;
     app.travel(61.seconds());
     club.exchange(&app, &code, VERIFIER, &secret).await.assert_status(400);
+    Ok(())
+}
+
+#[laravel::test(app = common::create)]
+async fn a_member_decides_when_an_application_receives_their_name(app: Application) -> laravel::Result<()> {
+    let club = Club::approved().await?;
+    let member = User::factory().create().await?;
+    let browser = sign_in(&app, &member).await;
+    let minimal = club.tokens(&app, &browser).await;
+
+    // The earlier consent covers only the identifier, so asking for more asks again.
+    let silent = format!("{}&prompt=none", club.authorize_url_for("openid profile"));
+    let refused = app.get(silent).with_cookies_from(&browser).await;
+    assert!(refused.header("location").unwrap().contains("error=consent_required"));
+    app.get(club.authorize_url_for("openid profile"))
+        .with_cookies_from(&browser)
+        .await
+        .assert_inertia()
+        .component("consent/show")
+        .equals("shared.name", &member.name);
+
+    let named = club.tokens_for(&app, &browser, "openid profile").await;
+    assert_eq!(named["scope"], "openid profile");
+    let claims = verified_claims(&app, &named, &club.credentials.client_id).await;
+    assert!(
+        !claims.to_string().contains(&member.name),
+        "tokens carry only the subject"
+    );
+    app.get("/userinfo")
+        .token(access(&named))
+        .await
+        .assert_exact_json(json!({"sub": claims["sub"], "name": &member.name}));
+    app.get("/userinfo")
+        .token(access(&minimal))
+        .await
+        .assert_exact_json(json!({"sub": claims["sub"]}));
+
+    // Both requests are now allowed, and each one receives only what it asked for.
+    for (scope, shares_name) in [("openid", false), ("openid profile", true)] {
+        let answer = app.get(club.authorize_url_for(scope)).with_cookies_from(&browser).await;
+        assert_eq!(answer.status(), 303, "{scope}");
+        let tokens = club.tokens_for(&app, &browser, scope).await;
+        let identity = app.get("/userinfo").token(access(&tokens)).await.json();
+        assert_eq!(identity.get("name").is_some(), shares_name, "{scope}");
+    }
+    app.get("/app")
+        .with_cookies_from(&browser)
+        .await
+        .assert_inertia()
+        .equals("grants.0.sharesName", true);
+
+    let grant = identity::queries::connections(&member).await?.remove(0);
+    assert!(actions::revoke_access(&member, &grant.client_id, &grant.generation).await?);
+    app.get(club.authorize_url())
+        .with_cookies_from(&browser)
+        .await
+        .assert_inertia()
+        .component("consent/show")
+        .equals("shared.name", None::<String>);
+    club.tokens(&app, &browser).await;
+    let restarted = identity::queries::connections(&member).await?.remove(0);
+    assert!(
+        !restarted.shared().profile,
+        "a new consent starts from what the application asks"
+    );
     Ok(())
 }
 

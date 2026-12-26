@@ -1,5 +1,7 @@
 use laravel::model::model;
 
+use crate::Scopes;
+
 /// The stable identifier that applications receive instead of the account's data.
 #[model(table = "identity_subjects")]
 pub struct Subject {
@@ -15,6 +17,14 @@ pub struct Grant {
     pub account: u64,
     pub client_id: String,
     pub generation: String,
+    #[default]
+    pub scopes: String,
+}
+
+impl Grant {
+    pub fn shared(&self) -> Scopes {
+        Scopes::parse(&self.scopes).unwrap_or_default()
+    }
 }
 
 #[model(table = "identity_codes")]

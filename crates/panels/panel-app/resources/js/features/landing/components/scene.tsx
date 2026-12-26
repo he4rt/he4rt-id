@@ -19,6 +19,8 @@ const signUpFields = [
     { label: 'Senha', value: '••••••••••••' },
 ];
 
+const onlyIdentifier = { name: null };
+
 const indexOf = (step: Step) => story.findIndex((frame) => frame.step === step);
 
 function Panel({ active, className = '', children }: { active: boolean; className?: string; children: ReactNode }) {
@@ -117,7 +119,7 @@ export function Scene() {
     const { main, other } = apps;
     const app = step === 'second-consent' || step === 'linked' ? other : main;
     const asking = step === 'consent' || step === 'second-consent';
-    const consent = consentText(app.name);
+    const consent = consentText(app.name, onlyIdentifier);
     const PlaybackIcon = ended ? RotateCcw : playing ? Pause : Play;
 
     return (
@@ -245,7 +247,7 @@ export function Scene() {
                     <Typography.Paragraph size="sm" color="muted" className="mt-1 mb-4 text-pretty">
                         {consent.description}
                     </Typography.Paragraph>
-                    <ConsentDetails email={member.email} destination={app.host} />
+                    <ConsentDetails email={member.email} destination={app.host} shared={onlyIdentifier} />
                     <div className="flex flex-wrap-reverse gap-2">
                         <Button variant="secondary" className="min-h-11 grow" onPress={refuse}>
                             Recusar

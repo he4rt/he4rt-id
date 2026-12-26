@@ -12,7 +12,7 @@ Primeiro, valide o `state` recebido. Quando o valor faltar ou divergir, abandone
 
 - `access_denied` indica que o membro recusou. Permita que ele volte ao projeto sem insistir.
 - `login_required` ou `consent_required` indicam que uma tentativa com `prompt=none` precisa de interação. Exiba o botão de entrada e inicie um novo pedido sem `prompt=none` quando a pessoa clicar.
-- `invalid_scope` pede uma revisão dos escopos. Envie apenas `openid`.
+- `invalid_scope` pede uma revisão dos escopos. Envie `openid` ou `openid profile`.
 - `unsupported_response_type` pede `response_type=code`.
 - `invalid_request` pode indicar um `nonce` ausente, um desafio PKCE inválido ou opções que o ID não reconhece. Compare o pedido com os [campos de autorização](/docs/api/authorize).
 

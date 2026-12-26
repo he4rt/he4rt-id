@@ -24,3 +24,6 @@ export type ProjectInfo = {
     repositoryUrl: string | null;
     landingUrl: string | null;
 };
+
+/** Account data that an application asks for besides the identifier. */
+export type SharedData = { name: string | null };

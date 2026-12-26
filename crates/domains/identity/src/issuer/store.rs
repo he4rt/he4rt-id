@@ -7,7 +7,7 @@ use authkestra_op::refresh::RefreshToken;
 use authkestra_op::{AuthorizationCode, ClientRegistration, ClientStore, GrantType, OpStore, TokenEndpointAuthMethod};
 use laravel::model::create;
 
-use crate::{Code, Grant, digest, now};
+use crate::{Code, Grant, Scopes, digest, now};
 
 pub(super) struct Binding {
     pub grant_id: u64,
@@ -28,7 +28,7 @@ impl Store {
             client_secret_hash: secret_hash,
             redirect_uris: vec![callback.into()],
             grant_types: vec![GrantType::AuthorizationCode],
-            scopes: vec!["openid".into()],
+            scopes: Scopes::SUPPORTED.map(Into::into).to_vec(),
             require_pkce: true,
             allowed_audiences: vec![super::config().userinfo_endpoint()],
             token_endpoint_auth_method: Some(TokenEndpointAuthMethod::ClientSecretBasic),

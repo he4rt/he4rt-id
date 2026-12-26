@@ -51,7 +51,8 @@ export function Applications({ grants, activity }: { grants: Grant[]; activity: 
                 </Chip>
             </Typography.Heading>
             <Typography.Paragraph size="sm" color="muted">
-                As aplicações recebem o mesmo identificador da sua conta. Seu nome, e-mail e permissões ficam privados.
+                As aplicações recebem o mesmo identificador da sua conta e só os dados que você permitiu. Sua senha e
+                suas permissões ficam privadas.
             </Typography.Paragraph>
             {grants.length > 1 && (
                 <SearchField aria-label="Buscar conexões" value={search} onChange={setSearch} className="min-w-0">
@@ -107,6 +108,9 @@ export function Applications({ grants, activity }: { grants: Grant[]; activity: 
                                         </Typography.Paragraph>
                                         <Typography.Paragraph size="xs" color="muted">
                                             {grant.sandbox ? 'Teste' : 'Produção'} · Cadastro #{grant.id}
+                                        </Typography.Paragraph>
+                                        <Typography.Paragraph size="xs" color="muted">
+                                            {grant.sharesName ? 'Recebe seu nome' : 'Recebe só o identificador'}
                                         </Typography.Paragraph>
                                         {grant.profile.description && (
                                             <Typography.Paragraph

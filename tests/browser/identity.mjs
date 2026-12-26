@@ -139,7 +139,7 @@ const kids = async (page) => {
     return (await response.json()).keys.map((key) => key.kid);
 };
 
-function authorization(clientId) {
+function authorization(clientId, scope = 'openid') {
     const verifier = base64url(48);
     const nonce = base64url(16);
     const state = base64url(16);
@@ -147,7 +147,7 @@ function authorization(clientId) {
         client_id: clientId,
         redirect_uri: callback,
         response_type: 'code',
-        scope: 'openid',
+        scope,
         state,
         nonce,
         code_challenge_method: 'S256',
@@ -156,8 +156,8 @@ function authorization(clientId) {
     return { url: `${issuer}/authorize?${query}`, verifier, nonce, state };
 }
 
-async function codeFor(page, clientId, consent) {
-    const request = authorization(clientId);
+async function codeFor(page, clientId, consent, scope) {
+    const request = authorization(clientId, scope);
     let target;
     if (consent) {
         await page.goto(request.url);
@@ -422,6 +422,14 @@ async function applications(browser) {
     const otherTokens = await (await exchange(owner, other, await codeFor(owner, other.clientId, true))).json();
     const otherClaims = JSON.parse(Buffer.from(otherTokens.id_token.split('.')[1], 'base64url'));
     await playScene(browser, issuer, claims, otherClaims);
+
+    step('Compartilhar o nome só depois de permitir');
+    await owner.goto(authorization(other.clientId, 'openid profile').url);
+    await owner.getByText('Seu nome: ' + publisher.name).waitFor();
+    const named = await (
+        await exchange(owner, other, await codeFor(owner, other.clientId, true, 'openid profile'))
+    ).json();
+    assert.deepEqual(await (await userinfo(owner, named)).json(), { sub: claims.sub, name: publisher.name });
 
     step('Trocar a chave e manter válidos os tokens anteriores');
     const before = await kids(admin);

@@ -1,4 +1,9 @@
-use super::super::{cookie_name, data::Confirmation, load, requests::Decide};
+use super::super::{
+    cookie_name,
+    data::{Confirmation, Shared},
+    load,
+    requests::Decide,
+};
 use accounts::User;
 use identity::{Attempt, authorization::Outcome};
 use laravel::{auth::Auth, inertia, prelude::*, validation::ValidRequest};
@@ -27,7 +32,11 @@ pub(crate) async fn resolve(
     user.authorize(identity::ClientPolicy::connections, ()).await?;
     let time = accounts::identity::auth_time(user, session).or_abort(403)?;
     match attempt.decide(user, time, choice).await? {
-        Outcome::Confirm { application, reauth } => {
+        Outcome::Confirm {
+            application,
+            scopes,
+            reauth,
+        } => {
             let destination = url::Url::parse(&application.callback)?
                 [url::Position::BeforeHost..url::Position::AfterPort]
                 .to_string();
@@ -40,6 +49,9 @@ pub(crate) async fn resolve(
                     email: &user.email,
                     reauth,
                     sandbox: application.sandbox,
+                    shared: Shared {
+                        name: scopes.profile.then_some(&user.name),
+                    },
                 },
             )
             .without_ssr()

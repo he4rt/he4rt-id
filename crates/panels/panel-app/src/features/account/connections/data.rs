@@ -23,6 +23,7 @@ pub struct Grant {
     pub callback: String,
     pub profile: ProjectInfo,
     pub published: bool,
+    pub shares_name: bool,
 }
 
 #[derive(Serialize)]

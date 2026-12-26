@@ -37,7 +37,7 @@ export const story: { step: Step; label: string; seconds: number; caption: strin
         step: 'arrived',
         label: 'O que o app recebe',
         seconds: 6,
-        caption: 'O app recebe um identificador. Se precisar de um apelido, ele mesmo pergunta.',
+        caption: 'Este app pediu só um identificador. Se precisar de um apelido, ele mesmo pergunta.',
     },
     {
         step: 'returned',

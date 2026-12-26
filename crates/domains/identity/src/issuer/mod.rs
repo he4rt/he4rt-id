@@ -13,13 +13,13 @@ use authkestra_op::handlers::{handle_authorize, handle_token};
 use base64::prelude::{BASE64_STANDARD, Engine};
 use jsonwebtoken::{Algorithm, Validation, decode, decode_header};
 use laravel::db;
-use laravel::model::create;
+use laravel::model::{create, update};
 use laravel::str;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::authorization::{Application, Authorization};
-use crate::{Client, Code, Grant, Subject, Token, now};
+use crate::{Client, Code, Grant, Scopes, Subject, Token, now};
 pub use keys::jwks;
 pub(crate) use keys::{rotate, status};
 use store::{Binding, Store};
@@ -35,7 +35,7 @@ pub fn origin() -> String {
 fn config() -> OpConfig {
     OpConfig {
         issuer: origin(),
-        scopes_supported: vec!["openid".into()],
+        scopes_supported: Scopes::SUPPORTED.map(Into::into).to_vec(),
         response_types_supported: vec!["code".into()],
         grant_types_supported: vec!["authorization_code".into()],
         id_token_signing_alg: "RS256".into(),
@@ -49,9 +49,7 @@ fn config() -> OpConfig {
 pub fn discovery() -> Value {
     let mut metadata = OidcDiscovery::from_config(&config());
     metadata.token_endpoint_auth_methods_supported = vec!["client_secret_basic".into()];
-    metadata
-        .claims_supported
-        .retain(|claim| !matches!(claim.as_str(), "name" | "email"));
+    metadata.claims_supported.retain(|claim| claim != "email");
     metadata.claims_supported.extend(["nonce".into(), "auth_time".into()]);
     json!(metadata)
 }
@@ -107,7 +105,7 @@ pub(crate) async fn issue(approval: Approval<'_>) -> laravel::Result<String> {
     laravel::abort_unless(lock_account(user.id, user.identity_version).await?, 400)?;
 
     let subject = ensure_subject(user.id).await?;
-    let grant = Grant::first_or_create(
+    let mut grant = Grant::first_or_create(
         Grant::account.eq(user.id) & Grant::client_id.eq(&request.client_id),
         create!(Grant {
             account: user.id,
@@ -116,8 +114,16 @@ pub(crate) async fn issue(approval: Approval<'_>) -> laravel::Result<String> {
         }),
     )
     .await?;
+    let allowed = grant.shared().union(request.scopes);
+    if allowed != grant.shared() {
+        update!(grant {
+            scopes: allowed.to_string()
+        })
+        .await?;
+    }
     Code::query().filter(Code::expires.le(now())).delete().await?;
 
+    // The tokens carry only the subject. An application reads the shared data from `userinfo`.
     let identity = Identity {
         provider_id: "local".into(),
         external_id: subject,
@@ -127,7 +133,7 @@ pub(crate) async fn issue(approval: Approval<'_>) -> laravel::Result<String> {
     };
     let mut parameters: AuthorizeRequest = serde_json::from_value(json!({
         "client_id": request.client_id, "redirect_uri": application.callback,
-        "scope": "openid", "response_type": "code", "state": request.state, "nonce": request.nonce,
+        "scope": request.scopes.to_string(), "response_type": "code", "state": request.state, "nonce": request.nonce,
         "code_challenge": request.code_challenge, "code_challenge_method": "S256",
     }))?;
     // The panel already resolved login, freshness and consent.
@@ -278,14 +284,22 @@ async fn claims(token: &str) -> laravel::Result<Option<Access>> {
         .map(|data| data.claims)
         .filter(|claims| {
             claims.aud == audience
-                && claims.scope == "openid"
+                && Scopes::parse(&claims.scope).is_some()
                 && claims.cnf.is_none()
                 && claims.iat <= now() + LEEWAY as i64
         }))
 }
 
-/// The subject behind an access token, or nothing when the token or its grant is no longer valid.
-pub async fn userinfo(token: &str) -> laravel::Result<Option<String>> {
+/// What `userinfo` tells an application about a member.
+#[derive(Serialize)]
+pub struct Member {
+    pub sub: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+}
+
+/// The member behind an access token, or nothing when the token or its grant is no longer valid.
+pub async fn userinfo(token: &str) -> laravel::Result<Option<Member>> {
     let Some(claims) = claims(token).await? else {
         return Ok(None);
     };
@@ -299,17 +313,25 @@ pub async fn userinfo(token: &str) -> laravel::Result<Option<String>> {
     let Some(grant) = Grant::find(issued.grant_id).await? else {
         return Ok(None);
     };
-    let account = User::query()
+    let Some(account) = User::query()
         .filter(User::id.eq(grant.account) & User::suspended_at.is_null())
         .filter(User::identity_version.eq(issued.identity_version))
-        .exists()
-        .await?;
+        .first()
+        .await?
+    else {
+        return Ok(None);
+    };
     let subject = crate::queries::subject(grant.account).await?;
-    let valid = account
-        && grant.client_id == claims.client_id
+    let valid = grant.client_id == claims.client_id
         && subject.as_ref() == Some(&claims.sub)
         && crate::queries::active(&claims.client_id).await?.is_some();
-    Ok(valid.then_some(claims.sub))
+    let shared = Scopes::parse(&claims.scope)
+        .unwrap_or_default()
+        .intersection(grant.shared());
+    Ok(valid.then(|| Member {
+        sub: claims.sub,
+        name: shared.profile.then_some(account.name),
+    }))
 }
 
 #[cfg(test)]

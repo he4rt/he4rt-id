@@ -62,6 +62,8 @@ export function RevokeAccess({ grant, afterRemoval }: { grant: Grant; afterRemov
                                         </strong>
                                         A aplicação precisará da sua autorização no próximo login. Para encerrar sessões
                                         já abertas, saia também no próprio app.
+                                        {grant.sharesName &&
+                                            ' O app pode ter guardado o nome que recebeu. Para apagá-lo, fale com quem cuida do app.'}
                                     </Typography.Paragraph>
                                     {failure && (
                                         <Typography.Paragraph

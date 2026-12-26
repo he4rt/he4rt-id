@@ -9,6 +9,7 @@ export type Grant = {
     callback: string;
     profile: ProjectInfo;
     published: boolean;
+    sharesName: boolean;
 };
 
 export type Activity = {

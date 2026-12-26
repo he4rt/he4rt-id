@@ -188,6 +188,7 @@ impl Agent {
                         "client_id": app.client_id,
                         "name": app.name,
                         "connection_id": grant.generation,
+                        "scopes": grant.shared().to_string(),
                         "description": app.description,
                         "landing_url": app.landing_url,
                         "repository_url": app.repository_url

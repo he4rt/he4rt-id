@@ -4,8 +4,8 @@ import { AccountLayout } from '../../../../layouts/account-layout';
 import { Decision } from '../components/decision';
 import type { Confirmation } from '../types';
 
-export default function Show({ application, destination, email, tx, reauth, sandbox }: Confirmation) {
-    const request = consentText(application);
+export default function Show({ application, destination, email, tx, reauth, sandbox, shared }: Confirmation) {
+    const request = consentText(application, shared);
     return (
         <AccountLayout
             title={reauth ? 'Confirme sua identidade' : request.title}
@@ -21,7 +21,7 @@ export default function Show({ application, destination, email, tx, reauth, sand
                     conhece quem o criou.
                 </StatusAlert>
             )}
-            <ConsentDetails email={email} destination={destination} />
+            <ConsentDetails email={email} destination={destination} shared={shared} />
             <Decision tx={tx} reauth={reauth} />
         </AccountLayout>
     );

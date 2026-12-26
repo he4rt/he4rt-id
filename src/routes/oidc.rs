@@ -79,7 +79,7 @@ async fn userinfo(request: Request) -> Response {
         return denied();
     }
     match issuer::userinfo(token).await {
-        Ok(Some(sub)) => Json(json!({"sub":sub})).into_response(),
+        Ok(Some(member)) => Json(member).into_response(),
         Ok(None) => denied(),
         Err(error) => unavailable(error),
     }
