@@ -25,8 +25,8 @@ pub async fn archive_attachments(console: &mut Console) -> laravel::Result<()> {
                 continue;
             };
             let files = queries::attachments(&message).await?;
-            if content.attachments.iter().any(|file| !files.contains_key(&file.id)) {
-                SyncMessage { message_id: message.id }.dispatch().await?;
+            let job = SyncMessage { message_id: message.id };
+            if content.attachments.iter().any(|file| !files.contains_key(&file.id)) && job.dispatch().await?.is_some() {
                 queued += 1;
             }
         }

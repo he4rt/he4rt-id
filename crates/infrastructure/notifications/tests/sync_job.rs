@@ -163,7 +163,12 @@ async fn resumes_partial_downloads_repairs_lost_files_and_prunes_the_original_di
     laravel::storage::disk("s3")?.delete(path).await?;
     assert_eq!(queries::attachments(&message).await?.len(), 1);
     let queue = queue::fake();
-    app.command("mail:archive-attachments").await.assert_successful();
+    for count in [1, 0] {
+        app.command("mail:archive-attachments")
+            .await
+            .assert_successful()
+            .assert_error_output_contains(&format!("adicionadas à fila: {count}"));
+    }
     queue.assert_pushed_times::<SyncMessage>(1);
     actions::sync_message(message.id).await?;
     disk.assert_exists(path).await;
