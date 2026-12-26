@@ -1,0 +1,24 @@
+@reference "../../../../../../resources/css/app.css";
+
+.docs-prose {
+    @apply space-y-5;
+}
+
+.docs-prose pre code {
+    @apply bg-transparent p-0 font-mono text-sm leading-6 whitespace-pre text-foreground;
+}
+
+[data-theme='dark'] .docs-prose pre span[style] {
+    color: var(--shiki-dark) !important;
+}
+
+.docs-steps {
+    @apply ms-4;
+    counter-reset: step;
+}
+
+.docs-steps > li::before {
+    @apply absolute -start-4 -top-1 grid size-8 place-items-center rounded-full border border-border bg-surface text-sm font-semibold text-accent;
+    counter-increment: step;
+    content: counter(step);
+}
