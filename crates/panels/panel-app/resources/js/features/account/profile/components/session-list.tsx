@@ -79,7 +79,7 @@ export function SessionList({ devices }: { devices: SessionRow[] }) {
                 noValidate
                 resetOnSuccess
                 onSuccess={() => router.flushAll()}
-                className="flex flex-col items-start border-t border-border py-5"
+                className="flex flex-col border-t border-border py-5"
             >
                 <FormFields>
                     <AuthField
@@ -93,7 +93,7 @@ export function SessionList({ devices }: { devices: SessionRow[] }) {
                 <SubmitButton
                     variant="secondary"
                     pendingLabel="Encerrando sessões"
-                    className="mt-3 min-h-11 w-full sm:w-auto"
+                    className="mt-3 min-h-11 w-full self-start sm:w-auto"
                 >
                     Sair dos outros dispositivos
                 </SubmitButton>
