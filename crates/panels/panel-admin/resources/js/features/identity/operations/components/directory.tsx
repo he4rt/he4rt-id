@@ -74,11 +74,14 @@ export function Directory({ section }: { section: Listing }) {
     const previousPage = useRef(page);
 
     useLayoutEffect(() => {
-        if (previousPage.current !== page) {
-            previousPage.current = page;
+        if (previousPage.current === page) return;
+        previousPage.current = page;
+        // Let a closing confirmation release its focus trap before focusing the new page.
+        const frame = requestAnimationFrame(() => {
             summary.current?.focus({ preventScroll: true });
             summary.current?.scrollIntoView({ block: 'start' });
-        }
+        });
+        return () => cancelAnimationFrame(frame);
     }, [page]);
 
     function visit(next: number, term = search, filter = state) {
@@ -116,7 +119,7 @@ export function Directory({ section }: { section: Listing }) {
                     <SearchField
                         name="q"
                         defaultValue={search}
-                        className="min-w-0 flex-1 basis-36"
+                        className="min-w-0 flex-1 basis-full sm:basis-36"
                         isReadOnly={pending}
                     >
                         <Label className="sr-only">{label}</Label>
