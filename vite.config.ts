@@ -8,7 +8,14 @@ import { documentation } from './scripts/docs/vite';
 
 export default defineConfig(({ isSsrBuild }) => ({
     lint: {
-        ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**', 'target/**', 'storybook-static/**'],
+        ignorePatterns: [
+            'public/**',
+            'bootstrap/ssr/**',
+            'storage/**',
+            'target/**',
+            'storybook-static/**',
+            'packages/**',
+        ],
         plugins: ['react', 'typescript', 'oxc', 'unicorn'],
         rules: {
             'react/forbid-elements': [
@@ -58,6 +65,7 @@ export default defineConfig(({ isSsrBuild }) => ({
             '**/*.mdx',
             'resources/css/theme.generated.css',
             'storybook-static/**',
+            'packages/**',
             'crates/panels/panel-*/resources/views/**',
         ],
     },

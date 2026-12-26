@@ -27,6 +27,7 @@ Follow [architecture.md](.ai/rules/architecture.md) for the workspace layout and
 - [DESIGN.md](DESIGN.md) defines the global theme. Follow the [design system](.ai/rules/design-system.md) for shared components and panel variations.
 - Define [feature flags](.ai/rules/feature-flags.md) in the owning crate’s `src/flags.rs`. The admin panel manages them through the `feature-flags` domain.
 - `database/` holds migrations, seeders and schema for all domains. See [tests.md](.ai/rules/tests.md) for package and application tests.
+- `packages/<name>/` holds [independent packages](.ai/rules/architecture.md) for other applications, such as the Laravel SDK.
 - `README.md` documents setup, user flows and customization points.
 
 ## Commands

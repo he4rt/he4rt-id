@@ -20,6 +20,7 @@
         "storybook": "storybook dev -p 6006 --host 127.0.0.1 --disable-telemetry --no-version-updates",
         "build-storybook": "storybook build --disable-telemetry",
         "test:id": "node tests/browser/identity.mjs",
+        "test:laravel": "node tests/browser/laravel.mjs",
         "test:stories": "vitest run --config vitest.config.ts"
     },
     "dependencies": {

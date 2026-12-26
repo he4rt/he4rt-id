@@ -35,6 +35,13 @@ Use `crates/infrastructure/<capability>/` for services shared across domains and
 
 Group notification code by channel in `crates/infrastructure/notifications/src/`. Keep the archive, synchronization, templates and contracts in `mail/`. Add another channel when it has an implementation. Follow [integrations.md](integrations.md) for provider adapters and [workflows.md](workflows.md) for stable job names. Keep migrations at the root.
 
+## Packages for other applications
+
+Each directory in `packages/<name>/` is a product of its own, such as `laravel-he4rt-id-sdk`. It has its own manifest, version, changelog, license, tests and documentation. It never depends on this workspace, and this workspace never depends on it.
+
+- Follow the tools and style of the package's language. For PHP, `composer test` must pass inside the package.
+- A package knows only the public HTTP contract of He4rt ID. When that contract changes, run its browser test, such as `npm run test:laravel`.
+
 ## Panels
 
 | Panel | Audience | Routes |

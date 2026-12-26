@@ -1,0 +1,7 @@
+providers:
+  - Laravel\Socialite\SocialiteServiceProvider
+  - He4rt\Id\He4rtIdServiceProvider
+
+workbench:
+  discovers:
+    web: true
