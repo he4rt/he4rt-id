@@ -47,7 +47,7 @@ Follow [architecture.md](.ai/rules/architecture.md) for the workspace layout and
 
 `.agents/setup` installs the toolchains and dependencies, creates `.env` and the SQLite database, and compiles the workspace.
 
-- Start He4rt ID, the queue, the asset watcher and Storybook with `amp orb services ensure`. It prints the portal URLs. Read logs with `amp orb service logs <web|queue|assets|storybook>`. Create an account at `/register`. The Developers guide is at `/developers`.
+- Start He4rt ID, the queue, the asset watcher and Storybook with `amp orb services ensure`. It prints the portal URLs. Read logs with `amp orb service logs <web|queue|assets|storybook>`. Create an account at `/register`. The integration guides are at `/docs`.
 - Reload the page after a frontend change. The `assets` service rebuilds `public/build`. Do not run `npm run dev:vite` for a portal, because browsers cannot load its modules from there.
 - Make an account an administrator with `cargo laravel identity:admin EMAIL`, with `HE4RT_ID=true` in the environment.
 

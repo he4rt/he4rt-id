@@ -23,7 +23,6 @@ O primeiro comando instala as dependências, cria o `.env` com `HE4RT_ID=true`, 
 | `/app/account/profile`, `/app/account/security` | Contas | Perfil, senha, segundo fator, códigos de recuperação e sessões |
 | `/app/account/tokens` | Contas com senha confirmada | Criar, consultar e revogar tokens pessoais |
 | `GET /api/me` | Ferramentas com um token pessoal | Consultar ID e nome da conta |
-| `/developers` | Todos | Apresentação do login com He4rt ID |
 | `/docs`, `/docs/quickstart` | Todos | Guias de integração para a comunidade e referência da API |
 | `/llms.txt`, `/llms-full.txt` | Todos | Índice para agentes e documentação completa em Markdown |
 | `/app/developers` | Contas | Cadastro de aplicações, dados do projeto, segredos e teste de conexão |

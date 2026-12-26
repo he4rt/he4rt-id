@@ -48,7 +48,7 @@ Each directory in `packages/<name>/` is a product of its own, such as `laravel-h
 | --- | --- | --- |
 | `panel-app` | Public landing and guest authentication | `/`, `/login`, `/register`, `/forgot-password`, `/reset-password/{token}` |
 | `panel-app` | Authenticated users | `/app` |
-| `panel-app` | Developers and visitors of published apps | `/developers`, `/apps/{client_id}` |
+| `panel-app` | Developers and visitors of published apps | `/app/developers`, `/apps/{client_id}` |
 | `panel-docs` | Community app developers and agents | `/docs`, `/docs.md`, `/docs/*`, `/llms.txt`, `/llms-full.txt` |
 | `panel-admin` | Administrators | `/admin` |
 

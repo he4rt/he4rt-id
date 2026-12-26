@@ -55,6 +55,18 @@ fn identity() -> Application {
 }
 
 #[laravel::test(app = identity)]
+async fn old_developer_links_open_the_documentation_panel(app: Application) {
+    app.get("/developers").await.assert_redirect_to("/docs");
+    let home = app.get("/").await;
+    app.get("/developers")
+        .header("x-inertia", "true")
+        .header("x-inertia-version", home.assert_inertia().page().version.as_str())
+        .await
+        .assert_status(409)
+        .assert_header("x-inertia-location", "/docs");
+}
+
+#[laravel::test(app = identity)]
 async fn the_identity_landing_page_presents_the_issuer(app: Application) {
     app.get("/")
         .await
