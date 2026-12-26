@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { StatusAlert } from '@/components/feedback/status-alert';
 import { SubmitButton } from '@/components/forms/submit-button';
 import { Link as NativeLink } from '@/components/ui/link';
-import { HeartMark } from '../../../../components/heart-mark';
+import { HeartMark } from '@/components/heart-mark';
 import { panelUrls } from '../../../../lib/urls';
 import { programs } from '../catalog';
 import type { ProgramPage } from '../types';

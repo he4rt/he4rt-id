@@ -5,7 +5,7 @@ import { StatusAlert } from '@/components/feedback/status-alert';
 import { Avatar } from '@/components/ui/avatar';
 import { Link as NativeLink } from '@/components/ui/link';
 import { Typography } from '@/components/ui/typography';
-import { HeartMark } from '../components/heart-mark';
+import { HeartMark } from '@/components/heart-mark';
 import { IdentityAvatar } from '../components/identity-avatar';
 import { LogoutForm } from '../components/logout-form';
 import { panelUrls } from '../lib/urls';

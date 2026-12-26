@@ -5,7 +5,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { Link as NativeLink } from '@/components/ui/link';
 import { Typography } from '@/components/ui/typography';
 import { Eyebrow } from '../components/eyebrow';
-import { HeartMark } from '../components/heart-mark';
+import { HeartMark } from '@/components/heart-mark';
 import { panelUrls } from '../lib/urls';
 import './account-layout.css';
 import './public-layout.css';

@@ -3,6 +3,7 @@ import { ArrowRight, Bell, Check, Layers, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { expect } from 'storybook/test';
 
+import { HeartMark } from '@/components/heart-mark';
 import { PageHeader } from '@/components/layouts/page-header';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -151,6 +152,16 @@ export const Density: Story = {
                     </Surface>
                 </section>
             ))}
+        </div>
+    ),
+};
+
+export const Community: Story = {
+    name: 'Símbolo da He4rt',
+    render: () => (
+        <div className="flex items-center gap-2 text-lg font-bold">
+            <HeartMark className="h-6 w-7" />
+            He4rt ID
         </div>
     ),
 };

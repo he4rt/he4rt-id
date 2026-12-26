@@ -5,7 +5,7 @@ import { StatusAlert } from '@/components/feedback/status-alert';
 import { usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
-import { HeartMark } from '../components/heart-mark';
+import { HeartMark } from '@/components/heart-mark';
 import { AppName } from '../components/app-name';
 import { LayersArt } from '../components/layers-art';
 import { panelUrls } from '../lib/urls';
