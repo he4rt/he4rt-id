@@ -16,7 +16,8 @@ env -i PATH="$PATH" HOME="$HOME" CARGO_TARGET_DIR="$target" EXP_DIR="$exp" \
   HE4RT_SKIP_TESTS="${HE4RT_SKIP_TESTS:-0}" bash -s -- "$@" <<'LAB'
 set -euo pipefail
 umask 077
-export HOST_ROOT="$PWD" HOST_BIN="$CARGO_TARGET_DIR/debug/laravel-rust-starter"
+binary=$(python3 -c 'import tomllib; print(tomllib.load(open("crates/server/Cargo.toml", "rb"))["bin"][0]["name"])')
+export HOST_ROOT="$PWD" HOST_BIN="$CARGO_TARGET_DIR/debug/$binary"
 export CARGO_PROFILE_DEV_DEBUG=0 CARGO_BUILD_JOBS=8
 cargo tree --offline --workspace >/dev/null
 echo '96ec905e3a304e543af37301e90e60f23e021162c0f3f338fea6e6da35419352  Cargo.lock' | sha256sum -c -

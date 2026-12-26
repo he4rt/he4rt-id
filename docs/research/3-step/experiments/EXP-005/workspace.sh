@@ -17,13 +17,14 @@ for lab in ../EXP-002 ../EXP-001 ../EXP-001/alternativa ../EXP-003 ../EXP-002; d
   if [[ -d "$lab/src" ]]; then cp -r "$lab/src" "$path/"; else cp -r "$lab/tests" "$path/"; fi
   cp "$starter/Cargo.lock" "$path/"
   python3 - "$lab/Cargo.toml" "$path/Cargo.toml" "$starter" <<'PY'
-import sys, json
+import sys, json, tomllib
 from pathlib import Path
 source, target, starter = sys.argv[1:]
+package = tomllib.loads(Path(starter, "Cargo.toml").read_text())["package"]["name"]
 deps = """
-sycorax = { package = "laravel-rust-starter", path = %s, features = ["postgres"] }
+sycorax = { package = %s, path = %s, features = ["postgres"] }
 panel-app = { path = %s }
-""" % (json.dumps(starter), json.dumps(starter + '/crates/panels/panel-app'))
+""" % (json.dumps(package), json.dumps(starter), json.dumps(starter + '/crates/panels/panel-app'))
 Path(target).write_text(Path(source).read_text().replace('[dependencies]', '[dependencies]'+deps))
 PY
   echo "checando $lab com $starter"

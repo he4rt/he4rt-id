@@ -11,7 +11,7 @@
 
 ## Reproduzir
 
-Linux x86_64, Rust e Cargo 1.99.0, Laravel Rust 0.4.0, Docker local via socket Unix, Bash, Git, GNU tar, sed, coreutils, Python 3, OpenSSL e cadeia de compilação do starter. O [script](host.sh) fixa o commit `ae2102fe64da187cb5f93f87ae76d155d08f6f23`, o digest da imagem e o SHA-256 do lockfile obtido ao remover SQLite. Para popular um cache Cargo vazio, execute `cargo fetch --locked` na raiz do starter antes do ensaio. A imagem pode ser baixada ao executar.
+Linux x86_64, Rust e Cargo 1.99.0, Laravel Rust 0.4.0, Docker local via socket Unix, Bash, Git, GNU tar, sed, coreutils, Python 3.11+, OpenSSL e cadeia de compilação do starter. O [script](host.sh) fixa o commit `ae2102fe64da187cb5f93f87ae76d155d08f6f23`, o digest da imagem e o SHA-256 do lockfile obtido ao remover SQLite. Para popular um cache Cargo vazio, execute `cargo fetch --locked` na raiz do starter antes do ensaio. A imagem pode ser baixada ao executar.
 
 ```bash
 cd docs/research/3-step/experiments/EXP-007
@@ -46,7 +46,7 @@ bash host.sh bash -euc '
 | --- | --- |
 | `HOST_ROOT` | Raiz descartável. O diretório de trabalho inicial é esse. |
 | `EXP_DIR` | Diretório EXP-007 da branch, para localizar código e scripts do laboratório. |
-| `HOST_BIN` | `$CARGO_TARGET_DIR/debug/laravel-rust-starter`. Rodar sem argumentos para servir HTTP. Se mudar a cópia, recompilar com `cargo build --locked -p server` antes de iniciar. |
+| `HOST_BIN` | Caminho do executável em `$CARGO_TARGET_DIR/debug/`, com o nome definido em `crates/server/Cargo.toml` da revisão testada. Rodar sem argumentos para servir HTTP. Se mudar a cópia, recompilar com `cargo build --locked -p server` antes de iniciar. |
 | `SERVER_HOST`, `SERVER_PORT`, `APP_URL` | Loopback 127.0.0.1, porta local escolhida na execução e origem HTTP localhost nessa porta. A escolha da porta não a reserva. Se houver colisão, repetir. Para servir outra origem de teste, ajustar APP_URL no comando. |
 | `DB_CONNECTION`, `DATABASE_URL`, `APP_KEY` | postgres, URL de loopback do banco migrado e chave temporária. Usar apenas dados sintéticos. Banco local sem TLS e custo reduzido de hashing. Nunca imprimir as variáveis. |
 

@@ -6,7 +6,7 @@
 
 ## Controle de compilação
 
-Linux x86_64, Rust 1.99.0, Git, Bash, GNU sed, tar, Python 3 e pré-requisitos de compilação do starter. Use a raiz com o mesmo código de aplicação de `8c6790c`. A partir dela rode
+Linux x86_64, Rust 1.99.0, Git, Bash, GNU sed, tar, Python 3.11+ e pré-requisitos de compilação do starter. Use a raiz com o mesmo código de aplicação de `8c6790c`. A partir dela rode
 
 ```bash
 cd docs/research/3-step/experiments
