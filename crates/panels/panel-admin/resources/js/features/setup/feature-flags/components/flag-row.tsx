@@ -17,14 +17,14 @@ const descriptions: Record<string, string> = {
     'teams.member_directory': 'Mostra os membros da equipe para participantes. Inativa por padrão.',
 };
 
-type FlagRowProps = { flag: FeatureFlag } & Pick<FeatureFlagsProps, 'selectedUser' | 'selectedTeam'>;
+type FlagRowProps = { flag: FeatureFlag; changed: boolean } & Pick<FeatureFlagsProps, 'selectedUser' | 'selectedTeam'>;
 
-export function FlagRow({ flag, selectedUser, selectedTeam }: FlagRowProps) {
+export function FlagRow({ flag, changed, selectedUser, selectedTeam }: FlagRowProps) {
     const [operation, setOperation] = useState('');
     const userId = selectedUser?.id;
     const teamId = selectedTeam?.id;
     const targetId = flag.scope.value === 'team' ? teamId : flag.scope.value === 'user' ? userId : undefined;
-    const available = flag.scope.value === 'global' || targetId !== undefined;
+    const available = !changed && (flag.scope.value === 'global' || targetId !== undefined);
     const isDefault = flag.value === undefined;
     const active = !isDefault && flag.value !== false;
     const variant = flag.rich && active ? JSON.stringify(flag.value) : undefined;
@@ -150,11 +150,13 @@ export function FlagRow({ flag, selectedUser, selectedTeam }: FlagRowProps) {
                 </Form>
             ) : (
                 <Typography.Paragraph className="mt-3 mb-4" size="sm" weight="medium">
-                    {flag.scope.value === 'team'
-                        ? 'Busque uma equipe pelo slug para consultar ou editar esta flag.'
-                        : flag.scope.value === 'user'
-                          ? 'Selecione um usuário para consultar ou editar esta flag.'
-                          : 'Este escopo não permite edição pelo painel.'}
+                    {changed
+                        ? 'A busca mudou. Clique em Buscar ou restaure o texto anterior para editar esta flag.'
+                        : flag.scope.value === 'team'
+                          ? 'Busque uma equipe pelo slug para consultar ou editar esta flag.'
+                          : flag.scope.value === 'user'
+                            ? 'Selecione um usuário para consultar ou editar esta flag.'
+                            : 'Este escopo não permite edição pelo painel.'}
                 </Typography.Paragraph>
             )}
         </article>

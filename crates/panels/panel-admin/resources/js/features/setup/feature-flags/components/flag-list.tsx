@@ -25,6 +25,16 @@ export function FlagList({
     status,
 }: Pick<FeatureFlagsProps, 'flags' | 'target' | 'team' | 'selectedUser' | 'selectedTeam' | 'status'>) {
     const [query, setQuery] = useState('');
+    const [userInput, setUserInput] = useState<string>();
+    const [teamInput, setTeamInput] = useState<string>();
+    const userChanged = userInput !== undefined && userInput !== target;
+    const teamChanged = teamInput !== undefined && teamInput !== team;
+
+    function resetLookup() {
+        setUserInput(undefined);
+        setTeamInput(undefined);
+    }
+
     const search = query.trim().toLowerCase();
     const matches = flags.filter((flag) => flag.name.toLowerCase().includes(search));
     const groups = Map.groupBy(matches, (flag) => flag.name.split('.')[0]);
@@ -43,7 +53,7 @@ export function FlagList({
                     </SearchField.Group>
                 </SearchField>
                 <Form
-                    key={JSON.stringify([target, team])}
+                    onSuccess={resetLookup}
                     action={flagUrls.index()}
                     className="min-w-0"
                     options={{
@@ -55,14 +65,26 @@ export function FlagList({
                     {({ processing }) => (
                         <>
                             <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-                                <TextField name="target" defaultValue={target} className="min-w-0">
+                                <TextField
+                                    name="target"
+                                    value={userInput ?? target}
+                                    onChange={setUserInput}
+                                    isReadOnly={processing}
+                                    className="min-w-0"
+                                >
                                     <Label>Usuário</Label>
                                     <Input
                                         className="w-full text-base md:text-sm"
                                         placeholder="E-mail completo ou ID"
                                     />
                                 </TextField>
-                                <TextField name="team" defaultValue={team} className="min-w-0">
+                                <TextField
+                                    name="team"
+                                    value={teamInput ?? team}
+                                    onChange={setTeamInput}
+                                    isReadOnly={processing}
+                                    className="min-w-0"
+                                >
                                     <Label>Equipe</Label>
                                     <Input className="w-full text-base md:text-sm" placeholder="Slug da equipe" />
                                 </TextField>
@@ -70,20 +92,32 @@ export function FlagList({
                             </div>
                             <div className="mt-2 flex min-h-10 items-start justify-between gap-2" role="status">
                                 <div className="min-w-0">
-                                    {!target && !team && (
+                                    {!target && !team && !userChanged && !teamChanged && (
                                         <Typography.Paragraph size="sm" color="muted">
                                             Busque um usuário ou uma equipe para editar as flags correspondentes.
                                         </Typography.Paragraph>
                                     )}
-                                    {target && (
-                                        <Typography.Paragraph size="sm" truncate title={account ?? undefined}>
-                                            {account ?? 'Usuário não encontrado.'}
+                                    {userChanged ? (
+                                        <Typography.Paragraph size="sm">
+                                            Clique em Buscar para atualizar o usuário.
                                         </Typography.Paragraph>
+                                    ) : (
+                                        target && (
+                                            <Typography.Paragraph size="sm" truncate title={account ?? undefined}>
+                                                {account ?? 'Usuário não encontrado.'}
+                                            </Typography.Paragraph>
+                                        )
                                     )}
-                                    {team && (
-                                        <Typography.Paragraph size="sm" truncate title={teamLabel ?? undefined}>
-                                            {teamLabel ?? 'Equipe não encontrada.'}
+                                    {teamChanged ? (
+                                        <Typography.Paragraph size="sm">
+                                            Clique em Buscar para atualizar a equipe.
                                         </Typography.Paragraph>
+                                    ) : (
+                                        team && (
+                                            <Typography.Paragraph size="sm" truncate title={teamLabel ?? undefined}>
+                                                {teamLabel ?? 'Equipe não encontrada.'}
+                                            </Typography.Paragraph>
+                                        )
                                     )}
                                 </div>
                                 {(target || team) && (
@@ -93,6 +127,7 @@ export function FlagList({
                                         preserveScroll
                                         preserveState
                                         only={lookupProps}
+                                        onSuccess={resetLookup}
                                         className={linkVariants().base({ className: 'text-accent underline' })}
                                     >
                                         Limpar
@@ -130,6 +165,10 @@ export function FlagList({
                             <FlagRow
                                 key={flag.name}
                                 flag={flag}
+                                changed={
+                                    (flag.scope.value === 'user' && userChanged) ||
+                                    (flag.scope.value === 'team' && teamChanged)
+                                }
                                 selectedUser={selectedUser}
                                 selectedTeam={selectedTeam}
                             />
