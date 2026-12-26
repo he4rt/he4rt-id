@@ -11,7 +11,9 @@ export async function documentation(browser, issuer) {
     page.on('pageerror', (error) => errors.push(error.message));
     const button = (name) => page.getByRole('button', { name, exact: true });
     const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
-    await page.goto(issuer + '/docs');
+    await page.goto(issuer + '/developers');
+    await page.getByRole('link', { name: 'Documentação', exact: true }).click();
+    await page.waitForURL(issuer + '/docs');
     const menu = page.getByRole('navigation', { name: 'Documentação', exact: true });
     await menu.getByRole('link', { name: 'Primeiro login' }).click();
     await page.waitForURL(issuer + '/docs/quickstart');

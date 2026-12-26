@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, BookOpen } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
+import { Link as NativeLink } from '@/components/ui/link';
 import { Card } from '@/components/ui/card';
 import { Typography } from '@/components/ui/typography';
 import { CopyValue } from '../../../../components/copy-value';
@@ -37,14 +38,23 @@ export default function Guide({ signedIn, issuer }: GuidePage) {
             highlight="no seu app."
             description="Conecte seu backend com OpenID Connect. A He4rt cuida do login e você define as permissões."
             actions={
-                <Link
-                    href={panelUrls.developers()}
-                    className={buttonVariants({ size: 'lg', className: 'min-h-12' })}
-                    data-testid="developers-start"
-                >
-                    {signedIn ? 'Abrir minhas aplicações' : 'Entrar com He4rt ID'}
-                    <ArrowRight aria-hidden="true" className="size-4" />
-                </Link>
+                <>
+                    <Link
+                        href={panelUrls.developers()}
+                        className={buttonVariants({ size: 'lg', className: 'min-h-12' })}
+                        data-testid="developers-start"
+                    >
+                        {signedIn ? 'Abrir minhas aplicações' : 'Entrar com He4rt ID'}
+                        <ArrowRight aria-hidden="true" className="size-4" />
+                    </Link>
+                    <NativeLink
+                        href={panelUrls.docs()}
+                        className={buttonVariants({ variant: 'outline', size: 'lg', className: 'min-h-12' })}
+                    >
+                        <BookOpen aria-hidden="true" className="size-4" />
+                        Documentação
+                    </NativeLink>
+                </>
             }
             aside={
                 <Card className="min-w-0 border border-accent/25 p-4 sm:p-5">

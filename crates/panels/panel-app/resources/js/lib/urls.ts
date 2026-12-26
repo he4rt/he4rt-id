@@ -2,6 +2,7 @@ export const panelUrls = {
     landing: () => '/',
     developers: () => '/app/developers',
     developersGuide: () => '/developers',
+    docs: () => '/docs',
     discovery: () => '/.well-known/openid-configuration',
     product: (id: string) => `/${id}`,
     identityAdmin: () => '/admin/identity',
