@@ -14,9 +14,13 @@ export async function documentation(browser, issuer) {
     const missing = await page.goto(issuer + '/docs/ausente');
     assert.equal(missing.status(), 404);
     await page.getByRole('link', { name: 'Abrir documentação' }).click();
-    await page.getByRole('banner').getByRole('link', { name: 'Conhecer a integração' }).click();
-    await page.waitForURL(issuer + '/developers');
-    await page.getByRole('link', { name: 'Documentação', exact: true }).click();
+    await page.waitForURL(issuer + '/docs');
+    await page.goto(issuer + '/');
+    for (const region of ['banner', 'contentinfo']) {
+        const docs = page.getByRole(region).getByRole('link', { name: 'Documentação', exact: true });
+        assert.equal(await docs.getAttribute('href'), '/docs');
+    }
+    await page.getByRole('banner').getByRole('link', { name: 'Documentação' }).click();
     await page.waitForURL(issuer + '/docs');
     await page.locator('article a[href="/docs/api/mcp#consulte-os-guias"]').click();
     await page.waitForURL(issuer + '/docs/api/mcp#consulte-os-guias');

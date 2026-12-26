@@ -297,11 +297,11 @@ async function applications(browser) {
     step('Autorizar o agente por OAuth e retirar o acesso ao MCP');
     await connectAgent(owner, issuer);
 
-    step('Cadastrar uma aplicação a partir da página de Developers');
-    await owner.goto(issuer + '/developers');
-    await checkGuide(owner, '/docs/quickstart#prepare-o-projeto');
-    await owner.getByTestId('developers-start').click();
+    step('Cadastrar uma aplicação a partir da documentação');
+    await owner.goto(issuer + '/docs');
+    await owner.getByRole('banner').getByRole('link', { name: 'Minhas aplicações' }).click();
     await owner.waitForURL(issuer + '/app/developers');
+    await checkGuide(owner, '/docs/quickstart#prepare-o-projeto');
     await owner.getByRole('link', { name: 'Nova aplicação', exact: true }).click();
     await owner.waitForURL(issuer + '/app/developers/create');
     await owner.locator('input[name=name]').fill(project);

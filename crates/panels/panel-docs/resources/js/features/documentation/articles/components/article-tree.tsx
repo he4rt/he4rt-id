@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Drawer } from '@/components/ui/drawer';
 import { Link as NativeLink } from '@/components/ui/link';
 import type { NavigationProps } from '../types';
-import { articleUrl, developersUrl } from '../urls';
+import { articleUrl, applicationsUrl } from '../urls';
 
 const icons = [Rocket, Fingerprint, Braces, CircleHelp];
 
@@ -94,10 +94,10 @@ export function NavigationDrawer(props: NavigationProps) {
                         </Drawer.Body>
                         <Drawer.Footer className="shrink-0 border-t border-border pt-2">
                             <NativeLink
-                                href={developersUrl()}
+                                href={applicationsUrl()}
                                 className="min-h-11 gap-1 text-sm font-medium text-foreground"
                             >
-                                Conhecer a integração <ArrowUpRight aria-hidden="true" className="size-4" />
+                                Minhas aplicações <ArrowUpRight aria-hidden="true" className="size-4" />
                             </NativeLink>
                         </Drawer.Footer>
                     </Drawer.Dialog>

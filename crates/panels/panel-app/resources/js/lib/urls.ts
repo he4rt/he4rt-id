@@ -2,7 +2,6 @@ export const panelUrls = {
     landing: () => '/',
     publicApp: (clientId: string) => `/apps/${clientId}`,
     developers: () => '/app/developers',
-    developersGuide: () => '/developers',
     docs: () => '/docs',
     firstLogin: () => '/docs/quickstart#prepare-o-projeto',
     discovery: () => '/.well-known/openid-configuration',

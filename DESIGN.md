@@ -72,7 +72,7 @@ colors:
 
 Use `Typography` do design system para o texto da interface. Use `Typography.Heading` com nível 1 para o título da página, 2 para seções e 3 para os itens de uma seção. Escolha o nível pela hierarquia do conteúdo. Nunca escreva títulos HTML diretamente no JSX, inclusive em funções de renderização e exemplos.
 
-Reserve a classe `ds-hero-title` para o título das páginas públicas de apresentação: a entrada do ID e o guia de Developers.
+Reserve a classe `ds-hero-title` para o título da página inicial do ID.
 
 Nos artigos da documentação, use Outfit em peso regular, com entrelinha ampla. Deixe mais espaço antes de uma seção do que entre parágrafos. Mantenha os exemplos de código em fonte monoespaçada.
 
@@ -166,7 +166,7 @@ motion:
 
 Escreva em português do Brasil. Nomeie a ação com verbo e objeto, como “Salvar alterações”. Em caso de erro, indique o que aconteceu e como corrigir. Antes de mudar uma configuração global, deixe claro quem será afetado.
 
-Use “Em análise”, “Ativa”, “Recusada” e “Desativada” para a situação de uma aplicação em todos os painéis e guias. Indique o ambiente (“Teste” ou “Produção”) e a publicação da página separadamente. Repita o verbo da ação na confirmação. Diferencie “Minhas aplicações” da página pública “Conhecer a integração”.
+Use “Em análise”, “Ativa”, “Recusada” e “Desativada” para a situação de uma aplicação em todos os painéis e guias. Indique o ambiente (“Teste” ou “Produção”) e a publicação da página separadamente. Repita o verbo da ação na confirmação. Diferencie “Minhas aplicações” do guia público “Documentação”.
 
 ## Components
 

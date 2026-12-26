@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowUpRight, CodeXml } from 'lucide-react';
+import { ArrowUpRight, BookOpen } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { buttonVariants } from '@/components/ui/button';
 import { Link as NativeLink } from '@/components/ui/link';
@@ -35,13 +35,12 @@ export function PublicLayout({ eyebrow, title, highlight, description, actions, 
                         {name}
                     </Link>
                     <nav aria-label="Navegação principal" className="flex flex-wrap items-center gap-2 sm:gap-5">
-                        <Link
-                            href={panelUrls.developersGuide()}
-                            prefetch
+                        <NativeLink
+                            href={panelUrls.docs()}
                             className="inline-flex min-h-11 items-center rounded-lg text-sm font-semibold text-muted hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
                         >
-                            Conhecer a integração
-                        </Link>
+                            Documentação
+                        </NativeLink>
                         <Link
                             href={signedIn ? panelUrls.home() : panelUrls.login()}
                             className={buttonVariants({ variant: 'outline', className: 'min-h-11' })}
@@ -73,12 +72,12 @@ export function PublicLayout({ eyebrow, title, highlight, description, actions, 
             </main>
             <footer className="mx-auto mt-14 w-full max-w-6xl px-4 sm:px-8">
                 <div className="flex flex-wrap items-center justify-between gap-x-4 border-t border-border py-4 text-sm">
-                    <Link
-                        href={panelUrls.developersGuide()}
+                    <NativeLink
+                        href={panelUrls.docs()}
                         className="inline-flex min-h-11 items-center gap-2 rounded-lg text-muted hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
                     >
-                        <CodeXml className="size-4" aria-hidden="true" /> Conhecer a integração
-                    </Link>
+                        <BookOpen className="size-4" aria-hidden="true" /> Documentação
+                    </NativeLink>
                     <NativeLink href={panelUrls.discovery()} className="min-h-11 gap-1 text-sm text-muted">
                         Metadados OIDC (JSON) <ArrowUpRight className="size-4" aria-hidden="true" />
                     </NativeLink>

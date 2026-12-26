@@ -5,7 +5,7 @@ import { HeartMark } from '@/components/heart-mark';
 import { Button } from '@/components/ui/button';
 import { Link as NativeLink } from '@/components/ui/link';
 import type { NavigationProps } from '../types';
-import { articleUrl, developersUrl } from '../urls';
+import { articleUrl, applicationsUrl } from '../urls';
 import { NavigationDrawer } from './article-tree';
 import { SearchDialog } from './search-dialog';
 
@@ -74,10 +74,10 @@ export function Header({ navigation, slug }: NavigationProps) {
                 </div>
                 <div className="flex items-center justify-end gap-4">
                     <NativeLink
-                        href={developersUrl()}
+                        href={applicationsUrl()}
                         className="hidden min-h-11 items-center gap-1.5 text-sm font-medium text-foreground hover:text-accent lg:inline-flex"
                     >
-                        Conhecer a integração <ArrowUpRight aria-hidden="true" className="size-4 text-muted" />
+                        Minhas aplicações <ArrowUpRight aria-hidden="true" className="size-4 text-muted" />
                     </NativeLink>
                     <ThemeToggle />
                 </div>
