@@ -505,3 +505,97 @@ async fn published_apps_match_the_account_even_with_duplicate_names_and_missing_
     assert_eq!(::identity::queries::subject(admin.id).await?, None);
     Ok(())
 }
+
+#[laravel::test(app = identity_app)]
+async fn audit_filters_separate_actors_and_targets_and_match_operation_labels(app: Application) -> laravel::Result<()> {
+    let admin = User::factory().admin().create().await?;
+    let other = User::factory().admin().create().await?;
+    let proof = session(&admin);
+    for (actor, operation, target) in [
+        (admin.id, "account.suspended", other.id.to_string()),
+        (other.id, "admin.granted", admin.id.to_string()),
+        (admin.id, "legacy.deleted", "archived".to_owned()),
+    ] {
+        create!(IdentityAudit {
+            actor_id: actor,
+            operation,
+            target
+        })
+        .await?;
+    }
+    for _ in 0..21 {
+        create!(IdentityAudit {
+            actor_id: admin.id,
+            operation: "client.approved",
+            target: "clube"
+        })
+        .await?;
+    }
+    let audit = async |filter: String| {
+        app.get(format!("{ADMIN}?section=audit&{filter}"))
+            .acting_as(&admin)
+            .with_session(&proof)
+            .await
+    };
+    for term in ["Aplica%C3%A7%C3%A3o+aprovada", "client.approved"] {
+        audit(format!("q={term}&page=2"))
+            .await
+            .assert_inertia()
+            .equals("section.data.total", 21)
+            .equals("section.data.rows.0.operation.label", "Aplicação aprovada")
+            .missing("section.data.rows.1");
+    }
+    audit(format!("actor=%23{}", admin.id))
+        .await
+        .assert_inertia()
+        .equals("section.data.total", 23);
+    audit(format!("target=%23{}", admin.id))
+        .await
+        .assert_inertia()
+        .equals("section.data.total", 1)
+        .equals("section.data.rows.0.actor", other.id);
+    audit("q=Outra+opera%C3%A7%C3%A3o".to_owned())
+        .await
+        .assert_inertia()
+        .equals("section.data.rows.0.operation.label", "Outra operação")
+        .equals("section.data.rows.0.operation.value", "legacy.deleted");
+    Ok(())
+}
+
+#[laravel::test(app = identity_app)]
+async fn audit_dates_include_both_days_in_brasilia_time(app: Application) -> laravel::Result<()> {
+    use laravel::time::Timestamp;
+    let admin = User::factory().admin().create().await?;
+    for (time, target, operation) in [
+        ("2026-09-01T02:59:59Z", "app", "client.approved"),
+        ("2026-09-01T03:00:00Z", "app", "client.approved"),
+        ("2026-09-01T08:00:00Z", "other", "client.approved"),
+        ("2026-09-02T02:59:59Z", "app", "client.approved"),
+        ("2026-09-02T03:00:00Z", "app", "client.disabled"),
+        ("2026-09-03T02:59:59Z", "app", "client.approved"),
+        ("2026-09-03T03:00:00Z", "app", "client.approved"),
+    ] {
+        create!(IdentityAudit {
+            actor_id: admin.id,
+            operation,
+            target,
+            created_at: time.parse::<Timestamp>()?
+        })
+        .await?;
+    }
+    let filter = format!(
+        "operation=client.approved&actor={}&target=app&from=2026-09-01",
+        admin.id
+    );
+    for (day, expected) in [(1, 2), (2, 3)] {
+        app.get(format!("{ADMIN}?section=audit&{filter}&to=2026-09-0{day}"))
+            .acting_as(&admin)
+            .with_session(session(&admin))
+            .await
+            .assert_inertia()
+            .equals("section.data.filters.from", "2026-09-01")
+            .equals("section.data.filters.operation", "client.approved")
+            .equals("section.data.total", expected);
+    }
+    Ok(())
+}

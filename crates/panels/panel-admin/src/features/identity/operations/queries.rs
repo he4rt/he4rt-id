@@ -3,11 +3,13 @@ use identity::{Activity, Client};
 use identity_admin::IdentityAudit;
 use laravel::auth::Authorizable;
 use laravel::pagination::Paginator;
-use laravel::time::Timestamp;
+use laravel::time::{Timestamp, civil::Date};
 use std::collections::HashMap;
 
+use super::data::UNKNOWN_OPERATION;
 use super::data::{
-    Application, Change, Directory, Member, OperationsPage, Publisher, Section, SignIn, SigningKey, Summary,
+    Application, Change, Directory, Label, Member, OPERATIONS, OperationsPage, Publisher, Section, SignIn, SigningKey,
+    Summary,
 };
 use super::requests::ListOperations;
 
@@ -17,7 +19,16 @@ pub async fn operations(actor: &User, input: ListOperations) -> laravel::Result<
     let section = match input.section.as_deref() {
         Some("clients") => Section::Clients(clients(actor, &input, page).await?),
         Some("activity") => Section::Activity(activity(search, input.client, page).await?),
-        Some("audit") => Section::Audit(audit(search, page).await?),
+        Some("audit") => Section::Audit {
+            directory: audit(&input, page).await?,
+            operations: OPERATIONS
+                .iter()
+                .map(|&(value, label)| Label {
+                    value: value.into(),
+                    label,
+                })
+                .collect(),
+        },
         Some("keys") => {
             let key = identity::queries::key_status().await?;
             Section::Keys(SigningKey {
@@ -175,19 +186,62 @@ async fn activity(search: &str, client: Option<String>, page: Option<u64>) -> la
     Ok(directory)
 }
 
-async fn audit(search: &str, page: Option<u64>) -> laravel::Result<Directory<Change>> {
+async fn audit(input: &ListOperations, page: Option<u64>) -> laravel::Result<Directory<Change>> {
+    let search = input.q.trim();
     let mut query = IdentityAudit::query();
     if !search.is_empty() {
-        let mut condition = IdentityAudit::target.eq(search) | IdentityAudit::operation.contains(search);
+        let term = search.to_lowercase();
+        let codes = OPERATIONS
+            .iter()
+            .filter(|(_, label)| label.to_lowercase().contains(&term))
+            .map(|&(code, _)| code);
+        let mut condition = IdentityAudit::target.eq(search)
+            | IdentityAudit::operation.contains(search)
+            | IdentityAudit::operation.is_in(codes);
+        if UNKNOWN_OPERATION.to_lowercase().contains(&term) {
+            condition |= IdentityAudit::operation.is_not_in(OPERATIONS.iter().map(|&(code, _)| code));
+        }
         if let Some(id) = numeric_id(search) {
-            condition |= IdentityAudit::actor_id.eq(id);
+            condition |= IdentityAudit::actor_id.eq(id) | IdentityAudit::target.eq(id.to_string());
         }
         query = query.filter(condition);
     }
-    let results = query.order_by(IdentityAudit::id.desc()).paginate(20).page(page).await?;
+    if let Some(code) = &input.operation {
+        query = query.filter(IdentityAudit::operation.eq(code));
+    }
+    if let Some(actor) = &input.actor {
+        query = query.filter(IdentityAudit::actor_id.is_in(numeric_id(actor)));
+    }
+    if let Some(target) = &input.target {
+        let value = numeric_id(target)
+            .filter(|_| target.starts_with('#'))
+            .map_or_else(|| target.clone(), |id| id.to_string());
+        query = query.filter(IdentityAudit::target.eq(value));
+    }
+    if let Some(date) = input.from {
+        query = query.filter(IdentityAudit::created_at.ge(midnight(date)?));
+    }
+    if let Some(date) = input.to.and_then(|date| date.tomorrow().ok()) {
+        query = query.filter(IdentityAudit::created_at.lt(midnight(date)?));
+    }
+    let results = query
+        .order_by(IdentityAudit::created_at.desc())
+        .order_by(IdentityAudit::id.desc())
+        .paginate(20)
+        .page(page)
+        .await?;
     let mut directory = directory(&results, search, "all");
+    directory.filters.operation = input.operation.clone();
+    directory.filters.actor = input.actor.clone();
+    directory.filters.target = input.target.clone();
+    directory.filters.from = input.from;
+    directory.filters.to = input.to;
     directory
         .rows
         .extend(results.into_items().into_iter().map(Change::from));
     Ok(directory)
+}
+
+fn midnight(date: Date) -> laravel::Result<Timestamp> {
+    Ok(date.at(0, 0, 0, 0).in_tz("America/Sao_Paulo")?.timestamp())
 }

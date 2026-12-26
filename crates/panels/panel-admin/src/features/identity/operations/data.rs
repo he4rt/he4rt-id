@@ -1,5 +1,5 @@
 use identity::Client;
-use laravel::time::Timestamp;
+use laravel::time::{Timestamp, civil::Date};
 use serde::Serialize;
 
 #[derive(Serialize)]
@@ -25,7 +25,11 @@ pub enum Section {
     Accounts(Directory<Member>),
     Clients(Directory<Application>),
     Activity(Directory<SignIn>),
-    Audit(Directory<Change>),
+    Audit {
+        #[serde(flatten)]
+        directory: Directory<Change>,
+        operations: Vec<Label>,
+    },
     Keys(SigningKey),
 }
 
@@ -47,6 +51,16 @@ pub struct Filters {
     pub publisher: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub client: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub operation: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub actor: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub target: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub from: Option<Date>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub to: Option<Date>,
 }
 
 #[derive(Serialize)]
@@ -132,25 +146,31 @@ pub struct Change {
     pub at: Timestamp,
 }
 
+pub const UNKNOWN_OPERATION: &str = "Outra operação";
+
+pub const OPERATIONS: &[(&str, &str)] = &[
+    ("account.suspended", "Conta suspensa"),
+    ("account.reactivated", "Conta reativada"),
+    ("admin.granted", "Acesso administrativo concedido"),
+    ("admin.revoked", "Acesso administrativo removido"),
+    ("client.approved", "Aplicação aprovada"),
+    ("client.rejected", "Aplicação recusada"),
+    ("client.disabled", "Aplicação desativada"),
+    ("key.requested", "Troca de chave solicitada"),
+    ("key.rotated", "Chave de assinatura substituída"),
+    ("key.unconfirmed", "Troca de chave sem confirmação"),
+];
+
 impl From<identity_admin::IdentityAudit> for Change {
     fn from(change: identity_admin::IdentityAudit) -> Self {
         Self {
             id: change.id,
             actor: change.actor_id,
             operation: Label {
-                label: match change.operation.as_str() {
-                    "account.suspended" => "Conta suspensa",
-                    "account.reactivated" => "Conta reativada",
-                    "admin.granted" => "Acesso administrativo concedido",
-                    "admin.revoked" => "Acesso administrativo removido",
-                    "client.approved" => "Aplicação aprovada",
-                    "client.rejected" => "Aplicação recusada",
-                    "client.disabled" => "Aplicação desativada",
-                    "key.requested" => "Troca de chave solicitada",
-                    "key.rotated" => "Chave de assinatura substituída",
-                    "key.unconfirmed" => "Troca de chave sem confirmação",
-                    _ => "Outra operação",
-                },
+                label: OPERATIONS
+                    .iter()
+                    .find(|(code, _)| *code == change.operation)
+                    .map_or(UNKNOWN_OPERATION, |(_, label)| *label),
                 value: change.operation,
             },
             target: change.target,

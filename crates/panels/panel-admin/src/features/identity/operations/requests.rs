@@ -1,4 +1,5 @@
 use accounts::UserPolicy;
+use laravel::time::civil::Date;
 use serde::Serialize;
 
 #[laravel::query]
@@ -16,6 +17,14 @@ pub struct ListOperations {
     pub publisher: Option<String>,
     #[validate(max_length(120))]
     pub client: Option<String>,
+    #[validate(max_length(120))]
+    pub operation: Option<String>,
+    #[validate(max_length(32))]
+    pub actor: Option<String>,
+    #[validate(max_length(128))]
+    pub target: Option<String>,
+    pub from: Option<Date>,
+    pub to: Option<Date>,
 }
 
 #[laravel::query]

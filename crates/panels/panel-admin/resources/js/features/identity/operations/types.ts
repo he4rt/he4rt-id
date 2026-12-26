@@ -52,6 +52,11 @@ export type SigningKey = {
 export type Filters = {
     publisher?: string;
     client?: string;
+    operation?: string;
+    actor?: string;
+    target?: string;
+    from?: string;
+    to?: string;
 };
 
 export type Directory<T> = {
@@ -68,7 +73,7 @@ export type Listing =
     | { value: 'accounts'; data: Directory<Member> }
     | { value: 'clients'; data: Directory<Application> }
     | { value: 'activity'; data: Directory<SignIn> }
-    | { value: 'audit'; data: Directory<Change> };
+    | { value: 'audit'; data: Directory<Change> & { operations: Label[] } };
 
 export type Section = Listing | { value: 'keys'; data: SigningKey };
 
