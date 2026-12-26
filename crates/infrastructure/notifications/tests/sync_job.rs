@@ -185,3 +185,33 @@ async fn resumes_partial_downloads_repairs_lost_files_and_prunes_the_original_di
     app.assert_database_count("mail_attachments", 0).await;
     Ok(())
 }
+
+#[laravel::test]
+async fn pruning_keeps_only_failed_paths_and_retries_them_on_the_original_disk(
+    app: Application,
+) -> laravel::Result<()> {
+    use laravel::{db, storage};
+    let archive = storage::fake("s3")?;
+    let local = storage::fake("local")?;
+    let disk = storage::disk("s3")?;
+    // The fake disk rejects a directory when asked to delete it as a file.
+    disk.make_directory("locked").await?;
+    disk.put("ready", "attachment").await?;
+    storage::disk("local")?.put("older", "attachment").await?;
+    for (disk, key) in [("s3", "locked"), ("s3", "ready"), ("local", "older")] {
+        db::table("mail_attachments")
+            .insert(db::values! { attachment_id: key, disk: disk, object_key: key })
+            .await?;
+    }
+    let error = actions::prune_archive(0).await.unwrap_err();
+    assert!(error.downcast_ref::<storage::DeleteFailed>().is_some());
+    archive.assert_missing("ready").await;
+    local.assert_missing("older").await;
+    app.assert_database_count("mail_attachments", 1).await;
+    disk.delete_directory("locked").await?;
+    disk.put("locked", "attachment").await?;
+    actions::prune_archive(0).await?;
+    archive.assert_missing("locked").await;
+    app.assert_database_count("mail_attachments", 0).await;
+    Ok(())
+}
