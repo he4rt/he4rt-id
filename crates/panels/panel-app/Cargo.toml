@@ -10,6 +10,7 @@ url = { workspace = true }
 accounts = { workspace = true }
 base64 = { workspace = true }
 identity = { workspace = true }
+identity-mcp = { workspace = true }
 laravel-rust = { workspace = true, features = ["inertia"] }
 serde = { workspace = true }
 serde_json = { workspace = true }

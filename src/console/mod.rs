@@ -12,6 +12,7 @@ struct Archive {
 #[schedule::tasks]
 fn schedule(schedule: &mut Schedule) {
     schedule.call(prune_mail).daily();
+    schedule.call(identity_mcp::prune).daily();
     schedule.command("auth:prune-tokens").daily();
 }
 

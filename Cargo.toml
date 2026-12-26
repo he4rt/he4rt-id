@@ -32,6 +32,8 @@ http = "1"
 integration-resend = { path = "crates/integrations/integration-resend" }
 feature-flags = { path = "crates/domains/feature-flags" }
 identity = { path = "crates/domains/identity" }
+identity-mcp = { path = "crates/domains/identity-mcp" }
+rmcp = { version = "3.17", default-features = false, features = ["server", "macros", "transport-streamable-http-server"] }
 identity-admin = { path = "crates/domains/identity-admin" }
 hex = "0.4"
 rand = "0.10"
@@ -64,6 +66,9 @@ name = "app"
 postgres = ["laravel-rust/database-postgres"]
 
 [dependencies]
+identity-mcp = { workspace = true }
+rmcp = { workspace = true }
+tower = { version = "0.5", features = ["util"] }
 url = { workspace = true }
 accounts = { workspace = true }
 identity = { workspace = true }
