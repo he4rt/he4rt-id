@@ -13,7 +13,7 @@ use argon2::{Argon2, PasswordHasher};
 pub use disable_client::disable_client;
 pub use logout_other_devices::logout_other_devices;
 pub use record_activity::record_activity;
-pub use register_client::register_client;
+pub use register_client::{register_client, validate_registration};
 pub use review_client::review_client;
 pub use revoke_access::revoke_access;
 pub use rotate_key::rotate_key;

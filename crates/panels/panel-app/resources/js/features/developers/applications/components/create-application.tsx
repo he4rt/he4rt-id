@@ -9,10 +9,11 @@ import { Label } from '@/components/ui/label';
 import { Radio } from '@/components/ui/radio';
 import { RadioGroup } from '@/components/ui/radio-group';
 import { Typography } from '@/components/ui/typography';
+import type { CreateApplicationPage } from '../types';
 import { urls } from '../urls';
 import { ProjectFields } from './project-fields';
 
-export function CreateApplication({ count }: { count: number }) {
+export function CreateApplication({ count, draft }: Pick<CreateApplicationPage, 'count' | 'draft'>) {
     return (
         <Card className="min-w-0 gap-4 border border-border p-5 shadow-none sm:p-6">
             <Card.Header className="flex-row flex-wrap items-center justify-between gap-2">
@@ -21,6 +22,12 @@ export function CreateApplication({ count }: { count: number }) {
                     {count} de 20
                 </Typography.Paragraph>
             </Card.Header>
+            {draft && (
+                <StatusAlert status="warning">
+                    Seu agente preparou este cadastro. Confira a URL de retorno antes de continuar e mantenha o segredo
+                    no servidor do app.
+                </StatusAlert>
+            )}
             {count >= 20 ? (
                 <StatusAlert status="warning">
                     Você atingiu o limite de 20 aplicações. Cadastros desativados também contam.
@@ -32,6 +39,7 @@ export function CreateApplication({ count }: { count: number }) {
                             <FormFields>
                                 <TextInput
                                     name="name"
+                                    defaultValue={draft?.name}
                                     label="Nome da aplicação"
                                     placeholder="Clube de projetos"
                                     isRequired
@@ -39,6 +47,7 @@ export function CreateApplication({ count }: { count: number }) {
                                 />
                                 <TextInput
                                     name="project"
+                                    defaultValue={draft?.project ?? ''}
                                     label="Projeto (opcional)"
                                     placeholder="Mesmo nome da aplicação"
                                     hint="Use o mesmo projeto para teste e produção."
@@ -47,7 +56,7 @@ export function CreateApplication({ count }: { count: number }) {
                                 <RadioGroup
                                     className="mt-4"
                                     name="environment"
-                                    defaultValue="sandbox"
+                                    defaultValue={draft?.environment ?? 'sandbox'}
                                     isReadOnly={processing}
                                     isRequired
                                     isInvalid={Boolean(errors.environment)}
@@ -80,6 +89,7 @@ export function CreateApplication({ count }: { count: number }) {
                                 <div className="mt-4">
                                     <TextInput
                                         name="callback"
+                                        defaultValue={draft?.callback}
                                         label="URL de retorno"
                                         type="url"
                                         placeholder="https://clube.example.com/callback"

@@ -14,7 +14,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use std::collections::HashMap;
 
-use crate::Access;
+use crate::{Access, Draft};
 
 #[derive(Clone)]
 pub struct Agent {
@@ -101,6 +101,15 @@ impl Agent {
     fn get_account(&self) -> CallToolResult {
         CallToolResult::structured(json!({"id":self.access.user.id,"name":self.access.user.name,
             "account_url":format!("{}/app",origin()),"docs_url":format!("{}/docs",origin())}))
+    }
+
+    /// Prepare o cadastro de um app. Entregue o link à pessoa para conferir os dados e receber o segredo no navegador. Nunca peça o segredo.
+    #[tool(annotations(read_only_hint = true))]
+    fn prepare_application(&self, Parameters(draft): Parameters<Draft>) -> ToolResult {
+        let url = draft.link(&self.access.user)?;
+        Ok(CallToolResult::structured(
+            json!({"registration_url":url,"expires_in":900}),
+        ))
     }
 
     /// Liste os apps que você autorizou. Use o identificador da conexão para retirar um acesso.

@@ -12,7 +12,7 @@ use crate::{Client, ClientPolicy, Credentials, NewClient};
 
 pub async fn register_client(actor: &User, input: NewClient) -> laravel::Result<(Client, Credentials)> {
     actor.authorize(ClientPolicy::publish, ()).await?;
-    validate(&input)?;
+    validate_registration(&input)?;
     input.profile.validate()?;
     let (secret, secret_hash) = super::new_secret()?;
     let client_id = format!("app{}", hex::encode(rand::random::<[u8; 12]>()));
@@ -67,7 +67,7 @@ pub async fn register_client(actor: &User, input: NewClient) -> laravel::Result<
     Ok((client, Credentials { client_id, secret }))
 }
 
-fn validate(input: &NewClient) -> laravel::Result<()> {
+pub fn validate_registration(input: &NewClient) -> laravel::Result<()> {
     static NAME: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[\p{L}\p{M}\p{N} ._-]{2,60}$").unwrap());
     if !NAME.is_match(&input.name) || !NAME.is_match(&input.project) {
         invalid!(name => "Use de 2 a 60 caracteres no nome e no projeto, sem símbolos especiais.");

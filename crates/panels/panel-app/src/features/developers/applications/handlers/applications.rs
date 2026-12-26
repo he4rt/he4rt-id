@@ -1,6 +1,6 @@
 use super::super::{
     queries,
-    requests::{CreateApplication, DisableApplication},
+    requests::{CreateApplication, DisableApplication, Registration},
 };
 use accounts::User;
 use identity::{Client, ClientPolicy, actions};
@@ -16,9 +16,13 @@ pub async fn index(Authenticated(actor): Authenticated<User>, session: Session) 
     Ok(inertia::render("applications/index", page).without_ssr())
 }
 
-pub async fn create(Authenticated(actor): Authenticated<User>, session: Session) -> laravel::Result<Page> {
+pub async fn create(
+    Authenticated(actor): Authenticated<User>,
+    session: Session,
+    Query(input): Query<Registration>,
+) -> laravel::Result<Page> {
     actor.authorize(ClientPolicy::publish, ()).await?;
-    let page = queries::registration(actor, &session).await?;
+    let page = queries::registration(actor, &session, input.draft).await?;
     head::merge(Head::new().title("Nova aplicação"));
     Ok(inertia::render("applications/create", page).without_ssr())
 }

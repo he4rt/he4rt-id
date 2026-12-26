@@ -69,6 +69,13 @@ export async function connectAgent(page, issuer) {
     const names = (await list.json()).result.tools.map((tool) => tool.name);
     assert.ok(names.includes('update_application_profile'));
     assert.ok(!names.includes('revoke_connection'));
+    const draft = await rpc('tools/call', {
+        name: 'prepare_application',
+        arguments: { name: 'Clube de projetos', environment: 'sandbox', callback: 'http://localhost:8000/' },
+    });
+    await page.goto((await draft.json()).result.structuredContent.registration_url);
+    assert.equal(await page.locator('input[name=name]').inputValue(), 'Clube de projetos');
+    assert.equal(await page.locator('input[name=callback]').inputValue(), 'http://localhost:8000/');
     await page.goto(issuer + '/app');
     await page.getByRole('button', { name: 'Desconectar agente' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Desconectar', exact: true }).click();

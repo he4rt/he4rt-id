@@ -16,6 +16,7 @@ pub struct CreateApplicationPage {
     pub account: Account,
     pub issuer: String,
     pub count: usize,
+    pub draft: Option<identity_mcp::Draft>,
 }
 
 #[derive(Serialize)]

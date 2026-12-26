@@ -32,6 +32,7 @@ export type CreateApplicationPage = {
     account: Account;
     issuer: string;
     count: number;
+    draft: { name: string; project: string | null; environment: Application['environment']; callback: string } | null;
 };
 
 export type ApplicationPage = {

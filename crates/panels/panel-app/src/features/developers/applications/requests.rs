@@ -1,5 +1,10 @@
 use identity::{ClientPolicy, ClientProfile, NewClient};
 
+#[laravel::query]
+pub struct Registration {
+    pub draft: Option<String>,
+}
+
 #[laravel::input]
 #[validate(authorize(ClientPolicy::publish))]
 pub struct CreateApplication {

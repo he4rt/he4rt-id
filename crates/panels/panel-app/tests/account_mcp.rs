@@ -117,7 +117,7 @@ async fn consent_pkce_resource_and_token_rotation(app: Application) -> laravel::
         .await
         .assert_unauthorized();
     let listed = rpc(&app, access, "tools/list", json!({})).await;
-    listed.assert_ok().assert_json_count_at("result.tools", 4);
+    listed.assert_ok().assert_json_count_at("result.tools", 5);
     let denied = rpc(
         &app,
         access,
@@ -196,5 +196,88 @@ async fn tools_are_limited_to_the_owner_even_for_administrators(app: Application
         .await
         .assert_redirect();
     rpc(&app, access, "tools/list", json!({})).await.assert_unauthorized();
+    Ok(())
+}
+
+#[laravel::test(app=common::create)]
+async fn an_agent_can_only_withdraw_the_exact_connection_after_confirmation(app: Application) -> laravel::Result<()> {
+    use laravel::model::create;
+
+    let member = User::factory().create().await?;
+    let other = User::factory().create().await?;
+    let agent = Agent::authorize(&app, &member, "allow", true).await;
+    let tokens = agent.exchange(&app, VERIFIER, RESOURCE).await.assert_ok().json();
+    let token = tokens["access_token"].as_str().unwrap();
+    create!(Client {
+        client_id: "clube",
+        owner: "owner",
+        name: "Clube",
+        callback: "https://clube.example/login",
+        status: "active"
+    })
+    .await?;
+    for (account, generation) in [(member.id, "current"), (other.id, "another")] {
+        create!(identity::Grant {
+            account,
+            client_id: "clube",
+            generation
+        })
+        .await?;
+    }
+    let connections = rpc(
+        &app,
+        token,
+        "tools/call",
+        json!({"name":"list_connections","arguments":{}}),
+    )
+    .await;
+    connections
+        .assert_json_count_at("result.structuredContent.connections", 1)
+        .assert_json_path("result.structuredContent.connections.0.connection_id", "current");
+    let withdraw = async |id: &str, confirmed: bool| {
+        let args = json!({"client_id":"clube","connection_id":id,"confirmed":confirmed});
+        rpc(
+            &app,
+            token,
+            "tools/call",
+            json!({"name":"revoke_connection","arguments":args}),
+        )
+        .await
+    };
+    withdraw("another", true).await.assert_json_path("result.isError", true);
+    withdraw("current", false)
+        .await
+        .assert_json_path("result.isError", true);
+    withdraw("current", true)
+        .await
+        .assert_json_path("result.structuredContent.revoked", true);
+    assert!(identity::queries::connections(&member).await?.is_empty());
+    assert_eq!(identity::queries::connections(&other).await?.len(), 1);
+    Ok(())
+}
+
+#[laravel::test(app=common::create)]
+async fn expired_and_suspended_sessions_cannot_be_renewed(app: Application) -> laravel::Result<()> {
+    app.freeze_time();
+    let user = User::factory().create().await?;
+    let admin = User::factory().admin().create().await?;
+    let expired = Agent::authorize(&app, &user, "allow", false).await;
+    app.travel(61.seconds());
+    expired.exchange(&app, VERIFIER, RESOURCE).await.assert_status(400);
+    let agent = Agent::authorize(&app, &user, "allow", true).await;
+    let tokens = agent.exchange(&app, VERIFIER, RESOURCE).await.assert_ok().json();
+    let access = tokens["access_token"].as_str().unwrap();
+    app.post("/mcp")
+        .header("Authorization", format!("Bearer {access}"))
+        .header("origin", "https://unrelated.example")
+        .json(json!({}))
+        .await
+        .assert_forbidden();
+    accounts::actions::set_suspension(&admin, &user, true).await?;
+    rpc(&app, access, "tools/list", json!({})).await.assert_unauthorized();
+    agent
+        .refresh(&app, tokens["refresh_token"].as_str().unwrap())
+        .await
+        .assert_status(400);
     Ok(())
 }
