@@ -11,7 +11,8 @@ export function rememberOrigin(detail: string) {
 }
 
 function subscribeToVisits(notify: () => void) {
-    return router.on('finish', notify);
+    // A prefetched request can finish before the visit commits its history entry.
+    return router.on('success', () => queueMicrotask(notify));
 }
 
 export function useListOrigin() {
