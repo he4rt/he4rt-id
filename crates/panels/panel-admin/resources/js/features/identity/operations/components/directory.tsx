@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { SearchField } from '@/components/ui/search-field';
 import type { Listing } from '../types';
 import { urls } from '../urls';
+import { AuditFilters } from './audit-filters';
 import { Accounts } from './accounts';
 import { Applications } from './applications';
 import { DirectoryFilters } from './directory-filters';
@@ -29,7 +30,7 @@ const copy = {
     },
     audit: {
         label: 'Buscar operações',
-        hint: 'Conta, Client ID ou chave',
+        hint: 'Operação, ID ou chave',
         empty: 'As ações administrativas aparecerão aqui.',
     },
 };
@@ -39,6 +40,25 @@ const options = {
     preserveState: true,
     preserveScroll: true,
 };
+
+const filterLabels: Record<string, string> = {
+    client: 'Client ID',
+    publisher: 'Publicador',
+    actor: 'Operador',
+    target: 'Alvo',
+    operation: 'Operação',
+    from: 'De',
+    to: 'Até',
+};
+
+function appliedValue(section: Listing, key: string, value: string) {
+    if (key === 'operation' && section.value === 'audit') {
+        return section.data.operations.find((option) => option.value === value)?.label ?? value;
+    }
+    if (key === 'from' || key === 'to') return value.split('-').reverse().join('/');
+    if (key === 'publisher' || key === 'actor') return value.startsWith('#') ? value : '#' + value;
+    return value;
+}
 
 export function Directory({ section }: { section: Listing }) {
     const [pending, setPending] = useState(false);
@@ -82,12 +102,19 @@ export function Directory({ section }: { section: Listing }) {
                 <Form
                     key={JSON.stringify([search, state, filters])}
                     action={urls.directory()}
-                    transform={(data) => ({ ...filters, ...data, section: section.value, state })}
+                    transform={(data) =>
+                        Object.fromEntries(
+                            Object.entries({ ...filters, ...data, section: section.value, state }).filter(
+                                ([key, value]) => value !== '' && !(key === 'operation' && value === 'all'),
+                            ),
+                        )
+                    }
                     options={options}
                     onStart={() => setPending(true)}
                     onFinish={() => setPending(false)}
                     className="flex min-w-0 flex-1 basis-auto flex-wrap items-end gap-2"
                 >
+                    {section.value === 'audit' && <AuditFilters section={section} pending={pending} />}
                     <SearchField
                         name="q"
                         defaultValue={search}
@@ -142,8 +169,7 @@ export function Directory({ section }: { section: Listing }) {
                             className="inline-flex min-h-11 min-w-0 items-center gap-2 rounded-lg bg-default px-3 text-sm wrap-anywhere hover:underline"
                         >
                             <span className="sr-only">Remover filtro</span>
-                            {key === 'publisher' ? 'Publicador #' : 'Client ID '}
-                            {value}
+                            {filterLabels[key]} {appliedValue(section, key, value)}
                             <X aria-hidden="true" className="size-4 shrink-0" />
                         </Link>
                     ))}

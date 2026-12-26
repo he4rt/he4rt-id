@@ -152,7 +152,7 @@ export function Applications({ directory }: { directory: Directory<Application> 
                                         </Link>
                                         <Link
                                             prefetch
-                                            href={urls.section('audit', { search: app.clientId })}
+                                            href={urls.section('audit', { filters: { target: app.clientId } })}
                                             className="inline-flex min-h-11 items-center hover:underline"
                                         >
                                             Ver auditoria<span className="sr-only">{context(app)}</span>
