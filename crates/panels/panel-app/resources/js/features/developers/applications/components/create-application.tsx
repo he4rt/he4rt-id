@@ -11,9 +11,14 @@ import { RadioGroup } from '@/components/ui/radio-group';
 import { Typography } from '@/components/ui/typography';
 import type { CreateApplicationPage } from '../types';
 import { urls } from '../urls';
+import { GuideLink } from './guide-link';
 import { ProjectFields } from './project-fields';
 
-export function CreateApplication({ count, draft }: Pick<CreateApplicationPage, 'count' | 'draft'>) {
+export function CreateApplication({
+    count,
+    draft,
+    draftUnavailable,
+}: Pick<CreateApplicationPage, 'count' | 'draft' | 'draftUnavailable'>) {
     return (
         <Card className="min-w-0 gap-4 border border-border p-5 shadow-none sm:p-6">
             <Card.Header className="flex-row flex-wrap items-center justify-between gap-2">
@@ -22,11 +27,15 @@ export function CreateApplication({ count, draft }: Pick<CreateApplicationPage, 
                     {count} de 20
                 </Typography.Paragraph>
             </Card.Header>
-            {draft && (
-                <StatusAlert status="warning">
-                    Seu agente preparou este cadastro. Confira a URL de retorno antes de continuar e mantenha o segredo
-                    no servidor do app.
-                </StatusAlert>
+            {(draft || draftUnavailable) && (
+                <div className="grid min-w-0 gap-1">
+                    <StatusAlert status="warning">
+                        {draft
+                            ? 'Seu agente preparou este cadastro. Confira a URL de retorno antes de continuar e mantenha o segredo no servidor do app.'
+                            : 'Este rascunho não está disponível. Peça ao agente um novo link ou preencha os dados aqui.'}
+                    </StatusAlert>
+                    <GuideLink href={urls.draftGuide()}>Entender a validade de 15 minutos e a confirmação</GuideLink>
+                </div>
             )}
             {count >= 20 ? (
                 <StatusAlert status="warning">

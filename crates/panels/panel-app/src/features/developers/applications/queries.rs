@@ -18,8 +18,10 @@ pub async fn registration(
     draft: Option<String>,
 ) -> laravel::Result<CreateApplicationPage> {
     let count = queries::published_by(&user).await?.len();
+    let requested = draft.is_some();
     let draft = draft.and_then(|value| identity_mcp::Draft::open(&user, &value));
     Ok(CreateApplicationPage {
+        draft_unavailable: requested && draft.is_none(),
         draft,
         account: Account::from_user(user, session).await?,
         issuer: issuer::origin(),

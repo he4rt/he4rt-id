@@ -34,6 +34,7 @@ export type CreateApplicationPage = {
     issuer: string;
     count: number;
     draft: { name: string; project: string | null; environment: Application['environment']; callback: string } | null;
+    draftUnavailable: boolean;
 };
 
 export type ApplicationPage = {

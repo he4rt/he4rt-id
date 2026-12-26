@@ -175,7 +175,15 @@ async fn a_new_application_opens_with_its_secret_only_once(app: Application) -> 
         .assert_inertia()
         .component("applications/create")
         .equals("count", 0)
-        .equals("issuer", "https://id.he4rt.test");
+        .equals("issuer", "https://id.he4rt.test")
+        .equals("draft", serde_json::Value::Null)
+        .equals("draftUnavailable", false);
+    app.get(format!("{DIRECTORY}/create?draft=invalid"))
+        .with_cookies_from(&login)
+        .await
+        .assert_inertia()
+        .equals("draft", serde_json::Value::Null)
+        .equals("draftUnavailable", true);
     let created = app
         .post(DIRECTORY)
         .with_cookies_from(&login)

@@ -10,6 +10,7 @@ export const urls = {
     profile: (id: number) => show(id) + '/profile',
     rotate: (id: number) => show(id) + '/secrets',
     disable: show,
+    draftGuide: () => '/docs/api/mcp#experimente-uma-tarefa',
     discovery: (issuer: string) => new URL('/.well-known/openid-configuration', issuer).href,
     authorization: (issuer: string, params: URLSearchParams) => {
         const url = new URL('/authorize', issuer);

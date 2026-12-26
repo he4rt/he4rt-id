@@ -330,10 +330,22 @@ async fn a_registration_link_only_prefills_for_its_owner_for_fifteen_minutes(app
             .with_cookies_from(&common::sign_in(&app, user).await)
             .await
     };
-    open(&owner).await.assert_inertia().equals("draft.name", "Clube");
-    open(&other).await.assert_inertia().equals("draft", Value::Null);
+    open(&owner)
+        .await
+        .assert_inertia()
+        .equals("draft.name", "Clube")
+        .equals("draftUnavailable", false);
+    open(&other)
+        .await
+        .assert_inertia()
+        .equals("draft", Value::Null)
+        .equals("draftUnavailable", true);
     app.travel(901.seconds());
-    open(&owner).await.assert_inertia().equals("draft", Value::Null);
+    open(&owner)
+        .await
+        .assert_inertia()
+        .equals("draft", Value::Null)
+        .equals("draftUnavailable", true);
     assert!(identity::queries::published_by(&owner).await?.is_empty());
     Ok(())
 }
