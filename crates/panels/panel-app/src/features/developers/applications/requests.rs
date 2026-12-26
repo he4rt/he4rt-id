@@ -1,4 +1,4 @@
-use identity::{ClientPolicy, NewClient};
+use identity::{ClientPolicy, ClientProfile, NewClient};
 
 #[laravel::input]
 #[validate(authorize(ClientPolicy::publish))]
@@ -11,6 +11,13 @@ pub struct CreateApplication {
     environment: String,
     #[validate(bail,required.message("Informe a URL de retorno."),max_length(500).message("Use até 500 caracteres."))]
     callback: String,
+    #[validate(max_length(500).message("Use até 500 caracteres."))]
+    description: Option<String>,
+    #[validate(bail, max_length(2048), url("https").message("Informe um link HTTPS válido."))]
+    repository_url: Option<String>,
+    #[validate(bail, max_length(2048), url("https").message("Informe um link HTTPS válido."))]
+    landing_url: Option<String>,
+    published: Option<bool>,
 }
 
 impl From<CreateApplication> for NewClient {
@@ -20,6 +27,12 @@ impl From<CreateApplication> for NewClient {
             name: input.name,
             environment: input.environment,
             callback: input.callback,
+            profile: ClientProfile {
+                description: input.description,
+                repository_url: input.repository_url,
+                landing_url: input.landing_url,
+                published: input.published.unwrap_or(false),
+            },
         }
     }
 }

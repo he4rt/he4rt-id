@@ -28,6 +28,7 @@ impl Club {
         let credentials = actions::register_client(
             &owner,
             NewClient {
+                profile: Default::default(),
                 project: "Clube".into(),
                 name: "Clube do livro".into(),
                 environment: "production".into(),

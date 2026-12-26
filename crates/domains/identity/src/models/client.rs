@@ -14,6 +14,11 @@ pub struct Client {
     #[default]
     pub environment: String,
     pub status: String,
+    pub description: Option<String>,
+    pub repository_url: Option<String>,
+    pub landing_url: Option<String>,
+    #[default]
+    pub published: bool,
     #[serde(skip)]
     pub secret_hash: Option<String>,
 }

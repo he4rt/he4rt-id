@@ -13,6 +13,7 @@ use crate::{Client, ClientPolicy, Credentials, NewClient};
 pub async fn register_client(actor: &User, input: NewClient) -> laravel::Result<Credentials> {
     actor.authorize(ClientPolicy::publish, ()).await?;
     validate(&input)?;
+    input.profile.validate()?;
     let (secret, secret_hash) = super::new_secret()?;
     let client_id = format!("app{}", hex::encode(rand::random::<[u8; 12]>()));
     db::transaction(async |_| {
@@ -51,6 +52,10 @@ pub async fn register_client(actor: &User, input: NewClient) -> laravel::Result<
             name: input.name,
             callback: input.callback,
             environment: input.environment,
+            description: input.profile.description,
+            repository_url: input.profile.repository_url,
+            landing_url: input.profile.landing_url,
+            published: input.profile.published,
             status: "pending",
             secret_hash
         })

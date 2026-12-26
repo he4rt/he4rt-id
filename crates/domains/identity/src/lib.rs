@@ -8,7 +8,7 @@ pub mod queries;
 use base64::prelude::{BASE64_URL_SAFE_NO_PAD, Engine};
 use sha2::{Digest, Sha256};
 
-pub use data::{Credentials, NewClient};
+pub use data::{ClientProfile, Credentials, NewClient};
 pub use models::{Activity, Attempt, Client, ClientPolicy, Grant, Withdrawal};
 pub(crate) use models::{Code, SigningKey, Subject, Token};
 

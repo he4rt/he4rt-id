@@ -58,6 +58,9 @@ async fn invalid_clients_are_never_registered(app: Application) -> laravel::Resu
         ("callback", "https://id.he4rt.test/callback"),
         ("environment", "preview"),
         ("name", "!"),
+        ("repository_url", "https://token@github.com/org/repo"),
+        ("landing_url", "javascript:alert(1)"),
+        ("landing_url", "http://clube.example"),
     ] {
         let mut data =
             json!({"name":"Aplicativo","environment":"sandbox","callback":"https://terceiro.localhost/callback"});
