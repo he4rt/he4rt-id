@@ -1,0 +1,109 @@
+{
+    "browser": "161.0.8219.4",
+    "screens": [
+        {
+            "role": "fresh",
+            "path": "/app/developers",
+            "labels": [
+                {
+                    "name": "Clube de Leitura 008",
+                    "chip": "Em revisão",
+                    "icon": "lucide lucide-clock size-3.5 shrink-0"
+                },
+                {
+                    "name": "Clube de Leitura 007",
+                    "chip": "Ativa",
+                    "icon": "lucide lucide-circle-check lucide-check-circle-2 size-3.5 shrink-0"
+                },
+                {
+                    "name": "Clube de Leitura 006",
+                    "chip": "Ativa",
+                    "icon": "lucide lucide-circle-check lucide-check-circle-2 size-3.5 shrink-0"
+                },
+                {
+                    "name": "Clube de Leitura 005",
+                    "chip": "Ativa",
+                    "icon": "lucide lucide-circle-check lucide-check-circle-2 size-3.5 shrink-0"
+                },
+                {
+                    "name": "Clube de Leitura 004",
+                    "chip": "Rejeitada",
+                    "icon": "lucide lucide-circle-dashed size-3.5 shrink-0"
+                },
+                {
+                    "name": "Clube de Leitura 003",
+                    "chip": "Desativada",
+                    "icon": "lucide lucide-circle-dashed size-3.5 shrink-0"
+                },
+                {
+                    "name": "Clube de Leitura 002",
+                    "chip": "Ativa",
+                    "icon": "lucide lucide-circle-check lucide-check-circle-2 size-3.5 shrink-0"
+                },
+                {
+                    "name": "Clube de Leitura 001",
+                    "chip": "Ativa",
+                    "icon": "lucide lucide-circle-check lucide-check-circle-2 size-3.5 shrink-0"
+                }
+            ]
+        },
+        {
+            "role": "admin",
+            "path": "/admin/identity?section=clients&q=Clube+de+Leitura+00",
+            "labels": [
+                {
+                    "name": "Clube de Leitura 008",
+                    "chip": "Em análise",
+                    "icon": null
+                },
+                {
+                    "name": "Clube de Leitura 007",
+                    "chip": "Ativa",
+                    "icon": null
+                },
+                {
+                    "name": "Clube de Leitura 006",
+                    "chip": "Ativa",
+                    "icon": null
+                },
+                {
+                    "name": "Clube de Leitura 005",
+                    "chip": "Ativa",
+                    "icon": null
+                },
+                {
+                    "name": "Clube de Leitura 004",
+                    "chip": "Recusada",
+                    "icon": null
+                },
+                {
+                    "name": "Clube de Leitura 003",
+                    "chip": "Desativada",
+                    "icon": null
+                },
+                {
+                    "name": "Clube de Leitura 002",
+                    "chip": "Ativa",
+                    "icon": null
+                }
+            ]
+        }
+    ],
+    "pair": {
+        "origin": "Resposta Inertia adaptada em memória no Chromium. Dois registros ativos de produção com mesmo nome e projetos distintos.",
+        "rows": [
+            {
+                "text": "Clube de Leitura\n\nProdução · Clube de Leitura da Comunidade Sul\n\nAtiva",
+                "host": "clube17.example.test",
+                "detailWidth": 218,
+                "detailTextWidth": 315
+            },
+            {
+                "text": "Clube de Leitura\n\nProdução · Clube de Leitura da Comunidade Norte\n\nAtiva",
+                "host": "clube15.example.test",
+                "detailWidth": 218,
+                "detailTextWidth": 332
+            }
+        ]
+    }
+}
