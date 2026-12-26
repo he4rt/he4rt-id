@@ -3,7 +3,8 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Link } from '@/components/ui/link';
 import { Typography } from '@/components/ui/typography';
 
-interface Props {
+export interface ErrorPageProps {
+    home?: { href: string; label: string };
     error: {
         status: number;
         message: string;
@@ -47,7 +48,7 @@ function explain(status: number) {
         : { title: 'Não foi possível abrir esta página', description: 'Volte ao início e tente novamente.' };
 }
 
-export function ErrorPage({ error }: Props) {
+export function ErrorPage({ error, home }: ErrorPageProps) {
     const { title, description } = explain(error.status);
     const retry = error.status >= 500 || error.status === 419 || error.status === 429;
 
@@ -70,13 +71,13 @@ export function ErrorPage({ error }: Props) {
                         </Button>
                     )}
                     <Link
-                        href="/"
+                        href={home?.href ?? '/'}
                         className={buttonVariants({
                             variant: retry ? 'secondary' : 'primary',
                             className: 'min-h-11 gap-2 no-underline max-sm:w-full',
                         })}
                     >
-                        <ArrowLeft className="size-4" aria-hidden="true" /> Voltar ao início
+                        <ArrowLeft className="size-4" aria-hidden="true" /> {home?.label ?? 'Voltar ao início'}
                     </Link>
                 </div>
             </div>

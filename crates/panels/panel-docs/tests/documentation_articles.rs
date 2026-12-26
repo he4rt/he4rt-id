@@ -105,6 +105,11 @@ async fn unlisted_files_and_unknown_articles_are_not_public(app: Application) {
         "/docs/unknown",
         "/docs/unknown.md",
     ] {
-        app.get(path).await.assert_not_found();
+        app.get(path)
+            .await
+            .assert_not_found()
+            .assert_inertia()
+            .component("error/index")
+            .equals("error.status", 404);
     }
 }

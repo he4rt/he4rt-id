@@ -6,6 +6,9 @@ pub fn routes(route: &mut Router) {
     for article in articles() {
         route.get(&article.path(), move || handlers::articles::show(article));
     }
+    route.prefix("/docs").group(|route| {
+        route.fallback(async || laravel::abort(404));
+    });
 }
 
 pub fn exports(route: &mut Router) {

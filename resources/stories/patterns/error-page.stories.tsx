@@ -28,3 +28,11 @@ export const Failure: Story = {
         await expect(canvas.getByRole('button', { name: 'Tentar novamente' })).toBeVisible();
     },
 };
+
+export const MissingArticle: Story = {
+    name: 'Artigo inexistente',
+    args: { home: { href: '/docs', label: 'Abrir documentação' } },
+    play: async ({ canvas }) => {
+        await expect(canvas.getByRole('link', { name: 'Abrir documentação' })).toHaveAttribute('href', '/docs');
+    },
+};
