@@ -1,3 +1,4 @@
+import { useDirectoryItem } from '../../../../hooks/use-directory-item';
 import { Form, Link, router } from '@inertiajs/react';
 import { ChevronRight, SearchX, Users } from 'lucide-react';
 import { useState } from 'react';
@@ -20,6 +21,7 @@ const options = {
 };
 
 export function TeamDirectory({ search, teams, page, pageSize, total }: DirectoryProps) {
+    const item = useDirectoryItem('teams/show');
     const [pending, setPending] = useState(false);
 
     function changePage(page: number) {
@@ -87,6 +89,7 @@ export function TeamDirectory({ search, teams, page, pageSize, total }: Director
                     {teams.map(({ team, ownerEmail, memberCount }) => (
                         <li key={team.id}>
                             <Link
+                                {...item(team.id)}
                                 href={teamUrls.show(team.id)}
                                 prefetch
                                 className="group flex min-w-0 items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-default/60 focus-visible:outline-2 focus-visible:outline-focus motion-reduce:transition-none"

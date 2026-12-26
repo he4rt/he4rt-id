@@ -1,3 +1,4 @@
+import { useDirectoryItem } from '../../../../hooks/use-directory-item';
 import { Form, Link, router } from '@inertiajs/react';
 import { ArrowDownLeft, ArrowUpRight, ChevronRight, Inbox, SearchX } from 'lucide-react';
 import { useState } from 'react';
@@ -64,6 +65,7 @@ function Filter({
 }
 
 export function MailDirectory({ messages, filters, pageSize, total, states }: MailDirectoryProps) {
+    const item = useDirectoryItem('mail/show');
     const [pending, setPending] = useState(false);
     const filtered = Boolean(filters.search || filters.direction || filters.state || filters.page > 1);
     const visit = { ...options, onStart: () => setPending(true), onFinish: () => setPending(false) };
@@ -146,6 +148,7 @@ export function MailDirectory({ messages, filters, pageSize, total, states }: Ma
                         return (
                             <li key={message.id}>
                                 <Link
+                                    {...item(message.id)}
                                     href={mailUrls.show(message.id)}
                                     prefetch="click"
                                     className="group flex min-w-0 items-center gap-3 rounded-lg px-1 py-3 hover:bg-default/60 focus-visible:outline-2 focus-visible:outline-focus md:px-2"
