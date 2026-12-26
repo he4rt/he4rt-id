@@ -1,6 +1,7 @@
 use laravel::http::{Next, Request, Response, middleware};
 
 pub mod api;
+pub mod mcp;
 pub mod oidc;
 pub mod two_factor;
 pub mod webhooks;

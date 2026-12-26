@@ -54,6 +54,7 @@ pub async fn directory(user: User, session: &Session) -> laravel::Result<Directo
         });
     }
     Ok(Directory {
+        agents: identity_mcp::connected(&user).await?,
         account: Account::from_user(user, session).await?,
         password_only: accounts::identity::password_only(),
         grants: grants

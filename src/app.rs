@@ -28,7 +28,7 @@ pub fn configure() -> ApplicationBuilder {
             head.error(404, Head::new().title("Página não encontrada"));
         })
         .with_errors(|errors, _| {
-            errors.dont_flash(["credential", "code"]);
+            errors.dont_flash(["credential", "code", "refresh_token", "code_verifier", "client_secret"]);
         })
         .with_auth(|auth, _| {
             auth.session::<model::Users<User>>();
@@ -39,6 +39,7 @@ pub fn configure() -> ApplicationBuilder {
         .with_routing(|routing, _| {
             routing.api(crate::routes::api::routes);
             routing.routes(crate::routes::oidc::routes);
+            routing.routes(crate::routes::mcp::routes);
             routing.web(crate::routes::two_factor::routes);
             routing.routes(crate::routes::webhooks::routes);
             routing.health("/up");

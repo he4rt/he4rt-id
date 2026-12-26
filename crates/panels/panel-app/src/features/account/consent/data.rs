@@ -7,3 +7,11 @@ pub struct Confirmation<'a> {
     pub email: &'a str,
     pub reauth: bool,
 }
+
+#[derive(serde::Serialize)]
+pub struct AgentConfirmation<'a> {
+    pub flow: &'a str,
+    pub agent: &'a str,
+    pub destination: &'a str,
+    pub email: &'a str,
+}

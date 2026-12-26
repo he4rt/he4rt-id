@@ -18,8 +18,17 @@ export type Activity = {
 };
 
 export type ConnectionsPage = {
+    agents: AgentConnection[];
     account: Account;
     passwordOnly: boolean;
     grants: Grant[];
     activity: Activity[];
+};
+
+export type AgentConnection = {
+    id: number;
+    agent: string;
+    destination: string;
+    editApps: boolean;
+    revokeConnections: boolean;
 };

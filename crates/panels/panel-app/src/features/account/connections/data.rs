@@ -8,6 +8,7 @@ pub struct Directory {
     pub account: Account,
     pub password_only: bool,
     pub grants: Vec<Grant>,
+    pub agents: Vec<identity_mcp::Connection>,
     pub activity: Vec<Entry>,
 }
 
