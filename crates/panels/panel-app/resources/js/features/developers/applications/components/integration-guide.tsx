@@ -1,5 +1,4 @@
 import { BookOpen, ExternalLink } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Disclosure } from '@/components/ui/disclosure';
 import { Link } from '@/components/ui/link';
@@ -9,6 +8,17 @@ import { urls } from '../urls';
 import { CallbackCheck } from './callback-check';
 import { CopyValue } from '../../../../components/copy-value';
 
+function GuideHeading({ children }: { children: string }) {
+    return (
+        <Disclosure.Heading>
+            <Disclosure.Trigger className="flex min-h-11 w-full items-center gap-3 rounded-lg bg-default/50 py-2 ps-3 pe-5 text-start text-sm font-medium text-foreground hover:bg-default aria-expanded:bg-accent/10">
+                {children}
+                <Disclosure.Indicator className="text-muted data-[expanded=true]:text-accent" />
+            </Disclosure.Trigger>
+        </Disclosure.Heading>
+    );
+}
+
 export function IntegrationGuide({ issuer }: { issuer: string }) {
     return (
         <Card className="min-w-0 gap-3 border border-border p-5 shadow-none sm:p-6">
@@ -17,13 +27,9 @@ export function IntegrationGuide({ issuer }: { issuer: string }) {
             </Typography.Heading>
             <CopyValue value={issuer} label="Emissor" />
             <Disclosure>
-                <Disclosure.Heading>
-                    <Button slot="trigger" variant="ghost" className="min-h-11 w-full justify-between px-0">
-                        Guia OpenID Connect <Disclosure.Indicator />
-                    </Button>
-                </Disclosure.Heading>
+                <GuideHeading>Guia OpenID Connect</GuideHeading>
                 <Disclosure.Content>
-                    <Disclosure.Body className="min-w-0 py-3">
+                    <Disclosure.Body className="min-w-0 p-3 pb-0">
                         <ol className="list-decimal space-y-3 pl-5 text-sm leading-relaxed text-muted marker:text-accent">
                             <li>
                                 Cadastre uma aplicação por ambiente. Guarde o segredo no backend e aguarde a aprovação.
@@ -68,11 +74,7 @@ export function ClientSettings({ issuer, app }: { issuer: string; app: Applicati
     };
     return (
         <Disclosure>
-            <Disclosure.Heading>
-                <Button slot="trigger" variant="ghost" className="min-h-11 w-full justify-between px-0">
-                    Configuração do cliente <Disclosure.Indicator />
-                </Button>
-            </Disclosure.Heading>
+            <GuideHeading>Configuração do cliente</GuideHeading>
             <Disclosure.Content>
                 <Disclosure.Body className="min-w-0 pb-3">
                     <CopyValue label="oidc.json" value={JSON.stringify(config, null, 2)} />
