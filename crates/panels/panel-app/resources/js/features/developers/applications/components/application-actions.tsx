@@ -7,6 +7,8 @@ import { urls } from '../urls';
 
 export function ApplicationActions({ app }: { app: Application }) {
     const target = app.name + ' em ' + environmentLabels[app.environment];
+    const identity = `Projeto ${app.project} · Client ID ${app.clientId}\n${app.callback}`;
+    const reservation = app.environment === 'production' ? ' O endereço de retorno continuará reservado.' : '';
     return (
         <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
             <ConfirmVisit
@@ -17,7 +19,7 @@ export function ApplicationActions({ app }: { app: Application }) {
                     </Button>
                 }
                 title={'Trocar o segredo de ' + target + '?'}
-                description="O segredo atual deixará de funcionar e as autorizações anteriores serão removidas. Atualize o servidor com o novo segredo antes de testar novamente."
+                description={`${identity}\n\nO segredo atual deixará de funcionar e as autorizações anteriores serão removidas. Atualize o servidor com o novo segredo antes de testar novamente.`}
                 confirmLabel="Trocar segredo"
                 action={urls.rotate(app.id)}
                 method="post"
@@ -30,7 +32,7 @@ export function ApplicationActions({ app }: { app: Application }) {
                     </Button>
                 }
                 title={'Desativar ' + target + '?'}
-                description="Os logins serão bloqueados e os acessos concedidos serão retirados. O endereço de retorno continuará reservado e este cadastro não poderá ser reativado."
+                description={`${identity}\n\nOs logins serão bloqueados e os acessos concedidos serão retirados. Este cadastro não poderá ser reativado e continuará contando para o limite de aplicações.${reservation}`}
                 confirmLabel="Desativar aplicação"
                 destructive
                 action={urls.disable(app.id)}

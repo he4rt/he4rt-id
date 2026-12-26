@@ -33,29 +33,34 @@ function ApplicationRow({ app }: { app: Application }) {
             <Link
                 href={urls.show(app.id)}
                 prefetch
-                className="flex min-w-0 items-center gap-3 px-5 py-4 transition-colors hover:bg-default/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:gap-5 sm:px-6"
+                className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-5 py-4 transition-colors hover:bg-default/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:gap-4 sm:px-6 md:grid-cols-[minmax(0,1fr)_auto_auto]"
             >
-                <div className="min-w-0 flex-1">
-                    <Typography.Heading level={3} truncate title={app.name}>
-                        {app.name}
-                    </Typography.Heading>
-                    <Typography.Paragraph size="sm" color="muted" truncate title={app.project}>
-                        {environmentLabels[app.environment]} · {app.project}
-                    </Typography.Paragraph>
+                <div className="grid min-w-0 gap-2 wrap-anywhere lg:grid-cols-2 lg:items-center lg:gap-4">
+                    <div className="min-w-0">
+                        <Typography.Heading level={3} title={app.name}>
+                            {app.name}
+                        </Typography.Heading>
+                        <Typography.Paragraph size="sm" color="muted" title={app.project}>
+                            {environmentLabels[app.environment]} · {app.project}
+                        </Typography.Paragraph>
+                    </div>
+                    <div className="min-w-0">
+                        <Typography.Paragraph size="sm" title={app.callback}>
+                            {host}
+                        </Typography.Paragraph>
+                        <Typography.Paragraph size="xs" color="muted" className="font-mono">
+                            <span className="sr-only">Client ID </span>
+                            {app.clientId}
+                        </Typography.Paragraph>
+                    </div>
                 </div>
-                <Typography.Paragraph
-                    size="sm"
-                    color="muted"
-                    truncate
-                    title={app.callback}
-                    className="hidden w-56 shrink-0 md:block lg:w-80"
-                >
-                    {host}
-                </Typography.Paragraph>
-                <div className="flex shrink-0 justify-end sm:w-32">
+                <div className="md:flex md:w-32 md:justify-end">
                     <ApplicationStatus app={app} />
                 </div>
-                <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted" />
+                <ChevronRight
+                    aria-hidden="true"
+                    className="col-start-2 row-span-2 row-start-1 size-4 shrink-0 text-muted md:col-start-3 md:row-span-1"
+                />
             </Link>
         </li>
     );
