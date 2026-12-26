@@ -1,7 +1,49 @@
+@import '@fontsource-variable/outfit';
 @reference "../../../../../../resources/css/app.css";
 
-.docs-prose {
-    @apply space-y-5;
+.docs-article {
+    font-family: var(--ds-typography-docs-body-font-family), var(--font-sans);
+    font-size: var(--ds-typography-docs-body-font-size);
+    font-weight: var(--ds-typography-docs-body-font-weight);
+    line-height: var(--ds-typography-docs-body-line-height);
+    color: var(--muted);
+}
+
+@media (width < 40rem) {
+    .docs-article {
+        font-size: var(--ds-typography-body-font-size);
+    }
+}
+
+.docs-article .typography--body {
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
+}
+
+.docs-article :is(h1, h2, h3) {
+    @apply font-medium tracking-tight text-foreground;
+    font-family: inherit;
+}
+
+.docs-article h2 {
+    @apply text-2xl sm:text-[1.75rem] sm:leading-9;
+}
+
+.docs-article h3 {
+    @apply text-xl sm:text-[1.375rem];
+}
+
+.docs-article strong {
+    @apply font-medium text-foreground;
+}
+
+.docs-prose > * + * {
+    @apply mt-5 sm:mt-7;
+}
+
+.docs-prose > * + :is(h2, h3) {
+    @apply mt-10 sm:mt-12;
 }
 
 .docs-prose pre code {
@@ -18,7 +60,7 @@
 }
 
 .docs-steps > li::before {
-    @apply absolute -start-4 -top-1 grid size-8 place-items-center rounded-full border border-border bg-surface text-sm font-semibold text-accent;
+    @apply absolute -start-4 top-0 grid size-7 place-items-center rounded-full border border-border text-sm font-medium text-muted;
     counter-increment: step;
     content: counter(step);
 }

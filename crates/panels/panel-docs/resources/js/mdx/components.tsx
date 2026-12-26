@@ -39,10 +39,8 @@ function Steps({ children }: { children: ReactNode }) {
 
 function Step({ title, children }: { title: string; children: ReactNode }) {
     return (
-        <li className="relative min-w-0 space-y-3 border-s border-border ps-7 pb-7 last:border-transparent last:pb-0">
-            <Typography.Heading level={3} className="text-base font-semibold">
-                {title}
-            </Typography.Heading>
+        <li className="relative min-w-0 space-y-4 ps-6 pb-9 last:pb-0">
+            <Typography.Heading level={3}>{title}</Typography.Heading>
             {children}
         </li>
     );
@@ -84,19 +82,19 @@ export const components: MDXComponents = {
     CodeTabs,
     CodeTab,
     h2: ({ id, children }) => (
-        <Typography.Heading id={id} level={2} className="mt-10 scroll-mt-28 text-xl tracking-tight">
+        <Typography.Heading id={id} level={2} className="scroll-mt-28">
             {children}
         </Typography.Heading>
     ),
     h3: ({ id, children }) => (
-        <Typography.Heading id={id} level={3} className="mt-7 scroll-mt-28 text-lg">
+        <Typography.Heading id={id} level={3} className="scroll-mt-28">
             {children}
         </Typography.Heading>
     ),
-    p: ({ children }) => <Typography.Paragraph className="leading-7">{children}</Typography.Paragraph>,
+    p: ({ children }) => <Typography.Paragraph>{children}</Typography.Paragraph>,
     a: ({ href, children }) => {
         const className =
-            'inline font-medium text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent';
+            'inline text-inherit underline decoration-current/40 underline-offset-4 hover:text-accent hover:decoration-current';
         return href?.startsWith('/docs') && !href.endsWith('.md') ? (
             <Link href={href} prefetch className={className}>
                 {children}
@@ -107,13 +105,15 @@ export const components: MDXComponents = {
             </NativeLink>
         );
     },
-    ul: ({ children }) => <ul className="list-disc space-y-2 ps-5 leading-7 marker:text-accent">{children}</ul>,
-    ol: ({ children }) => (
-        <ol className="list-decimal space-y-2 ps-6 leading-7 marker:font-semibold marker:text-accent">{children}</ol>
-    ),
+    ul: ({ children }) => <ul className="list-disc space-y-2 ps-5">{children}</ul>,
+    ol: ({ children }) => <ol className="list-decimal space-y-2 ps-6 marker:font-medium">{children}</ol>,
     pre: CodeBlock,
     code: ({ children, className }) => (
-        <Typography.Code className={className ?? 'bg-accent/10 font-mono text-[0.9em] wrap-anywhere'}>
+        <Typography.Code
+            className={
+                className ?? 'rounded-none bg-foreground/[0.07] font-mono text-[0.9em] leading-none wrap-anywhere'
+            }
+        >
             {children}
         </Typography.Code>
     ),

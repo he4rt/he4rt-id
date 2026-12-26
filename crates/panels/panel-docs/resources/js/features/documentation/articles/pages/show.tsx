@@ -26,12 +26,12 @@ export default function Show({ slug, navigation, markdown }: ArticlePage) {
                         <ContentsDropdown headings={headings} />
                         <ArticleActions slug={slug} markdown={markdown} />
                     </div>
-                    <article className="min-w-0 wrap-anywhere">
-                        <header className="mb-7 border-b border-border pb-7">
+                    <article className="docs-article min-w-0 wrap-anywhere">
+                        <header className="mb-7">
                             <Typography.Heading level={1} className="text-balance sm:text-4xl">
                                 {current.title}
                             </Typography.Heading>
-                            <Typography.Paragraph color="muted" className="mt-3 text-pretty sm:text-lg">
+                            <Typography.Paragraph color="muted" className="mt-4 text-pretty">
                                 {current.description}
                             </Typography.Paragraph>
                         </header>
