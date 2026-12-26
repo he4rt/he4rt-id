@@ -15,13 +15,6 @@ type AuthFieldProps = {
     action?: ReactNode;
 };
 
-function fieldMessage(error?: string) {
-    if (error === 'These credentials do not match our records.') return 'E-mail ou senha incorretos.';
-    if (error?.startsWith('Too many login attempts.')) return 'Muitas tentativas. Aguarde um minuto.';
-    if (error === 'This password reset token is invalid.') return 'Link inválido ou expirado. Solicite outro link.';
-    return error;
-}
-
 export function AuthField({ value, readOnly, ...props }: AuthFieldProps) {
     const form = useFormContext();
     const { name } = props;
@@ -30,7 +23,7 @@ export function AuthField({ value, readOnly, ...props }: AuthFieldProps) {
         defaultValue: value,
         isReadOnly: readOnly,
         isRequired: true,
-        error: fieldMessage(form?.errors[name]),
+        error: form?.errors[name],
     };
 
     if (name === 'name' || name === 'email') {

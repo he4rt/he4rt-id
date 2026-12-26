@@ -112,6 +112,7 @@ build() {
     cp -r public "$stage/public"
     rm -f "$stage/public/hot"
     cp -r resources/views "$stage/resources/views"
+    cp -r lang "$stage/lang"
     tar -C dist -czf "dist/$version.tar.gz" "$version"
 }
 

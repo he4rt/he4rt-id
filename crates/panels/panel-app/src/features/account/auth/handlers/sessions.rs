@@ -46,7 +46,7 @@ pub async fn destroy(auth: Auth<User>, Valid(_): Valid<DeleteSession>) -> larave
 
 async fn login_identity(auth: &Auth<User>, form: &ValidRequest<CreateSession>) -> laravel::Result<User> {
     let Some(user) = auth.validate(&form.email, &form.password).await? else {
-        invalid!(email => "E-mail ou senha incorretos.");
+        invalid!(email => laravel::lang::get!("These credentials do not match our records."));
     };
     if user.suspended_at.is_some() {
         // Laravel clears the login limit as soon as the password matches.

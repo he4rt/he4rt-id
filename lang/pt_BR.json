@@ -1,0 +1,28 @@
+{
+    "All rights reserved.": "Todos os direitos reservados.",
+    "If the button doesn't work, paste this URL into your browser:": "Se o botão não funcionar, cole este endereço no navegador.",
+    "Next": "Próxima",
+    "Previous": "Anterior",
+    "Reset password": "Redefinir senha",
+    "Reset your password": "Redefina sua senha",
+    "The given data was invalid.": "Confira os dados informados.",
+    "The provided password is incorrect.": "Senha incorreta. Tente novamente.",
+    "The provided two-factor authentication code was invalid.": "Código inválido. Tente novamente.",
+    "These credentials do not match our records.": "E-mail ou senha incorretos.",
+    "This link expires in :minutes minutes. If you didn't ask to reset your password, you can ignore this email.": "O link expira em :minutes minutos. Se você não pediu a redefinição da senha, ignore este e-mail.",
+    "This link expires in :minutes minutes. If you didn't create an account, you can ignore this email.": "O link expira em :minutes minutos. Se você não criou uma conta, ignore este e-mail.",
+    "This password reset token is invalid.": "Link inválido ou expirado. Solicite outro link.",
+    "Too many attempts. Please try again in :seconds seconds.": {
+        "one": "Muitas tentativas. Tente novamente em :seconds segundo.",
+        "other": "Muitas tentativas. Tente novamente em :seconds segundos."
+    },
+    "Too many login attempts. Please try again in :seconds seconds.": {
+        "one": "Muitas tentativas de login. Tente novamente em :seconds segundo.",
+        "other": "Muitas tentativas de login. Tente novamente em :seconds segundos."
+    },
+    "Use the button below to verify the email address for your :app account.": "Use o botão abaixo para confirmar o e-mail da sua conta em :app.",
+    "Verify email address": "Confirmar e-mail",
+    "Verify your email address": "Confirme seu e-mail",
+    "We received a request to reset the password for your :app account. Use the button below to choose a new password.": "Recebemos um pedido para redefinir a senha da sua conta em :app. Use o botão abaixo para escolher uma nova senha.",
+    "Your login has expired. Please log in again.": "Sua sessão expirou. Entre novamente."
+}

@@ -122,7 +122,7 @@ async fn incorrect_credentials_do_not_start_a_session(app: Application) -> larav
     app.post("/login")
         .form([("email", user.email.as_str()), ("password", "wrong")])
         .await
-        .assert_invalid(&["email"])
+        .assert_invalid_messages(&[("email", "E-mail ou senha incorretos.")])
         .assert_session_missing_input("password")
         .assert_guest();
 
@@ -142,7 +142,7 @@ async fn login_limits_failed_attempts_per_account(app: Application) -> laravel::
     app.post("/login")
         .form([("email", user.email.as_str()), ("password", "password")])
         .await
-        .assert_invalid_messages(&[("email", "Too many login attempts")])
+        .assert_invalid_messages(&[("email", "Muitas tentativas de login")])
         .assert_guest();
 
     Ok(())

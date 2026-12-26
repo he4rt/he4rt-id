@@ -65,6 +65,8 @@ Complete o `.env` abaixo da `APP_KEY`:
 ```dotenv
 APP_NAME="He4rt ID"
 APP_ENV=production
+APP_LOCALE=pt_BR
+APP_FALLBACK_LOCALE=en
 APP_DEBUG=false
 APP_URL=https://id.example.com
 SERVER_PORT=8008
