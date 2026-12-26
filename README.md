@@ -30,6 +30,7 @@ O primeiro comando instala as dependências, cria o `.env` com `HE4RT_ID=true`, 
 | `/apps/{client_id}` | Todos | Página de um app ativo publicada pelo responsável |
 | `/admin/identity` | Administradores | Contas, aplicações, acessos, auditoria e chaves |
 | `/.well-known/openid-configuration`, `/jwks.json` | Aplicações | Descoberta e chaves públicas |
+| `/mcp` | Agentes autorizados | [Conta, conexões e apps via OAuth](crates/panels/panel-docs/resources/markdown/api/mcp.mdx) |
 | `/authorize`, `/token`, `/userinfo` | Aplicações | Protocolo OpenID Connect |
 
 O Laravel usa `APP_LOCALE=pt_BR` e `APP_FALLBACK_LOCALE=en` para as mensagens de autenticação e os e-mails da conta. As traduções ficam em [lang/pt_BR.json](lang/pt_BR.json).

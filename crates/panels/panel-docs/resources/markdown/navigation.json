@@ -46,6 +46,11 @@
                 "slug": "apps/credenciais",
                 "title": "Credenciais e acesso",
                 "description": "Troque o segredo do cliente, entenda a retirada de acesso e desative uma aplicação."
+            },
+            {
+                "slug": "api/mcp",
+                "title": "Conecte um agente por MCP",
+                "description": "Use o login pelo navegador para consultar sua conta e gerenciar seus apps no Codex."
             }
         ]
     },

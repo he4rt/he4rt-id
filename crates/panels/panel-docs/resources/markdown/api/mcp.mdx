@@ -1,0 +1,51 @@
+Conecte um agente ao He4rt ID para consultar sua conta, revisar acessos ou preparar o cadastro de uma aplicação da comunidade. Você escolhe as permissões no navegador e pode desconectar o agente em [Minha conta](/app).
+
+## Conecte o Codex
+
+Adicione o servidor com a URL do He4rt ID que você usa. Para a instância da comunidade, use o endereço abaixo.
+
+```bash
+codex mcp add he4rt-id --url https://id.heartdevs.com/mcp
+```
+
+Se o navegador não abrir durante o cadastro, inicie a conexão pelo terminal.
+
+```bash
+codex mcp login he4rt-id
+```
+
+Para testar com o ID rodando na sua máquina, substitua a URL pelo valor de `APP_URL` seguido de `/mcp`. Por exemplo, `http://localhost:8001/mcp` quando o ID está na porta 8001.
+
+Em outro cliente, escolha **Streamable HTTP** com OAuth e registro dinâmico de cliente público (DCR). O cliente precisa enviar o endereço do recurso e usar PKCE com S256. O login acontece no navegador. Nunca cole sua senha, seu segundo fator ou o segredo de um app no chat.
+
+## Confira o pedido de acesso
+
+1. Entre no He4rt ID com a conta que deseja conectar.
+2. Confira o endereço de retorno. O próprio agente informa o nome que aparece na tela. Um agente de terminal pode abrir um retorno em `127.0.0.1` com uma porta temporária.
+3. Deixe as duas opções desmarcadas para começar com leitura. Selecione apenas as permissões necessárias e clique em **Conectar agente**. Se não iniciou o pedido, escolha **Recusar**.
+
+A leitura permite consultar seu nome, ID, conexões e os dados dos seus apps, inclusive os que aguardam aprovação. As ações administrativas ficam no painel, mesmo para quem é administrador.
+
+## Experimente uma tarefa
+
+Peça ao agente “Liste os apps que autorizei e mostre os links dos projetos”. Para criar um app, experimente “Prepare o cadastro do Clube de Leitura em teste, com retorno em http://localhost:3000/retorno”.
+
+Abra o link de cadastro em até 15 minutos, com a mesma conta. Confira os campos e clique em **Cadastrar aplicação**. Guarde o segredo direto no servidor do projeto. O agente não recebe essa credencial.
+
+| Ferramenta | O que faz | Permissão |
+| --- | --- | --- |
+| `get_account` | Mostra seu nome, ID e links da conta | Leitura |
+| `list_connections` | Lista os apps que você autorizou | Leitura |
+| `list_applications` | Lista seus cadastros e o estado de cada app | Leitura |
+| `get_application` | Consulta o cadastro e até 30 eventos recentes | Leitura |
+| `prepare_application` | Preenche um cadastro para você revisar no navegador | Leitura |
+| `update_application_profile` | Edita descrição e links, publica ou retira uma página | Editar e publicar |
+| `revoke_connection` | Retira o acesso de uma aplicação à sua conta | Retirar acesso |
+
+Ao editar o perfil, omita os campos que deseja manter. Envie texto vazio para limpar um campo. A [página pública](/docs/apps/registro) só fica disponível quando o app estiver ativo e a publicação estiver ligada.
+
+## Desconecte um agente
+
+Abra [Minha conta](/app), encontre **Agentes conectados** e escolha **Desconectar agente**. A conexão deixa de funcionar imediatamente. Para trocar as permissões, desconecte o agente e faça o login novamente.
+
+O acesso dura até uma hora por token. O cliente pode renová-lo por até 30 dias a partir da conexão inicial. O cliente deve guardar o novo token de renovação a cada troca. Reutilizar um token de renovação antigo encerra a conexão.
