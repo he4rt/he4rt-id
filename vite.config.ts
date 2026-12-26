@@ -65,9 +65,17 @@ export default defineConfig(({ isSsrBuild }) => ({
         designTheme(),
         documentation(),
         laravel({
-            input: ['crates/panels/panel-app/resources/js/app.tsx', 'crates/panels/panel-admin/resources/js/app.tsx'],
+            input: [
+                'crates/panels/panel-app/resources/js/app.tsx',
+                'crates/panels/panel-admin/resources/js/app.tsx',
+                'crates/panels/panel-docs/resources/js/app.tsx',
+            ],
             ssr: 'crates/panels/panel-app/resources/js/app.tsx',
-            refresh: ['crates/panels/panel-app/resources/views/**', 'crates/panels/panel-admin/resources/views/**'],
+            refresh: [
+                'crates/panels/panel-app/resources/views/**',
+                'crates/panels/panel-admin/resources/views/**',
+                'crates/panels/panel-docs/resources/views/**',
+            ],
             detectTls: false,
         }),
         inertia({ ssr: 'crates/panels/panel-app/resources/js/app.tsx' }),

@@ -11,8 +11,9 @@ body:has(.account-layout) {
     background: var(--surface);
 }
 
-/* Every page of the ID, in both panels, including the error pages that load no layout. */
-:root[data-panel='he4rt-id'] {
+/* Set the community accent on the root so dialogs inherit it too. */
+:root[data-panel='he4rt-id'],
+:root[data-panel='docs'][data-theme='dark'] {
     color-scheme: dark;
     --accent: var(--ds-components-button-identity-background-color);
     --accent-foreground: var(--ds-components-button-identity-text-color);

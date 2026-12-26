@@ -18,6 +18,8 @@ As cores de equipe identificam os avatares nos dois painéis. Mostre também o n
 
 O painel de autenticação usa `data-panel="he4rt-id"` quando a central de identidade está ativa. Nesse modo o roxo Community Purple identifica a conta compartilhada e o fundo escuro mantém continuidade com a central.
 
+O painel de documentação usa `data-panel="docs"` com densidade confortável para leitura. No modo escuro, o roxo da comunidade identifica os links e a página ativa. No modo claro, os links usam o azul da ação principal.
+
 As páginas da Academy e da Conf usam `data-panel="academy"` e `data-panel="conf"`, sempre no modo claro. O fundo claro mostra que a pessoa saiu da conta e entrou em um produto. O roxo identifica a Academy e o laranja identifica a Conf. As cores de `art` servem só para as ilustrações dos produtos e nunca para texto ou controles.
 
 Reserve o destaque para a ação principal de cada tarefa. Use superfícies para agrupar informações relacionadas. Toda mensagem de estado precisa de texto compreensível sem depender da cor.
