@@ -10,15 +10,17 @@ name = "laravel-rust-starter"
 path = "src/main.rs"
 
 [features]
-default = ["panel-app", "panel-admin"]
+default = ["panel-app", "panel-admin", "panel-docs"]
 panel-app = ["dep:panel-app"]
 panel-admin = ["dep:panel-admin"]
+panel-docs = ["dep:panel-docs"]
 
 [dependencies]
 app = { workspace = true }
 mimalloc = "0.1"
 panel-admin = { path = "../panels/panel-admin", optional = true }
 panel-app = { path = "../panels/panel-app", optional = true }
+panel-docs = { path = "../panels/panel-docs", optional = true }
 
 [dev-dependencies]
 accounts = { workspace = true }

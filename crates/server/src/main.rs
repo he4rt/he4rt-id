@@ -11,6 +11,8 @@ fn main() -> ExitCode {
             providers.add(panel_app::PanelAppServiceProvider);
             #[cfg(feature = "panel-admin")]
             providers.add(panel_admin::PanelAdminServiceProvider);
+            #[cfg(feature = "panel-docs")]
+            providers.add(panel_docs::PanelDocsServiceProvider);
         })
         .run()
 }

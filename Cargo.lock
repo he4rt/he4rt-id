@@ -5166,6 +5166,7 @@ dependencies = [
  "mimalloc",
  "panel-admin",
  "panel-app",
+ "panel-docs",
  "teams",
 ]
 
