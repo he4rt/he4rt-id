@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
 
+import { checkGuide } from './docs.mjs';
+
 export async function connectAgent(page, issuer) {
     await page.goto(issuer + '/app');
     const invitation = page.getByRole('heading', { name: 'Conecte seu agente via MCP' });
     const guideLink = page.getByRole('link', { name: 'Ver guia do MCP' });
     await invitation.waitFor();
-    await guideLink.click();
-    await page.waitForURL(issuer + '/docs/api/mcp');
-    await page.getByRole('heading', { name: 'Conecte um agente por MCP', level: 1 }).waitFor();
+    await checkGuide(page, '/docs/api/mcp#conecte-o-codex');
 
     const resource = issuer + '/mcp';
     const callback = 'http://127.0.0.1:31812/callback';
@@ -94,12 +94,13 @@ export async function connectAgent(page, issuer) {
         arguments: { name: 'Clube de projetos', environment: 'sandbox', callback: 'http://localhost:8000/' },
     });
     await page.goto((await draft.json()).result.structuredContent.registration_url);
+    await checkGuide(page, '/docs/api/mcp#experimente-uma-tarefa');
     assert.equal(await page.locator('input[name=name]').inputValue(), 'Clube de projetos');
     assert.equal(await page.locator('input[name=callback]').inputValue(), 'http://localhost:8000/');
     await page.goto(issuer + '/app');
     await page.getByRole('heading', { name: 'Agentes conectados' }).waitFor();
     assert.equal(await invitation.count(), 0);
-    assert.equal(await guideLink.getAttribute('href'), '/docs/api/mcp');
+    assert.equal(await guideLink.getAttribute('href'), '/docs/api/mcp#conecte-o-codex');
     await page.getByRole('button', { name: 'Desconectar agente' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Desconectar', exact: true }).click();
     await invitation.waitFor();

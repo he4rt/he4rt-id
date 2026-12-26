@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { chromium } from 'playwright';
+import { checkGuide } from './docs.mjs';
 
 const binary = process.env.TEST_BINARY ?? 'target/debug/he4rt-id';
 const php = process.env.PHP_BINARY ?? 'php';
@@ -92,6 +93,7 @@ try {
     await page.getByRole('button', { name: 'Cadastrar aplicação', exact: true }).click();
     const clientId = await page.locator('#client-id').textContent();
     await page.getByText('Ambiente de teste (sandbox)', { exact: true }).waitFor();
+    await checkGuide(page, '/docs/apps/publicacao#registre-a-versão-pública');
     await page.getByRole('button', { name: 'Mostrar', exact: true }).click();
     const secret = await page.locator('#client-secret').textContent();
     if (process.env.SCREENSHOTS)

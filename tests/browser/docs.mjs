@@ -18,6 +18,9 @@ export async function documentation(browser, issuer) {
     await page.waitForURL(issuer + '/developers');
     await page.getByRole('link', { name: 'Documentação', exact: true }).click();
     await page.waitForURL(issuer + '/docs');
+    await page.locator('article a[href="/docs/api/mcp#consulte-os-guias"]').click();
+    await page.waitForURL(issuer + '/docs/api/mcp#consulte-os-guias');
+    await page.locator('#consulte-os-guias').waitFor();
     const menu = page.getByRole('navigation', { name: 'Documentação', exact: true });
     await menu.getByRole('link', { name: 'Primeiro login' }).click();
     await page.waitForURL(issuer + '/docs/quickstart');
@@ -55,7 +58,10 @@ export async function documentation(browser, issuer) {
     await page.keyboard.press('Control+k');
     for (const term of ['Laravel', 'SDK', 'Socialite']) {
         await page.getByRole('searchbox').fill(term);
-        await page.getByRole('dialog').getByRole('link', { name: /Laravel e Socialite/ }).waitFor();
+        await page
+            .getByRole('dialog')
+            .getByRole('link', { name: /Laravel e Socialite/ })
+            .waitFor();
     }
     await page.getByRole('searchbox').fill('descoberta');
     await page
@@ -118,4 +124,28 @@ export async function documentation(browser, issuer) {
     await page.locator('article pre').first().waitFor();
     assert.deepEqual(errors, []);
     await context.close();
+}
+
+export async function checkGuide(page, path) {
+    const origin = new URL(page.url()).origin;
+    const link = page.locator(`a[href="${path}"]`);
+    await link.scrollIntoViewIfNeeded();
+    const scroll = await page.evaluate(() => window.scrollY);
+    const [guide] = await Promise.all([page.waitForEvent('popup'), link.click()]);
+    try {
+        assert.equal(guide.url(), new URL(path, origin).href);
+        const id = path.split('#')[1];
+        await guide.locator(`article :is(h2,h3)[id="${id}"]`).waitFor();
+        await guide.waitForFunction((id) => {
+            const heading = document.getElementById(id).getBoundingClientRect();
+            return (
+                heading.top >= document.querySelector('header').getBoundingClientRect().bottom &&
+                heading.bottom <= innerHeight
+            );
+        }, id);
+        assert.ok(await guide.evaluate(() => !document.referrer && !window.opener), path);
+    } finally {
+        await guide.close();
+    }
+    assert.equal(await page.evaluate(() => window.scrollY), scroll, path);
 }

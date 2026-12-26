@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { chromium } from 'playwright';
-import { documentation } from './docs.mjs';
+import { checkGuide, documentation } from './docs.mjs';
 import { connectAgent } from './mcp.mjs';
 
 const binary = process.env.TEST_BINARY ?? 'target/debug/he4rt-id';
@@ -127,7 +127,7 @@ async function signIn(page, profile, create = false) {
 }
 
 async function confirm(page, container, trigger, action) {
-    await container.getByRole('button', { name: trigger, exact: true }).click();
+    await container.getByRole('button', { name: trigger, exact: typeof trigger === 'string' }).click();
     const dialog = page.getByRole('alertdialog');
     await dialog.getByRole('button', { name: action, exact: true }).click();
     await dialog.waitFor({ state: 'hidden' });
@@ -261,9 +261,16 @@ async function applications(browser) {
     await owner.goto(issuer + '/app/account/security');
     await owner.getByRole('button', { name: 'Gerenciar tokens' }).click();
     await owner.waitForURL(issuer + '/app/confirm-password');
+    await owner.getByRole('button', { name: 'Voltar para Segurança' }).click();
+    await owner.waitForURL(issuer + '/app/account/security');
+    await owner.goto(issuer + '/app');
+    await owner.getByRole('navigation', { name: 'Nesta página' }).waitFor();
+    await owner.goto(issuer + '/app/account/tokens');
+    await owner.waitForURL(issuer + '/app/confirm-password');
     await owner.locator('input[name=password]').fill(publisher.password);
     await owner.getByRole('button', { name: 'Confirmar senha' }).click();
     await owner.waitForURL(issuer + '/app/account/tokens');
+    await checkGuide(owner, '/docs/api/me#faça-a-consulta');
     await owner.getByLabel('Nome do token').fill('CLI do notebook');
     await owner.getByRole('button', { name: 'Criar token' }).click();
     await owner.getByRole('button', { name: 'Mostrar', exact: true }).click();
@@ -282,7 +289,7 @@ async function applications(browser) {
     await owner.reload();
     await owner.getByLabel('Nome do token').waitFor();
     assert.equal(await owner.locator('#personal-token').count(), 0);
-    await confirm(owner, owner, 'Revogar token', 'Revogar');
+    await confirm(owner, owner, /^Revogar token /, 'Revogar');
     await owner.getByText('Você ainda não tem tokens.').waitFor();
     assert.equal((await me()).status(), 401);
 
@@ -291,12 +298,17 @@ async function applications(browser) {
 
     step('Cadastrar uma aplicação a partir da página de Developers');
     await owner.goto(issuer + '/developers');
+    await checkGuide(owner, '/docs/quickstart#prepare-o-projeto');
     await owner.getByTestId('developers-start').click();
     await owner.waitForURL(issuer + '/app/developers');
     await owner.getByRole('link', { name: 'Nova aplicação', exact: true }).click();
     await owner.waitForURL(issuer + '/app/developers/create');
     await owner.locator('input[name=name]').fill(project);
     await owner.locator('input[name=callback]').fill(callback + '?x=1');
+    await checkGuide(owner, '/docs/apps/registro#preencha-o-formulário');
+    await checkGuide(owner, '/docs/apps/registro#escolha-a-url-de-retorno');
+    await checkGuide(owner, '/docs/apps/registro#apresente-o-projeto');
+    assert.equal(await owner.locator('input[name=callback]').inputValue(), callback + '?x=1');
     await owner.getByText('Produção', { exact: true }).click();
     await owner.getByRole('button', { name: 'Cadastrar aplicação', exact: true }).click();
     await owner.getByText('Use um retorno HTTPS', { exact: false }).waitFor();
@@ -308,6 +320,9 @@ async function applications(browser) {
     await owner.getByLabel('Landing page', { exact: true }).fill('https://clube.example');
     await owner.getByRole('button', { name: 'Cadastrar aplicação', exact: true }).click();
     const clientId = await owner.locator('#client-id').textContent();
+    await checkGuide(owner, '/docs/apps/registro#guarde-as-credenciais');
+    assert.equal(await owner.locator('[aria-controls="client-secret"]').getAttribute('aria-expanded'), 'false');
+    await checkGuide(owner, '/docs/apps/registro#saiba-quando-o-login-começa-a-funcionar');
     await owner.getByRole('button', { name: 'Mostrar', exact: true }).click();
     const credentials = { clientId, secret: await owner.locator('#client-secret').textContent() };
     assert.match(credentials.secret, /^[a-f0-9]{64}$/);
@@ -318,7 +333,9 @@ async function applications(browser) {
     command('identity:admin', operator.email);
     await signIn(admin, operator);
     await admin.goto(`${issuer}/admin/identity?section=clients&q=${clientId}`);
-    await confirm(admin, admin.getByRole('listitem').filter({ hasText: clientId }), 'Aprovar', 'Aprovar aplicação');
+    const application = admin.getByRole('listitem').filter({ hasText: clientId });
+    await application.getByRole('button', { name: /^Conferir cadastro / }).click();
+    await confirm(admin, application, /^Aprovar /, 'Aprovar aplicação');
     await admin.getByText('Aplicação aprovada.', { exact: true }).waitFor();
 
     step('Publicar a página do app e consultar o projeto sem login');
@@ -326,6 +343,21 @@ async function applications(browser) {
     const publicUrl = issuer + '/apps/' + clientId;
     assert.equal((await visitor.request.get(publicUrl)).status(), 404);
     await owner.reload();
+    await owner.getByRole('button', { name: 'Configuração do cliente' }).click();
+    await checkGuide(owner, '/docs/api/discovery#confira-as-opções-da-biblioteca');
+    await checkGuide(owner, '/docs/apps/retorno#confira-o-endereço-no-painel');
+    await owner.getByRole('button', { name: 'Guia OpenID Connect' }).click();
+    await checkGuide(owner, '/docs/api/authorize#monte-o-pedido');
+    await checkGuide(owner, '/docs/api/authorize#trate-o-retorno');
+    await checkGuide(owner, '/docs/api/token#envie-o-formulário');
+    await checkGuide(owner, '/docs/login/identidade#valide-a-resposta-no-servidor');
+    await checkGuide(owner, '/docs/ajuda/erros#localize-a-falha');
+    await checkGuide(owner, '/docs/apps/credenciais#troque-o-segredo');
+    await checkGuide(owner, '/docs/apps/credenciais#desative-um-cadastro');
+    await owner.getByRole('button', { name: 'Testar autorização' }).click();
+    await checkGuide(owner, '/docs/ajuda/faq#por-que-o-painel-gerou-um-state-diferente-do-meu-app');
+    await owner.getByRole('button', { name: 'Gerar URL de teste' }).click();
+    await checkGuide(owner, '/docs/apps/retorno#teste-pelo-seu-app');
     await owner.getByRole('button', { name: 'Sobre o projeto' }).click();
     assert.equal(await owner.getByLabel('Landing page', { exact: true }).inputValue(), 'https://clube.example');
     await owner.getByText('Publicar página do app', { exact: true }).click();
@@ -394,7 +426,7 @@ async function applications(browser) {
     assert.equal(await owner.getByRole('link', { name: 'Página do app' }).count(), 0);
     const [answer] = await Promise.all([
         exchange(owner, credentials, late),
-        confirm(owner, owner.locator(`[data-grant="${clientId}"]`), 'Retirar acesso', 'Retirar acesso'),
+        confirm(owner, owner.locator(`[data-grant="${clientId}"]`), /^Retirar acesso /, 'Retirar acesso'),
     ]);
     assert.ok([200, 400].includes(answer.status()), String(answer.status()));
     await owner.locator(`[data-grant="${clientId}"]`).waitFor({ state: 'detached' });
