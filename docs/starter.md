@@ -106,7 +106,7 @@ Cada anexo mantém o nome do disco usado na gravação. A troca de disco afeta n
 
 Após a migração, rode `cargo laravel mail:archive-attachments` com a chave de leitura do provedor configurada para recuperar anexos pendentes de mensagens já catalogadas. O comando também detecta objetos ausentes. No admin, use **Sincronizar anexos pendentes** para uma mensagem. A recuperação depende da disponibilidade do arquivo no provedor.
 
-A limpeza vem desativada. Para excluir mensagens e seus dados associados 30 dias após a primeira gravação, defina `MAIL_RETENTION_DAYS=30` e agende `cargo laravel schedule:run` a cada minuto. Use `0` para conservar o histórico. Se a exclusão do objeto falhar, a próxima limpeza tentará remover o arquivo novamente.
+A limpeza vem desativada. Para excluir mensagens e seus dados associados 30 dias após a primeira gravação, defina `MAIL_RETENTION_DAYS=30` e agende `cargo laravel schedule:run` a cada minuto. Use `0` para conservar o histórico. A limpeza agrupa até 100 anexos órfãos por vez e remove os arquivos em lote no disco de origem. Se o disco informar uma falha parcial, a próxima limpeza tentará novamente apenas os arquivos que falharam.
 
 Para reagir ao conteúdo disponível, escute `notifications::mail::events::MessageArchived` e consulte `notifications::mail::queries::content` com o modelo correspondente. Para trocar o provedor, implemente `notifications::mail::contracts::MailProvider` na integração, valide as notificações ali e entregue `IncomingEvent` à ação `archive_event`. Selecione o provider em `src/app.rs` e configure o transporte de envio do Laravel. A infraestrutura rejeita consultas remotas de mensagens pertencentes a outra integração.
 
