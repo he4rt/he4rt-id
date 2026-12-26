@@ -1,3 +1,4 @@
+import { GuideLink } from '../../../../components/guide-link';
 import { Form, router, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import { FormFields } from '@/components/forms/form-fields';
@@ -7,6 +8,10 @@ import { TextInput } from '@/components/forms/text-input';
 import { Button } from '@/components/ui/button';
 import { CopyValue } from '../../../../components/copy-value';
 import { profileUrls } from '../urls';
+
+function TokenGuide() {
+    return <GuideLink href={profileUrls.meGuide()}>Como consultar GET /api/me</GuideLink>;
+}
 
 function dismiss() {
     router.flash('personalToken', null);
@@ -47,6 +52,7 @@ function IssuedToken({ value }: { value: string }) {
                     Já salvei
                 </Button>
             </div>
+            <TokenGuide />
         </FormSection>
     );
 }
@@ -57,7 +63,7 @@ export function TokenForm() {
     return (
         <FormSection
             title="Criar token"
-            description="Por 30 dias, quem tiver o token poderá consultar seu nome e ID em GET /api/me com a permissão account:read."
+            description="Com a permissão account:read, uma ferramenta pode consultar seu nome e ID por 30 dias. Para agentes MCP, autorize pelo navegador sem compartilhar este token."
         >
             <Form
                 action={profileUrls.tokens()}
@@ -79,6 +85,7 @@ export function TokenForm() {
                     Criar token
                 </SubmitButton>
             </Form>
+            <TokenGuide />
         </FormSection>
     );
 }

@@ -31,6 +31,20 @@ export default function Security({
     return (
         <PanelLayout account={account} title="Segurança">
             <div className="grid grid-cols-1 gap-6">
+                {enabled && (
+                    <FormSection
+                        title="Tokens pessoais"
+                        description="Permita que uma ferramenta de linha de comando consulte seu nome e ID."
+                    >
+                        <Button
+                            variant="secondary"
+                            className="min-h-11 w-full sm:w-auto"
+                            onPress={() => router.visit(profileUrls.tokens())}
+                        >
+                            Gerenciar tokens
+                        </Button>
+                    </FormSection>
+                )}
                 {enabled && <SessionList devices={devices} />}
                 {passwordOnly ? (
                     <FormSection
@@ -62,20 +76,6 @@ export default function Security({
                     />
                 )}
                 {enabled && !passwordOnly && <RecoverySection remaining={recoveryCodes} recentProof={recentProof} />}
-                {enabled && (
-                    <FormSection
-                        title="Tokens pessoais"
-                        description="Permita que uma ferramenta de linha de comando consulte seu nome e ID."
-                    >
-                        <Button
-                            variant="secondary"
-                            className="min-h-11 w-full sm:w-auto"
-                            onPress={() => router.visit(profileUrls.tokens())}
-                        >
-                            Gerenciar tokens
-                        </Button>
-                    </FormSection>
-                )}
                 <SettingsForm
                     action={panelUrls.security()}
                     title="Alterar senha"

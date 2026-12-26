@@ -15,17 +15,19 @@ const tabs = [
     { title: 'Início', url: panelUrls.home(), icon: House },
     { title: 'Meu perfil', url: panelUrls.profile(), icon: UserRound },
     { title: 'Segurança', url: panelUrls.security(), icon: ShieldCheck },
-    { title: 'Developers', url: panelUrls.developers(), icon: CodeXml },
+    { title: 'Minhas aplicações', url: panelUrls.developers(), icon: CodeXml },
 ];
 
-function currentTab(url: string, current: string) {
+function currentTab(url: string, current: string, component: string) {
+    if (url === panelUrls.security() && component === 'profile/tokens') return 'true';
     if (current === url) return 'page';
     const isSection = url !== panelUrls.home();
     return isSection && current.startsWith(url + '/') ? 'true' : undefined;
 }
 
 function Navigation() {
-    const current = usePage().url.split(/[?#]/)[0];
+    const page = usePage();
+    const current = page.url.split(/[?#]/)[0];
     return (
         <nav aria-label="Minha conta" className="order-last flex w-full justify-center gap-1 lg:order-none lg:w-auto">
             {tabs.map(({ title, url, icon: Icon }) => (
@@ -33,8 +35,8 @@ function Navigation() {
                     key={url}
                     href={url}
                     prefetch
-                    aria-current={currentTab(url, current)}
-                    className="flex min-h-11 flex-auto flex-col items-center justify-center gap-1 rounded-lg px-1 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-default/60 focus-visible:outline-2 focus-visible:outline-accent aria-[current]:bg-accent/10 aria-[current]:text-accent sm:flex-row sm:gap-2 sm:px-4 sm:text-sm"
+                    aria-current={currentTab(url, current, page.component)}
+                    className="flex min-h-11 flex-auto flex-col items-center justify-center gap-1 rounded-lg px-1 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-default/60 focus-visible:outline-2 focus-visible:outline-accent aria-[current]:bg-accent/10 aria-[current]:text-accent sm:flex-row sm:gap-2 sm:px-3 sm:text-sm xl:px-4"
                 >
                     <Icon aria-hidden="true" className="size-4" />
                     {title}

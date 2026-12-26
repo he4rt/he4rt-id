@@ -1,4 +1,5 @@
 export const profileUrls = {
+    meGuide: () => '/docs/api/me#faça-a-consulta',
     mcpGuide: () => '/docs/api/mcp#conecte-o-codex',
     avatar: () => '/app/account/avatar',
     tokens: () => '/app/account/tokens',
