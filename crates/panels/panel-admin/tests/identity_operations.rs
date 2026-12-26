@@ -431,3 +431,77 @@ async fn directory_filters_apply_before_pagination_and_preserve_search_on_review
         .equals("section.data.state", "all");
     Ok(())
 }
+
+#[laravel::test(app = identity_app)]
+async fn published_apps_match_the_account_even_with_duplicate_names_and_missing_links(
+    app: Application,
+) -> laravel::Result<()> {
+    use ::identity::{Client, issuer::ensure_subject};
+
+    let admin = User::factory().admin().create().await?;
+    let proof = session(&admin);
+    let member = User::factory().state(|row, _| row.name("Nina")).create().await?;
+    let other = User::factory().state(|row, _| row.name("Nina")).create().await?;
+    let owner = ensure_subject(member.id).await?;
+    let other_owner = ensure_subject(other.id).await?;
+    for number in 1..=22 {
+        let publisher = match number {
+            22 => "missing",
+            21 => &other_owner,
+            _ => &owner,
+        };
+        create!(Client {
+            client_id: format!("app{number}"),
+            owner: publisher,
+            name: "Clube",
+            project: format!("clube-{number}"),
+            callback: format!("https://exemplo.test/{number}"),
+            environment: "production",
+            status: "pending"
+        })
+        .await?;
+    }
+
+    let filter = format!("{ADMIN}?section=clients&publisher={}", member.id);
+    app.get(&filter)
+        .acting_as(&other)
+        .with_session(session(&other))
+        .await
+        .assert_forbidden();
+    app.get(format!("{filter}&state=pending&page=3"))
+        .acting_as(&admin)
+        .with_session(&proof)
+        .await
+        .assert_inertia()
+        .equals("section.data.total", 20)
+        .equals("section.data.filters.publisher", member.id.to_string())
+        .equals("section.data.rows.0.publisher.id", member.id)
+        .equals("section.data.rows.0.publisher.name", "Nina")
+        .equals("section.data.rows.3.clientId", "app1")
+        .missing("section.data.rows.4")
+        .missing("section.data.rows.0.publisher.email");
+    for publisher in [admin.id.to_string(), "invalid".to_owned()] {
+        app.get(format!("{ADMIN}?section=clients&publisher={publisher}"))
+            .acting_as(&admin)
+            .with_session(&proof)
+            .await
+            .assert_inertia()
+            .equals("section.data.total", 0);
+    }
+    app.get(format!("{ADMIN}?section=clients&client=app22"))
+        .acting_as(&admin)
+        .with_session(&proof)
+        .await
+        .assert_inertia()
+        .equals("section.data.total", 1)
+        .equals("section.data.rows.0.publisher", Value::Null);
+    app.get(format!("{ADMIN}?q=%23{}", member.id))
+        .acting_as(&admin)
+        .with_session(&proof)
+        .await
+        .assert_inertia()
+        .equals("section.data.total", 1)
+        .equals("section.data.rows.0.id", member.id);
+    assert_eq!(::identity::queries::subject(admin.id).await?, None);
+    Ok(())
+}

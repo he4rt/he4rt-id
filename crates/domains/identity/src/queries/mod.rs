@@ -1,4 +1,6 @@
-use accounts::User;
+use accounts::{User, UserPolicy};
+use laravel::auth::Authorizable;
+use std::collections::HashMap;
 
 use crate::{Activity, Client, Grant, KeyStatus, Subject};
 
@@ -18,6 +20,12 @@ pub async fn subject(account: u64) -> laravel::Result<Option<String>> {
         .filter(Subject::account.eq(account))
         .value(Subject::subject)
         .await
+}
+
+pub async fn publisher_ids(actor: &User, owners: Vec<&str>) -> laravel::Result<HashMap<String, u64>> {
+    actor.authorize(UserPolicy::access_admin, ()).await?;
+    let subjects = Subject::query().filter(Subject::subject.is_in(owners)).get().await?;
+    Ok(subjects.into_iter().map(|row| (row.subject, row.account)).collect())
 }
 
 pub async fn published_by(user: &User) -> laravel::Result<Vec<Client>> {
@@ -41,7 +49,6 @@ pub async fn recent_activity(client: &Client) -> laravel::Result<Vec<Activity>> 
 }
 
 pub async fn connections(user: &User) -> laravel::Result<Vec<Grant>> {
-    use laravel::auth::Authorizable;
     user.authorize(crate::ClientPolicy::connections, ()).await?;
     Grant::query()
         .filter(Grant::account.eq(user.id))

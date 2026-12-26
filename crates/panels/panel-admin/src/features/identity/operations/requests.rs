@@ -13,6 +13,9 @@ pub struct ListOperations {
     pub section: Option<String>,
     #[validate(one_of(["all", "suspended", "active", "pending", "disabled", "rejected"]))]
     pub state: Option<String>,
+    pub publisher: Option<String>,
+    #[validate(max_length(120))]
+    pub client: Option<String>,
 }
 
 #[laravel::query]
@@ -26,6 +29,9 @@ pub struct ReturnPage {
     pub section: Option<String>,
     #[validate(one_of(["all", "suspended", "active", "pending", "disabled", "rejected"]))]
     pub state: Option<String>,
+    pub publisher: Option<String>,
+    #[validate(max_length(120))]
+    pub client: Option<String>,
 }
 
 #[laravel::input]

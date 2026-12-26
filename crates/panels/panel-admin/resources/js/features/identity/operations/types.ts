@@ -20,6 +20,7 @@ export type Application = {
     id: number;
     name: string;
     owner: string;
+    publisher: Pick<Member, 'id' | 'name'> | null;
     project: string;
     environment: Label;
     clientId: string;
@@ -48,7 +49,13 @@ export type SigningKey = {
     keys: number;
 };
 
+export type Filters = {
+    publisher?: string;
+    client?: string;
+};
+
 export type Directory<T> = {
+    filters: Filters;
     search: string;
     state: string;
     page: number;

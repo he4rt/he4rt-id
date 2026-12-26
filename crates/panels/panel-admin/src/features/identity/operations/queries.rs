@@ -4,16 +4,19 @@ use identity_admin::IdentityAudit;
 use laravel::auth::Authorizable;
 use laravel::pagination::Paginator;
 use laravel::time::Timestamp;
+use std::collections::HashMap;
 
-use super::data::{Application, Change, Directory, Member, OperationsPage, Section, SignIn, SigningKey, Summary};
+use super::data::{
+    Application, Change, Directory, Member, OperationsPage, Publisher, Section, SignIn, SigningKey, Summary,
+};
 use super::requests::ListOperations;
 
 pub async fn operations(actor: &User, input: ListOperations) -> laravel::Result<OperationsPage> {
     let search = input.q.trim();
     let page = Some(u64::from(input.page));
     let section = match input.section.as_deref() {
-        Some("clients") => Section::Clients(clients(search, input.state.as_deref(), page).await?),
-        Some("activity") => Section::Activity(activity(search, page).await?),
+        Some("clients") => Section::Clients(clients(actor, &input, page).await?),
+        Some("activity") => Section::Activity(activity(search, input.client, page).await?),
         Some("audit") => Section::Audit(audit(search, page).await?),
         Some("keys") => {
             let key = identity::queries::key_status().await?;
@@ -39,6 +42,7 @@ pub async fn operations(actor: &User, input: ListOperations) -> laravel::Result<
 
 fn directory<T, M>(page: &Paginator<M>, search: &str, state: &str) -> Directory<T> {
     Directory {
+        filters: Default::default(),
         rows: Vec::with_capacity(page.items().len()),
         search: search.into(),
         state: state.into(),
@@ -49,7 +53,12 @@ fn directory<T, M>(page: &Paginator<M>, search: &str, state: &str) -> Directory<
 }
 
 fn numeric_id(search: &str) -> Option<u64> {
-    search.parse::<u64>().ok().filter(|id| i64::try_from(*id).is_ok())
+    search
+        .strip_prefix('#')
+        .unwrap_or(search)
+        .parse::<u64>()
+        .ok()
+        .filter(|id| i64::try_from(*id).is_ok())
 }
 
 async fn members(
@@ -85,16 +94,26 @@ async fn members(
     Ok(directory)
 }
 
-async fn clients(search: &str, state: Option<&str>, page: Option<u64>) -> laravel::Result<Directory<Application>> {
+async fn clients(actor: &User, input: &ListOperations, page: Option<u64>) -> laravel::Result<Directory<Application>> {
     let mut query = Client::query();
     // Keep links from the original review queue working.
-    let (search, filter) = match (search, state) {
+    let (search, filter) = match (input.q.trim(), input.state.as_deref()) {
         ("pending", None) => ("", "pending"),
-        (_, Some(value @ ("active" | "pending" | "disabled" | "rejected"))) => (search, value),
-        _ => (search, "all"),
+        (search, Some(value @ ("active" | "pending" | "disabled" | "rejected"))) => (search, value),
+        (search, _) => (search, "all"),
     };
     if filter != "all" {
         query = query.filter(Client::status.eq(filter));
+    }
+    if let Some(publisher) = &input.publisher {
+        let subject = match numeric_id(publisher) {
+            Some(id) => identity::queries::subject(id).await?,
+            None => None,
+        };
+        query = query.filter(Client::owner.is_in(subject));
+    }
+    if let Some(client) = &input.client {
+        query = query.filter(Client::client_id.eq(client));
     }
     if !search.is_empty() {
         query = query.filter(
@@ -107,14 +126,35 @@ async fn clients(search: &str, state: Option<&str>, page: Option<u64>) -> larave
     }
     let results = query.order_by(Client::id.desc()).paginate(8).page(page).await?;
     let mut directory = directory(&results, search, filter);
-    directory
-        .rows
-        .extend(results.into_items().into_iter().map(Application::from));
+    directory.filters.publisher = input.publisher.clone();
+    directory.filters.client = input.client.clone();
+    if results.items().is_empty() {
+        return Ok(directory);
+    }
+
+    let owners = results.items().iter().map(|client| client.owner.as_str()).collect();
+    let ids = identity::queries::publisher_ids(actor, owners).await?;
+    let publishers: HashMap<_, _> = User::query()
+        .filter(User::id.is_in(ids.values().copied()))
+        .get()
+        .await?
+        .into_iter()
+        .map(|user| (user.id, user.name))
+        .collect();
+    for client in results.into_items() {
+        let publisher = ids
+            .get(&client.owner)
+            .and_then(|&id| publishers.get(&id).map(|name| Publisher { id, name: name.clone() }));
+        directory.rows.push(Application::new(client, publisher));
+    }
     Ok(directory)
 }
 
-async fn activity(search: &str, page: Option<u64>) -> laravel::Result<Directory<SignIn>> {
+async fn activity(search: &str, client: Option<String>, page: Option<u64>) -> laravel::Result<Directory<SignIn>> {
     let mut query = Activity::query();
+    if let Some(client) = &client {
+        query = query.filter(Activity::client_id.eq(client));
+    }
     if let Some(id) = numeric_id(search) {
         query = query.filter(Activity::account.eq(id));
     } else if !search.is_empty() {
@@ -122,6 +162,7 @@ async fn activity(search: &str, page: Option<u64>) -> laravel::Result<Directory<
     }
     let results = query.order_by(Activity::id.desc()).paginate(20).page(page).await?;
     let mut directory = directory(&results, search, "all");
+    directory.filters.client = client;
     for event in results.into_items() {
         directory.rows.push(SignIn {
             id: event.id,

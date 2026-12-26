@@ -32,12 +32,27 @@ pub enum Section {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Directory<T> {
+    pub filters: Filters,
     pub rows: Vec<T>,
     pub search: String,
     pub state: String,
     pub page: u64,
     pub page_size: u64,
     pub total: u64,
+}
+
+#[derive(Default, Serialize)]
+pub struct Filters {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub publisher: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub client: Option<String>,
+}
+
+#[derive(Serialize)]
+pub struct Publisher {
+    pub id: u64,
+    pub name: String,
 }
 
 #[derive(Serialize)]
@@ -64,19 +79,21 @@ pub struct Application {
     client_id: String,
     name: String,
     owner: String,
+    publisher: Option<Publisher>,
     project: String,
     callback: String,
     environment: Label,
     status: Label,
 }
 
-impl From<Client> for Application {
-    fn from(client: Client) -> Self {
+impl Application {
+    pub fn new(client: Client, publisher: Option<Publisher>) -> Self {
         Self {
             id: client.id,
             client_id: client.client_id,
             name: client.name,
             owner: client.owner,
+            publisher,
             project: client.project,
             callback: client.callback,
             environment: Label {
