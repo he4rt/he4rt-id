@@ -59,7 +59,7 @@ export function CreateApplication({
                                     defaultValue={draft?.project ?? ''}
                                     label="Projeto (opcional)"
                                     placeholder="Mesmo nome da aplicação"
-                                    hint="Use o mesmo projeto para teste e produção."
+                                    hint="Se ficar em branco, usaremos o nome da aplicação. Use o mesmo projeto em teste e produção."
                                     maxLength={60}
                                 />
                                 <RadioGroup
@@ -92,9 +92,10 @@ export function CreateApplication({
                                     </div>
                                     <FieldFeedback
                                         error={errors.environment}
-                                        hint="Teste é um sandbox: o login funciona na hora, com um aviso para quem entra. Produção exige HTTPS e passa pela aprovação da equipe."
+                                        hint="Em teste, o login funciona na hora, com um aviso para quem entra. Produção exige HTTPS e passa pela aprovação da equipe."
                                     />
                                 </RadioGroup>
+                                <GuideLink href={urls.environmentGuide()}>Entender o cadastro por ambiente</GuideLink>
                                 <div className="mt-4">
                                     <TextInput
                                         name="callback"
@@ -106,6 +107,9 @@ export function CreateApplication({
                                         maxLength={500}
                                         hint="Use o endereço HTTPS exato, sem parâmetros ou fragmento. No ambiente de teste, localhost, 127.0.0.1 e domínios .test também valem com HTTP."
                                     />
+                                    <GuideLink href={urls.callbackGuide()}>
+                                        Ver exemplos com localhost e HTTPS
+                                    </GuideLink>
                                 </div>
                                 <Typography.Heading level={3} className="mt-4 mb-2 border-t border-border pt-5">
                                     Sobre o projeto

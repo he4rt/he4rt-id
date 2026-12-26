@@ -5,6 +5,7 @@ import { Link as NativeLink } from '@/components/ui/link';
 import { Card } from '@/components/ui/card';
 import { Typography } from '@/components/ui/typography';
 import { CopyValue } from '../../../../components/copy-value';
+import { GuideLink } from '../../../../components/guide-link';
 import { PublicLayout } from '../../../../layouts/public-layout';
 import { panelUrls } from '../../../../lib/urls';
 import type { GuidePage } from '../types';
@@ -59,6 +60,7 @@ export default function Guide({ signedIn, issuer }: GuidePage) {
             aside={
                 <Card className="min-w-0 border border-accent/25 p-4 sm:p-5">
                     <CopyValue label="oidc.json" value={JSON.stringify(configuration, null, 2)} />
+                    <GuideLink href={panelUrls.firstLogin()}>Fazer o primeiro login</GuideLink>
                 </Card>
             }
         >

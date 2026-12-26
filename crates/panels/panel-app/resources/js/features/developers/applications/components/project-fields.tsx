@@ -5,6 +5,8 @@ import { Label } from '@/components/ui/label';
 import { TextArea } from '@/components/ui/text-area';
 import { TextField } from '@/components/ui/text-field';
 import { Typography } from '@/components/ui/typography';
+import { GuideLink } from '../../../../components/guide-link';
+import { urls } from '../urls';
 import type { Application } from '../types';
 
 export function ProjectFields({ app }: { app?: Application }) {
@@ -73,6 +75,7 @@ export function ProjectFields({ app }: { app?: Application }) {
                 error={publication.error}
                 hint="Com o app ativo, qualquer pessoa com o link poderá ver o nome, a descrição e os links acima. Desmarque e salve para tirar a página do ar."
             />
+            <GuideLink href={urls.publicationGuide()}>Ver quais dados ficam públicos</GuideLink>
         </div>
     );
 }

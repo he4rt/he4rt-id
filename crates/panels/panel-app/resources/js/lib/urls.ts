@@ -4,6 +4,7 @@ export const panelUrls = {
     developers: () => '/app/developers',
     developersGuide: () => '/developers',
     docs: () => '/docs',
+    firstLogin: () => '/docs/quickstart#prepare-o-projeto',
     discovery: () => '/.well-known/openid-configuration',
     identityAdmin: () => '/admin/identity',
     identityPass: () => '/identity-pass.svg',

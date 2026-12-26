@@ -6,6 +6,8 @@ import { StatusAlert } from '@/components/feedback/status-alert';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Typography } from '@/components/ui/typography';
+import { GuideLink } from '../../../../components/guide-link';
+import { panelUrls } from '../../../../lib/urls';
 import { useRefresh } from '../hooks/use-refresh';
 import { environmentLabels } from '../labels';
 import type { Application, ApplicationsPage } from '../types';
@@ -144,7 +146,12 @@ export function ApplicationList({ applications, limit }: Pick<ApplicationsPage, 
                             icon={Boxes}
                             title="Nenhuma aplicação ainda"
                             description="Cadastre seu primeiro projeto no ambiente de teste e entre com o He4rt ID na hora, sem aprovação."
-                            action={<CreateLink />}
+                            action={
+                                <div className="flex flex-wrap justify-center gap-x-5 gap-y-2">
+                                    <CreateLink />
+                                    <GuideLink href={panelUrls.firstLogin()}>Fazer o primeiro login</GuideLink>
+                                </div>
+                            }
                         />
                     )}
                 </Card>

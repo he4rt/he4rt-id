@@ -7,10 +7,9 @@ export function GuideLink({ href, children }: { href: string; children: string }
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            title={children + ' (abre em nova aba)'}
             className="inline-flex min-h-11 max-w-full items-center gap-1.5 self-start justify-self-start text-sm underline underline-offset-4"
         >
-            <span>
+            <span title={children + ' (abre em nova aba)'}>
                 {children}
                 <span className="sr-only"> (abre em nova aba)</span>
             </span>
