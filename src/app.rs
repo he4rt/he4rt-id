@@ -19,6 +19,7 @@ pub fn configure() -> ApplicationBuilder {
         .with_services(crate::mail_views::register)
         .with_middleware(|middleware, _| {
             middleware.trust_proxies(["127.0.0.1"]);
+            middleware.trust_forwarded_headers(["X-Forwarded-For", "X-Forwarded-Proto"]);
             middleware.append(protect_identity);
         })
         .with_head(|head, config| {
