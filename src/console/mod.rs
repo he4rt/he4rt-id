@@ -12,6 +12,7 @@ struct Archive {
 #[schedule::tasks]
 fn schedule(schedule: &mut Schedule) {
     schedule.call(prune_mail).daily();
+    schedule.command("auth:prune-tokens").daily();
 }
 
 async fn prune_mail(config: Section<Archive>) -> laravel::Result<()> {

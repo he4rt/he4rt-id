@@ -42,6 +42,10 @@ pub struct UserPolicy;
 
 #[policy]
 impl UserPolicy {
+    pub fn read_account(user: &User) -> bool {
+        user.suspended_at.is_none() && user.token_can(crate::identity::ACCOUNT_READ)
+    }
+
     pub fn access_admin(user: &User) -> bool {
         user.is_admin && user.suspended_at.is_none()
     }

@@ -32,10 +32,12 @@ pub fn configure() -> ApplicationBuilder {
         })
         .with_auth(|auth, _| {
             auth.session::<model::Users<User>>();
+            auth.tokens().prefix("he4rt_");
             // Registrar::discover does not include #[auth::page] handlers from panel crates.
             auth.discover("panel_app");
         })
         .with_routing(|routing, _| {
+            routing.api(crate::routes::api::routes);
             routing.routes(crate::routes::oidc::routes);
             routing.web(crate::routes::two_factor::routes);
             routing.routes(crate::routes::webhooks::routes);

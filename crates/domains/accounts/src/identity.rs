@@ -11,6 +11,7 @@ struct Identity {
     password_only: bool,
 }
 
+pub const ACCOUNT_READ: &str = "account:read";
 pub const VERSION: &str = "identity.version";
 pub const PASSWORD: &str = "two_factor.password";
 pub const PROOF: &str = "two_factor.proof";

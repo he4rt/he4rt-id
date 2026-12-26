@@ -28,6 +28,7 @@ pub async fn update(passwords: Passwords<User>, Valid(form): Valid<UpdatePasswor
     if identity::enabled() {
         db::transaction(async |_| {
             let user = passwords.reset(&form.email, &form.token, &form.password).await?;
+            laravel::auth::PersonalAccessToken::revoke_all(&user).await?;
             actions::revoke_sessions(&user).await
         })
         .await?;

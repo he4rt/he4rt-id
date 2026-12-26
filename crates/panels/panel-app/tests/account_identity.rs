@@ -368,6 +368,7 @@ async fn account_changes_keep_the_current_browser_and_invalidate_old_credentials
     app: Application,
 ) -> laravel::Result<()> {
     let user = User::factory().create().await?;
+    laravel::auth::PersonalAccessToken::create(&user, "CLI").await?;
     let fields = [("email", user.email.as_str()), ("password", "password")];
     let login = app.post("/login").form(fields).await;
     let other = app.post("/login").form(fields).await;
@@ -416,6 +417,7 @@ async fn account_changes_keep_the_current_browser_and_invalidate_old_credentials
             ("password_confirmation", "test-password"),
         ])
         .await;
+    app.assert_database_count("personal_access_tokens", 0).await;
     changed.assert_redirect_to(SECURITY);
     app.get(PROOF)
         .with_cookies_from(&changed)
@@ -433,6 +435,7 @@ async fn account_changes_keep_the_current_browser_and_invalidate_old_credentials
 async fn password_recovery_rotates_the_identity_and_consumes_the_link(app: Application) -> laravel::Result<()> {
     let mail = laravel::mail::fake();
     let user = User::factory().create().await?;
+    laravel::auth::PersonalAccessToken::create(&user, "CLI").await?;
     let login = app
         .post("/login")
         .form([("email", user.email.as_str()), ("password", "password")])
@@ -452,6 +455,7 @@ async fn password_recovery_rotates_the_identity_and_consumes_the_link(app: Appli
         .form(fields)
         .await
         .assert_redirect_to("/login");
+    app.assert_database_count("personal_access_tokens", 0).await;
     app.get(PROOF)
         .with_cookies_from(&login)
         .await

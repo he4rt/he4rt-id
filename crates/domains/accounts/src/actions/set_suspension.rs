@@ -22,6 +22,9 @@ pub async fn set_suspension(actor: &User, target: &User, suspended: bool) -> lar
         if update!(query { suspended_at, identity_version += 1 }).await? == 0 {
             return Ok(false);
         }
+        if suspended {
+            laravel::auth::PersonalAccessToken::revoke_all(target).await?;
+        }
         clear_sessions(target.id).await?;
         Ok(true)
     })

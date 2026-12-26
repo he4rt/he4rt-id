@@ -1,14 +1,11 @@
 //! Stateless endpoints. The authorization endpoint uses the panel's encrypted browser session.
 use identity::issuer;
-use laravel::{
-    http::{Next, middleware, middleware::Throttle},
-    prelude::*,
-};
+use laravel::{http::middleware::Throttle, prelude::*};
 use serde_json::json;
 use std::collections::BTreeMap;
 
 pub fn routes(route: &mut Router) {
-    route.middleware(identity_only).group(|route| {
+    route.middleware(super::identity_only).group(|route| {
         route.get("/.well-known/openid-configuration", discovery);
         route.get("/jwks.json", jwks);
         // Each attempt verifies an Argon2 hash. The limit keeps one address from exhausting the server.
@@ -18,12 +15,6 @@ pub fn routes(route: &mut Router) {
         route.get("/userinfo", userinfo);
         route.post("/userinfo", userinfo);
     });
-}
-
-#[middleware]
-async fn identity_only(request: Request, next: Next) -> laravel::Result<Response> {
-    laravel::abort_unless(accounts::identity::enabled(), 404)?;
-    Ok(next.run(request).await)
 }
 
 async fn discovery() -> Json<serde_json::Value> {

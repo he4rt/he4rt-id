@@ -48,6 +48,7 @@ pub async fn update(
     if identity::enabled() {
         db::transaction(async |_| {
             auth.update_password(&input.password).await?;
+            laravel::auth::PersonalAccessToken::revoke_all(&user).await?;
             actions::revoke_sessions(&user).await
         })
         .await?;
