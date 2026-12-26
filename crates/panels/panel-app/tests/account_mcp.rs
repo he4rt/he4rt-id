@@ -301,3 +301,39 @@ async fn expired_and_suspended_sessions_cannot_be_renewed(app: Application) -> l
         .assert_status(400);
     Ok(())
 }
+
+#[laravel::test(app=common::create)]
+async fn a_registration_link_only_prefills_for_its_owner_for_fifteen_minutes(app: Application) -> laravel::Result<()> {
+    app.freeze_time();
+    let owner = User::factory().create().await?;
+    let other = User::factory().create().await?;
+    let agent = Agent::authorize(&app, &owner, "allow", false).await;
+    let tokens = agent.exchange(&app, VERIFIER, RESOURCE).await.assert_ok().json();
+    let draft = rpc(
+        &app,
+        tokens["access_token"].as_str().unwrap(),
+        "tools/call",
+        json!({
+            "name": "prepare_application",
+            "arguments": {"name": "Clube", "environment": "sandbox", "callback": CALLBACK}
+        }),
+    )
+    .await;
+    let result = draft.assert_ok().json();
+    let path = result["result"]["structuredContent"]["registration_url"]
+        .as_str()
+        .unwrap()
+        .strip_prefix(common::ISSUER)
+        .unwrap();
+    let open = async |user: &User| {
+        app.get(path)
+            .with_cookies_from(&common::sign_in(&app, user).await)
+            .await
+    };
+    open(&owner).await.assert_inertia().equals("draft.name", "Clube");
+    open(&other).await.assert_inertia().equals("draft", Value::Null);
+    app.travel(901.seconds());
+    open(&owner).await.assert_inertia().equals("draft", Value::Null);
+    assert!(identity::queries::published_by(&owner).await?.is_empty());
+    Ok(())
+}
