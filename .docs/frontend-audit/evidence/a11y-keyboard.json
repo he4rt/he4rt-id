@@ -1,0 +1,284 @@
+[
+    {
+        "path": "/admin/identity",
+        "width": 390,
+        "tabsToMain": 2,
+        "firstInMain": {
+            "tag": "A",
+            "text": "Abrir Contas (500)",
+            "inMain": true,
+            "top": 192,
+            "bottom": 274,
+            "outline": "2px"
+        },
+        "query": {
+            "skip": 0,
+            "live": [["DIV", "polite", "1–12 de 500"]]
+        },
+        "searchEnd": {
+            "tag": "BODY",
+            "text": "He4rt ID\n\nAdministração\n\nContas\n\nConsulte os acessos e ",
+            "inMain": false,
+            "top": 0,
+            "bottom": 880,
+            "outline": "3px"
+        },
+        "live": [
+            {
+                "live": null,
+                "text": "1 resultado"
+            },
+            {
+                "live": "polite",
+                "text": "1–1 de 1"
+            }
+        ],
+        "nextAfterSearch": {
+            "tag": "INPUT",
+            "text": "Nome, e-mail ou ID",
+            "inMain": true,
+            "top": 403,
+            "bottom": 443,
+            "outline": "1px"
+        },
+        "modalInitial": {
+            "tag": "BUTTON",
+            "text": "Cancelar",
+            "inMain": false,
+            "top": 760,
+            "bottom": 804,
+            "outline": "1px"
+        },
+        "cancelFocus": {
+            "tag": "BUTTON",
+            "text": "Suspender",
+            "inMain": true,
+            "top": 731,
+            "bottom": 775,
+            "outline": "1px"
+        },
+        "drawer": {
+            "tag": "BUTTON",
+            "text": "Abrir menu",
+            "inMain": false,
+            "top": 12,
+            "bottom": 56,
+            "outline": "3px"
+        }
+    },
+    {
+        "path": "/admin/identity",
+        "width": 1440,
+        "tabsToMain": 10,
+        "firstInMain": {
+            "tag": "A",
+            "text": "Abrir Contas (500)",
+            "inMain": true,
+            "top": 193,
+            "bottom": 288,
+            "outline": "2px"
+        },
+        "query": {
+            "skip": 0,
+            "live": [["DIV", "polite", "1–12 de 500"]]
+        },
+        "searchEnd": {
+            "tag": "BODY",
+            "text": "He4rt ID\n\nAdministração\n\nGESTÃO\nContas\nAplicações\nEm an",
+            "inMain": false,
+            "top": 0,
+            "bottom": 900,
+            "outline": "3px"
+        },
+        "live": [
+            {
+                "live": null,
+                "text": "1 resultado"
+            },
+            {
+                "live": "polite",
+                "text": "1–1 de 1"
+            }
+        ],
+        "nextAfterSearch": {
+            "tag": "INPUT",
+            "text": "Nome, e-mail ou ID",
+            "inMain": true,
+            "top": 341,
+            "bottom": 377,
+            "outline": "1px"
+        },
+        "modalInitial": {
+            "tag": "BUTTON",
+            "text": "Cancelar",
+            "inMain": false,
+            "top": 504,
+            "bottom": 548,
+            "outline": "1px"
+        },
+        "cancelFocus": {
+            "tag": "BUTTON",
+            "text": "Suspender",
+            "inMain": true,
+            "top": 485,
+            "bottom": 529,
+            "outline": "1px"
+        }
+    },
+    {
+        "path": "/app",
+        "width": 390,
+        "tabsToMain": 7,
+        "firstInMain": {
+            "tag": "INPUT",
+            "text": "Buscar conexões",
+            "inMain": true,
+            "top": 482,
+            "bottom": 522,
+            "outline": "1px"
+        },
+        "query": {
+            "skip": 0,
+            "live": []
+        },
+        "modalInitial": {
+            "tag": "BUTTON",
+            "text": "Cancelar",
+            "inMain": false,
+            "top": 760,
+            "bottom": 804,
+            "outline": "1px"
+        },
+        "cancelFocus": {
+            "tag": "BUTTON",
+            "text": "Retirar acesso",
+            "inMain": true,
+            "top": 634,
+            "bottom": 678,
+            "outline": "1px"
+        }
+    },
+    {
+        "path": "/app",
+        "width": 1440,
+        "tabsToMain": 7,
+        "firstInMain": {
+            "tag": "INPUT",
+            "text": "Buscar conexões",
+            "inMain": true,
+            "top": 418,
+            "bottom": 454,
+            "outline": "1px"
+        },
+        "query": {
+            "skip": 0,
+            "live": []
+        },
+        "modalInitial": {
+            "tag": "BUTTON",
+            "text": "Cancelar",
+            "inMain": false,
+            "top": 529,
+            "bottom": 573,
+            "outline": "1px"
+        },
+        "cancelFocus": {
+            "tag": "BUTTON",
+            "text": "Retirar acesso",
+            "inMain": true,
+            "top": 501,
+            "bottom": 545,
+            "outline": "1px"
+        }
+    },
+    {
+        "path": "/docs/apps/registro",
+        "width": 390,
+        "tabsToMain": 5,
+        "firstInMain": {
+            "tag": "BUTTON",
+            "text": "Nesta página",
+            "inMain": true,
+            "top": 86,
+            "bottom": 130,
+            "outline": "1px"
+        },
+        "query": {
+            "skip": 0,
+            "live": [
+                ["SPAN", null, ""],
+                ["SPAN", null, ""],
+                ["SPAN", null, ""]
+            ]
+        },
+        "searchInitial": {
+            "tag": "INPUT",
+            "text": "Buscar artigos",
+            "inMain": false,
+            "top": 84,
+            "bottom": 124,
+            "outline": "1px"
+        },
+        "firstMatch": {
+            "tag": "A",
+            "text": "Conecte um agente por MCP\nUse o login pelo navegador pa",
+            "inMain": false,
+            "top": 176,
+            "bottom": 284,
+            "outline": "2px"
+        },
+        "cancelFocus": {
+            "tag": "BUTTON",
+            "text": "Nesta página",
+            "inMain": true,
+            "top": 86,
+            "bottom": 130,
+            "outline": "1px"
+        }
+    },
+    {
+        "path": "/docs/apps/registro",
+        "width": 1440,
+        "tabsToMain": 26,
+        "firstInMain": {
+            "tag": "BUTTON",
+            "text": "Copiar Markdown",
+            "inMain": true,
+            "top": 106,
+            "bottom": 150,
+            "outline": "1px"
+        },
+        "query": {
+            "skip": 0,
+            "live": [
+                ["SPAN", null, ""],
+                ["SPAN", null, ""],
+                ["SPAN", null, ""]
+            ]
+        },
+        "searchInitial": {
+            "tag": "INPUT",
+            "text": "Buscar artigos",
+            "inMain": false,
+            "top": 108,
+            "bottom": 148,
+            "outline": "1px"
+        },
+        "firstMatch": {
+            "tag": "A",
+            "text": "Conecte um agente por MCP\nUse o login pelo navegador pa",
+            "inMain": false,
+            "top": 186,
+            "bottom": 277,
+            "outline": "2px"
+        },
+        "cancelFocus": {
+            "tag": "BUTTON",
+            "text": "Copiar Markdown",
+            "inMain": true,
+            "top": 106,
+            "bottom": 150,
+            "outline": "1px"
+        }
+    }
+]

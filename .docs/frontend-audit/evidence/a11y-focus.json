@@ -1,0 +1,177 @@
+[
+    {
+        "width": 390,
+        "height": 844,
+        "path": "/admin/identity",
+        "forward": 34,
+        "backward": 34,
+        "hidden": [
+            {
+                "backward": 29,
+                "name": "Nome, e-mail ou ID",
+                "outline": "1px",
+                "top": 1.796875,
+                "bottom": 41.796875,
+                "stickyBottom": 69,
+                "headerColor": "rgb(24, 24, 27)",
+                "scrollY": 401,
+                "focusVisible": true
+            }
+        ],
+        "probe": {
+            "top": 1.796875,
+            "text": ""
+        }
+    },
+    {
+        "width": 768,
+        "height": 1024,
+        "path": "/admin/identity",
+        "forward": 34,
+        "backward": 34,
+        "hidden": [
+            {
+                "backward": 26,
+                "name": "Suspensas",
+                "outline": "2px",
+                "top": 0,
+                "bottom": 44,
+                "stickyBottom": 69,
+                "headerColor": "rgb(24, 24, 27)",
+                "scrollY": 329,
+                "focusVisible": true
+            },
+            {
+                "backward": 27,
+                "name": "Todas",
+                "outline": "2px",
+                "top": 0,
+                "bottom": 44,
+                "stickyBottom": 69,
+                "headerColor": "rgb(24, 24, 27)",
+                "scrollY": 329,
+                "focusVisible": true
+            },
+            {
+                "backward": 28,
+                "name": "Buscar",
+                "outline": "1px",
+                "top": 0,
+                "bottom": 44,
+                "stickyBottom": 69,
+                "headerColor": "rgb(24, 24, 27)",
+                "scrollY": 329,
+                "focusVisible": true
+            },
+            {
+                "backward": 29,
+                "name": "Nome, e-mail ou ID",
+                "outline": "1px",
+                "top": 4,
+                "bottom": 40,
+                "stickyBottom": 69,
+                "headerColor": "rgb(24, 24, 27)",
+                "scrollY": 329,
+                "focusVisible": true
+            }
+        ]
+    },
+    {
+        "width": 1024,
+        "height": 768,
+        "path": "/admin/identity",
+        "forward": 42,
+        "backward": 42,
+        "hidden": []
+    },
+    {
+        "width": 1440,
+        "height": 900,
+        "path": "/admin/identity",
+        "forward": 42,
+        "backward": 42,
+        "hidden": []
+    },
+    {
+        "width": 390,
+        "height": 844,
+        "path": "/docs/apps/registro",
+        "forward": 19,
+        "backward": 19,
+        "hidden": [
+            {
+                "backward": 9,
+                "name": "Copiar código",
+                "outline": "2px",
+                "top": 5.90625,
+                "bottom": 49.90625,
+                "stickyBottom": 65,
+                "headerColor": "oklab(0.177217 -0.000568859 0.00193839 / 0.95)",
+                "scrollY": 1328,
+                "focusVisible": true
+            },
+            {
+                "backward": 12,
+                "name": "He4rt Developers",
+                "outline": "1px",
+                "top": 30.578125,
+                "bottom": 50.578125,
+                "stickyBottom": 65,
+                "headerColor": "oklab(0.177217 -0.000568859 0.00193839 / 0.95)",
+                "scrollY": 462,
+                "focusVisible": true
+            }
+        ],
+        "probe": {
+            "top": 5.90625,
+            "text": ""
+        }
+    },
+    {
+        "width": 768,
+        "height": 1024,
+        "path": "/docs/apps/registro",
+        "forward": 20,
+        "backward": 20,
+        "hidden": []
+    },
+    {
+        "width": 1024,
+        "height": 768,
+        "path": "/docs/apps/registro",
+        "forward": 40,
+        "backward": 40,
+        "hidden": [
+            {
+                "backward": 8,
+                "name": "Exemplo de código",
+                "outline": "2px",
+                "top": 2.03125,
+                "bottom": 70.03125,
+                "stickyBottom": 73,
+                "headerColor": "oklab(0.177217 -0.000568859 0.00193839 / 0.95)",
+                "scrollY": 1169,
+                "focusVisible": true
+            },
+            {
+                "backward": 9,
+                "name": "Copiar código",
+                "outline": "2px",
+                "top": 14.03125,
+                "bottom": 58.03125,
+                "stickyBottom": 73,
+                "headerColor": "oklab(0.177217 -0.000568859 0.00193839 / 0.95)",
+                "scrollY": 1169,
+                "focusVisible": true
+            }
+        ]
+    },
+    {
+        "width": 1440,
+        "height": 900,
+        "path": "/docs/apps/registro",
+        "forward": 46,
+        "backward": 46,
+        "hidden": []
+    }
+]

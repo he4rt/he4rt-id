@@ -1,0 +1,66 @@
+[
+    {
+        "width": 390,
+        "height": 844,
+        "path": "/admin/identity",
+        "forward": 34,
+        "backward": 34,
+        "hidden": []
+    },
+    {
+        "width": 768,
+        "height": 1024,
+        "path": "/admin/identity",
+        "forward": 34,
+        "backward": 34,
+        "hidden": []
+    },
+    {
+        "width": 1024,
+        "height": 768,
+        "path": "/admin/identity",
+        "forward": 42,
+        "backward": 42,
+        "hidden": []
+    },
+    {
+        "width": 1440,
+        "height": 900,
+        "path": "/admin/identity",
+        "forward": 42,
+        "backward": 42,
+        "hidden": []
+    },
+    {
+        "width": 390,
+        "height": 844,
+        "path": "/docs/apps/registro",
+        "forward": 19,
+        "backward": 19,
+        "hidden": []
+    },
+    {
+        "width": 768,
+        "height": 1024,
+        "path": "/docs/apps/registro",
+        "forward": 20,
+        "backward": 20,
+        "hidden": []
+    },
+    {
+        "width": 1024,
+        "height": 768,
+        "path": "/docs/apps/registro",
+        "forward": 40,
+        "backward": 40,
+        "hidden": []
+    },
+    {
+        "width": 1440,
+        "height": 900,
+        "path": "/docs/apps/registro",
+        "forward": 46,
+        "backward": 46,
+        "hidden": []
+    }
+]

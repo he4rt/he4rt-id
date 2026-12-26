@@ -1,0 +1,455 @@
+[
+    {
+        "role": "admin",
+        "path": "/admin/identity",
+        "width": 390,
+        "summary": [
+            {
+                "rule": "label-content-name-mismatch",
+                "n": 4,
+                "sample": [
+                    {
+                        "text": "Contas\n\n500",
+                        "name": "Abrir Contas (500)",
+                        "role": "A",
+                        "color": "rgb(250, 250, 250)",
+                        "background": "rgb(24, 24, 27)",
+                        "underline": "none",
+                        "parentTextColor": "rgb(250, 250, 250)",
+                        "check": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+                    },
+                    {
+                        "text": "Suspensas\n\n38",
+                        "name": "Abrir Suspensas (38)",
+                        "role": "A",
+                        "color": "rgb(250, 250, 250)",
+                        "background": "rgb(24, 24, 27)",
+                        "underline": "none",
+                        "parentTextColor": "rgb(250, 250, 250)",
+                        "check": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+                    },
+                    {
+                        "text": "Apps ativos\n\n100",
+                        "name": "Abrir Apps ativos (100)",
+                        "role": "A",
+                        "color": "rgb(250, 250, 250)",
+                        "background": "rgb(24, 24, 27)",
+                        "underline": "none",
+                        "parentTextColor": "rgb(250, 250, 250)",
+                        "check": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+                    },
+                    {
+                        "text": "Em análise\n\n20",
+                        "name": "Abrir Em análise (20)",
+                        "role": "A",
+                        "color": "rgb(250, 250, 250)",
+                        "background": "rgb(24, 24, 27)",
+                        "underline": "none",
+                        "parentTextColor": "rgb(250, 250, 250)",
+                        "check": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+                    }
+                ]
+            }
+        ],
+        "controls": {
+            "link Abrir Contas (500)": 1,
+            "link Ver acessos": 12,
+            "button Suspender": 11
+        }
+    },
+    {
+        "role": "admin",
+        "path": "/admin/identity",
+        "width": 1440,
+        "summary": [
+            {
+                "rule": "label-content-name-mismatch",
+                "n": 4,
+                "sample": [
+                    {
+                        "text": "Contas\n\n500",
+                        "name": "Abrir Contas (500)",
+                        "role": "A",
+                        "color": "rgb(250, 250, 250)",
+                        "background": "rgb(24, 24, 27)",
+                        "underline": "none",
+                        "parentTextColor": "rgb(250, 250, 250)",
+                        "check": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+                    },
+                    {
+                        "text": "Suspensas\n\n38",
+                        "name": "Abrir Suspensas (38)",
+                        "role": "A",
+                        "color": "rgb(250, 250, 250)",
+                        "background": "rgb(24, 24, 27)",
+                        "underline": "none",
+                        "parentTextColor": "rgb(250, 250, 250)",
+                        "check": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+                    },
+                    {
+                        "text": "Apps ativos\n\n100",
+                        "name": "Abrir Apps ativos (100)",
+                        "role": "A",
+                        "color": "rgb(250, 250, 250)",
+                        "background": "rgb(24, 24, 27)",
+                        "underline": "none",
+                        "parentTextColor": "rgb(250, 250, 250)",
+                        "check": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+                    },
+                    {
+                        "text": "Em análise\n\n20",
+                        "name": "Abrir Em análise (20)",
+                        "role": "A",
+                        "color": "rgb(250, 250, 250)",
+                        "background": "rgb(24, 24, 27)",
+                        "underline": "none",
+                        "parentTextColor": "rgb(250, 250, 250)",
+                        "check": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+                    }
+                ]
+            }
+        ],
+        "controls": {
+            "link Abrir Contas (500)": 1,
+            "link Ver acessos": 12,
+            "button Suspender": 11
+        }
+    },
+    {
+        "role": "admin",
+        "path": "/admin/identity?section=clients&state=pending",
+        "width": 390,
+        "summary": [
+            {
+                "rule": "label-content-name-mismatch",
+                "n": 4,
+                "sample": [
+                    {
+                        "text": "Contas\n\n500",
+                        "name": "Abrir Contas (500)",
+                        "role": "A",
+                        "color": "rgb(250, 250, 250)",
+                        "background": "rgb(24, 24, 27)",
+                        "underline": "none",
+                        "parentTextColor": "rgb(250, 250, 250)",
+                        "check": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+                    },
+                    {
+                        "text": "Suspensas\n\n38",
+                        "name": "Abrir Suspensas (38)",
+                        "role": "A",
+                        "color": "rgb(250, 250, 250)",
+                        "background": "rgb(24, 24, 27)",
+                        "underline": "none",
+                        "parentTextColor": "rgb(250, 250, 250)",
+                        "check": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+                    },
+                    {
+                        "text": "Apps ativos\n\n100",
+                        "name": "Abrir Apps ativos (100)",
+                        "role": "A",
+                        "color": "rgb(250, 250, 250)",
+                        "background": "rgb(24, 24, 27)",
+                        "underline": "none",
+                        "parentTextColor": "rgb(250, 250, 250)",
+                        "check": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+                    },
+                    {
+                        "text": "Em análise\n\n20",
+                        "name": "Abrir Em análise (20)",
+                        "role": "A",
+                        "color": "rgb(250, 250, 250)",
+                        "background": "rgb(24, 24, 27)",
+                        "underline": "none",
+                        "parentTextColor": "rgb(250, 250, 250)",
+                        "check": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+                    }
+                ]
+            }
+        ],
+        "controls": {
+            "link Abrir Contas (500)": 1,
+            "link Ver acessos": 8,
+            "link Ver auditoria": 8,
+            "button Recusar": 8,
+            "button Aprovar": 8
+        }
+    },
+    {
+        "role": "admin",
+        "path": "/admin/identity?section=clients&state=pending",
+        "width": 1440,
+        "summary": [
+            {
+                "rule": "label-content-name-mismatch",
+                "n": 4,
+                "sample": [
+                    {
+                        "text": "Contas\n\n500",
+                        "name": "Abrir Contas (500)",
+                        "role": "A",
+                        "color": "rgb(250, 250, 250)",
+                        "background": "rgb(24, 24, 27)",
+                        "underline": "none",
+                        "parentTextColor": "rgb(250, 250, 250)",
+                        "check": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+                    },
+                    {
+                        "text": "Suspensas\n\n38",
+                        "name": "Abrir Suspensas (38)",
+                        "role": "A",
+                        "color": "rgb(250, 250, 250)",
+                        "background": "rgb(24, 24, 27)",
+                        "underline": "none",
+                        "parentTextColor": "rgb(250, 250, 250)",
+                        "check": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+                    },
+                    {
+                        "text": "Apps ativos\n\n100",
+                        "name": "Abrir Apps ativos (100)",
+                        "role": "A",
+                        "color": "rgb(250, 250, 250)",
+                        "background": "rgb(24, 24, 27)",
+                        "underline": "none",
+                        "parentTextColor": "rgb(250, 250, 250)",
+                        "check": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+                    },
+                    {
+                        "text": "Em análise\n\n20",
+                        "name": "Abrir Em análise (20)",
+                        "role": "A",
+                        "color": "rgb(250, 250, 250)",
+                        "background": "rgb(24, 24, 27)",
+                        "underline": "none",
+                        "parentTextColor": "rgb(250, 250, 250)",
+                        "check": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+                    }
+                ]
+            }
+        ],
+        "controls": {
+            "link Abrir Contas (500)": 1,
+            "link Ver acessos": 8,
+            "link Ver auditoria": 8,
+            "button Recusar": 8,
+            "button Aprovar": 8
+        }
+    },
+    {
+        "role": "admin",
+        "path": "/admin/identity?section=audit",
+        "width": 390,
+        "summary": [
+            {
+                "rule": "link-in-text-block",
+                "n": 20,
+                "sample": [
+                    {
+                        "text": "Operador #1",
+                        "name": null,
+                        "role": "A",
+                        "color": "rgb(182, 153, 255)",
+                        "background": "rgba(0, 0, 0, 0)",
+                        "underline": "none",
+                        "parentTextColor": "rgb(180, 180, 191)",
+                        "check": "Fix any of the following:\n  The link has insufficient color contrast of 1.13:1 with the surrounding text. (Minimum contrast is 3:1, link text: #b699ff, surrounding text: #b4b4bf)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+                    },
+                    {
+                        "text": "Operador #1",
+                        "name": null,
+                        "role": "A",
+                        "color": "rgb(182, 153, 255)",
+                        "background": "rgba(0, 0, 0, 0)",
+                        "underline": "none",
+                        "parentTextColor": "rgb(180, 180, 191)",
+                        "check": "Fix any of the following:\n  The link has insufficient color contrast of 1.13:1 with the surrounding text. (Minimum contrast is 3:1, link text: #b699ff, surrounding text: #b4b4bf)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+                    },
+                    {
+                        "text": "Operador #1",
+                        "name": null,
+                        "role": "A",
+                        "color": "rgb(182, 153, 255)",
+                        "background": "rgba(0, 0, 0, 0)",
+                        "underline": "none",
+                        "parentTextColor": "rgb(180, 180, 191)",
+                        "check": "Fix any of the following:\n  The link has insufficient color contrast of 1.13:1 with the surrounding text. (Minimum contrast is 3:1, link text: #b699ff, surrounding text: #b4b4bf)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+                    },
+                    {
+                        "text": "Operador #1",
+                        "name": null,
+                        "role": "A",
+                        "color": "rgb(182, 153, 255)",
+                        "background": "rgba(0, 0, 0, 0)",
+                        "underline": "none",
+                        "parentTextColor": "rgb(180, 180, 191)",
+                        "check": "Fix any of the following:\n  The link has insufficient color contrast of 1.13:1 with the surrounding text. (Minimum contrast is 3:1, link text: #b699ff, surrounding text: #b4b4bf)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+                    }
+                ]
+            }
+        ],
+        "controls": {}
+    },
+    {
+        "role": "admin",
+        "path": "/admin/identity?section=audit",
+        "width": 1440,
+        "summary": [],
+        "controls": {}
+    },
+    {
+        "role": "admin",
+        "path": "/admin/identity?section=activity",
+        "width": 390,
+        "summary": [
+            {
+                "rule": "link-in-text-block",
+                "n": 1,
+                "sample": [
+                    {
+                        "text": "Conta #500",
+                        "name": null,
+                        "role": "A",
+                        "color": "rgb(182, 153, 255)",
+                        "background": "rgba(0, 0, 0, 0)",
+                        "underline": "none",
+                        "parentTextColor": "rgb(180, 180, 191)",
+                        "check": "Fix any of the following:\n  The link has insufficient color contrast of 1.13:1 with the surrounding text. (Minimum contrast is 3:1, link text: #b699ff, surrounding text: #b4b4bf)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+                    }
+                ]
+            }
+        ],
+        "controls": {}
+    },
+    {
+        "role": "admin",
+        "path": "/admin/identity?section=activity",
+        "width": 1440,
+        "summary": [],
+        "controls": {}
+    },
+    {
+        "role": "fresh",
+        "path": "/app",
+        "width": 390,
+        "summary": [],
+        "controls": {
+            "button Menu da conta, Pessoa member": 1,
+            "button Retirar acesso": 88,
+            "link Página do app": 17
+        }
+    },
+    {
+        "role": "fresh",
+        "path": "/app",
+        "width": 1440,
+        "summary": [
+            {
+                "rule": "label-content-name-mismatch",
+                "n": 1,
+                "sample": [
+                    {
+                        "text": "P\nPessoa member",
+                        "name": "Menu da conta, Pessoa member",
+                        "role": "BUTTON",
+                        "color": "oklch(0.9911 0 0)",
+                        "background": "rgba(0, 0, 0, 0)",
+                        "underline": "none",
+                        "parentTextColor": "rgb(250, 250, 250)",
+                        "check": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+                    }
+                ]
+            }
+        ],
+        "controls": {
+            "button Menu da conta, Pessoa member": 1,
+            "button Retirar acesso": 88,
+            "link Página do app": 17
+        }
+    },
+    {
+        "role": "op2",
+        "path": "/app",
+        "width": 390,
+        "summary": [
+            {
+                "rule": "label-content-name-mismatch",
+                "n": 1,
+                "sample": [
+                    {
+                        "text": "N0\nNúcleo 01\nnucleo-01",
+                        "name": "Trocar equipe, atual: Núcleo 01",
+                        "role": "BUTTON",
+                        "color": "oklch(0.2103 0.0059 285.89)",
+                        "background": "rgba(0, 0, 0, 0)",
+                        "underline": "none",
+                        "parentTextColor": "rgb(24, 24, 27)",
+                        "check": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+                    }
+                ]
+            }
+        ],
+        "controls": {}
+    },
+    {
+        "role": "op2",
+        "path": "/app",
+        "width": 1440,
+        "summary": [
+            {
+                "rule": "label-content-name-mismatch",
+                "n": 1,
+                "sample": [
+                    {
+                        "text": "N0\nNúcleo 01\nnucleo-01",
+                        "name": "Trocar equipe, atual: Núcleo 01",
+                        "role": "BUTTON",
+                        "color": "oklch(0.2103 0.0059 285.89)",
+                        "background": "rgba(0, 0, 0, 0)",
+                        "underline": "none",
+                        "parentTextColor": "rgb(24, 24, 27)",
+                        "check": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+                    }
+                ]
+            }
+        ],
+        "controls": {}
+    },
+    {
+        "role": "empty",
+        "path": "/docs/apps/registro",
+        "width": 390,
+        "summary": [],
+        "controls": {
+            "button Buscar na documentação": 1,
+            "button Copiar código": 2
+        }
+    },
+    {
+        "role": "empty",
+        "path": "/docs/apps/registro",
+        "width": 1440,
+        "summary": [
+            {
+                "rule": "label-content-name-mismatch",
+                "n": 1,
+                "sample": [
+                    {
+                        "text": "Buscar na documentação\nCtrl K",
+                        "name": "Buscar na documentação",
+                        "role": "BUTTON",
+                        "color": "rgb(184, 181, 174)",
+                        "background": "rgb(25, 25, 24)",
+                        "underline": "none",
+                        "parentTextColor": "rgb(238, 238, 236)",
+                        "check": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+                    }
+                ]
+            }
+        ],
+        "controls": {
+            "button Buscar na documentação": 1,
+            "link Teste o retorno": 2,
+            "button Copiar código": 2
+        }
+    }
+]
