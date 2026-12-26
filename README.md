@@ -26,7 +26,8 @@ O primeiro comando instala as dependências, cria o `.env` com `HE4RT_ID=true`, 
 | `/developers` | Todos | Apresentação do login com He4rt ID |
 | `/docs`, `/docs/quickstart` | Todos | Guias de integração para a comunidade e referência da API |
 | `/llms.txt`, `/llms-full.txt` | Todos | Índice para agentes e documentação completa em Markdown |
-| `/app/developers` | Contas | Cadastro de aplicações, segredos e teste de conexão |
+| `/app/developers` | Contas | Cadastro de aplicações, dados do projeto, segredos e teste de conexão |
+| `/apps/{client_id}` | Todos | Página de um app ativo publicada pelo responsável |
 | `/admin/identity` | Administradores | Contas, aplicações, acessos, auditoria e chaves |
 | `/.well-known/openid-configuration`, `/jwks.json` | Aplicações | Descoberta e chaves públicas |
 | `/authorize`, `/token`, `/userinfo` | Aplicações | Protocolo OpenID Connect |
@@ -67,6 +68,8 @@ Comece pelo [primeiro login](http://localhost:8000/docs/quickstart). O exemplo a
 2. Um administrador confere o domínio e aprova o cadastro em `/admin/identity`.
 3. Aponte uma biblioteca OpenID Connect para o emissor, que é o `APP_URL`. Use o fluxo de código com PKCE S256, `state`, `nonce`, escopo `openid` e autenticação `client_secret_basic`.
 4. Vincule a conta local pelo par `(iss, sub)`. O ID envia somente o identificador da pessoa e não informa nome, e-mail ou papéis.
+
+Em **Sobre o projeto**, o responsável pode informar uma descrição, o repositório público e a landing page. Quem autorizou o app vê esses dados em **Aplicações conectadas**. Para compartilhar a apresentação com qualquer pessoa, marque **Publicar página do app** e salve. O link fica disponível quando o app está ativo. Desmarque a opção e salve para retirar a página.
 
 O código vale 60 segundos e serve para uma única troca. O token de acesso e o ID token valem cinco minutos.
 
