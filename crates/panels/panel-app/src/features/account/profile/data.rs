@@ -1,6 +1,6 @@
 use accounts::queries::Device;
 use laravel::time::Timestamp;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -58,4 +58,10 @@ impl From<laravel::auth::PersonalAccessToken> for TokenRow {
             last_used_at: token.last_used_at,
         }
     }
+}
+
+#[derive(Deserialize, Serialize)]
+pub struct IssuedToken {
+    pub id: i64,
+    pub value: String,
 }

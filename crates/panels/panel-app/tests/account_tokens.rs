@@ -117,3 +117,42 @@ async fn cancelling_an_old_prompt_does_not_discard_a_new_login_destination(app: 
         .assert_session_has("url.intended", oauth);
     Ok(())
 }
+
+#[laravel::test(app = common::create)]
+async fn identical_token_names_have_distinct_receipts_and_revocations(app: Application) -> laravel::Result<()> {
+    app.freeze_time();
+    let user = User::factory().create().await?;
+    let login = common::sign_in(&app, &user).await;
+    let confirmed = app
+        .post("/app/confirm-password")
+        .with_cookies_from(&login)
+        .form([("password", "password")])
+        .await;
+    let first = PersonalAccessToken::create(&user, "CLI").await?;
+    let second = app
+        .post(TOKENS)
+        .with_cookies_from(&confirmed)
+        .json(json!({"name":"CLI"}))
+        .await;
+    let tokens = PersonalAccessToken::of(&user).await?;
+    let second_id = tokens.iter().find(|token| token.id != first.token().id).unwrap().id;
+    let page = app.get(TOKENS).with_cookies_from(&second).await;
+    page.assert_inertia()
+        .has_count("tokens", 2)
+        .flash("personalToken.id", second_id)
+        .has_flash("personalToken.value")
+        .missing("tokens.0.value")
+        .missing("tokens.1.value");
+    app.delete(format!("{TOKENS}/{second_id}"))
+        .with_cookies_from(&page)
+        .json(json!({}))
+        .await
+        .assert_redirect_to(TOKENS);
+    let remaining = app.get(TOKENS).with_cookies_from(&page).await;
+    remaining
+        .assert_inertia()
+        .has_count("tokens", 1)
+        .equals("tokens.0.id", first.token().id)
+        .missing_flash("personalToken");
+    Ok(())
+}

@@ -25,4 +25,6 @@ export type TokenRow = {
     lastUsedAt: string | null;
 };
 
+export type IssuedToken = { id: number; value: string };
+
 export type TokensPage = AccountPage & { tokens: TokenRow[] };

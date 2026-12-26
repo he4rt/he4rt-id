@@ -27,7 +27,7 @@ export function TokenList({ tokens }: { tokens: TokenRow[] }) {
                     <li key={token.id} className="flex min-w-0 flex-wrap items-center gap-3 py-4 first:pt-0">
                         <div className="min-w-0 flex-1 basis-52">
                             <Typography.Paragraph weight="semibold" className="wrap-anywhere">
-                                {token.name}
+                                <bdi>{token.name}</bdi> · #{token.id}
                             </Typography.Paragraph>
                             <Typography.Paragraph color="muted" size="sm">
                                 {token.lastUsedAt
@@ -43,11 +43,11 @@ export function TokenList({ tokens }: { tokens: TokenRow[] }) {
                         <ConfirmVisit
                             method="delete"
                             action={profileUrls.token(token.id)}
-                            title="Revogar token?"
-                            description={`As ferramentas que usam o token “${token.name}” perderão o acesso imediatamente.`}
+                            title={`Revogar token #${token.id}?`}
+                            description={`As ferramentas que usam o token “${token.name}” (#${token.id}) perderão o acesso imediatamente.`}
                             trigger={
                                 <Button variant="danger-soft" className="min-h-11 w-full sm:w-auto">
-                                    Revogar token
+                                    Revogar token<span className="sr-only">{` ${token.name}, #${token.id}`}</span>
                                 </Button>
                             }
                             confirmLabel="Revogar"
