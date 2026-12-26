@@ -1,0 +1,298 @@
+{
+    "browser": "161.0.8219.4",
+    "pages": [
+        {
+            "url": "/app/developers",
+            "docs": 0,
+            "header": ["Minhas aplicações"],
+            "measures": [
+                {
+                    "width": 390,
+                    "height": 844,
+                    "overflow": 0,
+                    "scrollHeight": 2022,
+                    "guideY": null
+                },
+                {
+                    "width": 768,
+                    "height": 1024,
+                    "overflow": 0,
+                    "scrollHeight": 1998,
+                    "guideY": null
+                },
+                {
+                    "width": 1024,
+                    "height": 768,
+                    "overflow": 0,
+                    "scrollHeight": 1950,
+                    "guideY": null
+                },
+                {
+                    "width": 1440,
+                    "height": 900,
+                    "overflow": 0,
+                    "scrollHeight": 1950,
+                    "guideY": null
+                }
+            ]
+        },
+        {
+            "url": "/app/developers/create",
+            "docs": 0,
+            "header": ["Dados da aplicação", " Como integrar"],
+            "measures": [
+                {
+                    "width": 390,
+                    "height": 844,
+                    "overflow": 0,
+                    "scrollHeight": 844,
+                    "guideY": 476
+                },
+                {
+                    "width": 768,
+                    "height": 1024,
+                    "overflow": 0,
+                    "scrollHeight": 1024,
+                    "guideY": 467
+                },
+                {
+                    "width": 1024,
+                    "height": 768,
+                    "overflow": 0,
+                    "scrollHeight": 768,
+                    "guideY": 254
+                },
+                {
+                    "width": 1440,
+                    "height": 900,
+                    "overflow": 0,
+                    "scrollHeight": 900,
+                    "guideY": 254
+                }
+            ]
+        },
+        {
+            "url": "/app/developers/1",
+            "docs": 0,
+            "header": ["Cadastro", " Atividade recente", " Como integrar"],
+            "measures": [
+                {
+                    "width": 390,
+                    "height": 844,
+                    "overflow": 0,
+                    "scrollHeight": 2749,
+                    "guideY": 2515
+                },
+                {
+                    "width": 768,
+                    "height": 1024,
+                    "overflow": 0,
+                    "scrollHeight": 2750,
+                    "guideY": 2512
+                },
+                {
+                    "width": 1024,
+                    "height": 768,
+                    "overflow": 0,
+                    "scrollHeight": 2017,
+                    "guideY": 1779
+                },
+                {
+                    "width": 1440,
+                    "height": 900,
+                    "overflow": 0,
+                    "scrollHeight": 2017,
+                    "guideY": 1779
+                }
+            ]
+        },
+        {
+            "url": "/apps/app000000000000000000000001",
+            "docs": 0,
+            "header": ["Sobre o login"],
+            "measures": [
+                {
+                    "width": 390,
+                    "height": 844,
+                    "overflow": 0,
+                    "scrollHeight": 844,
+                    "guideY": null
+                },
+                {
+                    "width": 768,
+                    "height": 1024,
+                    "overflow": 0,
+                    "scrollHeight": 1024,
+                    "guideY": null
+                },
+                {
+                    "width": 1024,
+                    "height": 768,
+                    "overflow": 0,
+                    "scrollHeight": 768,
+                    "guideY": null
+                },
+                {
+                    "width": 1440,
+                    "height": 900,
+                    "overflow": 0,
+                    "scrollHeight": 900,
+                    "guideY": null
+                }
+            ]
+        },
+        {
+            "url": "/app/developers/2",
+            "docs": 0,
+            "header": ["Cadastro", " Atividade recente", " Como integrar"],
+            "measures": [
+                {
+                    "width": 390,
+                    "height": 844,
+                    "overflow": 0,
+                    "scrollHeight": 1394,
+                    "guideY": 1160
+                },
+                {
+                    "width": 768,
+                    "height": 1024,
+                    "overflow": 0,
+                    "scrollHeight": 1333,
+                    "guideY": 1095
+                },
+                {
+                    "width": 1024,
+                    "height": 768,
+                    "overflow": 0,
+                    "scrollHeight": 932,
+                    "guideY": 409
+                },
+                {
+                    "width": 1440,
+                    "height": 900,
+                    "overflow": 0,
+                    "scrollHeight": 932,
+                    "guideY": 409
+                }
+            ]
+        },
+        {
+            "url": "/app/developers/3",
+            "docs": 0,
+            "header": ["Cadastro", " Atividade recente", " Como integrar"],
+            "measures": [
+                {
+                    "width": 390,
+                    "height": 844,
+                    "overflow": 0,
+                    "scrollHeight": 1052,
+                    "guideY": 818
+                },
+                {
+                    "width": 768,
+                    "height": 1024,
+                    "overflow": 0,
+                    "scrollHeight": 1030,
+                    "guideY": 792
+                },
+                {
+                    "width": 1024,
+                    "height": 768,
+                    "overflow": 0,
+                    "scrollHeight": 768,
+                    "guideY": 409
+                },
+                {
+                    "width": 1440,
+                    "height": 900,
+                    "overflow": 0,
+                    "scrollHeight": 900,
+                    "guideY": 409
+                }
+            ]
+        },
+        {
+            "url": "/app/developers/4",
+            "docs": 0,
+            "header": ["Cadastro", " Atividade recente", " Como integrar"],
+            "measures": [
+                {
+                    "width": 390,
+                    "height": 844,
+                    "overflow": 0,
+                    "scrollHeight": 1052,
+                    "guideY": 818
+                },
+                {
+                    "width": 768,
+                    "height": 1024,
+                    "overflow": 0,
+                    "scrollHeight": 1030,
+                    "guideY": 792
+                },
+                {
+                    "width": 1024,
+                    "height": 768,
+                    "overflow": 0,
+                    "scrollHeight": 768,
+                    "guideY": 409
+                },
+                {
+                    "width": 1440,
+                    "height": 900,
+                    "overflow": 0,
+                    "scrollHeight": 900,
+                    "guideY": 409
+                }
+            ]
+        },
+        {
+            "url": "/app/developers/8",
+            "docs": 0,
+            "header": ["Cadastro", " Atividade recente", " Como integrar"],
+            "measures": [
+                {
+                    "width": 390,
+                    "height": 844,
+                    "overflow": 0,
+                    "scrollHeight": 1228,
+                    "guideY": 994
+                },
+                {
+                    "width": 768,
+                    "height": 1024,
+                    "overflow": 0,
+                    "scrollHeight": 1206,
+                    "guideY": 968
+                },
+                {
+                    "width": 1024,
+                    "height": 768,
+                    "overflow": 0,
+                    "scrollHeight": 785,
+                    "guideY": 409
+                },
+                {
+                    "width": 1440,
+                    "height": 900,
+                    "overflow": 0,
+                    "scrollHeight": 900,
+                    "guideY": 409
+                }
+            ]
+        }
+    ],
+    "filterStart": {
+        "count": 1,
+        "production": "true"
+    },
+    "filterEnd": {
+        "count": 20,
+        "production": "false",
+        "search": ""
+    },
+    "test": {
+        "guideLinks": 0,
+        "hasState": true
+    }
+}

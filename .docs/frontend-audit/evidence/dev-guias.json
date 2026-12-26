@@ -1,0 +1,260 @@
+{
+    "browser": "161.0.8219.4",
+    "errors": [],
+    "articles": [
+        {
+            "url": "/docs",
+            "anchors": [
+                "comece-pelo-primeiro-login",
+                "o-que-seu-app-recebe",
+                "escolha-o-tipo-de-acesso",
+                "consulte-com-um-agente"
+            ],
+            "md": 200,
+            "sameCopy": true,
+            "links": [],
+            "overflow": [],
+            "anchorOffscreenAt390": [],
+            "anchorOffscreenAt1440": []
+        },
+        {
+            "url": "/docs/quickstart",
+            "anchors": ["prepare-o-projeto", "confirme-que-funcionou"],
+            "md": 200,
+            "sameCopy": true,
+            "links": ["/app/developers"],
+            "overflow": [],
+            "anchorOffscreenAt390": [],
+            "anchorOffscreenAt1440": []
+        },
+        {
+            "url": "/docs/apps/registro",
+            "anchors": [
+                "preencha-o-formulário",
+                "escolha-a-url-de-retorno",
+                "apresente-o-projeto",
+                "guarde-as-credenciais",
+                "saiba-quando-o-login-começa-a-funcionar"
+            ],
+            "md": 200,
+            "sameCopy": true,
+            "links": ["/app/developers", "/app/developers"],
+            "overflow": [],
+            "anchorOffscreenAt390": [],
+            "anchorOffscreenAt1440": []
+        },
+        {
+            "url": "/docs/apps/retorno",
+            "anchors": [
+                "confira-o-endereço-no-painel",
+                "teste-pelo-seu-app",
+                "quando-o-membro-aceita",
+                "quando-o-membro-recusa",
+                "se-o-retorno-falhar"
+            ],
+            "md": 200,
+            "sameCopy": true,
+            "links": ["/app/developers"],
+            "overflow": [],
+            "anchorOffscreenAt390": [],
+            "anchorOffscreenAt1440": []
+        },
+        {
+            "url": "/docs/apps/publicacao",
+            "anchors": ["separe-os-ambientes", "registre-a-versão-pública", "faça-um-ensaio-antes-do-convite"],
+            "md": 200,
+            "sameCopy": true,
+            "links": ["/app/developers"],
+            "overflow": [],
+            "anchorOffscreenAt390": [],
+            "anchorOffscreenAt1440": []
+        },
+        {
+            "url": "/docs/login/oidc",
+            "anchors": [
+                "o-caminho-de-uma-tentativa",
+                "três-valores-por-tentativa",
+                "state",
+                "nonce",
+                "pkce",
+                "quando-a-pessoa-já-entrou-na-he4rt"
+            ],
+            "md": 200,
+            "sameCopy": true,
+            "links": [],
+            "overflow": [],
+            "anchorOffscreenAt390": [],
+            "anchorOffscreenAt1440": []
+        },
+        {
+            "url": "/docs/login/identidade",
+            "anchors": ["valide-a-resposta-no-servidor", "guarde-uma-chave-estável", "defina-as-permissões-no-seu-app"],
+            "md": 200,
+            "sameCopy": true,
+            "links": [],
+            "overflow": [],
+            "anchorOffscreenAt390": [],
+            "anchorOffscreenAt1440": []
+        },
+        {
+            "url": "/docs/apps/credenciais",
+            "anchors": ["troque-o-segredo", "quando-um-membro-retira-o-acesso", "desative-um-cadastro"],
+            "md": 200,
+            "sameCopy": true,
+            "links": ["/app/developers", "/app"],
+            "overflow": [],
+            "anchorOffscreenAt390": [],
+            "anchorOffscreenAt1440": []
+        },
+        {
+            "url": "/docs/api/mcp",
+            "anchors": [
+                "conecte-o-codex",
+                "confira-o-pedido-de-acesso",
+                "consulte-os-guias",
+                "experimente-uma-tarefa",
+                "desconecte-um-agente"
+            ],
+            "md": 200,
+            "sameCopy": true,
+            "links": ["/app", "/app"],
+            "overflow": [],
+            "anchorOffscreenAt390": [],
+            "anchorOffscreenAt1440": []
+        },
+        {
+            "url": "/docs/api/discovery",
+            "anchors": ["consulte-os-metadados", "leia-a-resposta", "confira-as-opções-da-biblioteca"],
+            "md": 200,
+            "sameCopy": true,
+            "links": [],
+            "overflow": [],
+            "anchorOffscreenAt390": [],
+            "anchorOffscreenAt1440": []
+        },
+        {
+            "url": "/docs/api/authorize",
+            "anchors": [
+                "inicie-o-login",
+                "monte-o-pedido",
+                "campos-obrigatórios",
+                "controle-da-interação",
+                "trate-o-retorno"
+            ],
+            "md": 200,
+            "sameCopy": true,
+            "links": [],
+            "overflow": [],
+            "anchorOffscreenAt390": [],
+            "anchorOffscreenAt1440": []
+        },
+        {
+            "url": "/docs/api/token",
+            "anchors": ["autentique-o-cliente", "envie-o-formulário", "leia-a-resposta", "se-a-troca-falhar"],
+            "md": 200,
+            "sameCopy": true,
+            "links": [],
+            "overflow": [],
+            "anchorOffscreenAt390": [],
+            "anchorOffscreenAt1440": []
+        },
+        {
+            "url": "/docs/api/userinfo",
+            "anchors": ["consulte-a-identidade", "compare-o-identificador", "quando-o-acesso-expira"],
+            "md": 200,
+            "sameCopy": true,
+            "links": [],
+            "overflow": [],
+            "anchorOffscreenAt390": [],
+            "anchorOffscreenAt1440": []
+        },
+        {
+            "url": "/docs/api/jwks",
+            "anchors": ["consulte-as-chaves", "selecione-a-chave-correta", "acompanhe-a-rotação"],
+            "md": 200,
+            "sameCopy": true,
+            "links": [],
+            "overflow": [],
+            "anchorOffscreenAt390": [],
+            "anchorOffscreenAt1440": []
+        },
+        {
+            "url": "/docs/api/me",
+            "anchors": ["use-um-token-pessoal", "crie-a-credencial", "faça-a-consulta", "controle-o-acesso"],
+            "md": 200,
+            "sameCopy": true,
+            "links": ["/app/account/security", "/app/account/tokens"],
+            "overflow": [],
+            "anchorOffscreenAt390": [],
+            "anchorOffscreenAt1440": []
+        },
+        {
+            "url": "/docs/ajuda/erros",
+            "anchors": [
+                "localize-a-falha",
+                "o-navegador-parou-no-he4rt-id",
+                "o-navegador-voltou-com-um-erro",
+                "o-servidor-recusou-a-troca",
+                "http-400",
+                "http-401",
+                "a-consulta-do-membro-falhou",
+                "o-serviço-pediu-uma-pausa"
+            ],
+            "md": 200,
+            "sameCopy": true,
+            "links": ["/app/developers"],
+            "overflow": [],
+            "anchorOffscreenAt390": [],
+            "anchorOffscreenAt1440": []
+        },
+        {
+            "url": "/docs/ajuda/faq",
+            "anchors": [
+                "posso-começar-sem-um-cadastro-aprovado",
+                "posso-usar-localhost-no-retorno",
+                "meu-app-roda-só-no-navegador-onde-guardo-o-segredo",
+                "por-que-o-painel-gerou-um-state-diferente-do-meu-app",
+                "como-faço-para-mostrar-o-nome-da-pessoa",
+                "preciso-pedir-consentimento-em-toda-visita",
+                "a-sessão-acaba-quando-o-token-expira",
+                "como-compartilho-estas-instruções-com-meu-agente"
+            ],
+            "md": 200,
+            "sameCopy": true,
+            "links": [],
+            "overflow": [],
+            "anchorOffscreenAt390": [],
+            "anchorOffscreenAt1440": []
+        }
+    ],
+    "search": {
+        "Laravel": [],
+        "Socialite": [],
+        "SDK": [],
+        "MCP": ["/docs/api/mcp"],
+        "localhost": ["/docs/apps/registro", "/docs/ajuda/faq", "/docs/api/mcp", "/docs/quickstart"],
+        "PKCE": [
+            "/docs/login/oidc",
+            "/docs/quickstart",
+            "/docs/api/authorize",
+            "/docs/api/discovery",
+            "/docs/ajuda/erros",
+            "/docs/api/mcp"
+        ],
+        "invalid_grant": ["/docs/ajuda/erros", "/docs/api/token", "/docs/api/userinfo", "/docs/apps/credenciais"],
+        "client_secret": [
+            "/docs/quickstart",
+            "/docs/api/token",
+            "/docs/apps/registro",
+            "/docs/api/discovery",
+            "/docs/api/authorize",
+            "/docs/apps/credenciais",
+            "/docs/ajuda/erros",
+            "/docs/api/mcp",
+            "/docs/apps/retorno",
+            "/docs/ajuda/faq"
+        ]
+    },
+    "currentSection": "#escolha-a-url-de-retorno",
+    "copiedLink": "/docs/apps/registro"
+}
