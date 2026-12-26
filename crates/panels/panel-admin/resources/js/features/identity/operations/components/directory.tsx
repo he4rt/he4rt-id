@@ -102,13 +102,11 @@ export function Directory({ section }: { section: Listing }) {
                 <Form
                     key={JSON.stringify([search, state, filters])}
                     action={urls.directory()}
-                    transform={(data) =>
-                        Object.fromEntries(
-                            Object.entries({ ...filters, ...data, section: section.value, state }).filter(
-                                ([key, value]) => value !== '' && !(key === 'operation' && value === 'all'),
-                            ),
-                        )
-                    }
+                    transform={() => ({
+                        section: section.value,
+                        state,
+                        ...(section.value === 'audit' ? {} : filters),
+                    })}
                     options={options}
                     onStart={() => setPending(true)}
                     onFinish={() => setPending(false)}
@@ -181,7 +179,9 @@ export function Directory({ section }: { section: Listing }) {
                 tabIndex={-1}
                 className="scroll-mt-4 rounded-lg text-sm text-muted tabular-nums focus-visible:outline-2 focus-visible:outline-focus"
             >
-                {rows.length > 0 ? `${(page - 1) * pageSize + 1}–${(page - 1) * pageSize + rows.length} de ` : ''}
+                {total > pageSize && rows.length > 0
+                    ? `${(page - 1) * pageSize + 1}–${(page - 1) * pageSize + rows.length} de `
+                    : ''}
                 {total.toLocaleString('pt-BR')} {unit}
                 {account && ' da conta #' + account}
             </span>
@@ -223,7 +223,9 @@ export function Directory({ section }: { section: Listing }) {
                     {section.value === 'accounts' && <Accounts directory={section.data} />}
                     {section.value === 'clients' && <Applications directory={section.data} />}
                     {(section.value === 'activity' || section.value === 'audit') && <Log section={section} />}
-                    <ResultsPagination page={page} pageSize={pageSize} total={total} onPageChange={visit} />
+                    {total > pageSize && (
+                        <ResultsPagination page={page} pageSize={pageSize} total={total} onPageChange={visit} />
+                    )}
                 </>
             )}
         </Card>

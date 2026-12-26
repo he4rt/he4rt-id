@@ -171,7 +171,12 @@ async fn activity(search: &str, client: Option<String>, page: Option<u64>) -> la
     } else if !search.is_empty() {
         query = query.filter(Activity::action.contains(search) | Activity::client_id.contains(search));
     }
-    let results = query.order_by(Activity::id.desc()).paginate(20).page(page).await?;
+    let results = query
+        .order_by(Activity::occurred_at.desc())
+        .order_by(Activity::id.desc())
+        .paginate(20)
+        .page(page)
+        .await?;
     let mut directory = directory(&results, search, "all");
     directory.filters.client = client;
     for event in results.into_items() {
@@ -206,7 +211,8 @@ async fn audit(input: &ListOperations, page: Option<u64>) -> laravel::Result<Dir
         }
         query = query.filter(condition);
     }
-    if let Some(code) = &input.operation {
+    let operation = input.operation.as_deref().filter(|&code| code != "all");
+    if let Some(code) = operation {
         query = query.filter(IdentityAudit::operation.eq(code));
     }
     if let Some(actor) = &input.actor {
@@ -231,7 +237,7 @@ async fn audit(input: &ListOperations, page: Option<u64>) -> laravel::Result<Dir
         .page(page)
         .await?;
     let mut directory = directory(&results, search, "all");
-    directory.filters.operation = input.operation.clone();
+    directory.filters.operation = operation.map(str::to_owned);
     directory.filters.actor = input.actor.clone();
     directory.filters.target = input.target.clone();
     directory.filters.from = input.from;

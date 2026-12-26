@@ -309,12 +309,12 @@ async fn monitoring_is_paginated_and_searchable_by_account(app: Application) -> 
     let admin = User::factory().admin().create().await?;
     let proof = session(&admin);
     let user = User::factory().create().await?;
-    for _ in 0..21 {
+    for offset in 0..21 {
         create!(Activity {
             account: user.id,
             client_id: "clube",
-            action: "Login realizado",
-            occurred_at: laravel::now().timestamp().as_second(),
+            action: format!("Login {offset}"),
+            occurred_at: laravel::now().timestamp().as_second() - offset * 60,
         })
         .await?;
     }
@@ -327,6 +327,7 @@ async fn monitoring_is_paginated_and_searchable_by_account(app: Application) -> 
         .equals("section.data.page", 2)
         .equals("section.data.rows.0.account", user.id)
         .equals("section.data.rows.0.clientId", "clube")
+        .equals("section.data.rows.0.action", "Login 20")
         .missing("section.data.rows.1")
         .missing("section.data.rows.0.email");
     Ok(())
@@ -538,7 +539,7 @@ async fn audit_filters_separate_actors_and_targets_and_match_operation_labels(ap
             .await
     };
     for term in ["Aplica%C3%A7%C3%A3o+aprovada", "client.approved"] {
-        audit(format!("q={term}&page=2"))
+        audit(format!("operation=all&q={term}&page=2"))
             .await
             .assert_inertia()
             .equals("section.data.total", 21)

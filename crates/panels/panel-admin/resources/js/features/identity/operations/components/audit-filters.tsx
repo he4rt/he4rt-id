@@ -17,12 +17,12 @@ export function AuditFilters({ section, pending }: { section: Audit; pending: bo
     const field = 'min-h-11 w-full min-w-0 text-base md:text-sm';
 
     return (
-        <div className="grid min-w-0 basis-full items-end gap-3 sm:grid-cols-2 xl:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
+        <div className="grid min-w-0 basis-full items-end gap-3 min-[23rem]:grid-cols-2 xl:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
             <Select
                 name="operation"
                 defaultValue={filters.operation ?? 'all'}
                 isDisabled={pending}
-                className="min-w-0 sm:col-span-2 xl:col-span-1"
+                className="min-w-0 min-[23rem]:col-span-2 xl:col-span-1"
             >
                 <Label>Operação</Label>
                 <Select.Trigger className={field}>
@@ -93,7 +93,7 @@ export function AuditFilters({ section, pending }: { section: Audit; pending: bo
                 />
             </div>
             <span className="col-span-full text-xs text-muted">
-                O período inclui os dois dias, no horário de Brasília.
+                As datas seguem o horário de Brasília e incluem o dia final.
             </span>
             {reversed && (
                 <span role="alert" className="col-span-full text-sm text-danger">
