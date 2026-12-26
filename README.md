@@ -21,6 +21,8 @@ O primeiro comando instala as dependências, cria o `.env` com `HE4RT_ID=true`, 
 | `/register`, `/login`, `/forgot-password` | Visitantes | Criar conta, entrar e recuperar a senha |
 | `/app` | Contas | Aplicações conectadas e atividade recente |
 | `/app/account/profile`, `/app/account/security` | Contas | Perfil, senha, segundo fator, códigos de recuperação e sessões |
+| `/app/account/tokens` | Contas com senha confirmada | Criar, consultar e revogar tokens pessoais |
+| `GET /api/me` | Ferramentas com um token pessoal | Consultar ID e nome da conta |
 | `/academy`, `/conf` | Todos | Produtos da He4rt, com sessão e dados próprios |
 | `/developers` | Todos | Guia de integração |
 | `/app/developers` | Contas | Cadastro de aplicações, segredos e teste de conexão |
@@ -28,9 +30,13 @@ O primeiro comando instala as dependências, cria o `.env` com `HE4RT_ID=true`, 
 | `/.well-known/openid-configuration`, `/jwks.json` | Aplicações | Descoberta e chaves públicas |
 | `/authorize`, `/token`, `/userinfo` | Aplicações | Protocolo OpenID Connect |
 
+O Laravel usa `APP_LOCALE=pt_BR` e `APP_FALLBACK_LOCALE=en` para as mensagens de autenticação e os e-mails da conta. As traduções ficam em [lang/pt_BR.json](lang/pt_BR.json).
+
 O cadastro pede um aplicativo autenticador ou uma chave de acesso. Para usar só a senha no seu computador, defina `HE4RT_ID_LOCAL_PASSWORD_ONLY=true` no `.env`. Essa opção não tem efeito em produção. Com `MAIL_MAILER=log`, o link de recuperação de senha aparece no terminal.
 
-O primeiro método cadastrado gera dez códigos de recuperação de uso único. O banco guarda só o resumo de cada um. Em **Segurança**, a pessoa gera códigos novos ou remove um método para trocar de aparelho. As duas ações exigem um segundo fator confirmado nos últimos dez minutos.
+O Laravel gerencia os novos autenticadores TOTP do He4rt ID. Quem já tinha um autenticador continua usando a mesma chave. O primeiro método cadastrado gera dez códigos de recuperação de uso único. O banco guarda só o resumo de cada um. Em **Segurança**, a pessoa gera códigos novos ou remove um método para trocar de aparelho. As duas ações exigem um segundo fator confirmado nos últimos dez minutos.
+
+Para gerenciar tokens pessoais, trocar o segredo de uma aplicação ou desativá-la, confirme sua senha. A confirmação vale por dez minutos.
 
 ### Primeiro administrador
 
@@ -41,6 +47,18 @@ cargo laravel identity:admin pessoa@example.com
 ```
 
 O administrador concede e retira o papel de instrutor da Academy em **Admin → Contas**. A pessoa não precisa ter aberto a Academy antes. Cada mudança entra na auditoria.
+
+## Usar um token pessoal
+
+Em **Segurança → Gerenciar tokens**, dê um nome à ferramenta e clique em **Criar token**. Copie o valor antes de sair da página. Ele aparece uma única vez. Guarde-o em um gerenciador de segredos e disponibilize-o à sua ferramenta como `HE4RT_TOKEN`.
+
+```sh
+curl --fail --silent --show-error -H "Authorization: Bearer $HE4RT_TOKEN" http://localhost:8000/api/me
+```
+
+Cada token vale por 30 dias e tem apenas a permissão `account:read`. A resposta contém `id` e `name`. O endpoint aceita até 60 requisições por minuto. Para entrar em uma aplicação de terceiros, use o fluxo OpenID Connect abaixo. O endpoint `/userinfo` recusa tokens pessoais.
+
+Em **Gerenciar tokens**, consulte o último uso e revogue um token individualmente. Sair de um ou de todos os dispositivos mantém os tokens pessoais. Alterar ou redefinir a senha e suspender a conta revogam todos eles. O agendador executa `auth:prune-tokens` diariamente para remover registros vencidos há mais de 24 horas. O acesso termina assim que o token expira.
 
 ## Conectar uma aplicação
 
@@ -56,6 +74,7 @@ O código vale 60 segundos e serve para uma única troca. O token de acesso e o 
 | Sair de um produto | Encerra só aquele produto | Sem efeito |
 | Sair do ID | Mantém as sessões abertas, por até duas horas | Mantém as sessões abertas |
 | Encerrar uma sessão em Segurança | Encerra os produtos abertos por aquele login | A aplicação controla a própria sessão |
+| Sair dos outros dispositivos com a senha | Preserva as sessões válidas deste navegador e encerra as demais | O ID recusa os códigos e tokens anteriores. A aplicação controla a própria sessão |
 | Sair de todos ou suspender a conta | Encerra tudo na próxima requisição | Recusa os tokens emitidos |
 | Retirar o acesso em `/app` | Pede autorização na próxima entrada | Recusa códigos e tokens e pede autorização de novo |
 
