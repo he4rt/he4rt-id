@@ -28,7 +28,7 @@ export function verificationError(error: unknown, fallback: string) {
     if (error instanceof HttpResponseError) {
         if (error.response.status === 429) return 'Muitas tentativas. Aguarde um minuto e tente novamente.';
         if (error.response.status === 419) return 'Sua sessão expirou. Atualize a página e tente novamente.';
-        if (error.response.status === 400) return 'O pedido de entrada expirou. Volte ao produto e entre novamente.';
+        if (error.response.status === 400) return 'O pedido de entrada expirou. Volte ao app e entre novamente.';
     }
     if (error instanceof HttpNetworkError) return 'Confira sua conexão e tente novamente.';
     return fallback;

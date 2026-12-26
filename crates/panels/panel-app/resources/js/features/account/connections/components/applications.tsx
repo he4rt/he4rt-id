@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { SearchX, Link2, ShieldCheck } from 'lucide-react';
+import { LayoutGrid, SearchX, Link2, ShieldCheck } from 'lucide-react';
 import { EmptyState } from '@/components/feedback/empty-state';
 import { Button } from '@/components/ui/button';
 import { SearchField } from '@/components/ui/search-field';
@@ -7,7 +7,6 @@ import { Card } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
 import { Typography } from '@/components/ui/typography';
 import type { Grant, Activity } from '../types';
-import { ProductIcon } from '../../../../components/product-icon';
 import { RevokeAccess } from './revoke-access';
 
 const date = new Intl.DateTimeFormat('pt-BR', {
@@ -72,7 +71,10 @@ export function Applications({ grants, activity }: { grants: Grant[]; activity: 
                                 className="flex min-w-0 flex-col gap-2 py-4 last:pb-0 sm:flex-row sm:items-center sm:gap-3"
                             >
                                 <div className="flex min-w-0 flex-1 items-center gap-3">
-                                    <ProductIcon clientId={grant.clientId} />
+                                    <LayoutGrid
+                                        aria-hidden="true"
+                                        className="size-10 shrink-0 rounded-lg bg-accent/10 p-2.5 text-accent"
+                                    />
                                     <div className="min-w-0">
                                         <Typography.Heading
                                             level={3}

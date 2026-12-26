@@ -81,38 +81,3 @@ impl RegistrationFlags {
         })
     }
 }
-
-/// A He4rt application listed on the landing page and on the account.
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Product {
-    client_id: &'static str,
-    name: &'static str,
-    origin: String,
-    description: &'static str,
-}
-
-impl Product {
-    pub fn all() -> Vec<Self> {
-        let mut products: Vec<Self> = identity::products::all()
-            .into_iter()
-            .map(|product| Self {
-                client_id: product.id,
-                name: product.name,
-                origin: product.origin,
-                description: if product.id == products::ACADEMY {
-                    "Cursos e trilhas de estudo"
-                } else {
-                    "Programação e palestras"
-                },
-            })
-            .collect();
-        products.push(Self {
-            client_id: "developers",
-            name: "He4rt Developers",
-            origin: format!("{}/developers", identity::issuer::origin()),
-            description: "Aplicações e credenciais",
-        });
-        products
-    }
-}

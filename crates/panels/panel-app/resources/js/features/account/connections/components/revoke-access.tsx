@@ -60,7 +60,7 @@ export function RevokeAccess({ grant, afterRemoval }: { grant: Grant; afterRemov
                                             {new URL(grant.callback).host}
                                         </strong>
                                         A aplicação precisará da sua autorização no próximo login. Para encerrar sessões
-                                        já abertas, saia também no próprio produto.
+                                        já abertas, saia também no próprio app.
                                     </Typography.Paragraph>
                                     {failure && (
                                         <Typography.Paragraph

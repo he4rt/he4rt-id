@@ -1,12 +1,11 @@
 import { Link } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
-import { ProductLinks } from '../../../components/product-links';
 import { PublicLayout } from '../../../layouts/public-layout';
 import { panelUrls } from '../../../lib/urls';
-import type { IdentityLandingPage } from '../types';
+import type { LandingPage } from '../types';
 
-export default function Identity({ signedIn, flags: { registrationEnabled }, products }: IdentityLandingPage) {
+export default function Identity({ signedIn, flags: { registrationEnabled } }: LandingPage) {
     const main = signedIn
         ? { label: 'Abrir minha conta', href: panelUrls.home() }
         : registrationEnabled
@@ -17,7 +16,7 @@ export default function Identity({ signedIn, flags: { registrationEnabled }, pro
             eyebrow="Identidade He4rt"
             title="Uma conta."
             highlight="Toda a He4rt."
-            description="Use o mesmo login para estudar, participar de eventos e criar aplicações na comunidade."
+            description="Use sua conta para entrar nos aplicativos da comunidade e criar os seus."
             actions={
                 <>
                     <Link href={main.href} className={buttonVariants({ size: 'lg', className: 'min-h-12' })}>
@@ -42,8 +41,6 @@ export default function Identity({ signedIn, flags: { registrationEnabled }, pro
                     className="pointer-events-none mx-auto h-auto w-full max-w-sm md:max-w-none"
                 />
             }
-        >
-            <ProductLinks products={products} />
-        </PublicLayout>
+        />
     );
 }

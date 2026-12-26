@@ -21,6 +21,6 @@ pub async fn destroy(
     )?;
     Ok(redirect!(crate::features::home::show).with(
         "status",
-        "Acesso retirado. O produto gerencia as sessões que já estavam abertas.",
+        "Acesso retirado. O app gerencia as sessões que já estavam abertas.",
     ))
 }

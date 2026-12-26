@@ -1,9 +1,8 @@
-import { History } from 'lucide-react';
+import { History, LayoutGrid } from 'lucide-react';
 import { EmptyState } from '@/components/feedback/empty-state';
 import { Card } from '@/components/ui/card';
 import { Typography } from '@/components/ui/typography';
 import type { Activity } from '../types';
-import { ProductIcon } from '../../../../components/product-icon';
 
 const date = new Intl.DateTimeFormat('pt-BR', {
     day: '2-digit',
@@ -26,12 +25,15 @@ export function RecentActivity({ activity }: { activity: Activity[] }) {
                         Horário de Brasília
                     </Typography.Paragraph>
                     <ol className="min-w-0 divide-y divide-border">
-                        {activity.map(({ id, clientId, name, action, occurredAt }) => (
+                        {activity.map(({ id, name, action, occurredAt }) => (
                             <li
                                 key={id}
                                 className="flex min-w-0 items-center gap-3 py-4 last:pb-0 max-[370px]:flex-wrap max-[370px]:gap-y-1"
                             >
-                                <ProductIcon clientId={clientId} />
+                                <LayoutGrid
+                                    aria-hidden="true"
+                                    className="size-10 shrink-0 rounded-lg bg-accent/10 p-2.5 text-accent"
+                                />
                                 <div className="min-w-0 flex-1">
                                     <Typography.Paragraph weight="semibold" truncate title={name}>
                                         {name}

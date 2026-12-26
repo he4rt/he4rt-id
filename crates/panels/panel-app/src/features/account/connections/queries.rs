@@ -1,5 +1,5 @@
 use super::data::{Directory, Entry, Grant};
-use crate::shared::data::{Account, Product};
+use crate::shared::data::Account;
 use accounts::User;
 use identity::{Activity, Client};
 use laravel::session::Session;
@@ -23,15 +23,11 @@ pub async fn directory(user: User, session: &Session) -> laravel::Result<Directo
         .map(|e| (e.id as i64, e.client_id, e.action, e.occurred_at))
         .collect();
     // Name and destination of every application this page mentions.
-    let mut clients: HashMap<String, (String, String)> = identity::products::all()
-        .into_iter()
-        .map(|product| (product.id.into(), (product.name.into(), product.callback)))
-        .collect();
+    let mut clients = HashMap::new();
     let ids: Vec<_> = grants
         .iter()
         .map(|grant| &grant.client_id)
         .chain(recent.iter().map(|(_, id, _, _)| id))
-        .filter(|id| !clients.contains_key(*id))
         .map(String::as_str)
         .collect();
     if !ids.is_empty() {
@@ -60,7 +56,6 @@ pub async fn directory(user: User, session: &Session) -> laravel::Result<Directo
     Ok(Directory {
         account: Account::from_user(user, session).await?,
         password_only: accounts::identity::password_only(),
-        products: Product::all(),
         grants: grants
             .into_iter()
             .filter_map(|grant| {

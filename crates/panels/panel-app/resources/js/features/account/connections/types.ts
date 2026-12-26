@@ -1,4 +1,4 @@
-import type { Account, Product } from '../../../lib/types';
+import type { Account } from '../../../lib/types';
 
 export type Grant = {
     generation: string;
@@ -18,7 +18,6 @@ export type Activity = {
 export type ConnectionsPage = {
     account: Account;
     passwordOnly: boolean;
-    products: Product[];
     grants: Grant[];
     activity: Activity[];
 };

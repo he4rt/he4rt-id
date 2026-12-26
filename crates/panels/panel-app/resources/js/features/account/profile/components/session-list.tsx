@@ -42,7 +42,7 @@ function Device({ device }: { device: SessionRow }) {
                     method="delete"
                     action={profileUrls.device(device.handle)}
                     title="Encerrar esta sessão?"
-                    description={`Em ${label}, o He4rt ID, a Academy e a Conf pedirão um novo login no próximo acesso. Outros aplicativos podem manter sessões próprias.`}
+                    description={`Em ${label}, o He4rt ID pedirá um novo login no próximo acesso. Outros aplicativos podem manter sessões próprias.`}
                     trigger={
                         <Button variant="secondary" className="min-h-11 w-full sm:w-auto">
                             Encerrar sessão
@@ -101,7 +101,7 @@ export function SessionList({ devices }: { devices: SessionRow[] }) {
                     method="delete"
                     action={profileUrls.sessions()}
                     title="Sair de todos os dispositivos?"
-                    description="Você também sairá deste navegador. O He4rt ID, a Academy e a Conf vão pedir um novo login. Outros aplicativos podem manter sessões próprias."
+                    description="Você também sairá deste navegador. O He4rt ID vai pedir um novo login. Outros aplicativos podem manter sessões próprias."
                     trigger={
                         <Button variant="danger-soft" className="min-h-11 w-full sm:w-auto">
                             Sair de todos os dispositivos

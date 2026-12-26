@@ -17,7 +17,7 @@ type PublicLayoutProps = {
     description: string;
     actions: ReactNode;
     aside: ReactNode;
-    children: ReactNode;
+    children?: ReactNode;
 };
 
 /** The ID's public pages: a presentation, then the details. */
