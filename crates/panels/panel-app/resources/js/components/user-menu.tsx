@@ -26,18 +26,16 @@ export function UserMenu({ account }: { account: Account }) {
 
     return (
         <Dropdown>
-            <Button
-                variant="ghost"
-                aria-label={`Menu da conta, ${account.name}`}
-                isDisabled={pending}
-                className="min-h-11 min-w-0 gap-2 rounded-xl px-1.5"
-            >
-                <Avatar color="accent" className="size-8 shrink-0">
+            <Button variant="ghost" isDisabled={pending} className="min-h-11 min-w-0 gap-2 rounded-xl px-1.5">
+                <span className="sr-only">Menu da conta, </span>
+                <Avatar aria-hidden="true" color="accent" className="size-8 shrink-0">
                     <Avatar.Fallback>
                         <IdentityAvatar avatar={account.avatar} name={account.name} />
                     </Avatar.Fallback>
                 </Avatar>
-                <span className="hidden max-w-36 truncate text-sm sm:block">{account.name}</span>
+                <span className="sr-only sm:not-sr-only sm:max-w-36 sm:truncate sm:text-sm" title={account.name}>
+                    {account.name}
+                </span>
                 <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted" />
             </Button>
             <Dropdown.Popover placement="bottom end" className="w-64 max-w-[calc(100vw-2rem)]">

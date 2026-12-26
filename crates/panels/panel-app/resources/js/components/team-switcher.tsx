@@ -43,10 +43,10 @@ export function TeamSwitcher({ account: { teams, currentTeam } }: AccountPage) {
         <Dropdown>
             <Button
                 variant="outline"
-                aria-label={`Trocar equipe, atual: ${currentTeam.name}`}
                 isPending={pending}
                 className="h-15 w-full min-w-0 justify-start gap-2 rounded-xl border-border px-2.5"
             >
+                <span className="sr-only">Trocar equipe, atual </span>
                 <TeamAvatar team={currentTeam} />
                 <span className="grid min-w-0 flex-1 gap-0.5 text-left">
                     <span
