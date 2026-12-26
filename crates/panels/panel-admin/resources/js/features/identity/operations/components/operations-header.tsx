@@ -60,7 +60,6 @@ export function OperationsHeader({ summary, section }: Pick<OperationsPage, 'sum
                     href={href}
                     prefetch
                     className="group relative flex min-w-0 items-center gap-2 rounded-2xl border border-border bg-surface p-3 hover:border-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:transition-colors sm:p-4 xl:gap-4 xl:p-5"
-                    aria-label={'Abrir ' + label + ' (' + summary[key] + ')'}
                 >
                     <span className={`grid size-8 shrink-0 place-items-center rounded-xl xl:size-11 ${tone}`}>
                         <Icon className="size-4 xl:size-5" aria-hidden="true" />
