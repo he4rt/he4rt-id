@@ -1,8 +1,14 @@
 # He4rt ID
 
-O He4rt ID é a conta única da He4rt. Ele oferece login com OpenID Connect para aplicações da comunidade. A conta, o segundo fator, os dispositivos e o consentimento ficam no ID. Cada app associa o par `(iss, sub)` aos próprios dados e decide as permissões da pessoa.
+[![He4rt ID — Você faz o app. A He4rt faz o login.](.github/social-preview.png)](https://id.heartdevs.com/)
 
-Tudo roda em um único binário Rust, com páginas em Inertia e React. O mesmo processo serve o ID, o emissor OpenID Connect, o Developers, a documentação e o Admin.
+O **He4rt ID** oferece login único (SSO) com OpenID Connect para os apps da comunidade He4rt Developers. Quem já tem uma conta He4rt pode entrar no seu app sem criar outra senha.
+
+[Integrar o primeiro login](https://id.heartdevs.com/docs/quickstart) · [Conectar um agente por MCP](https://id.heartdevs.com/docs/api/mcp) · [Documentação](https://id.heartdevs.com/docs)
+
+O ID gerencia a conta, as passkeys, o segundo fator, os dispositivos e o consentimento. Cada app associa o par `(iss, sub)` aos próprios dados e decide as permissões da pessoa.
+
+O projeto usa Laravel para Rust, Inertia e React. Um único binário serve o provedor OpenID Connect, o servidor MCP, os painéis e a documentação.
 
 ## Iniciar
 
