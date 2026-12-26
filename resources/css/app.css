@@ -20,3 +20,11 @@ body:has(.account-layout) {
     --accent-soft-foreground: var(--accent);
     --focus: var(--accent);
 }
+
+:root[data-panel='docs'] {
+    @apply scroll-pt-20;
+}
+
+:root:has(.panel-mobile-header) {
+    @apply max-lg:scroll-pt-20;
+}

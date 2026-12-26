@@ -1,3 +1,4 @@
+import { Link } from '@/components/ui/link';
 import { Typography } from '@/components/ui/typography';
 import { Article, headingsFor } from '../../../../mdx';
 import { ArticleActions } from '../components/article-actions';
@@ -15,6 +16,12 @@ export default function Show({ slug, navigation, markdown }: ArticlePage) {
     const headings = headingsFor(slug);
     return (
         <>
+            <Link
+                href="#artigo"
+                className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:p-3 focus:text-foreground"
+            >
+                Pular para o artigo
+            </Link>
             <Header navigation={navigation} slug={slug} />
             <div className="mx-auto grid max-w-[90rem] grid-cols-1 items-start gap-8 px-4 sm:px-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:px-8 xl:grid-cols-[16rem_minmax(0,1fr)_14rem] xl:gap-12">
                 <aside className="sticky top-24 hidden border-e border-border lg:block">
@@ -24,7 +31,9 @@ export default function Show({ slug, navigation, markdown }: ArticlePage) {
                     <div className="mb-5 flex min-h-11 flex-wrap items-center justify-between gap-2">
                         <span className="hidden text-sm font-medium text-accent xl:block">{section?.title}</span>
                         <ContentsDropdown headings={headings} />
-                        <ArticleActions slug={slug} markdown={markdown} />
+                        <div id="artigo" tabIndex={-1} className="flex rounded-xl focus-visible:outline-focus">
+                            <ArticleActions slug={slug} markdown={markdown} />
+                        </div>
                     </div>
                     <article className="docs-article min-w-0 wrap-anywhere">
                         <header className="mb-7">

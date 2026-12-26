@@ -163,7 +163,7 @@ export function PanelSidebar({ name, label, current, items, footer, mark, illust
                     </Button>
                 </div>
             </aside>
-            <header className="sticky top-0 z-10 flex min-w-0 items-center justify-between gap-4 border-b border-border bg-surface px-4 py-3 sm:px-8 lg:hidden">
+            <header className="panel-mobile-header sticky top-0 z-10 flex min-w-0 items-center justify-between gap-4 border-b border-border bg-surface px-4 py-3 sm:px-8 lg:hidden">
                 <Brand mark={mark} name={name} label={label} />
                 <Drawer isOpen={open} onOpenChange={setOpen}>
                     <Button aria-label="Abrir menu" isIconOnly variant="ghost" className="size-11 shrink-0">

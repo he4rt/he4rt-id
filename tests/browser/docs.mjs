@@ -70,8 +70,7 @@ export async function documentation(browser, issuer) {
     await page.locator('a[aria-current="location"][href="#pkce"]').waitFor();
     const position = await page.locator('#pkce').boundingBox();
     assert.ok(position.y >= 72 && position.y < 900);
-    await page.goto(issuer + '/docs/quickstart');
-    await page.locator('article pre').first().waitFor();
+
     for (const [width, height] of [
         [1440, 900],
         [1024, 768],
@@ -79,6 +78,13 @@ export async function documentation(browser, issuer) {
         [390, 844],
     ]) {
         await page.setViewportSize({ width, height });
+        await page.goto(issuer + '/docs/quickstart');
+        await page.locator('article pre').first().waitFor();
+        await page.keyboard.press('Tab');
+        assert.equal(await page.locator(':focus').innerText(), 'Pular para o artigo');
+        await page.keyboard.press('Enter');
+        await page.keyboard.press('Tab');
+        assert.ok(await button('Copiar Markdown').evaluate((button) => button === document.activeElement));
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), String(width));
     }
     await button('Nesta página').click();

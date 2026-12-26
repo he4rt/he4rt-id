@@ -82,12 +82,12 @@ export const components: MDXComponents = {
     CodeTabs,
     CodeTab,
     h2: ({ id, children }) => (
-        <Typography.Heading id={id} level={2} className="scroll-mt-28">
+        <Typography.Heading id={id} level={2} className="scroll-mt-8">
             {children}
         </Typography.Heading>
     ),
     h3: ({ id, children }) => (
-        <Typography.Heading id={id} level={3} className="scroll-mt-28">
+        <Typography.Heading id={id} level={3} className="scroll-mt-8">
             {children}
         </Typography.Heading>
     ),
