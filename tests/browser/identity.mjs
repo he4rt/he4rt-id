@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { chromium } from 'playwright';
+import { documentation } from './docs.mjs';
 
 const binary = process.env.TEST_BINARY ?? 'target/debug/laravel-rust-starter';
 const directory = mkdtempSync(join(tmpdir(), 'he4rt-id-'));
@@ -445,6 +446,8 @@ try {
         await wait(100);
     }
     browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+    step('Consultar a documentação e copiar exemplos em Markdown');
+    await documentation(browser, issuer);
     for (const suite of [products, recovery, applications]) await suite(browser);
     console.log('He4rt ID, Academy, Conf, Developers e Admin verificados no Chromium.');
 } catch (error) {

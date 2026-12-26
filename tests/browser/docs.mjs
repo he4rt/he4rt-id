@@ -1,0 +1,91 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+export async function documentation(browser, issuer) {
+    const context = await browser.newContext({
+        viewport: { width: 1440, height: 900 },
+        permissions: ['clipboard-read', 'clipboard-write'],
+    });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    const button = (name) => page.getByRole('button', { name, exact: true });
+    const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+    await page.goto(issuer + '/docs');
+    const menu = page.getByRole('navigation', { name: 'Documentação', exact: true });
+    await menu.getByRole('link', { name: 'Primeiro login' }).click();
+    await page.waitForURL(issuer + '/docs/quickstart');
+    await page.locator('article pre').first().waitFor();
+    await button('Copiar Markdown').click();
+    await page.getByText('Markdown copiado').waitFor();
+    const markdown = await (await page.request.get(issuer + '/docs/quickstart.md')).text();
+    assert.equal(await clipboard(), markdown);
+    assert.doesNotMatch(markdown, /<\/?Step/);
+
+    await button('Mais opções').click();
+    await page.getByText('Copiar link', { exact: true }).click();
+    await page.getByText('Link copiado').waitFor();
+    assert.equal(await clipboard(), issuer + '/docs/quickstart');
+    await button('Mais opções').click();
+    const [file] = await Promise.all([
+        page.waitForEvent('download'),
+        page.getByText('Baixar .md', { exact: true }).click(),
+    ]);
+    assert.equal(file.suggestedFilename(), 'quickstart.md');
+    assert.equal(await readFile(await file.path(), 'utf8'), markdown);
+
+    await page.keyboard.press('Control+k');
+    await page.getByRole('searchbox').fill('descoberta');
+    await page
+        .getByRole('dialog')
+        .getByRole('link', { name: /Descoberta do emissor/ })
+        .click();
+    await page.waitForURL(issuer + '/docs/api/discovery');
+    await page.getByRole('tab', { name: 'HTTP' }).click();
+    const example = page.getByRole('tabpanel');
+    await example.getByRole('button', { name: 'Copiar código' }).click();
+    await example.getByText('Copiado', { exact: true }).waitFor();
+    assert.match(await clipboard(), /^GET \/.well-known\/openid-configuration HTTP\/1.1\nHost: /);
+    await button('Usar tema claro').click();
+    await button('Usar tema escuro').waitFor();
+
+    const articles = await menu.locator('a').evaluateAll((links) => links.map((link) => link.href));
+    for (const url of articles) {
+        await page.goto(url);
+        await page.locator('article h2').first().waitFor();
+        const outline = page.getByRole('navigation', { name: 'Nesta página' });
+        const links = await outline.locator('a').evaluateAll((items) => items.map((item) => item.getAttribute('href')));
+        const headings = await page
+            .locator('article :is(h2,h3)[id]')
+            .evaluateAll((items) => items.map((item) => '#' + item.id));
+        assert.deepEqual(links, headings, url);
+        assert.equal(new Set(links).size, links.length);
+    }
+    await page.goto(issuer + '/docs/login/oidc#pkce');
+    await page.locator('#pkce').waitFor();
+    await page.locator('a[aria-current="location"][href="#pkce"]').waitFor();
+    const position = await page.locator('#pkce').boundingBox();
+    assert.ok(position.y >= 72 && position.y < 900);
+    await page.goto(issuer + '/docs/quickstart');
+    await page.locator('article pre').first().waitFor();
+    for (const [width, height] of [
+        [1440, 900],
+        [1024, 768],
+        [768, 1024],
+        [390, 844],
+    ]) {
+        await page.setViewportSize({ width, height });
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), String(width));
+    }
+    await button('Nesta página').click();
+    await page.getByRole('menuitem', { name: 'Confirme que funcionou' }).click();
+    await page.waitForURL(issuer + '/docs/quickstart#confirme-que-funcionou');
+    await button('Abrir menu').click();
+    await button('Fechar menu').click();
+    await button('Abrir menu').click();
+    await page.getByRole('dialog').getByRole('link', { name: 'Tokens pessoais' }).click();
+    await page.waitForURL(issuer + '/docs/api/me');
+    await page.locator('article pre').first().waitFor();
+    assert.deepEqual(errors, []);
+    await context.close();
+}
