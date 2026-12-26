@@ -27,6 +27,8 @@ pub struct Client {
 pub(crate) const SANDBOX: &str = "sandbox";
 
 impl Client {
+    pub const PER_OWNER_LIMIT: u64 = 20;
+
     pub fn status_label(&self) -> &'static str {
         match self.status.as_str() {
             "active" => "Ativa",

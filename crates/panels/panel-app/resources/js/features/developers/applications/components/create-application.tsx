@@ -12,22 +12,24 @@ import { Typography } from '@/components/ui/typography';
 import type { CreateApplicationPage } from '../types';
 import { urls } from '../urls';
 import { GuideLink } from '../../../../components/guide-link';
+import { ApplicationLimit } from './application-limit';
 import { ProjectFields } from './project-fields';
 
 export function CreateApplication({
     count,
+    limit,
     draft,
     draftUnavailable,
-}: Pick<CreateApplicationPage, 'count' | 'draft' | 'draftUnavailable'>) {
+}: Pick<CreateApplicationPage, 'count' | 'limit' | 'draft' | 'draftUnavailable'>) {
     return (
         <Card className="min-w-0 gap-4 border border-border p-5 shadow-none sm:p-6">
             <Card.Header className="flex-row flex-wrap items-center justify-between gap-2">
                 <Typography.Heading level={2}>Dados da aplicação</Typography.Heading>
                 <Typography.Paragraph size="xs" color="muted" className="tabular-nums">
-                    {count} de 20
+                    {count} de {limit}
                 </Typography.Paragraph>
             </Card.Header>
-            {(draft || draftUnavailable) && (
+            {count < limit && (draft || draftUnavailable) && (
                 <div className="grid min-w-0 gap-1">
                     <StatusAlert status="warning">
                         {draft
@@ -37,10 +39,8 @@ export function CreateApplication({
                     <GuideLink href={urls.draftGuide()}>Entender a validade de 15 minutos e a confirmação</GuideLink>
                 </div>
             )}
-            {count >= 20 ? (
-                <StatusAlert status="warning">
-                    Você atingiu o limite de 20 aplicações. Cadastros desativados também contam.
-                </StatusAlert>
+            {count >= limit ? (
+                <ApplicationLimit limit={limit} />
             ) : (
                 <Form method="post" action={urls.index()} noValidate onSuccess={() => router.flushAll()}>
                     {({ errors, processing }) => (

@@ -8,9 +8,10 @@ import { Card } from '@/components/ui/card';
 import { Typography } from '@/components/ui/typography';
 import { useRefresh } from '../hooks/use-refresh';
 import { environmentLabels } from '../labels';
-import type { Application } from '../types';
+import type { Application, ApplicationsPage } from '../types';
 import { urls } from '../urls';
 import { ApplicationFilters, type EnvironmentFilter } from './application-filters';
+import { ApplicationLimit } from './application-limit';
 import { ApplicationStatus } from './application-status';
 
 function normalize(value: string) {
@@ -60,10 +61,10 @@ function ApplicationRow({ app }: { app: Application }) {
     );
 }
 
-export function ApplicationList({ applications }: { applications: Application[] }) {
+export function ApplicationList({ applications, limit }: Pick<ApplicationsPage, 'applications' | 'limit'>) {
     const [environment, setEnvironment] = useState<EnvironmentFilter>('all');
     const [search, setSearch] = useState('');
-    const { pending, stale, refresh } = useRefresh(urls.index(), ['applications']);
+    const { pending, stale, refresh } = useRefresh(urls.index(), ['applications', 'limit']);
     const term = normalize(search);
     const visible = applications.filter(
         (app) =>
@@ -84,7 +85,7 @@ export function ApplicationList({ applications }: { applications: Application[] 
                 <div className="flex items-baseline gap-3">
                     <Typography.Heading level={2}>Minhas aplicações</Typography.Heading>
                     <Typography.Paragraph size="xs" color="muted" className="tabular-nums">
-                        {applications.length} de 20
+                        {applications.length} de {limit}
                     </Typography.Paragraph>
                 </div>
                 {applications.length > 0 && (
@@ -92,10 +93,11 @@ export function ApplicationList({ applications }: { applications: Application[] 
                         <Button onPress={refresh} variant="outline" className="min-h-11" isDisabled={pending}>
                             Atualizar
                         </Button>
-                        <CreateLink />
+                        {applications.length < limit && <CreateLink />}
                     </div>
                 )}
             </div>
+            {applications.length >= limit && <ApplicationLimit limit={limit} />}
             {stale && (
                 <StatusAlert status="warning" title="Dados desatualizados">
                     A consulta falhou. Mantivemos a última lista disponível. Confira sua conexão e selecione Atualizar

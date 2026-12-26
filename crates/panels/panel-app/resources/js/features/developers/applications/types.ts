@@ -27,12 +27,14 @@ export type Credentials = {
 export type ApplicationsPage = {
     account: Account;
     applications: Application[];
+    limit: number;
 };
 
 export type CreateApplicationPage = {
     account: Account;
     issuer: string;
     count: number;
+    limit: number;
     draft: { name: string; project: string | null; environment: Application['environment']; callback: string } | null;
     draftUnavailable: boolean;
 };

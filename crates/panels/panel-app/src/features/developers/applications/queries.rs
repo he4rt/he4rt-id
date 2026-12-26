@@ -9,6 +9,7 @@ pub async fn directory(user: User, session: &Session) -> laravel::Result<Applica
     Ok(ApplicationsPage {
         account: Account::from_user(user, session).await?,
         applications: clients.into_iter().map(Into::into).collect(),
+        limit: Client::PER_OWNER_LIMIT,
     })
 }
 
@@ -26,6 +27,7 @@ pub async fn registration(
         account: Account::from_user(user, session).await?,
         issuer: issuer::origin(),
         count,
+        limit: Client::PER_OWNER_LIMIT,
     })
 }
 

@@ -8,6 +8,7 @@ use serde::Serialize;
 pub struct ApplicationsPage {
     pub account: Account,
     pub applications: Vec<Application>,
+    pub limit: u64,
 }
 
 #[derive(Serialize)]
@@ -16,6 +17,7 @@ pub struct CreateApplicationPage {
     pub account: Account,
     pub issuer: String,
     pub count: usize,
+    pub limit: u64,
     pub draft: Option<identity_mcp::Draft>,
     pub draft_unavailable: bool,
 }

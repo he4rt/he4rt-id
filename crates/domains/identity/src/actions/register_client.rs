@@ -25,8 +25,8 @@ pub async fn register_client(actor: &User, input: NewClient) -> laravel::Result<
             invalid!(name => "A sessão expirou. Entre novamente.");
         }
         let owner = crate::issuer::ensure_subject(actor.id).await?;
-        if Client::query().filter(Client::owner.eq(&owner)).count().await? >= 20 {
-            invalid!(name => "Você atingiu o limite de 20 aplicações.");
+        if Client::query().filter(Client::owner.eq(&owner)).count().await? >= Client::PER_OWNER_LIMIT {
+            invalid!(name => format!("Você atingiu o limite de {} aplicações. Desativar uma aplicação não libera uma vaga.", Client::PER_OWNER_LIMIT));
         }
         let project = input.project.as_ref().unwrap_or(&input.name);
         if Client::query()

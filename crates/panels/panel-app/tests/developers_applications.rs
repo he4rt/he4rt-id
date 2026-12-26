@@ -116,6 +116,50 @@ async fn a_duplicate_project_points_to_the_field_that_named_it(app: Application)
 }
 
 #[laravel::test(app = local)]
+async fn disabled_apps_still_count_toward_the_registration_limit(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let login = app
+        .post("/login")
+        .form([("email", user.email.as_str()), ("password", "password")])
+        .await;
+    let register = async |number: u64| {
+        app.post(DIRECTORY)
+            .with_cookies_from(&login)
+            .json(json!({"name":format!("Clube {number}"), "environment":"sandbox", "callback":"https://clube.example/retorno"}))
+            .await
+    };
+    for number in 1..=19 {
+        register(number).await.assert_redirect();
+    }
+    let client = ::identity::Client::query().first_or_fail().await?;
+    assert!(actions::disable_client(&user, &client).await?);
+    app.get(format!("{DIRECTORY}/create"))
+        .with_cookies_from(&login)
+        .await
+        .assert_inertia()
+        .equals("count", 19)
+        .equals("limit", 20);
+    register(20).await.assert_redirect();
+    app.get(DIRECTORY)
+        .with_cookies_from(&login)
+        .await
+        .assert_inertia()
+        .has_count("applications", 20)
+        .equals("limit", 20);
+    app.get(format!("{DIRECTORY}/create?draft=invalid"))
+        .with_cookies_from(&login)
+        .await
+        .assert_inertia()
+        .equals("count", 20)
+        .equals("limit", 20);
+    register(21)
+        .await
+        .assert_invalid_messages(&[("name", "não libera uma vaga")]);
+    app.assert_database_count("identity_clients", 20).await;
+    Ok(())
+}
+
+#[laravel::test(app = local)]
 async fn only_production_reserves_a_callback(app: Application) -> laravel::Result<()> {
     let register = async |callback: &str, environment: &str| {
         let user = User::factory().create().await?;
