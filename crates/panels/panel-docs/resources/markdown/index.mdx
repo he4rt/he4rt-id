@@ -1,0 +1,24 @@
+Imagine que você quer organizar um clube de leitura na He4rt. Cada pessoa precisa votar no próximo livro e acompanhar os encontros. Com o **He4rt ID**, ela pode entrar com a conta que já usa na comunidade. Seu app cuida dos livros, dos votos e das permissões.
+
+## Comece pelo primeiro login
+
+Siga o [guia do primeiro login](/docs/quickstart) para criar o botão **Entrar com He4rt ID**. Você vai precisar de uma conta na He4rt, de um servidor que guarde o segredo do app e de um endereço HTTPS para receber a pessoa de volta.
+
+Se já usa uma biblioteca OpenID Connect, vá direto ao [cadastro da aplicação](/docs/apps/registro) e à [configuração do emissor](/docs/api/discovery).
+
+## O que seu app recebe
+
+Quando a pessoa autoriza o acesso, o He4rt ID confirma quem entrou por meio de um identificador chamado `sub`. Seu app pode [reconhecer o membro na próxima visita](/docs/login/identidade) e recuperar os votos dele.
+
+O login preserva o nome e o e-mail da pessoa. Se o clube quiser exibir um apelido na lista de leitura, pode pedir que o membro escolha um na primeira visita.
+
+## Escolha o tipo de acesso
+
+- **Quero receber membros no meu app.** Use o [login com OpenID Connect](/docs/login/oidc). Cada pessoa decide se quer entrar.
+- **Quero consultar minha própria conta pelo terminal.** Crie um [token pessoal](/docs/api/me). Guarde esse token só com você.
+
+## Consulte com um agente
+
+Use **Copiar Markdown** para levar um artigo ao seu assistente de programação. Para consultar vários artigos, comece pelo [índice para agentes](/llms.txt) ou baixe a [documentação completa](/llms-full.txt).
+
+Compartilhe apenas exemplos com valores fictícios. Mantenha segredos, códigos de autorização e tokens fora da conversa.

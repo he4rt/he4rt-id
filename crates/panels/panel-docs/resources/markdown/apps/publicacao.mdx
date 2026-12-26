@@ -1,0 +1,29 @@
+Quando o clube já reconhece a mesma pessoa em duas visitas e trata uma recusa sem abrir sessão, prepare o endereço que a comunidade vai usar.
+
+## Separe os ambientes
+
+**Teste** e **Produção** usam o mesmo emissor, `https://id.heartdevs.com`, e as mesmas contas da comunidade. Os cadastros têm credenciais, retornos e autorizações próprios.
+
+Por exemplo, o projeto `Clube de Leitura` pode ter estes dois endereços.
+
+- **Teste** usa `https://teste.clube.example/retorno`.
+- **Produção** usa `https://clube.example/retorno`.
+
+Se você quer manter os votos de teste fora da votação oficial, separe os dados no próprio clube.
+
+## Registre a versão pública
+
+1. Abra [He4rt Developers](/app/developers) e escolha **Nova aplicação**.
+2. Informe o mesmo **Projeto** do teste, selecione **Produção** e cadastre o retorno definitivo.
+3. Guarde o novo segredo e aguarde a aprovação desse cadastro.
+4. Configure o servidor de produção com o `client_id`, o segredo e a URL de retorno do mesmo cadastro.
+
+## Faça um ensaio antes do convite
+
+- Entre pelo endereço público em uma janela privada e confira o nome do projeto na autorização.
+- Verifique se o primeiro acesso cria uma conta no clube e o segundo recupera essa mesma conta.
+- Confirme que a recusa volta à tela de entrada e que **Sair** encerra a sessão local.
+- Confira se páginas, arquivos públicos e logs estão livres de segredos, códigos e tokens.
+- Peça a outra pessoa que teste. Ela deve receber as permissões de um novo membro e ver apenas os dados destinados a ela.
+
+Se precisar interromper novos logins enquanto corrige o app, retire temporariamente o botão de entrada no seu projeto e suspenda a rota que inicia o login. [Desativar o cadastro](/docs/apps/credenciais) no ID é uma ação definitiva.

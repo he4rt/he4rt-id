@@ -1,0 +1,43 @@
+Cada cadastro representa um app em um ambiente. O Clube de Leitura começa em **Teste** para que você confira o login antes de convidar os membros.
+
+## Preencha o formulário
+
+Abra [He4rt Developers](/developers) e entre com sua conta da comunidade. Se já estiver conectado, clique em **Abrir minhas aplicações**. No [painel de aplicações](/app/developers), procure **Nova aplicação**.
+
+- **Nome da aplicação** é o nome que o membro reconhece no pedido de acesso. Use algo como `Clube de Leitura`.
+- **Projeto** agrupa os cadastros de teste e produção. Se ficar em branco, o painel usa o nome da aplicação.
+- **Ambiente** começa em **Teste**. Escolha **Produção** ao [publicar o clube](/docs/apps/publicacao).
+- **URL de retorno HTTPS** é a rota do seu servidor que recebe a resposta do He4rt ID.
+
+O nome e o projeto aceitam de 2 a 60 caracteres, com letras, números, espaços, pontos, traços e sublinhados. Cada projeto comporta um cadastro por ambiente. O limite é de 20 aplicações por conta, incluindo as desativadas.
+
+## Escolha a URL de retorno
+
+Se o servidor do clube atende em `https://clube.example` e recebe a resposta em `/retorno`, o endereço completo fica assim.
+
+```text
+https://clube.example/retorno
+```
+
+Troque o domínio do exemplo por um que você controla. Use HTTPS inclusive nos testes, sem credenciais, parâmetros ou fragmentos na URL. Cada cadastro precisa de um endereço exclusivo. O domínio do He4rt ID é reservado.
+
+O ID compara o endereço completo. `/retorno` e `/retorno/` são caminhos diferentes. Registre o caminho que o seu servidor atende diretamente.
+
+## Guarde as credenciais
+
+Clique em **Cadastrar aplicação** e salve os dois valores exibidos.
+
+- **Client ID** identifica o cadastro e aparece no pedido de login.
+- **Client secret** comprova a identidade do servidor do clube na troca do código. Mantenha-o em um gerenciador de segredos.
+
+<Callout type="info">
+
+O segredo aparece uma única vez. Se você fechar a página antes de salvá-lo, [troque o segredo](/docs/apps/credenciais).
+
+</Callout>
+
+## Aguarde a aprovação
+
+O cadastro começa **Em revisão**. A administração da He4rt confere a aplicação e o domínio. Em **Minhas aplicações**, clique em **Atualizar** para consultar o status.
+
+A equipe também precisa aprovar as aplicações de teste. Quando o status mudar para **Ativa**, [teste o retorno](/docs/apps/retorno).

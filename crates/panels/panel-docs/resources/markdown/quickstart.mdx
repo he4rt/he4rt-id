@@ -1,0 +1,63 @@
+Vamos montar a entrada do **Clube de Leitura**. Ao clicar em **Entrar com He4rt ID**, o membro vai ao ID, autoriza o acesso e volta para votar. A senha fica com a He4rt.
+
+## Prepare o projeto
+
+Reserve duas rotas no servidor do clube. A primeira, `/entrar`, inicia o login. A segunda, `/retorno`, recebe a resposta do ID. Use uma biblioteca de **OpenID Connect** que aceite um cliente com segredo e PKCE S256.
+
+<Steps>
+
+<Step title="Cadastre o clube">
+
+Em [He4rt Developers](/app/developers), cadastre o app no ambiente **Teste**. Use uma URL HTTPS que você controla no lugar de `https://clube.example/retorno`. Guarde o segredo no servidor e aguarde o status **Ativa**.
+
+[Veja como preencher o cadastro](/docs/apps/registro).
+
+</Step>
+
+<Step title="Configure o login">
+
+Abra **Configuração do cliente** no painel. Copie o `oidc.json` do seu cadastro. Os campos abaixo mostram como o clube ficaria com dados fictícios.
+
+```json
+{
+  "issuer": "https://id.heartdevs.com",
+  "client_id": "app0123456789abcdef01234567",
+  "redirect_uri": "https://clube.example/retorno",
+  "response_type": "code",
+  "scope": "openid",
+  "code_challenge_method": "S256",
+  "token_endpoint_auth_method": "client_secret_basic"
+}
+```
+
+Mapeie esses valores para as opções da biblioteca. Passe o `client_secret` separadamente, por uma variável de ambiente privada do servidor.
+
+</Step>
+
+<Step title="Adicione o botão de entrada">
+
+Faça o botão abrir `/entrar`. A cada clique, peça à biblioteca que gere `state`, `nonce` e o par PKCE. Guarde os valores da tentativa na sessão do navegador, no servidor. Redirecione a pessoa para a [URL de autorização](/docs/api/authorize) montada pela biblioteca.
+
+</Step>
+
+<Step title="Receba o membro de volta">
+
+Em `/retorno`, confira o `state` e trate uma eventual recusa. Se receber um código, faça a [troca no servidor](/docs/api/token) em até 60 segundos com o verificador PKCE da tentativa. Peça à biblioteca que [valide o ID token](/docs/login/identidade), incluindo o `nonce`.
+
+</Step>
+
+<Step title="Abra a sessão do clube">
+
+Procure o membro pelo par `iss` e `sub` do ID token validado. Se for a primeira visita, crie a conta local. Renove a sessão do clube e envie a pessoa à página de votação.
+
+</Step>
+
+</Steps>
+
+## Confirme que funcionou
+
+1. Entre pelo clube, escolha um apelido e vote em um livro.
+2. Saia do clube e entre de novo com a mesma conta He4rt. Seu voto deve continuar lá.
+3. Em outro perfil do navegador, tente entrar com uma segunda conta e recuse o acesso. O clube deve continuar na tela de entrada.
+
+Se o navegador parar antes de voltar ao clube, [confira o retorno](/docs/apps/retorno). Se o servidor receber um erro, consulte o [guia de diagnóstico](/docs/ajuda/erros).

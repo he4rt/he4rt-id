@@ -1,0 +1,44 @@
+O retorno, ou *callback*, é o endereço que o navegador abre no seu app depois que o membro toma uma decisão no ID. O primeiro teste verifica o endereço. O segundo confirma que o login funciona do início ao fim.
+
+## Confira o endereço no painel
+
+1. Em [He4rt Developers](/app/developers), encontre o cadastro de **Teste** em **Minhas aplicações**.
+2. Abra **Configuração do cliente** e cole o `redirect_uri` do seu servidor em **Conferir URL de retorno**.
+3. Se houver diferença, corrija a configuração do servidor. Confira o domínio, a porta, as maiúsculas e a barra final.
+4. Quando o status mudar para **Ativa**, selecione **Testar autorização**, **Gerar URL de teste** e **Abrir autorização em nova aba**.
+
+<Callout type="info">
+
+O painel cria o próprio `state` e envia uma solicitação real. O servidor do clube deve recusar esse retorno se desconhecer a tentativa. Isso é esperado. Para abrir uma sessão válida, inicie o login pelo clube.
+
+</Callout>
+
+## Teste pelo seu app
+
+Clique em **Entrar com He4rt ID** no clube. O servidor guarda os dados da tentativa e redireciona o navegador ao ID. Na primeira visita, confira o nome do projeto e autorize o acesso.
+
+### Quando o membro aceita
+
+O servidor do clube recebe uma requisição como a do exemplo. Os valores foram abreviados.
+
+```http
+GET /retorno?code=codigo_temporario&state=estado_da_tentativa HTTP/1.1
+Host: clube.example
+```
+
+Confira o `state` contra a tentativa guardada na sessão. Consuma essa tentativa uma única vez. Envie o código ao [endpoint de troca](/docs/api/token) e [valide a identidade](/docs/login/identidade). Depois de abrir a sessão, redirecione para um endereço limpo, como `/votacao`.
+
+### Quando o membro recusa
+
+Para ver esse caminho mesmo depois de autorizar o clube, inicie uma nova tentativa com `prompt=consent` e recuse o pedido.
+
+```http
+GET /retorno?error=access_denied&state=estado_da_tentativa HTTP/1.1
+Host: clube.example
+```
+
+Confira o `state` também nesse caso. Encerre a tentativa sem trocar o código ou criar uma sessão. Ofereça um botão para a pessoa voltar ao início.
+
+## Se o retorno falhar
+
+Confira se o navegador enviou o cookie da sessão do clube ao voltar do ID. Se não houver tentativa correspondente ou se o `state` divergir, descarte a resposta e recomece pelo app. Ao investigar, registre apenas a etapa e o [tipo de erro](/docs/ajuda/erros). Evite gravar a URL completa de retorno nos logs.
