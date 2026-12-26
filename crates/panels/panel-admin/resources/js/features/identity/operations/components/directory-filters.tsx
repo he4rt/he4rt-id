@@ -1,7 +1,6 @@
-import { Link } from '@inertiajs/react';
+import { Button } from '@/components/ui/button';
 import { Check } from 'lucide-react';
 import type { Listing } from '../types';
-import { urls } from '../urls';
 
 const filters = {
     clients: [
@@ -17,27 +16,37 @@ const filters = {
     ],
 };
 
-export function DirectoryFilters({ section }: { section: Listing }) {
+export function DirectoryFilters({
+    section,
+    pending,
+    onSelect,
+}: {
+    section: Listing;
+    pending: boolean;
+    onSelect: (state: string) => void;
+}) {
     if (section.value !== 'accounts' && section.value !== 'clients') return null;
-    const { state, search } = section.data;
+    const { state } = section.data;
     return (
-        <nav
+        <div
+            role="group"
             aria-label="Filtrar por situação"
             className="flex w-fit flex-wrap items-center gap-1 rounded-xl bg-background p-1"
         >
             {filters[section.value].map(([value, label]) => (
-                <Link
+                <Button
                     key={value}
-                    href={urls.section(section.value, search, 1, value)}
-                    aria-current={value === state ? 'page' : undefined}
-                    prefetch
-                    preserveScroll
-                    className="inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-sm font-medium text-muted hover:bg-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-[current=page]:bg-accent/15 aria-[current=page]:text-accent"
+                    type="button"
+                    variant="ghost"
+                    aria-pressed={state === value}
+                    isDisabled={pending}
+                    onPress={() => onSelect(value)}
+                    className="min-h-11 gap-1 rounded-lg px-3 text-sm text-muted aria-pressed:bg-accent/15 aria-pressed:text-accent"
                 >
-                    {value === state && <Check aria-hidden="true" className="size-4" />}
+                    <Check aria-hidden="true" className={value === state ? 'size-4' : 'invisible size-4'} />
                     {label}
-                </Link>
+                </Button>
             ))}
-        </nav>
+        </div>
     );
 }

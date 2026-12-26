@@ -11,6 +11,10 @@ function query(section: Section['value'], search = '', page = 1, state = 'all') 
     return '?' + params.toString();
 }
 
+function afterRemoval(filters: Directory<unknown>, removesRow: boolean) {
+    return removesRow && filters.rows.length === 1 && filters.page > 1 ? filters.page - 1 : filters.page;
+}
+
 export const urls = {
     account: adminUrls.panel,
     directory: () => root,
@@ -21,8 +25,12 @@ export const urls = {
         '/accounts/' +
         id +
         (suspended ? '/reactivations' : '/suspensions') +
-        query('accounts', filters.search, filters.page, filters.state),
+        query('accounts', filters.search, afterRemoval(filters, filters.state === 'suspended'), filters.state),
     review: (id: number, filters: Directory<unknown>) =>
-        root + '/clients/' + id + '/reviews' + query('clients', filters.search, filters.page, filters.state),
+        root +
+        '/clients/' +
+        id +
+        '/reviews' +
+        query('clients', filters.search, afterRemoval(filters, filters.state !== 'all'), filters.state),
     rotate: () => root + '/keys',
 };

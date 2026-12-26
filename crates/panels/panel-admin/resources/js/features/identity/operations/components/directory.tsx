@@ -1,6 +1,6 @@
 import { Form, Link, router } from '@inertiajs/react';
 import { SearchX } from 'lucide-react';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { EmptyState } from '@/components/feedback/empty-state';
 import { SubmitButton } from '@/components/forms/submit-button';
 import { ResultsPagination } from '@/components/navigation/results-pagination';
@@ -45,9 +45,21 @@ export function Directory({ section }: { section: Listing }) {
     const { page, pageSize, total, search, state, rows } = section.data;
     const { label, hint, empty } = copy[section.value];
 
-    function changePage(next: number) {
+    const searchInput = useRef<HTMLInputElement>(null);
+    const summary = useRef<HTMLSpanElement>(null);
+    const previousPage = useRef(page);
+
+    useLayoutEffect(() => {
+        if (previousPage.current !== page) {
+            previousPage.current = page;
+            summary.current?.focus({ preventScroll: true });
+            summary.current?.scrollIntoView({ block: 'start' });
+        }
+    }, [page]);
+
+    function visit(next: number, term = search, filter = state) {
         if (pending) return;
-        router.visit(urls.section(section.value, search, next, state), {
+        router.visit(urls.section(section.value, term, next, filter), {
             ...options,
             onStart: () => setPending(true),
             onFinish: () => setPending(false),
@@ -82,6 +94,7 @@ export function Directory({ section }: { section: Listing }) {
                         <SearchField.Group className="min-h-11">
                             <SearchField.SearchIcon />
                             <SearchField.Input
+                                ref={searchInput}
                                 placeholder={hint}
                                 maxLength={120}
                                 className="min-w-0 text-base md:text-sm"
@@ -103,13 +116,21 @@ export function Directory({ section }: { section: Listing }) {
                         </Link>
                     )}
                 </Form>
-                <DirectoryFilters section={section} />
+                <DirectoryFilters
+                    section={section}
+                    pending={pending}
+                    onSelect={(filter) => visit(1, searchInput.current?.value ?? search, filter)}
+                />
             </div>
-            {(search || state !== 'all') && (
-                <span role="status" className="text-sm text-muted tabular-nums">
-                    {total.toLocaleString('pt-BR')} {total === 1 ? 'resultado' : 'resultados'}
-                </span>
-            )}
+            <span
+                ref={summary}
+                role="status"
+                tabIndex={-1}
+                className="scroll-mt-4 rounded-lg text-sm text-muted tabular-nums focus-visible:outline-2 focus-visible:outline-focus"
+            >
+                {rows.length > 0 ? `${(page - 1) * pageSize + 1}–${(page - 1) * pageSize + rows.length} de ` : ''}
+                {total.toLocaleString('pt-BR')} {total === 1 ? 'resultado' : 'resultados'}
+            </span>
             {!rows.length ? (
                 page > 1 || search || state !== 'all' ? (
                     <EmptyState
@@ -142,7 +163,7 @@ export function Directory({ section }: { section: Listing }) {
                     {section.value === 'accounts' && <Accounts directory={section.data} />}
                     {section.value === 'clients' && <Applications directory={section.data} />}
                     {(section.value === 'activity' || section.value === 'audit') && <Log section={section} />}
-                    <ResultsPagination page={page} pageSize={pageSize} total={total} onPageChange={changePage} />
+                    <ResultsPagination page={page} pageSize={pageSize} total={total} onPageChange={visit} />
                 </>
             )}
         </Card>
