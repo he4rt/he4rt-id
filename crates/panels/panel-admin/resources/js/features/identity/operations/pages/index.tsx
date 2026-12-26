@@ -4,7 +4,6 @@ import { OperationsHeader } from '../components/operations-header';
 import { OperationsLayout } from '../components/operations-layout';
 import { SigningKey } from '../components/signing-key';
 import type { OperationsPage } from '../types';
-import '../operations.css';
 
 export default function Operations({ summary, section, status }: OperationsPage) {
     return (

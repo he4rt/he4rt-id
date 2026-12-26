@@ -5,6 +5,7 @@ export type ChallengePage = {
     totpEnabled: boolean;
     totpEnrolled: boolean;
     canEnroll: boolean;
+    recoveryEnabled: boolean;
 };
 
 export type AuthenticatorSetup = { secret: string; uri: string };

@@ -143,6 +143,15 @@
         letter-spacing: var(--tracking-tight);
     }
 
+    .ds-hero-title {
+        font-family: var(--ds-typography-hero-title-font-family), ui-sans-serif, system-ui, sans-serif;
+        font-size: clamp(2.6rem, 6vw, var(--ds-typography-hero-title-font-size));
+        font-weight: var(--ds-typography-hero-title-font-weight);
+        line-height: var(--ds-typography-hero-title-line-height);
+        letter-spacing: -0.06em;
+        text-wrap: balance;
+    }
+
     @media (pointer: coarse) {
         .button--icon-only {
             min-width: 2.75rem;

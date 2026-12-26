@@ -18,6 +18,11 @@ rust-version = "1.99"
 publish = false
 
 [workspace.dependencies]
+argon2 = "0.6"
+authkestra-engine = "=0.16.3"
+authkestra-op = "=0.16.3"
+aws-lc-rs = "1"
+jsonwebtoken = "12"
 accounts = { path = "crates/domains/accounts" }
 app = { package = "laravel-rust-starter", path = "." }
 async-trait = "0.1"
@@ -28,12 +33,11 @@ integration-resend = { path = "crates/integrations/integration-resend" }
 feature-flags = { path = "crates/domains/feature-flags" }
 identity = { path = "crates/domains/identity" }
 identity-admin = { path = "crates/domains/identity-admin" }
-integration-he4rt = { path = "crates/integrations/integration-he4rt" }
 hex = "0.4"
+products = { path = "crates/domains/products" }
 rand = "0.10"
 regex = "1"
 url = "2"
-subtle = "2"
 laravel-rust = { version = "0.4", default-features = false, features = ["database-sqlite"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -61,12 +65,10 @@ name = "app"
 postgres = ["laravel-rust/database-postgres"]
 
 [dependencies]
-base64 = { workspace = true }
 url = { workspace = true }
 accounts = { workspace = true }
 identity = { workspace = true }
 identity-admin = { workspace = true }
-integration-he4rt = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 notifications = { workspace = true }

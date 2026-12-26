@@ -6,13 +6,18 @@ rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
+argon2 = { workspace = true }
+async-trait = { workspace = true }
+authkestra-engine = { workspace = true }
+authkestra-op = { workspace = true }
+aws-lc-rs = { workspace = true }
+jsonwebtoken = { workspace = true }
 base64 = { workspace = true }
 sha2 = { workspace = true }
 laravel-rust = { workspace = true, features = ["database"] }
 serde = { workspace = true }
 serde_json = { workspace = true }
 accounts = { workspace = true }
-integration-he4rt = { workspace = true }
 hex = { workspace = true }
 rand = { workspace = true }
 regex = { workspace = true }

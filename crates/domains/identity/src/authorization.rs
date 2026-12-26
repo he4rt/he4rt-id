@@ -1,11 +1,15 @@
-use crate::{Attempt, Withdrawal, actions, queries};
+use crate::issuer::{self, Approval};
+use crate::{Attempt, Withdrawal, actions, digest, now, products, queries, random};
 use accounts::User;
 use base64::prelude::{BASE64_URL_SAFE_NO_PAD, Engine};
+use laravel::db;
 use laravel::model::create;
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use url::Url;
+
+/// A new member creates the account, enrolls a factor and saves recovery codes before returning to the application.
+pub const ATTEMPT_SECONDS: i64 = 30 * 60;
 
 #[derive(Serialize, Deserialize)]
 pub struct Authorization {
@@ -25,9 +29,9 @@ pub struct Application {
 }
 
 pub async fn application(id: &str) -> laravel::Result<Option<Application>> {
-    if let Some(product) = integration_he4rt::products().into_iter().find(|p| p.id == id) {
+    if let Some(product) = products::find(id) {
         return Ok(Some(Application {
-            name: product.name,
+            name: product.name.into(),
             callback: product.callback,
             internal: true,
         }));
@@ -45,7 +49,7 @@ pub enum Invalid {
 }
 
 fn failure(callback: &str, state: &str, reason: &str) -> String {
-    let mut url = Url::parse(callback).expect("validated HTTPS callback");
+    let mut url = Url::parse(callback).expect("validated callback");
     url.query_pairs_mut().append_pair("error", reason);
     if !state.is_empty() {
         url.query_pairs_mut().append_pair("state", state);
@@ -108,16 +112,6 @@ pub fn parse(mut fields: BTreeMap<String, String>, app: &Application) -> Result<
     })
 }
 
-fn now() -> i64 {
-    laravel::now().timestamp().as_second()
-}
-fn random() -> String {
-    BASE64_URL_SAFE_NO_PAD.encode(rand::random::<[u8; 32]>())
-}
-fn digest(value: &str) -> String {
-    hex::encode(Sha256::digest(value))
-}
-
 impl Authorization {
     pub fn error(&self, reason: &str) -> String {
         failure(&self.redirect_uri, &self.state, reason)
@@ -138,7 +132,7 @@ impl Authorization {
             account,
             stage: if reauth { "reauth" } else { "ready" },
             issued,
-            expires: issued + 300
+            expires: issued + ATTEMPT_SECONDS
         })
         .await?;
         Ok((attempt, binding))
@@ -147,19 +141,9 @@ impl Authorization {
 
 pub async fn resume(flow: &str, binding: &str) -> laravel::Result<Option<Attempt>> {
     Attempt::query()
-        .filter(
-            Attempt::flow.eq(flow)
-                & Attempt::binding.eq(digest(binding))
-                & Attempt::expires.gt(now())
-                & Attempt::stage.ne("issuing"),
-        )
+        .filter(Attempt::flow.eq(flow) & Attempt::binding.eq(digest(binding)) & Attempt::expires.gt(now()))
         .first()
         .await
-}
-
-pub async fn discard(client: &str) -> laravel::Result<()> {
-    Attempt::query().filter(Attempt::client_id.eq(client)).delete().await?;
-    Ok(())
 }
 
 pub enum Outcome {
@@ -227,7 +211,11 @@ impl Attempt {
                 .filter(Withdrawal::account.eq(user.id) & Withdrawal::client_id.eq(&self.client_id))
                 .exists()
                 .await?
-            || (!app.internal && !queries::connections(user).await?.grants.contains(&self.client_id));
+            || (!app.internal
+                && !queries::connections(user)
+                    .await?
+                    .iter()
+                    .any(|grant| grant.client_id == self.client_id));
         if consent && body.prompt.as_deref() == Some("none") {
             laravel::abort_unless(current().delete().await? == 1, 400)?;
             return Ok(Outcome::Redirect(body.error("consent_required")));
@@ -239,39 +227,25 @@ impl Attempt {
             });
         }
         laravel::abort_unless(choice == Some("allow") || (!consent && choice.is_none()), 400)?;
-        // Never retry an uncertain issuance. The issuer consumes this claim in the code transaction.
-        laravel::abort_unless(current().update().stage("issuing").await? == 1, 400)?;
-        let location = integration_he4rt::authorize(integration_he4rt::Authorization {
-            user_id: user.id,
-            identity_version: user.identity_version,
-            auth_time,
-            device: app.internal.then_some(device),
-            attempt: &self.flow,
-            client_id: &self.client_id,
-            redirect_uri: &app.callback,
-            state: &body.state,
-            nonce: &body.nonce,
-            code_challenge: &body.code_challenge,
+        let location = db::transaction(async |_| {
+            // Spending the attempt and issuing its code commit together, so only one decision wins.
+            laravel::abort_unless(current().delete().await? == 1, 400)?;
+            Withdrawal::query()
+                .filter(Withdrawal::account.eq(user.id) & Withdrawal::client_id.eq(&self.client_id))
+                .delete()
+                .await?;
+            let location = issuer::issue(Approval {
+                user,
+                auth_time,
+                device,
+                application: &app,
+                request: &body,
+            })
+            .await?;
+            let action = if consent { "Acesso permitido" } else { "Login realizado" };
+            actions::record_activity(user.id, &self.client_id, action).await?;
+            Ok(location)
         })
-        .await?;
-        let mut target = Url::parse(&location)?;
-        let params: Vec<_> = target
-            .query_pairs()
-            .map(|(k, v)| (k.into_owned(), v.into_owned()))
-            .collect();
-        target.set_query(None);
-        laravel::abort_unless(
-            target.as_str() == app.callback
-                && params.len() == 2
-                && params.iter().any(|(k, v)| k == "state" && v == &body.state)
-                && params.iter().any(|(k, v)| k == "code" && !v.is_empty()),
-            400,
-        )?;
-        actions::record_activity(
-            user.id,
-            &self.client_id,
-            if consent { "Acesso permitido" } else { "Login realizado" },
-        )
         .await?;
         Ok(Outcome::Redirect(location))
     }

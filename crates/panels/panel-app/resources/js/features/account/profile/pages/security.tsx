@@ -1,10 +1,10 @@
 import { useIdentity } from '../../../../hooks/use-identity';
+import { FactorSection } from '../components/factor-section';
+import { RecoverySection } from '../components/recovery-section';
 import { SessionList } from '../components/session-list';
 import { profileUrls } from '../urls';
-import { Link } from '@inertiajs/react';
 import { StatusBadge } from '@/components/data-display/status-badge';
 import { FormSection } from '@/components/forms/form-section';
-import { buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AuthField, NewPasswordFields } from '../../../../components/auth-field';
 import { PanelLayout } from '../../../../layouts/panel-layout';
@@ -19,9 +19,12 @@ export default function Security({
     totpEnabled,
     totpEnrolled,
     passwordOnly,
+    recoveryCodes,
+    recentProof,
 }: SecurityPage) {
     const { enabled } = useIdentity();
     const setup = enabled ? profileUrls.enroll() : panelUrls.twoFactor();
+    const management = enabled ? { recentProof, only: passkeyEnrolled !== totpEnrolled } : undefined;
     return (
         <PanelLayout account={account} title="Segurança">
             <div className="grid grid-cols-1 gap-6">
@@ -34,37 +37,28 @@ export default function Security({
                         <StatusBadge status="warning">Desativada neste ambiente</StatusBadge>
                     </FormSection>
                 ) : (
-                    <FormSection
-                        title="Chave de acesso"
+                    <FactorSection
+                        factor="passkey"
                         description={
                             enabled
                                 ? 'Confirme o acesso após digitar a senha usando sua biometria, o PIN ou uma chave física.'
                                 : 'Entre sem senha com a biometria, o PIN do dispositivo ou uma chave de segurança como a YubiKey.'
                         }
-                    >
-                        {passkeyEnrolled ? (
-                            <StatusBadge status="success">Chave cadastrada</StatusBadge>
-                        ) : (
-                            <Link href={setup} prefetch className={buttonVariants({ variant: 'secondary' })}>
-                                Cadastrar chave de acesso
-                            </Link>
-                        )}
-                    </FormSection>
+                        enrolled={passkeyEnrolled}
+                        enrollUrl={setup}
+                        management={management}
+                    />
                 )}
                 {totpEnabled && !passwordOnly && (
-                    <FormSection
-                        title="Aplicativo autenticador"
+                    <FactorSection
+                        factor="authenticator"
                         description="Use um código temporário de seis dígitos para confirmar sua identidade depois de entrar com a senha."
-                    >
-                        {totpEnrolled ? (
-                            <StatusBadge status="success">Aplicativo configurado</StatusBadge>
-                        ) : (
-                            <Link href={setup} prefetch className={buttonVariants({ variant: 'secondary' })}>
-                                Configurar autenticador
-                            </Link>
-                        )}
-                    </FormSection>
+                        enrolled={totpEnrolled}
+                        enrollUrl={setup}
+                        management={management}
+                    />
                 )}
+                {enabled && !passwordOnly && <RecoverySection remaining={recoveryCodes} recentProof={recentProof} />}
                 <SettingsForm
                     action={panelUrls.security()}
                     title="Alterar senha"

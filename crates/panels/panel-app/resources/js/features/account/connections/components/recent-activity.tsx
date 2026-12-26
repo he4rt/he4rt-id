@@ -3,7 +3,7 @@ import { EmptyState } from '@/components/feedback/empty-state';
 import { Card } from '@/components/ui/card';
 import { Typography } from '@/components/ui/typography';
 import type { Activity } from '../types';
-import { ProductIcon } from './product-icon';
+import { ProductIcon } from '../../../../components/product-icon';
 
 const date = new Intl.DateTimeFormat('pt-BR', {
     day: '2-digit',

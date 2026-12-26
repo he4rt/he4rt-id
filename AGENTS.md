@@ -37,18 +37,18 @@ Follow [architecture.md](.ai/rules/architecture.md) for the workspace layout and
 - Lint Rust: `cargo clippy --all-targets`
 - Format Rust: `cargo fmt`
 - Preview the component catalog with `npm run storybook`. Check the theme with `npm run design:check` and run browser tests with `npm run test:stories`.
+- Test He4rt ID in Chromium: `cargo build -p server && npm run build && npm run test:id`. It starts its own server and database.
 - Typecheck frontend: `npm run types:check`
 - Lint/format frontend: `npm run check` / `npm run check:fix`
 - Build frontend assets: `npm run build` (or `npm run build:ssr` for SSR)
 
 ## In an Orb
 
-`.agents/setup` installs the toolchains and dependencies, creates `.env` and the SQLite database, and compiles the workspace and `apps/issuer`. Times below are for two CPUs with warm builds.
+`.agents/setup` installs the toolchains and dependencies, creates `.env` and the SQLite database, and compiles the workspace.
 
-- Start the starter app, queue, asset watcher and Storybook with `amp orb services ensure`. It prints the portal URLs. Read logs with `amp orb service logs <web|queue|assets|storybook>`. Create an account at `/register`.
+- Start He4rt ID, the queue, the asset watcher and Storybook with `amp orb services ensure`. It prints the portal URLs. Read logs with `amp orb service logs <web|queue|assets|storybook>`. Create an account at `/register`. The Academy, the Conf and the Developers guide are at `/academy`, `/conf` and `/developers`.
 - Reload the page after a frontend change. The `assets` service rebuilds `public/build`. Do not run `npm run dev:vite` for a portal, because browsers cannot load its modules from there.
-- Start the He4rt ID pilot with `./scripts/he4rt-id up`. It takes about 30 seconds after setup. Then `./scripts/he4rt-id test` runs its browser suites in about 4 minutes. The pilot has no portal, because its hosts are fixed to `*.he4rt.localhost`. Open them with `agent-browser`, or show them to a person in the Desktop tab, which starts the pilot and opens it. On a 4 GB orb, stop the starter services first.
-- `cargo test --workspace --locked` takes about 30 seconds and `npm run test:stories` about 45 seconds.
+- Make an account an administrator with `cargo laravel identity:admin EMAIL`, with `HE4RT_ID=true` in the environment.
 
 ## Conventions
 

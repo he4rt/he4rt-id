@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Build the starter on this machine, ship it to the Forge server, verify it
+# Build He4rt ID on this machine, ship it to the Forge server, verify it
 # there, and archive the verified tarball as a GitHub Release.
 #
 #   ./scripts/deploy.sh            build, upload, migrate, smoke test, activate, release
@@ -8,22 +8,14 @@
 #
 # The binary is static (musl), so it does not depend on the server's glibc.
 # Migrations are forward-only: a rollback does not undo them.
-# See scripts/DEPLOY.md for the server layout and the manual steps.
+# DEPLOY_DOMAIN, DEPLOY_DAEMONS and FORGE_API_KEY come from the environment or .env.
+# See DEPLOY.md for the server layout and the first deploy.
 
 set -euo pipefail
 
-HOST="${DEPLOY_HOST:?Set DEPLOY_HOST}"
-APP_DIR="${DEPLOY_PATH:-/home/forge/starter.danielhe4rt.dev}"
-DOMAIN=starter.danielhe4rt.dev
-APP_PORT=8006
-SMOKE_PORT=8007
 KEEP_RELEASES=5
 TARGET=x86_64-unknown-linux-musl
 BINARY=laravel-rust-starter
-
-FORGE_ORG=3pontos
-FORGE_SERVER=1297868
-FORGE_DAEMONS=(1315463 1315464)
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
@@ -32,30 +24,61 @@ say() { printf '\033[1;35m▸\033[0m %s\n' "$*"; }
 fail() { printf '\033[1;31m✗\033[0m %s\n' "$*" >&2; exit 1; }
 remote() { ssh -o BatchMode=yes "$HOST" "$@"; }
 
-forge_token() {
-    local token
-    token="$(grep -E '^FORGE_API_KEY=' .env | cut -d= -f2- | tr -d '"')"
-    [[ -n "$token" ]] || fail "FORGE_API_KEY is missing from .env"
-    echo "$token"
+# Read a setting from the environment, then from .env, then from the default.
+setting() {
+    local name="$1" default="${2:-}" value="${!1:-}"
+    if [[ -z "$value" && -f .env ]]; then
+        value="$(sed -n "s/^$name=//p" .env | tail -1 | tr -d '"')"
+    fi
+    value="${value:-$default}"
+    [[ -n "$value" ]] || fail "Set $name in the environment or .env. See DEPLOY.md"
+    echo "$value"
 }
 
+DOMAIN="$(setting DEPLOY_DOMAIN)"
+DAEMONS="$(setting DEPLOY_DAEMONS)"
+FORGE_TOKEN="$(setting FORGE_API_KEY)"
+HOST="$(setting DEPLOY_HOST)"
+APP_DIR="$(setting DEPLOY_PATH "/home/forge/$DOMAIN")"
+FORGE_ORG="$(setting FORGE_ORG 3pontos)"
+FORGE_SERVER="$(setting FORGE_SERVER 1297868)"
+
 forge_daemon_action() {
-    local daemon="$1" action="$2" token="$3"
+    local daemon="$1" action="$2"
     curl -fsS -o /dev/null -X POST \
         "https://forge.laravel.com/api/orgs/$FORGE_ORG/servers/$FORGE_SERVER/background-processes/$daemon/actions" \
-        -H "Authorization: Bearer $token" -H "Accept: application/json" -H "Content-Type: application/json" \
+        -H "Authorization: Bearer $FORGE_TOKEN" -H "Accept: application/json" -H "Content-Type: application/json" \
         -d "{\"action\":\"$action\"}"
 }
 
 # Forge refuses to restart a daemon in the Fatal state, so start it instead.
 restart_daemons() {
-    local token daemon
-    token="$(forge_token)"
-    for daemon in "${FORGE_DAEMONS[@]}"; do
-        forge_daemon_action "$daemon" restart "$token" 2>/dev/null \
-            || forge_daemon_action "$daemon" start "$token" \
+    local daemon
+    for daemon in ${DAEMONS//,/ }; do
+        forge_daemon_action "$daemon" restart 2>/dev/null \
+            || forge_daemon_action "$daemon" start \
             || fail "Forge did not restart daemon $daemon"
     done
+}
+
+# The issuer URL and the key are permanent, so check them before anything reaches the database.
+check_server() {
+    remote bash -s -- "$APP_DIR" "$DOMAIN" <<'REMOTE'
+set -euo pipefail
+env_file="$1/.env" domain="$2"
+[[ -f "$env_file" ]] || { echo "Create $env_file first. See DEPLOY.md" >&2; exit 1; }
+value() { sed -n "s/^$1=//p" "$env_file" | tail -1 | tr -d '"'; }
+expect() {
+    [[ "$(value "$1")" == "$2" ]] || { echo "$env_file must have $1=$2" >&2; exit 1; }
+}
+expect APP_ENV production
+expect APP_DEBUG false
+expect APP_URL "https://$domain"
+expect HE4RT_ID true
+[[ "$(value APP_KEY)" == base64:* ]] || { echo "$env_file has no APP_KEY" >&2; exit 1; }
+[[ "$(value SERVER_PORT)" =~ ^[0-9]+$ ]] || { echo "$env_file has no SERVER_PORT" >&2; exit 1; }
+value SERVER_PORT
+REMOTE
 }
 
 wait_until_healthy() {
@@ -79,7 +102,8 @@ require_pushed_clean_tree() {
 build() {
     local version="$1" stage="dist/$1"
     say "Building $version for $TARGET"
-    cargo zigbuild --release --locked --target "$TARGET" -p server
+    cargo zigbuild --release --locked --target "$TARGET" \
+        -p server -p laravel-rust-starter --features laravel-rust-starter/postgres
     npm ci --no-audit --no-fund --silent
     npm run build
 
@@ -94,7 +118,7 @@ build() {
 upload_and_verify() {
     local version="$1"
     say "Uploading to $HOST"
-    remote "mkdir -p $APP_DIR/releases $APP_DIR/storage"
+    remote "mkdir -p $APP_DIR/releases $APP_DIR/storage/app $APP_DIR/storage/backups $APP_DIR/storage/logs"
     scp -q "dist/$version.tar.gz" "$HOST:$APP_DIR/releases/"
 
     say "Migrating and smoke testing on :$SMOKE_PORT"
@@ -110,20 +134,27 @@ ln -s ../../storage storage
 
 ./server migrate --force --no-interaction
 
-SERVER_PORT="$port" ./server >/tmp/starter-smoke.log 2>&1 &
+log="$(mktemp)"
+SERVER_PORT="$port" ./server >"$log" 2>&1 &
 pid=$!
-trap 'kill $pid 2>/dev/null || true' EXIT
+trap 'kill $pid 2>/dev/null || true; rm -f "$log"' EXIT
 for i in $(seq 1 40); do
     curl -fs -o /dev/null "http://127.0.0.1:$port/up" && break
     sleep 0.5
 done
-curl -fsS -o /dev/null "http://127.0.0.1:$port/up"
+curl -fsS -o /dev/null "http://127.0.0.1:$port/up" || { tail -20 "$log"; exit 1; }
 
 status="$(curl -sS -o /dev/null -w '%{http_code}' -H "Host: $domain" "http://127.0.0.1:$port/")"
-[[ "$status" == 200 ]] || { echo "GET / returned $status"; tail -20 /tmp/starter-smoke.log; exit 1; }
+[[ "$status" == 200 ]] || { echo "GET / returned $status"; tail -20 "$log"; exit 1; }
 
 redirect="$(curl -sS -o /dev/null -w '%{redirect_url}' -H "Host: $domain" -H 'X-Forwarded-Proto: https' "http://127.0.0.1:$port/admin")"
 [[ "$redirect" == https://* ]] || { echo "GET /admin redirected to '$redirect', expected https"; exit 1; }
+
+curl -fsS -H "Host: $domain" "http://127.0.0.1:$port/.well-known/openid-configuration" | grep -qF "\"issuer\":\"https://$domain\"" \
+    || { echo "Discovery does not announce https://$domain"; exit 1; }
+# This also creates the signing key on the first deploy.
+curl -fsS -H "Host: $domain" "http://127.0.0.1:$port/jwks.json" | grep -qF '"kid"' \
+    || { echo "/jwks.json has no signing key"; tail -20 "$log"; exit 1; }
 REMOTE
 }
 
@@ -167,6 +198,9 @@ deploy() {
         fail "Release $version already exists. Commit something new or bump Cargo.toml"
     fi
 
+    APP_PORT="$(check_server)" || fail "The server is not ready for $DOMAIN"
+    SMOKE_PORT=$((APP_PORT + 1))
+
     build "$version"
     upload_and_verify "$version"
     activate "$version"
@@ -181,6 +215,7 @@ rollback() {
     previous="$(remote "cd $APP_DIR/releases && ls -1t | grep -A1 -x '$(basename "$current")' | sed -n 2p")"
     [[ -n "$previous" ]] || fail "No previous release to roll back to"
 
+    APP_PORT="$(check_server)" || fail "The server is not ready for $DOMAIN"
     say "Rolling back $(basename "$current") → $previous"
     remote "ln -sfn releases/$previous $APP_DIR/current.next && mv -T $APP_DIR/current.next $APP_DIR/current"
     restart_daemons

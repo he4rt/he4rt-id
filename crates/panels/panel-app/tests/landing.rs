@@ -34,10 +34,9 @@ async fn the_landing_page_links_members_to_their_account(app: Application) -> la
 
 #[laravel::test(app = create)]
 async fn an_unknown_url_renders_the_error_page(app: Application) {
-    app.get("/nada")
-        .await
-        .assert_not_found()
-        .assert_inertia()
+    let page = app.get("/nada").await;
+    page.assert_not_found().assert_head().meta("robots", "noindex");
+    page.assert_inertia()
         .component("error/index")
         .equals("error.status", 404);
 }

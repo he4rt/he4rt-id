@@ -18,6 +18,7 @@ pub fn configure() -> ApplicationBuilder {
             ("BROADCAST_CONNECTION", "discard"),
             ("CACHE_STORE", "memory"),
             ("FEATURE_STORE", "memory"),
+            ("HE4RT_ID", "false"),
             ("INERTIA_SSR", "false"),
             ("MAIL_MAILER", "log"),
             ("RESEND_API_KEY", ""),

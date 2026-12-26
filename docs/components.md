@@ -21,6 +21,7 @@ Cada nome abaixo corresponde ao arquivo em kebab-case na pasta indicada. Por exe
 | data-display | MetricCard | Indicador com valor tabular, ícone e descrição opcional |
 | [feedback](../resources/js/components/feedback) | StatusAlert | Mensagem de estado ou erro anunciada por leitores de tela |
 | feedback | EmptyState | Explicar a ausência de resultados e oferecer uma ação |
+| [components](../resources/js/components) | ErrorPage | Explicar um erro HTTP em português e oferecer a volta ao início ou uma nova tentativa |
 | [navigation](../resources/js/components/navigation) | ResultsPagination | Navegar por páginas com contagem de resultados |
 | navigation | [PanelSidebar](../resources/js/components/navigation/panel-sidebar.tsx) | Barra recolhível em telas grandes, menu sobreposto nas menores e indicação da página atual |
 | [overlays](../resources/js/components/overlays) | ConfirmDialog | Cancelamento, confirmação assíncrona, bloqueio de envio duplicado e nova tentativa |

@@ -6,7 +6,7 @@ import { Link } from '@/components/ui/link';
 import { Typography } from '@/components/ui/typography';
 import { authorizationRequest } from '../playground';
 import type { Application } from '../types';
-import { CopyValue } from './copy-value';
+import { CopyValue } from '../../../../components/copy-value';
 
 export function Playground({ issuer, app, close }: { issuer: string; app: Application; close: () => void }) {
     const [request, setRequest] = useState<Awaited<ReturnType<typeof authorizationRequest>>>();

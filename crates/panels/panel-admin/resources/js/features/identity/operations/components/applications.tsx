@@ -109,11 +109,6 @@ export function Applications({ directory }: { directory: Directory<Application> 
                                 Ver auditoria
                             </Link>
                         </div>
-                        {app.cleanup && (
-                            <Typography.Paragraph size="sm" color="muted">
-                                Aguardando a confirmação do emissor para a retirada dos acessos.
-                            </Typography.Paragraph>
-                        )}
                         {app.status.value === 'pending' && (
                             <div className="flex flex-wrap justify-end gap-2">
                                 <Review decision="reject" app={app} directory={directory} />

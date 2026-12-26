@@ -1,6 +1,6 @@
 use accounts::User;
 use identity::{Client, Decision};
-use identity_admin::actions::{ReviewOutcome, review_application};
+use identity_admin::actions::review_application;
 use laravel::prelude::*;
 use laravel::validation::invalid;
 
@@ -20,13 +20,9 @@ pub async fn store(
         _ => invalid!(decision => "Escolha uma decisão válida."),
     };
 
-    let notice = match review_application(&actor, &client, decision).await? {
-        ReviewOutcome::Unchanged => {
-            invalid!(decision => "A aplicação mudou de estado. Confira a lista antes de decidir.")
-        }
-        ReviewOutcome::CleanupPending => "Aplicação bloqueada. A retirada das autorizações ainda aguarda o emissor.",
-        ReviewOutcome::Applied => notice,
-    };
+    if !review_application(&actor, &client, decision).await? {
+        invalid!(decision => "A aplicação mudou de estado. Confira a lista antes de decidir.");
+    }
     filters.section = Some("clients".into());
     Ok(redirect!(index).with_query(filters).with("status", notice))
 }

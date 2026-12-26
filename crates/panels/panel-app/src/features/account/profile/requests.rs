@@ -47,3 +47,11 @@ pub struct UpdateAvatar {
     #[validate(required, one_of(["initials", "heart", "code", "rocket", "cat"]).message("Escolha um dos avatares disponíveis."))]
     pub avatar: String,
 }
+
+#[laravel::input]
+#[validate(authenticated)]
+pub struct DeleteFactor {}
+
+#[laravel::input]
+#[validate(authenticated)]
+pub struct CreateRecoveryCodes {}

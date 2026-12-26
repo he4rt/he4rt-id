@@ -12,7 +12,7 @@ fn local() -> Application {
         .with_envs([
             ("HE4RT_ID", "true"),
             ("HE4RT_ID_LOCAL_PASSWORD_ONLY", "true"),
-            ("HE4RT_SOCKET", ""),
+            ("APP_URL", "https://id.he4rt.test"),
         ])
         .with_providers(|providers| {
             providers.add(PanelAppServiceProvider);
@@ -47,7 +47,7 @@ async fn directory_requires_a_current_identity_session(app: Application) -> lara
 }
 
 #[laravel::test(app=local)]
-async fn invalid_clients_are_rejected_before_contacting_the_issuer(app: Application) -> laravel::Result<()> {
+async fn invalid_clients_are_never_registered(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
     let session = json!({
         (identity::PASSWORD): [user.id, laravel::now().timestamp().as_second()],
@@ -55,7 +55,7 @@ async fn invalid_clients_are_rejected_before_contacting_the_issuer(app: Applicat
     });
     for (field, value) in [
         ("callback", "https://test.example/retorno?x=1"),
-        ("callback", "https://id.he4rt.localhost:19443/callback"),
+        ("callback", "https://id.he4rt.test/academy/callback"),
         ("environment", "preview"),
         ("name", "!"),
     ] {

@@ -1,7 +1,9 @@
 use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
 
-use crate::features::account::profile::handlers::{avatars, devices, passwords, profiles, sessions};
+use crate::features::account::profile::handlers::{
+    avatars, devices, factors, passwords, profiles, recovery_codes, sessions,
+};
 
 pub fn routes(route: &mut Router) {
     route.get("/account/profile", profiles::edit);
@@ -17,6 +19,8 @@ pub fn routes(route: &mut Router) {
                     route.put("/account/avatar", avatars::update);
                     route.delete("/account/sessions/{handle}", devices::destroy);
                     route.delete("/account/sessions", sessions::destroy);
+                    route.post("/account/recovery-codes", recovery_codes::store);
+                    route.delete("/account/factors/{factor}", factors::destroy);
                 });
         });
 }

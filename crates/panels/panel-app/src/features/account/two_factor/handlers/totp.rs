@@ -41,5 +41,5 @@ pub async fn update(
     if !second_factor::verify(user.id, secret.as_deref(), &input.code).await? {
         invalid!(code => "Código inválido ou já utilizado. Use o próximo código do aplicativo.");
     }
-    complete(&user, &session, input.remember).await
+    complete(&user, &session, input.remember, secret.is_some()).await
 }

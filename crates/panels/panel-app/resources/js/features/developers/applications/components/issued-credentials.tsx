@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/card';
 import { Typography } from '@/components/ui/typography';
 import type { Credentials, Application } from '../types';
 import { focusApplication } from '../focus-application';
-import { CopyValue } from './copy-value';
+import { CopyValue } from '../../../../components/copy-value';
 
 function isCredentials(value: unknown): value is Credentials {
     return (

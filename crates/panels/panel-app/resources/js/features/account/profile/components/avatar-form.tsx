@@ -40,13 +40,13 @@ export function AvatarForm({ account }: AccountPage) {
                                         aria-label={label}
                                         className="group relative grid size-11 place-items-center rounded-full bg-default data-[selected]:bg-accent/15 data-[selected]:text-accent data-[selected]:ring-2 data-[selected]:ring-accent data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-4 data-[focus-visible]:outline-focus"
                                     >
-                                        <Radio.Content>
+                                        <Radio.Content className="relative grid size-11 place-items-center">
                                             <span title={label}>
                                                 <IdentityAvatar name={account.name} avatar={key} />
                                             </span>
                                             <Check
                                                 aria-hidden="true"
-                                                className="absolute -right-1 -bottom-1 hidden size-4 rounded-full bg-accent p-0.5 text-accent-foreground group-data-[selected]:block"
+                                                className="absolute -right-0.5 -bottom-0.5 hidden size-4 rounded-full bg-accent p-0.5 text-accent-foreground group-data-[selected]:block"
                                             />
                                         </Radio.Content>
                                     </Radio>

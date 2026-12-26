@@ -1,0 +1,46 @@
+:root[data-panel='academy'] {
+    --accent: var(--ds-components-button-academy-background-color);
+    --accent-foreground: var(--ds-components-button-academy-text-color);
+    --accent-soft-foreground: var(--accent);
+    --art-deep: var(--ds-components-art-academy-background-color);
+    --art-edge: var(--ds-components-art-academy-text-color);
+    --art-highlight: var(--ds-components-art-academy-highlight-background-color);
+}
+
+:root[data-panel='conf'] {
+    --accent: var(--ds-components-button-conf-background-color);
+    --accent-foreground: var(--ds-components-button-conf-text-color);
+    --accent-soft-foreground: var(--accent);
+    --art-deep: var(--ds-components-art-conf-background-color);
+    --art-edge: var(--ds-components-art-conf-text-color);
+    --art-highlight: var(--ds-components-art-conf-highlight-background-color);
+}
+
+.program-hero {
+    position: relative;
+    isolation: isolate;
+    background:
+        radial-gradient(ellipse at 95% 60%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 63%),
+        color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+
+.program-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 35%;
+    z-index: -1;
+    background: radial-gradient(color-mix(in srgb, var(--accent) 40%, transparent) 1px, transparent 1.2px) center / 17px
+        17px;
+    mask-image: radial-gradient(ellipse at 65%, currentColor, transparent 70%);
+}
+
+.program-art {
+    filter: drop-shadow(0 14px 22px color-mix(in srgb, var(--accent) 26%, transparent));
+}
+
+@media (max-width: 40rem) {
+    .program-hero::before {
+        inset: 0 0 50%;
+        mask-image: radial-gradient(ellipse at 50%, currentColor, transparent 75%);
+    }
+}

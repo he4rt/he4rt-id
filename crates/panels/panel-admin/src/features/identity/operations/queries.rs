@@ -15,11 +15,13 @@ pub async fn operations(actor: &User, input: ListOperations) -> laravel::Result<
         Some("clients") => Section::Clients(clients(search, input.state.as_deref(), page).await?),
         Some("activity") => Section::Activity(activity(search, page).await?),
         Some("audit") => Section::Audit(audit(search, page).await?),
-        Some("keys") => Section::Keys(identity::queries::key_status().await?.map(|key| SigningKey {
-            kid: key.kid,
-            keys: key.keys,
-            replicas: key.replicas,
-        })),
+        Some("keys") => {
+            let key = identity::queries::key_status().await?;
+            Section::Keys(SigningKey {
+                kid: key.kid,
+                keys: key.keys,
+            })
+        }
         _ => Section::Accounts(members(actor, search, input.state.as_deref(), page).await?),
     };
 
@@ -70,6 +72,10 @@ async fn members(
     }
     let results = query.order_by(User::id.desc()).paginate(12).page(page).await?;
     let mut directory = directory(&results, search, filter);
+    let accounts: Vec<u64> = results.items().iter().map(|user| user.id).collect();
+    let subjects = identity::queries::subjects(&accounts).await?;
+    let known: Vec<String> = subjects.values().cloned().collect();
+    let instructors = products::queries::instructors(&known).await?;
     for user in results.into_items() {
         directory.rows.push(Member {
             id: user.id,
@@ -78,6 +84,9 @@ async fn members(
             email: user.email,
             admin: user.is_admin,
             suspended: user.suspended_at.is_some(),
+            instructor: subjects
+                .get(&user.id)
+                .is_some_and(|subject| instructors.contains(subject)),
         });
     }
     Ok(directory)

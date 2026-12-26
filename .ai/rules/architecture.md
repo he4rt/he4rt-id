@@ -41,6 +41,7 @@ Group notification code by channel in `crates/infrastructure/notifications/src/`
 | --- | --- | --- |
 | `panel-app` | Public landing and guest authentication | `/`, `/login`, `/register`, `/forgot-password`, `/reset-password/{token}` |
 | `panel-app` | Authenticated users | `/app` |
+| `panel-app` | Members and visitors of the He4rt products | `/academy`, `/conf`, `/developers` |
 | `panel-admin` | Administrators | `/admin` |
 
 Create a panel only for a distinct audience and route set. Use a feature group for a new section. Follow [panels.md](panels.md) and [panels-js.md](panels-js.md) for the internal structure.

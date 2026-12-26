@@ -19,11 +19,7 @@ fn require_factor() -> Application {
 
 fn operator_app(password_only: &'static str) -> Application {
     app::testing::configure()
-        .with_envs([
-            ("HE4RT_ID", "true"),
-            ("HE4RT_ID_LOCAL_PASSWORD_ONLY", password_only),
-            ("HE4RT_SOCKET", ""),
-        ])
+        .with_envs([("HE4RT_ID", "true"), ("HE4RT_ID_LOCAL_PASSWORD_ONLY", password_only)])
         .with_providers(|providers| {
             providers.add(PanelAdminServiceProvider);
         })
@@ -194,37 +190,102 @@ async fn suspension_and_reactivation_are_confirmed_and_audited(app: Application)
 }
 
 #[laravel::test(app = identity_app)]
-async fn offline_signer_and_unconfirmed_operations_never_advertise_a_rotation(app: Application) -> laravel::Result<()> {
+async fn an_administrator_manages_the_academy_instructors(app: Application) -> laravel::Result<()> {
     let admin = User::factory().admin().create().await?;
-    let proof = session(&admin);
-    app.get(format!("{ADMIN}?section=keys"))
-        .acting_as(&admin)
-        .with_session(&proof)
-        .await
-        .assert_inertia()
-        .equals("section.value", "keys")
-        .equals("section.data", Value::Null);
-    let url = format!("{ADMIN}/keys");
+    let user = User::factory().create().await?;
+    let url = format!("{ADMIN}/accounts/{}/instructor", user.id);
+    let confirmed = json!({"confirmed": 1});
+    app.post(&url).await.assert_unauthorized();
+    for request in [app.post(&url), app.delete(&url)] {
+        request
+            .acting_as(&user)
+            .with_session(session(&user))
+            .json(confirmed.clone())
+            .await
+            .assert_forbidden();
+    }
     app.post(&url)
         .acting_as(&admin)
-        .with_session(&proof)
-        .form([("kid", "unknown")])
+        .with_session(session(&admin))
+        .json(json!({"confirmed": 0}))
         .await
         .assert_invalid(&["confirmed"]);
-    app.post(&url)
-        .acting_as(&admin)
-        .with_session(&proof)
-        .form([("confirmed", "1"), ("kid", "unknown")])
-        .await
-        .assert_invalid(&["kid"]);
-    assert_eq!(IdentityAudit::query().count().await?, 0);
+
+    // The account never opened the Academy.
+    for (request, repeated, instructor) in [
+        (app.post(&url), app.post(&url), true),
+        (app.delete(&url), app.delete(&url), false),
+    ] {
+        request
+            .acting_as(&admin)
+            .with_session(session(&admin))
+            .json(confirmed.clone())
+            .await
+            .assert_redirect();
+        app.get(format!("{ADMIN}?q={}", user.id))
+            .acting_as(&admin)
+            .with_session(session(&admin))
+            .await
+            .assert_inertia()
+            .equals("section.data.rows.0.instructor", instructor);
+        repeated
+            .acting_as(&admin)
+            .with_session(session(&admin))
+            .json(confirmed.clone())
+            .await
+            .assert_invalid(&["confirmed"]);
+    }
+    let operations: Vec<_> = IdentityAudit::query()
+        .order_by(IdentityAudit::id)
+        .get()
+        .await?
+        .into_iter()
+        .map(|entry| (entry.actor_id, entry.operation, entry.target))
+        .collect();
+    let entry = |operation: &str| (Some(admin.id), operation.to_string(), user.id.to_string());
+    assert_eq!(operations, [entry("instructor.granted"), entry("instructor.revoked")]);
     Ok(())
 }
 
 #[laravel::test(app = identity_app)]
-async fn only_pending_clients_can_be_reviewed_and_the_decision_is_durable_if_the_issuer_is_down(
-    app: Application,
-) -> laravel::Result<()> {
+async fn the_signing_key_rotates_only_when_the_operator_saw_the_active_one(app: Application) -> laravel::Result<()> {
+    let admin = User::factory().admin().create().await?;
+    let proof = session(&admin);
+    let keys = format!("{ADMIN}?section=keys");
+    let current = async || -> laravel::Result<(Value, Value)> {
+        let page = app.get(&keys).acting_as(&admin).with_session(&proof).await;
+        let page = page.assert_inertia();
+        page.equals("section.value", "keys");
+        Ok((
+            page.prop("section.data.kid").unwrap().clone(),
+            page.prop("section.data.keys").unwrap().clone(),
+        ))
+    };
+    let (kid, published) = current().await?;
+    assert_eq!(published, 1);
+    let url = format!("{ADMIN}/keys");
+    let rotate = async |fields: Value| app.post(&url).acting_as(&admin).with_session(&proof).form(fields).await;
+    rotate(json!({"kid": kid})).await.assert_invalid(&["confirmed"]);
+    rotate(json!({"confirmed": "1", "kid": "unknown"}))
+        .await
+        .assert_invalid(&["kid"]);
+    assert_eq!(IdentityAudit::query().count().await?, 0);
+    rotate(json!({"confirmed": "1", "kid": kid})).await.assert_redirect();
+    let (next, published) = current().await?;
+    assert_ne!(next, kid);
+    assert_eq!(published, 2);
+    // A second tab still shows the previous key.
+    rotate(json!({"confirmed": "1", "kid": kid}))
+        .await
+        .assert_invalid(&["kid"]);
+    let audits = IdentityAudit::query().get().await?;
+    assert_eq!(audits.len(), 1);
+    assert_eq!(audits[0].operation, "key.rotated");
+    Ok(())
+}
+
+#[laravel::test(app = identity_app)]
+async fn only_pending_clients_can_be_reviewed_and_each_decision_is_audited(app: Application) -> laravel::Result<()> {
     use ::identity::Client;
 
     let admin = User::factory().admin().create().await?;
@@ -274,7 +335,6 @@ async fn only_pending_clients_can_be_reviewed_and_the_decision_is_durable_if_the
             updated.status,
             if decision == "approve" { "active" } else { "rejected" }
         );
-        assert_eq!(updated.cleanup, decision == "reject");
         app.post(&path)
             .acting_as(&admin)
             .with_session(&proof)
@@ -290,7 +350,6 @@ async fn only_pending_clients_can_be_reviewed_and_the_decision_is_durable_if_the
                 .assert_redirect();
             let disabled = Client::find_or_fail(client.id).await?;
             assert_eq!(disabled.status, "disabled");
-            assert!(disabled.cleanup);
         }
     }
     let changes = IdentityAudit::query().order_by(IdentityAudit::id.asc()).get().await?;

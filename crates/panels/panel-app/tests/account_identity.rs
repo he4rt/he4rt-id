@@ -6,7 +6,7 @@ use panel_app::PanelAppServiceProvider;
 use totp_rs::TOTP;
 
 const PROOF: &str = "/app/identity-proof";
-const AUTHORIZE: &str = "/authorize?client_id=academy&redirect_uri=https%3A%2F%2Facademy.he4rt.localhost%3A19101%2Fcallback&state=state&nonce=nonce&scope=openid&response_type=code&code_challenge_method=S256&code_challenge=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+const AUTHORIZE: &str = "/authorize?client_id=academy&redirect_uri=https%3A%2F%2Fid.he4rt.test%2Facademy%2Fcallback&state=state&nonce=nonce&scope=openid&response_type=code&code_challenge_method=S256&code_challenge=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
 
 fn identity() -> Application {
     identity_app("false")
@@ -18,7 +18,11 @@ fn password_only() -> Application {
 
 fn identity_app(password_only: &str) -> Application {
     app::testing::configure()
-        .with_envs([("HE4RT_ID", "true"), ("HE4RT_ID_LOCAL_PASSWORD_ONLY", password_only)])
+        .with_envs([
+            ("HE4RT_ID", "true"),
+            ("HE4RT_ID_LOCAL_PASSWORD_ONLY", password_only),
+            ("APP_URL", "https://id.he4rt.test"),
+        ])
         .with_routing(|routing, _| {
             routing.web(probe::routes);
         })
@@ -499,7 +503,9 @@ async fn attempts_are_bound_to_the_browser_and_expire_even_when_bound(app: Appli
     let other = User::factory().create().await?;
     assert!(item.bind(owner.id).await?);
     assert!(!item.bind(other.id).await?);
-    app.travel(5.minutes());
+    app.travel(29.minutes());
+    app.get(&url).with_cookies_from(&first).await.assert_ok();
+    app.travel(1.minutes());
     app.get(&url).with_cookies_from(&first).await.assert_status(400);
     assert!(!item.bind(owner.id).await?);
     Ok(())
@@ -508,7 +514,7 @@ async fn attempts_are_bound_to_the_browser_and_expire_even_when_bound(app: Appli
 #[laravel::test(app=identity)]
 async fn authorization_checks_the_exact_callback_and_minimal_profile(app: Application) -> laravel::Result<()> {
     for url in [
-        AUTHORIZE.replace("academy.", "other."),
+        AUTHORIZE.replace("he4rt.test", "other.test"),
         AUTHORIZE.replace("=academy&", "=conf&"),
         format!("{AUTHORIZE}&state=another"),
     ] {
@@ -525,7 +531,7 @@ async fn authorization_checks_the_exact_callback_and_minimal_profile(app: Applic
     ] {
         app.get(url).await.assert_status(303).assert_header(
             "location",
-            &format!("https://academy.he4rt.localhost:19101/callback?error={reason}&state=state"),
+            &format!("https://id.he4rt.test/academy/callback?error={reason}&state=state"),
         );
     }
     app.assert_database_count("identity_attempts", 0).await;
@@ -547,7 +553,7 @@ async fn consent_follows_the_session_and_only_one_decision_wins(app: Application
         .assert_inertia()
         .component("consent/show")
         .equals("email", &user.email)
-        .equals("destination", "academy.he4rt.localhost:19101")
+        .equals("destination", "id.he4rt.test")
         .missing("nonce")
         .missing("state");
     let flow = identity::Attempt::query().first_or_fail().await?.flow;
@@ -565,7 +571,7 @@ async fn consent_follows_the_session_and_only_one_decision_wins(app: Application
         .assert_status(409)
         .assert_header(
             "x-inertia-location",
-            "https://academy.he4rt.localhost:19101/callback?error=access_denied&state=state",
+            "https://id.he4rt.test/academy/callback?error=access_denied&state=state",
         );
     app.post("/app/account/consent")
         .with_cookies_from(&consent)

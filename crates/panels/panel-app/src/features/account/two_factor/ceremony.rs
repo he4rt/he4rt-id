@@ -109,16 +109,18 @@ pub async fn authenticate(session: &Session, credential: Value) -> laravel::Resu
     Ok(user)
 }
 
-pub async fn verify(user: &User, session: &Session, credential: Value) -> laravel::Result<()> {
+/// Returns whether the ceremony enrolled a new key.
+pub async fn verify(user: &User, session: &Session, credential: Value) -> laravel::Result<bool> {
     let pending = consume(session).await?;
     if pending.user_id != user.id || pending.purpose == Purpose::Login {
         invalid!(credential => INVALID);
     }
-    if pending.purpose == Purpose::Registration && !can_enroll(user, session).await? {
+    let registration = pending.purpose == Purpose::Registration;
+    if registration && !can_enroll(user, session).await? {
         invalid!(credential => REAUTHENTICATE);
     }
     if !passkeys::finish(user, pending.state, credential).await? {
         invalid!(credential => INVALID);
     }
-    Ok(())
+    Ok(registration)
 }

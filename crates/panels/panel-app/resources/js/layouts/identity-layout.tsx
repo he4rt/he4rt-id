@@ -5,6 +5,7 @@ import { StatusAlert } from '@/components/feedback/status-alert';
 import { Avatar } from '@/components/ui/avatar';
 import { Link as NativeLink } from '@/components/ui/link';
 import { Typography } from '@/components/ui/typography';
+import { HeartMark } from '../components/heart-mark';
 import { IdentityAvatar } from '../components/identity-avatar';
 import { LogoutForm } from '../components/logout-form';
 import { panelUrls } from '../lib/urls';
@@ -105,9 +106,7 @@ export function IdentityLayout({ account, title, children, securityStatus }: Ide
                         prefetch
                         className="inline-flex min-h-11 items-center gap-2 rounded-lg text-lg font-bold tracking-tight text-foreground focus-visible:outline-2 focus-visible:outline-accent"
                     >
-                        <svg aria-hidden="true" viewBox="0 0 32 28" className="h-6 w-7 fill-accent">
-                            <path d="M4 0h8v4h8V0h8v4h4v12h-4v4h-4v4h-4v4h-8v-4H8v-4H4v-4H0V4h4Z" />
-                        </svg>
+                        <HeartMark className="h-6 w-7" />
                         {name}
                     </Link>
                     <Navigation />

@@ -75,56 +75,46 @@ jobs:
               run: npm run build:ssr
 
     identity:
-        name: He4rt ID integration
+        name: He4rt ID in Chromium
         runs-on: ubuntu-latest
         timeout-minutes: 35
         env:
             CARGO_INCREMENTAL: 0
+        services:
+            postgres:
+                image: postgres:17
+                env:
+                    POSTGRES_PASSWORD: test
+                    POSTGRES_DB: he4rt_id
+                ports: ['5432:5432']
+                options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
             - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
-                  node-version: 26
+                  node-version: 24
                   cache: npm
-                  cache-dependency-path: |
-                      apps/id/package-lock.json
-                      apps/products/package-lock.json
-
-            - name: Test relying parties
-              run: |
-                  npm ci --prefix apps/products --ignore-scripts
-                  npm --prefix apps/products test
 
             - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-              with:
-                  components: rustfmt, clippy
 
             - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-              with:
-                  workspaces: |
-                      .
-                      apps/issuer
 
-            - name: Check active issuer dependencies
-              working-directory: apps/issuer
+            - name: Build assets
               run: |
-                  cargo tree --locked -e normal,build --prefix none > "$RUNNER_TEMP/issuer-tree"
-                  if grep -E '^(rsa v0[.]9[.]|sqlx-(mysql|sqlite) |libsqlite3-sys )' "$RUNNER_TEMP/issuer-tree"; then
-                      exit 1
-                  fi
+                  npm ci
+                  npm run build
 
-            - name: Test issuer and two UserInfo replicas with disposable PostgreSQL
-              working-directory: apps/issuer
-              run: |
-                  cargo fmt --all --check
-                  cargo clippy --locked --all-targets -- -D warnings
-                  cargo test --locked
-                  cargo build --locked
-                  node tests/flow.mjs
+            - name: Build the server with SQLite and PostgreSQL
+              run: cargo build --locked -p server -p laravel-rust-starter --features laravel-rust-starter/postgres
 
-            - name: Test HTTPS gateway, PostgreSQL restart and legacy import
-              run: |
-                  sudo apt-get update
-                  sudo apt-get install -y sqlite3 xxd
-                  scripts/test-he4rt-gateway
+            - name: Install Chromium
+              run: npx playwright install --with-deps chromium --only-shell
+
+            - name: Test sign-in, products, applications and administration on SQLite
+              run: npm run test:id
+
+            - name: Test the same journeys on PostgreSQL
+              run: npm run test:id
+              env:
+                  TEST_DATABASE_URL: postgres://postgres:test@127.0.0.1:5432/he4rt_id?sslmode=disable

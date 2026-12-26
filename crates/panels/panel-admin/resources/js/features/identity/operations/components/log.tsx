@@ -21,7 +21,8 @@ export function Log({ section }: { section: Extract<Listing, { value: 'activity'
                     const user = 'actor' in entry ? entry.actor : entry.account;
                     const title = 'operation' in entry ? entry.operation.label : entry.action;
                     const target = 'target' in entry ? entry.target : entry.clientId;
-                    const accountTarget = 'operation' in entry && /^(admin|account)\./.test(entry.operation.value);
+                    const accountTarget =
+                        'operation' in entry && /^(admin|account|instructor)\./.test(entry.operation.value);
                     return (
                         <li
                             key={entry.id}
@@ -33,7 +34,7 @@ export function Log({ section }: { section: Extract<Listing, { value: 'activity'
                                 </Typography.Paragraph>
                                 <div className="text-sm text-muted">
                                     {user === null ? (
-                                        <span>Console local</span>
+                                        <span>Console do servidor</span>
                                     ) : (
                                         <Link
                                             prefetch

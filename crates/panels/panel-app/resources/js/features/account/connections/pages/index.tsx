@@ -2,7 +2,7 @@ import { ShieldAlert, ShieldCheck } from 'lucide-react';
 import { Chip } from '@/components/ui/chip';
 import { IdentityLayout } from '../../../../layouts/identity-layout';
 import { Applications } from '../components/applications';
-import { ProductLinks } from '../components/product-links';
+import { ProductLinks } from '../../../../components/product-links';
 import { RecentActivity } from '../components/recent-activity';
 import type { ConnectionsPage } from '../types';
 

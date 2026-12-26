@@ -1,11 +1,4 @@
-import type { Account } from '../../../lib/types';
-
-export type Product = {
-    clientId: string;
-    name: string;
-    origin: string;
-    description: string;
-};
+import type { Account, Product } from '../../../lib/types';
 
 export type Grant = {
     generation: string;

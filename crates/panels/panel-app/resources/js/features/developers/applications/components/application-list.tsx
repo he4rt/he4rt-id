@@ -12,7 +12,7 @@ import { ActivityLog } from './activity-log';
 import { ApplicationFilters, type EnvironmentFilter } from './application-filters';
 import type { Application, ApplicationsPage } from '../types';
 import { urls } from '../urls';
-import { CopyValue } from './copy-value';
+import { CopyValue } from '../../../../components/copy-value';
 import { ClientSettings } from './integration-guide';
 import { Playground } from './playground';
 

@@ -5,6 +5,7 @@ import { StatusAlert } from '@/components/feedback/status-alert';
 import { usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
+import { HeartMark } from '../components/heart-mark';
 import { AppName } from '../components/app-name';
 import { LayersArt } from '../components/layers-art';
 import { panelUrls } from '../lib/urls';
@@ -24,9 +25,7 @@ export function AccountLayout({ title, description, children, footer }: AccountL
                 <div className="identity-frame">
                     <div className="identity-intro">
                         <Link href={panelUrls.landing()} aria-label={name} className="identity-brand">
-                            <svg aria-hidden="true" viewBox="0 0 32 28" className="h-7 w-8 fill-accent">
-                                <path d="M4 0h8v4h8V0h8v4h4v12h-4v4h-4v4h-4v4h-8v-4H8v-4H4v-4H0V4h4Z" />
-                            </svg>
+                            <HeartMark className="h-7 w-8" />
                             <span>{name}</span>
                         </Link>
                         <img src={panelUrls.identityPass()} className="identity-art" width="660" height="500" alt="" />

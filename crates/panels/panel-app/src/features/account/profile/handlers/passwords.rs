@@ -25,13 +25,16 @@ pub async fn edit(
         Vec::new()
     };
     let totp_enrolled = accounts::second_factor::totp_enrolled(user.id).await?;
+    let recovery_codes = accounts::recovery_codes::remaining(user.id).await?;
+    let recent_proof = crate::shared::two_factor::recent_proof(&user, &session);
     let account = Account::from_user(user, &session).await?;
     Ok(inertia::render(
         "profile/security",
         props! {
             account, devices,
             passkeyEnrolled => passkey_enrolled, totpEnabled => totp_enabled,
-            totpEnrolled => totp_enrolled, passwordOnly => identity::password_only()
+            totpEnrolled => totp_enrolled, passwordOnly => identity::password_only(),
+            recoveryCodes => recovery_codes, recentProof => recent_proof
         },
     ))
 }

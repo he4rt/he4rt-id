@@ -1,4 +1,4 @@
-use crate::shared::data::Account;
+use crate::shared::data::{Account, Product};
 use laravel::time::Timestamp;
 use serde::Serialize;
 
@@ -10,15 +10,6 @@ pub struct Directory {
     pub products: Vec<Product>,
     pub grants: Vec<Grant>,
     pub activity: Vec<Entry>,
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Product {
-    pub client_id: String,
-    pub name: String,
-    pub origin: String,
-    pub description: &'static str,
 }
 
 #[derive(Serialize)]

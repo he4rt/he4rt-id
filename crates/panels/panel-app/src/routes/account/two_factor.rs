@@ -3,7 +3,9 @@ use laravel::auth::Auth;
 use laravel::http::{Next, middleware, middleware::Throttle};
 use laravel::prelude::*;
 
-use crate::features::account::two_factor::handlers::{challenges, login_challenges, sessions, totp, verifications};
+use crate::features::account::two_factor::handlers::{
+    challenges, login_challenges, recoveries, sessions, totp, verifications,
+};
 use crate::shared::two_factor::{identity_mode, totp_enabled};
 
 #[middleware]
@@ -13,7 +15,7 @@ async fn require_totp(request: Request, next: Next) -> laravel::Result<Response>
 }
 
 #[middleware]
-pub(super) async fn require_identity_mode(request: Request, next: Next) -> laravel::Result<Response> {
+pub(in crate::routes) async fn require_identity_mode(request: Request, next: Next) -> laravel::Result<Response> {
     laravel::abort_unless(identity_mode(), 404)?;
     Ok(next.run(request).await)
 }
@@ -34,7 +36,7 @@ async fn require_current_session(
 }
 
 #[middleware]
-async fn require_starter(request: Request, next: Next) -> laravel::Result<Response> {
+pub(in crate::routes) async fn require_starter(request: Request, next: Next) -> laravel::Result<Response> {
     laravel::abort_unless(!identity_mode(), 404)?;
     Ok(next.run(request).await)
 }
@@ -73,6 +75,10 @@ fn challenge(route: &mut Router) {
     route
         .post("/two-factor/verify", verifications::store)
         .middleware(Throttle::per_minute(5).bucket("passkey-verifications"));
+    route
+        .post("/two-factor/recovery", recoveries::store)
+        .middleware(require_identity_mode)
+        .middleware(Throttle::per_minute(5).bucket("recovery-codes"));
     route.middleware(require_totp).group(|route| {
         route
             .post("/two-factor/totp/options", totp::store)

@@ -12,6 +12,13 @@ export type AccountPage = { account: Account };
 
 export type RegistrationFlags = { registrationEnabled: boolean };
 
+export type Product = {
+    clientId: string;
+    name: string;
+    origin: string;
+    description: string;
+};
+
 export type Team = {
     id: number;
     name: string;

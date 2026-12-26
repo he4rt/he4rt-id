@@ -8,7 +8,7 @@ import type { Member, Directory } from '../types';
 import { urls } from '../urls';
 
 const columns =
-    'md:grid md:grid-cols-[minmax(0,1fr)_7rem_15rem] xl:grid-cols-[minmax(0,1fr)_5rem_8rem_15rem] md:items-center md:gap-3';
+    'md:grid md:grid-cols-[minmax(0,1fr)_6rem_17.5rem] xl:grid-cols-[minmax(0,1fr)_4rem_8rem_26rem] md:items-center md:gap-3';
 const tones = [
     'bg-accent/15 text-accent',
     'bg-success/10 text-success',
@@ -37,7 +37,7 @@ export function Accounts({ directory }: { directory: Directory<Member> }) {
                 <span className="text-right">Ações</span>
             </div>
             <ul className="min-w-0 divide-y divide-border">
-                {directory.rows.map(({ id, name, email, admin, suspended, canSuspend }) => (
+                {directory.rows.map(({ id, name, email, admin, suspended, instructor, canSuspend }) => (
                     <li
                         key={id}
                         className={`flex min-w-0 flex-wrap items-center gap-3 py-3 md:px-3 md:hover:bg-default/20 ${columns}`}
@@ -70,10 +70,13 @@ export function Accounts({ directory }: { directory: Directory<Member> }) {
                             #{id}
                         </span>
                         <div className="flex w-full flex-wrap items-center justify-between gap-2 max-[23rem]:flex-col max-[23rem]:items-start md:contents">
-                            <Chip color={admin ? 'accent' : suspended ? 'warning' : 'success'} size="sm">
-                                {admin ? 'Administrador' : suspended ? 'Suspensa' : 'Ativa'}
-                            </Chip>
-                            <div className="flex flex-wrap items-center justify-end gap-3 md:gap-5">
+                            <div className="flex flex-wrap gap-1.5">
+                                <Chip color={admin ? 'accent' : suspended ? 'warning' : 'success'} size="sm">
+                                    {admin ? 'Administrador' : suspended ? 'Suspensa' : 'Ativa'}
+                                </Chip>
+                                {instructor && <Chip size="sm">Instrutor</Chip>}
+                            </div>
+                            <div className="contents md:flex md:flex-wrap md:items-center md:justify-end md:gap-x-5">
                                 <Link
                                     prefetch
                                     className="inline-flex min-h-11 items-center gap-1.5 text-sm text-accent hover:underline"
@@ -82,28 +85,59 @@ export function Accounts({ directory }: { directory: Directory<Member> }) {
                                     <Activity aria-hidden="true" className="hidden size-4 sm:block" />
                                     Ver acessos
                                 </Link>
-                                {canSuspend && (
+                                <div className="flex w-full gap-3 md:w-auto">
                                     <ConfirmVisit
                                         trigger={
-                                            <Button variant="outline" className="min-h-11 min-w-28 rounded-xl">
-                                                {suspended ? 'Reativar' : 'Suspender'}
+                                            <Button
+                                                variant="outline"
+                                                className="min-h-11 flex-1 rounded-xl md:flex-none"
+                                            >
+                                                {instructor ? 'Remover instrutor' : 'Tornar instrutor'}
                                             </Button>
                                         }
-                                        title={suspended ? 'Reativar esta conta?' : 'Suspender esta conta?'}
-                                        description={
-                                            suspended
-                                                ? email +
-                                                  ' poderá entrar novamente. As sessões antigas continuarão encerradas.'
-                                                : email +
-                                                  ' perderá o acesso ao He4rt ID, à Academy e à Conf. Aplicações externas podem manter sessões próprias.'
+                                        title={
+                                            instructor
+                                                ? 'Remover o papel de instrutor?'
+                                                : 'Tornar instrutor da Academy?'
                                         }
-                                        confirmLabel={suspended ? 'Reativar conta' : 'Suspender conta'}
-                                        action={urls.accountChange(id, suspended, directory)}
-                                        method="post"
+                                        description={
+                                            instructor
+                                                ? email + ' voltará a ser estudante e perderá a sala de instrutores.'
+                                                : email +
+                                                  ' poderá abrir a sala de instrutores da Academy. A Conf não muda.'
+                                        }
+                                        confirmLabel={instructor ? 'Remover papel' : 'Tornar instrutor'}
+                                        action={urls.instructor(id, directory)}
+                                        method={instructor ? 'delete' : 'post'}
                                         data={{ confirmed: 1 }}
-                                        destructive={!suspended}
+                                        destructive={instructor}
                                     />
-                                )}
+                                    {canSuspend && (
+                                        <ConfirmVisit
+                                            trigger={
+                                                <Button
+                                                    variant="outline"
+                                                    className="min-h-11 min-w-28 flex-1 rounded-xl md:flex-none"
+                                                >
+                                                    {suspended ? 'Reativar' : 'Suspender'}
+                                                </Button>
+                                            }
+                                            title={suspended ? 'Reativar esta conta?' : 'Suspender esta conta?'}
+                                            description={
+                                                suspended
+                                                    ? email +
+                                                      ' poderá entrar novamente. As sessões antigas continuarão encerradas.'
+                                                    : email +
+                                                      ' perderá o acesso ao He4rt ID, à Academy e à Conf. Aplicações externas podem manter sessões próprias.'
+                                            }
+                                            confirmLabel={suspended ? 'Reativar conta' : 'Suspender conta'}
+                                            action={urls.accountChange(id, suspended, directory)}
+                                            method="post"
+                                            data={{ confirmed: 1 }}
+                                            destructive={!suspended}
+                                        />
+                                    )}
+                                </div>
                             </div>
                         </div>
                     </li>

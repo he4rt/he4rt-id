@@ -1,6 +1,6 @@
 # Base Laravel para Rust
 
-Esta referência descreve o modo convencional do starter e seus painéis compartilhados. Execute os comandos a partir da raiz. Para iniciar o [He4rt ID](../README.md), use o [guia do piloto](../apps/id/README.md).
+Esta referência descreve o modo convencional do starter e seus painéis compartilhados. Execute os comandos a partir da raiz. Ele vale quando `HE4RT_ID=false`. O `.env.example` liga o [He4rt ID](../README.md), que oculta as equipes, as flags e o e-mail do admin.
 
 ## Começar
 
@@ -55,7 +55,7 @@ Em Segurança, cadastre uma chave de acesso com biometria, PIN ou uma YubiKey co
 
 A flag global `accounts.two_factor` começa desligada. Ao ativá-la, o acesso com senha exige uma chave cadastrada ou o código de seis dígitos do aplicativo autenticador. O primeiro acesso sem método leva à configuração. Uma chave com verificação do usuário já satisfaz a etapa. Desligar a flag mantém os cadastros e libera o acesso com senha nos dois painéis.
 
-Cada conta aceita uma chave e um autenticador. Para cadastrar o segundo método, valide o primeiro novamente se a prova tiver mais de dez minutos. Com a flag desligada, a senha recente permite cadastrar a primeira chave. Guarde uma alternativa de acesso. Redefinir a senha preserva os fatores e ainda não há códigos de recuperação.
+Cada conta aceita uma chave e um autenticador. Para cadastrar o segundo método, valide o primeiro novamente se a prova tiver mais de dez minutos. Com a flag desligada, a senha recente permite cadastrar a primeira chave. Guarde uma alternativa de acesso. Redefinir a senha preserva os fatores. Os códigos de recuperação e a remoção de um método existem só no He4rt ID.
 
 O navegador só fica confiável por escolha do usuário. `TWO_FACTOR_REMEMBER_DAYS` define o prazo de 1 a 400 dias, com padrão de 30. O cookie criptografado e HttpOnly vale para aquela conta após a senha e permanece ao sair. A troca de senha ou de método invalida essa confiança.
 

@@ -9,6 +9,6 @@ pub async fn store(
     session: Session,
     Valid(input): Valid<CreateVerification>,
 ) -> laravel::Result<Response> {
-    ceremony::verify(&user, &session, input.credential).await?;
-    complete(&user, &session, input.remember).await
+    let enrolled = ceremony::verify(&user, &session, input.credential).await?;
+    complete(&user, &session, input.remember, enrolled).await
 }

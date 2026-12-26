@@ -1,6 +1,6 @@
 use accounts::identity::{PASSWORD, PROOF, VERSION};
 pub use accounts::identity::{enabled as identity_mode, password_only as local_password_only};
-use accounts::{User, flags, identity, passkeys, second_factor};
+use accounts::{User, flags, identity, passkeys, recovery_codes, second_factor};
 use laravel::config::{Section, session::Driver};
 use laravel::cookie::{Cookie, SameSite};
 use laravel::http::{Next, middleware};
@@ -54,9 +54,13 @@ pub fn recent_password(user: &User, session: &Session) -> bool {
     recent(user, session, PASSWORD)
 }
 
+pub fn recent_proof(user: &User, session: &Session) -> bool {
+    recent(user, session, PROOF)
+}
+
 pub async fn can_enroll(user: &User, session: &Session) -> laravel::Result<bool> {
     // Remembering a browser never authorizes a new credential.
-    Ok(recent(user, session, PROOF)
+    Ok(recent_proof(user, session)
         || (recent_password(user, session)
             && !passkeys::enrolled(user.id).await?
             && (!totp_enabled().await? || !second_factor::totp_enrolled(user.id).await?)))
@@ -97,14 +101,21 @@ pub async fn after_password(user: &User, session: &Session, cookie: Option<Strin
     Ok(true)
 }
 
-pub async fn complete(user: &User, session: &Session, remember: bool) -> laravel::Result<Response> {
+/// Finish a verification. The first factor of an ID account also brings its recovery codes, shown only here.
+pub async fn complete(user: &User, session: &Session, remember: bool, enrolled: bool) -> laravel::Result<Response> {
+    let recovery_codes = if enrolled && identity_mode() && recovery_codes::remaining(user.id).await? == 0 {
+        Some(recovery_codes::issue(user.id).await?)
+    } else {
+        None
+    };
     session.regenerate()?;
     session.forget(PENDING);
     session.forget("passkey_challenge");
     session.put(flags::VERIFIED_USER, user.id);
     session.put(PROOF, (user.id, now()));
     inertia::clear_history()?;
-    let mut response = Json(serde_json::json!({"redirect": "/app"})).with_header("cache-control", "no-store");
+    let mut response = Json(serde_json::json!({ "redirect": "/app", "recoveryCodes": recovery_codes }))
+        .with_header("cache-control", "no-store");
     if remember
         && !identity_mode()
         && let Some(binding) = binding(user).await?

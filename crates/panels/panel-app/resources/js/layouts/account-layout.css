@@ -85,12 +85,7 @@
 }
 
 :root[data-panel='he4rt-id'] {
-    color-scheme: dark;
-    --accent: var(--ds-components-button-identity-background-color);
-    --accent-foreground: var(--ds-components-button-identity-text-color);
-    --accent-soft-foreground: var(--accent);
     --field-background: var(--background);
-    --focus: var(--accent);
 }
 
 .identity-layout {

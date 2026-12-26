@@ -14,8 +14,8 @@ pub struct Client {
     #[default]
     pub environment: String,
     pub status: String,
-    #[default]
-    pub cleanup: bool,
+    #[serde(skip)]
+    pub secret_hash: Option<String>,
 }
 
 pub struct ClientPolicy;
@@ -31,7 +31,7 @@ impl ClientPolicy {
     }
 
     pub async fn manage(user: &User, client: &Client) -> laravel::Result<Access> {
-        if Self::publish(user) && integration_he4rt::subject(user.id, false).await?.as_deref() == Some(&client.owner) {
+        if Self::publish(user) && crate::queries::subject(user.id).await?.as_deref() == Some(&client.owner) {
             return Ok(Access::allow());
         }
         Ok(Access::deny("Aplicação indisponível."))

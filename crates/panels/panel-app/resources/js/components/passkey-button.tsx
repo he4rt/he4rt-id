@@ -27,6 +27,7 @@ type PasskeyButtonProps = {
     disabled?: boolean;
     pending: boolean;
     onPendingChange: (pending: boolean) => void;
+    onVerified: (recoveryCodes: string[] | null) => void;
 };
 
 const labels = {
@@ -54,6 +55,7 @@ export function PasskeyButton({
     disabled,
     pending,
     onPendingChange,
+    onVerified,
 }: PasskeyButtonProps) {
     const form = useFormContext<{ email: string }>();
     const request = useRef<AbortController | null>(null);
@@ -92,7 +94,7 @@ export function PasskeyButton({
                 options.mode === 'register'
                     ? await startRegistration({ optionsJSON: options.publicKey })
                     : await startAuthentication({ optionsJSON: options.publicKey });
-            await finishVerification(verifyUrl, { credential, remember }, signal);
+            onVerified(await finishVerification(verifyUrl, { credential, remember }, signal));
         } catch (cause) {
             if (!signal.aborted) {
                 setError(passkeyError(cause));

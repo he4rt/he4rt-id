@@ -26,7 +26,7 @@ pub enum Section {
     Clients(Directory<Application>),
     Activity(Directory<SignIn>),
     Audit(Directory<Change>),
-    Keys(Option<SigningKey>),
+    Keys(SigningKey),
 }
 
 #[derive(Serialize)]
@@ -48,6 +48,7 @@ pub struct Member {
     pub email: String,
     pub admin: bool,
     pub suspended: bool,
+    pub instructor: bool,
     pub can_suspend: bool,
 }
 
@@ -68,7 +69,6 @@ pub struct Application {
     callback: String,
     environment: Label,
     status: Label,
-    cleanup: bool,
 }
 
 impl From<Client> for Application {
@@ -80,7 +80,6 @@ impl From<Client> for Application {
             owner: client.owner,
             project: client.project,
             callback: client.callback,
-            cleanup: client.cleanup,
             environment: Label {
                 label: match client.environment.as_str() {
                     "production" => "Produção",
@@ -133,6 +132,8 @@ impl From<identity_admin::IdentityAudit> for Change {
                     "account.reactivated" => "Conta reativada",
                     "admin.granted" => "Acesso administrativo concedido",
                     "admin.revoked" => "Acesso administrativo removido",
+                    "instructor.granted" => "Papel de instrutor concedido",
+                    "instructor.revoked" => "Papel de instrutor removido",
                     "client.approved" => "Aplicação aprovada",
                     "client.rejected" => "Aplicação recusada",
                     "client.disabled" => "Aplicação desativada",
@@ -153,5 +154,4 @@ impl From<identity_admin::IdentityAudit> for Change {
 pub struct SigningKey {
     pub kid: String,
     pub keys: usize,
-    pub replicas: usize,
 }

@@ -3,6 +3,7 @@ mod identity;
 mod setup;
 
 use laravel::auth::Authenticate;
+use laravel::http::{Next, middleware};
 use laravel::inertia;
 use laravel::prelude::*;
 
@@ -15,10 +16,19 @@ pub fn routes(route: &mut Router) {
         .middleware(Authenticate)
         .middleware(require_admin)
         .group(|route| {
-            home::routes(route);
             identity::operations::routes(route);
-            setup::feature_flags::routes(route);
-            setup::mail::routes(route);
-            setup::teams::routes(route);
+            route.middleware(require_starter).group(|route| {
+                home::routes(route);
+                setup::feature_flags::routes(route);
+                setup::mail::routes(route);
+                setup::teams::routes(route);
+            });
         });
+}
+
+/// The ID publishes only its own operations.
+#[middleware]
+async fn require_starter(request: Request, next: Next) -> laravel::Result<Response> {
+    laravel::abort_unless(!accounts::identity::enabled(), 404)?;
+    Ok(next.run(request).await)
 }

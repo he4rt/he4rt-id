@@ -4,5 +4,5 @@ use laravel::auth::Authorizable;
 
 pub async fn rotate_key(actor: &User, expected_kid: &str) -> laravel::Result<Option<KeyStatus>> {
     actor.authorize(UserPolicy::access_admin, ()).await?;
-    Ok(integration_he4rt::rotate(expected_kid).await.map(KeyStatus::from))
+    crate::issuer::rotate(expected_kid).await
 }

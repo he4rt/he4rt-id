@@ -13,6 +13,7 @@ export type Member = {
     email: string;
     admin: boolean;
     suspended: boolean;
+    instructor: boolean;
     canSuspend: boolean;
 };
 
@@ -25,7 +26,6 @@ export type Application = {
     clientId: string;
     callback: string;
     status: Label;
-    cleanup: boolean;
 };
 
 export type SignIn = {
@@ -47,7 +47,6 @@ export type Change = {
 export type SigningKey = {
     kid: string;
     keys: number;
-    replicas: number;
 };
 
 export type Directory<T> = {
@@ -65,7 +64,7 @@ export type Listing =
     | { value: 'activity'; data: Directory<SignIn> }
     | { value: 'audit'; data: Directory<Change> };
 
-export type Section = Listing | { value: 'keys'; data: SigningKey | null };
+export type Section = Listing | { value: 'keys'; data: SigningKey };
 
 export type OperationsPage = {
     status: string | null;

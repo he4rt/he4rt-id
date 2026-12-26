@@ -4,6 +4,7 @@ import { type ReactNode, useState } from 'react';
 import { FormFields } from '@/components/forms/form-fields';
 import { SubmitButton } from '@/components/forms/submit-button';
 import { PasskeyButton } from '../../../../components/passkey-button';
+import { panelUrls } from '../../../../lib/urls';
 import { authUrls } from '../urls';
 
 type AuthFormProps = {
@@ -42,6 +43,7 @@ export function AuthForm({ action, submit, allowPasskey, children }: AuthFormPro
                         verifyUrl={authUrls.verifyPasskey()}
                         pending={passkeyPending}
                         onPendingChange={setPasskeyPending}
+                        onVerified={() => window.location.replace(panelUrls.home())}
                         secondary
                     />
                 </div>

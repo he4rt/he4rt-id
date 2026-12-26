@@ -1,5 +1,5 @@
-use super::data::{Directory, Entry, Grant, Product};
-use crate::shared::data::Account;
+use super::data::{Directory, Entry, Grant};
+use crate::shared::data::{Account, Product};
 use accounts::User;
 use identity::{Activity, Client};
 use laravel::session::Session;
@@ -7,7 +7,7 @@ use laravel::time::Timestamp;
 use std::collections::HashMap;
 
 pub async fn directory(user: User, session: &Session) -> laravel::Result<Directory> {
-    let directory = identity::queries::connections(&user).await?;
+    let grants = identity::queries::connections(&user).await?;
     let events = Activity::query()
         .filter(
             Activity::account.eq(user.id)
@@ -22,34 +22,14 @@ pub async fn directory(user: User, session: &Session) -> laravel::Result<Directo
         .into_iter()
         .map(|e| (e.id as i64, e.client_id, e.action, e.occurred_at))
         .collect();
-    let mut products = Vec::new();
-    let mut clients = HashMap::new();
-    for product in directory.products {
-        let description = match product.id.as_str() {
-            "academy" => "Cursos e trilhas de estudo",
-            "conf" => "Programação e palestras",
-            "developers" => "Aplicações e credenciais",
-            _ => "Serviço He4rt",
-        };
-        clients.insert(
-            product.id.clone(),
-            Grant {
-                generation: directory.versions.get(&product.id).cloned().unwrap_or_default(),
-                client_id: product.id.clone(),
-                name: product.name.clone(),
-                callback: product.callback,
-            },
-        );
-        products.push(Product {
-            client_id: product.id,
-            name: product.name,
-            origin: product.origin,
-            description,
-        });
-    }
-    let ids: Vec<_> = directory
-        .grants
+    // Name and destination of every application this page mentions.
+    let mut clients: HashMap<String, (String, String)> = identity::products::all()
+        .into_iter()
+        .map(|product| (product.id.into(), (product.name.into(), product.callback)))
+        .collect();
+    let ids: Vec<_> = grants
         .iter()
+        .map(|grant| &grant.client_id)
         .chain(recent.iter().map(|(_, id, _, _)| id))
         .filter(|id| !clients.contains_key(*id))
         .map(String::as_str)
@@ -60,22 +40,14 @@ pub async fn directory(user: User, session: &Session) -> laravel::Result<Directo
             .get()
             .await?
         {
-            clients.insert(
-                client.client_id.clone(),
-                Grant {
-                    generation: directory.versions.get(&client.client_id).cloned().unwrap_or_default(),
-                    client_id: client.client_id,
-                    name: client.name,
-                    callback: client.callback,
-                },
-            );
+            clients.insert(client.client_id, (client.name, client.callback));
         }
     }
     let mut activity = Vec::new();
     for (id, client_id, action, at) in recent {
         let name = clients
             .get(&client_id)
-            .map_or("Aplicação", |client| client.name.as_str())
+            .map_or("Aplicação", |(name, _)| name.as_str())
             .to_owned();
         activity.push(Entry {
             id,
@@ -88,8 +60,19 @@ pub async fn directory(user: User, session: &Session) -> laravel::Result<Directo
     Ok(Directory {
         account: Account::from_user(user, session).await?,
         password_only: accounts::identity::password_only(),
-        products,
-        grants: directory.grants.iter().filter_map(|id| clients.remove(id)).collect(),
+        products: Product::all(),
+        grants: grants
+            .into_iter()
+            .filter_map(|grant| {
+                let (name, callback) = clients.get(&grant.client_id).cloned()?;
+                Some(Grant {
+                    generation: grant.generation,
+                    client_id: grant.client_id,
+                    name,
+                    callback,
+                })
+            })
+            .collect(),
         activity,
     })
 }

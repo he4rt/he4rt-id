@@ -18,6 +18,8 @@ As cores de equipe identificam os avatares nos dois painéis. Mostre também o n
 
 O painel de autenticação usa `data-panel="he4rt-id"` quando a central de identidade está ativa. Nesse modo o roxo Community Purple identifica a conta compartilhada e o fundo escuro mantém continuidade com a central.
 
+As páginas da Academy e da Conf usam `data-panel="academy"` e `data-panel="conf"`, sempre no modo claro. O fundo claro mostra que a pessoa saiu da conta e entrou em um produto. O roxo identifica a Academy e o laranja identifica a Conf. As cores de `art` servem só para as ilustrações dos produtos e nunca para texto ou controles.
+
 Reserve o destaque para a ação principal de cada tarefa. Use superfícies para agrupar informações relacionadas. Toda mensagem de estado precisa de texto compreensível sem depender da cor.
 
 ```yaml
@@ -34,6 +36,13 @@ colors:
     orange: "#C2410C"
     green: "#15803D"
     teal: "#0F766E"
+  art:
+    academy-deep: "#24154D"
+    academy-highlight: "#7449FF"
+    academy-edge: "#B39AFF"
+    conf-deep: "#431633"
+    conf-highlight: "#F43D70"
+    conf-edge: "#FFB139"
   light:
     border: "#E2E2E6"
     success: "#22C55E"
@@ -60,6 +69,8 @@ colors:
 
 Use `Typography` do design system para o texto da interface. Use `Typography.Heading` com nível 1 para o título da página, 2 para seções e 3 para os itens de uma seção. Escolha o nível pela hierarquia do conteúdo. Nunca escreva títulos HTML diretamente no JSX, inclusive em funções de renderização e exemplos.
 
+Reserve a classe `ds-hero-title` para o título das páginas públicas de apresentação: a entrada do ID, o guia de Developers, a Academy e a Conf.
+
 Use `Typography.Paragraph` para o texto principal, `size="sm"` para descrições e `size="xs"` para legendas. Use `color="muted"` para texto secundário, `Typography.Code` para código e algarismos tabulares para comparar valores. Mantenha os títulos curtos e permita a quebra de linha em telas estreitas.
 
 ```yaml
@@ -69,6 +80,11 @@ typography:
     fontSize: 1rem
     fontWeight: 400
     lineHeight: 1.5
+  hero-title:
+    fontFamily: "Inter Variable"
+    fontSize: 4.5rem
+    fontWeight: 700
+    lineHeight: 1.06
   page-title:
     fontFamily: "Inter Variable"
     fontSize: 1.875rem
@@ -178,6 +194,22 @@ components:
   button-identity:
     backgroundColor: "{colors.identity}"
     textColor: "{colors.dark.background}"
+  button-academy:
+    backgroundColor: "{colors.team.violet}"
+    textColor: "{colors.on-primary}"
+  button-conf:
+    backgroundColor: "{colors.team.orange}"
+    textColor: "{colors.on-primary}"
+  art-academy:
+    backgroundColor: "{colors.art.academy-deep}"
+    textColor: "{colors.art.academy-edge}"
+  art-academy-highlight:
+    backgroundColor: "{colors.art.academy-highlight}"
+  art-conf:
+    backgroundColor: "{colors.art.conf-deep}"
+    textColor: "{colors.art.conf-edge}"
+  art-conf-highlight:
+    backgroundColor: "{colors.art.conf-highlight}"
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"

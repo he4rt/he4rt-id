@@ -25,7 +25,7 @@ export function CreateApplication({ count }: { count: number }) {
             </Card.Header>
             {count >= 20 ? (
                 <StatusAlert status="warning">
-                    Você atingiu o limite de 20 aplicações deste piloto. Cadastros desativados também contam.
+                    Você atingiu o limite de 20 aplicações. Cadastros desativados também contam.
                 </StatusAlert>
             ) : (
                 <Form method="post" action={urls.index()} noValidate resetOnSuccess onSuccess={() => router.flushAll()}>
@@ -76,7 +76,7 @@ export function CreateApplication({ count }: { count: number }) {
                                     </div>
                                     <FieldFeedback
                                         error={errors.environment}
-                                        hint="Um cadastro por ambiente. Teste e Produção usam o mesmo emissor local."
+                                        hint="Um cadastro por ambiente. Os dois usam o mesmo emissor e a mesma conta."
                                     />
                                 </RadioGroup>
                                 <div className="mt-4">
@@ -84,7 +84,7 @@ export function CreateApplication({ count }: { count: number }) {
                                         name="callback"
                                         label="URL de retorno HTTPS"
                                         type="url"
-                                        placeholder="https://clube.localhost:19990/callback"
+                                        placeholder="https://clube.example.com/callback"
                                         isRequired
                                         maxLength={500}
                                         hint="Use o endereço exato, sem parâmetros ou fragmento."

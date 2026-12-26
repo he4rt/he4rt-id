@@ -14,7 +14,21 @@ import type { AuthenticatorSetup, ChallengePage } from '../types';
 import { twoFactorUrls } from '../urls';
 import { AuthenticatorCode } from './authenticator-code';
 
-export function ChallengeForm({ canEnroll, registration, rememberDays, totpEnabled, totpEnrolled }: ChallengePage) {
+type ChallengeFormProps = ChallengePage & {
+    onVerified: (recoveryCodes: string[] | null) => void;
+    onRecover: () => void;
+};
+
+export function ChallengeForm({
+    canEnroll,
+    registration,
+    rememberDays,
+    totpEnabled,
+    totpEnrolled,
+    recoveryEnabled,
+    onVerified,
+    onRecover,
+}: ChallengeFormProps) {
     const { query } = useIdentity();
     const [remember, setRemember] = useState(false);
     const [setup, setSetup] = useState<AuthenticatorSetup>();
@@ -44,7 +58,7 @@ export function ChallengeForm({ canEnroll, registration, rememberDays, totpEnabl
         setError('');
         try {
             if (needsCode) {
-                await finishVerification(twoFactorUrls.verifyTotp() + query, { code, remember }, signal, query);
+                onVerified(await finishVerification(twoFactorUrls.verifyTotp() + query, { code, remember }, signal));
                 return;
             }
             const options = await postVerification<AuthenticatorSetup>(twoFactorUrls.totpOptions() + query, {}, signal);
@@ -137,14 +151,27 @@ export function ChallengeForm({ canEnroll, registration, rememberDays, totpEnabl
             {showPasskey && (
                 <PasskeyButton
                     mode={registration ? 'register' : 'authenticate'}
-                    optionsUrl={twoFactorUrls.passkeyOptions()}
-                    verifyUrl={twoFactorUrls.verifyPasskey()}
+                    optionsUrl={twoFactorUrls.passkeyOptions() + query}
+                    verifyUrl={twoFactorUrls.verifyPasskey() + query}
                     secondary={showTotp}
                     pending={passkeyPending}
                     disabled={totpPending}
                     onPendingChange={setPasskeyPending}
                     remember={remember}
+                    onVerified={onVerified}
                 />
+            )}
+            {recoveryEnabled && !setup && (
+                <Button
+                    type="button"
+                    variant="ghost"
+                    fullWidth
+                    className="min-h-11"
+                    isDisabled={pending}
+                    onPress={onRecover}
+                >
+                    Usar um código de recuperação
+                </Button>
             )}
         </Form>
     );

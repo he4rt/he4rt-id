@@ -7,7 +7,7 @@ import { Card } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
 import { Typography } from '@/components/ui/typography';
 import type { Grant, Activity } from '../types';
-import { ProductIcon } from './product-icon';
+import { ProductIcon } from '../../../../components/product-icon';
 import { RevokeAccess } from './revoke-access';
 
 const date = new Intl.DateTimeFormat('pt-BR', {

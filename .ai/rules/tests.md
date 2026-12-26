@@ -9,6 +9,7 @@ Test each behavior in the package that owns it. Use the root suite when the beha
 | Panel endpoint | `crates/panels/panel-<panel>/tests/<group>_<feature>.rs` |
 | Behavior across enabled panels | `crates/server/tests/` |
 | Public API, application setup or collaboration across domains | Root `tests/` |
+| Sign-in journeys that need a real browser and server | `tests/browser/identity.mjs` |
 
 ## Setup
 

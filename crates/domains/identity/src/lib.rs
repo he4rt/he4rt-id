@@ -1,9 +1,17 @@
-mod data;
-pub use data::{Credentials, NewClient};
 pub mod actions;
+pub mod authorization;
+mod data;
+pub mod issuer;
 mod models;
+pub mod products;
 pub mod queries;
-pub use models::{Activity, Client, ClientPolicy};
+
+use base64::prelude::{BASE64_URL_SAFE_NO_PAD, Engine};
+use sha2::{Digest, Sha256};
+
+pub use data::{Credentials, NewClient};
+pub use models::{Activity, Attempt, Client, ClientPolicy, Grant, Withdrawal};
+pub(crate) use models::{Code, ProductSession, SigningKey, Subject, Token};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Decision {
@@ -15,16 +23,16 @@ pub enum Decision {
 pub struct KeyStatus {
     pub kid: String,
     pub keys: usize,
-    pub replicas: usize,
 }
-impl From<integration_he4rt::KeyStatus> for KeyStatus {
-    fn from(status: integration_he4rt::KeyStatus) -> Self {
-        Self {
-            kid: status.kid,
-            keys: status.keys,
-            replicas: status.replicas,
-        }
-    }
+
+fn now() -> i64 {
+    laravel::now().timestamp().as_second()
 }
-pub mod authorization;
-pub use models::{Attempt, Withdrawal};
+
+fn random() -> String {
+    BASE64_URL_SAFE_NO_PAD.encode(rand::random::<[u8; 32]>())
+}
+
+fn digest(value: &str) -> String {
+    hex::encode(Sha256::digest(value))
+}

@@ -7,7 +7,7 @@ import { Typography } from '@/components/ui/typography';
 import type { Application } from '../types';
 import { urls } from '../urls';
 import { CallbackCheck } from './callback-check';
-import { CopyValue } from './copy-value';
+import { CopyValue } from '../../../../components/copy-value';
 
 export function IntegrationGuide({ issuer }: { issuer: string }) {
     return (

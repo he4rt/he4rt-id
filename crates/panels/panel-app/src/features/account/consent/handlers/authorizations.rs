@@ -63,6 +63,6 @@ async fn begin(auth: Auth<User>, session: Session, raw: &[u8]) -> laravel::Resul
             .path("/")
             .same_site(SameSite::Lax)
             .http_only(true)
-            .max_age(5.minutes()),
+            .max_age(authorization::ATTEMPT_SECONDS.seconds()),
     ))
 }

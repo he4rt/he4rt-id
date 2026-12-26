@@ -44,6 +44,20 @@ pub struct ReactivateAccount {
 
 #[laravel::input]
 #[validate(authorize(UserPolicy::access_admin))]
+pub struct CreateInstructor {
+    #[validate(accepted.message("Confirme o novo papel."))]
+    pub confirmed: bool,
+}
+
+#[laravel::input]
+#[validate(authorize(UserPolicy::access_admin))]
+pub struct DeleteInstructor {
+    #[validate(accepted.message("Confirme a remoção do papel."))]
+    pub confirmed: bool,
+}
+
+#[laravel::input]
+#[validate(authorize(UserPolicy::access_admin))]
 pub struct ReviewClient {
     #[validate(accepted.message("Confirme a decisão sobre a aplicação."))]
     pub confirmed: bool,

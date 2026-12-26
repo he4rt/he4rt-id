@@ -1,4 +1,4 @@
-use accounts::{User, passkeys, second_factor};
+use accounts::{User, passkeys, recovery_codes, second_factor};
 use laravel::session::Session;
 use serde::Serialize;
 
@@ -13,6 +13,7 @@ pub struct ChallengePage {
     totp_enabled: bool,
     totp_enrolled: bool,
     can_enroll: bool,
+    recovery_enabled: bool,
 }
 
 impl ChallengePage {
@@ -28,6 +29,7 @@ impl ChallengePage {
             totp_enabled: two_factor::totp_enabled().await?,
             totp_enrolled: second_factor::totp_enrolled(user.id).await?,
             can_enroll: two_factor::can_enroll(user, session).await?,
+            recovery_enabled: two_factor::identity_mode() && recovery_codes::remaining(user.id).await? > 0,
         })
     }
 }

@@ -30,6 +30,13 @@ pub struct CreateVerification {
 
 #[laravel::input]
 #[validate(authenticated)]
+pub struct RedeemCode {
+    #[validate(bail, required.message("Informe o código de recuperação."), max_length(64).message("Informe um código por vez."))]
+    pub code: String,
+}
+
+#[laravel::input]
+#[validate(authenticated)]
 pub struct CreateTotpChallenge {}
 
 #[laravel::input]

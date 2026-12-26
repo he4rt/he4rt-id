@@ -12,5 +12,5 @@ pub async fn store(
 ) -> laravel::Result<Response> {
     let user = ceremony::authenticate(&session, input.credential).await?;
     auth.login(&user).await?;
-    complete(&user, &session, input.remember).await
+    complete(&user, &session, input.remember, false).await
 }
