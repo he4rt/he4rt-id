@@ -10,13 +10,17 @@ description: Identidade e interação compartilhada entre o painel do usuário e
 
 Quem entra no app deve reconhecer a mesma aplicação ao abrir a administração. Os dois painéis compartilham marca, tipografia, foco, significado das cores e comportamento dos controles. O espaço disponível e a frequência das tarefas orientam a densidade.
 
+O He4rt ID usa o tema escuro e densidade confortável na conta e compacta no Admin. A documentação usa densidade confortável, inicia no escuro e permite o tema claro. O starter inicia no claro, confortável no app e compacto na administração. Aplique o contexto na raiz para incluir menus e diálogos.
+
 O azul da ação principal usa texto branco no modo claro e texto escuro no modo escuro. Para adaptar o starter a uma marca, comece pelo par de cores da ação e confira os dois modos antes de mudar componentes.
 
 ## Colors
 
 As cores de equipe identificam os avatares nos dois painéis. Mostre também o nome e marque a opção selecionada com um ícone.
 
-O painel de autenticação usa `data-panel="he4rt-id"` quando a central de identidade está ativa. Nesse modo o roxo Community Purple identifica a conta compartilhada e o fundo escuro mantém continuidade com a central.
+Reserve as cores de estado para indicar uma situação. Acompanhe a cor com texto ou ícone e marque links em texto corrido com sublinhado.
+
+O He4rt ID usa `data-panel="he4rt-id"` quando a central de identidade está ativa. Nesse modo o roxo Community Purple identifica a conta compartilhada e o fundo escuro mantém continuidade com a central.
 
 O painel de documentação usa `data-panel="docs"` com densidade confortável. Para leituras longas no modo escuro, use fundo neutro quente, texto suave e títulos mais claros. Sublinhe os links no texto e reserve a cor de destaque para a navegação ativa, o foco e os links sob o ponteiro.
 
@@ -157,6 +161,8 @@ motion:
 
 Escreva em português do Brasil. Nomeie a ação com verbo e objeto, como “Salvar alterações”. Em caso de erro, indique o que aconteceu e como corrigir. Antes de mudar uma configuração global, deixe claro quem será afetado.
 
+Use “Em análise”, “Ativa”, “Recusada” e “Desativada” para a situação de uma aplicação em todos os painéis e guias. Indique o ambiente (“Teste” ou “Produção”) e a publicação da página separadamente. Repita o verbo da ação na confirmação. Diferencie “Minhas aplicações” da página pública “Conhecer a integração”.
+
 ## Components
 
 Antes de criar uma tela, consulte o catálogo. Use as composições compartilhadas e os componentes de `@/components/ui` sempre que atenderem à tarefa. Use as partes próprias de cada componente para rótulos, ajuda, erros e títulos de diálogos. Preserve os elementos semânticos de navegação, estrutura e dados.
@@ -173,11 +179,17 @@ Em linhas expansíveis, deixe espaço entre as bordas, o rótulo e a seta. Confi
 
 Exiba o rótulo acima do controle e a mensagem perto do campo. Ao enviar dados inválidos, coloque o foco no primeiro erro. Preserve entradas não sensíveis.
 
+Ofereça ajuda junto à decisão com um link para a seção do guia que explica a tarefa. Em formulários e telas com credenciais, indique a abertura em nova aba, preserve o trabalho e omita parâmetros, segredos e a origem da visita.
+
 ### Navegação
 
 Mantenha visível a seção atual. A barra lateral pode recolher os rótulos quando o espaço é curto. No celular, abra a navegação sobre o conteúdo e permita fechá-la pelo botão, por toque fora dela ou pela tecla Escape.
 
+Reserve espaço para o cabeçalho fixo ao rolar até o foco ou uma seção. Permita saltar a navegação longa pelo teclado. Ao voltar de um detalhe, recupere a busca e o item de origem.
+
 ### Cartões e listas
+
+Em filas filtradas, dê prioridade aos resultados sobre resumos globais. Mostre o domínio, o ambiente e uma referência pública que diferencie nomes iguais. Inclua o alvo no nome acessível da ação e no diálogo de confirmação.
 
 O painel escolhe entre as duas densidades. A leitura da informação, a ordem do teclado e a posição relativa das ações permanecem previsíveis. Em listas vazias, explique se faltam dados ou se um filtro escondeu os resultados.
 
