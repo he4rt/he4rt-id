@@ -24,7 +24,7 @@ authkestra-op = "=0.16.3"
 aws-lc-rs = "1"
 jsonwebtoken = "12"
 accounts = { path = "crates/domains/accounts" }
-app = { package = "laravel-rust-starter", path = "." }
+app = { package = "he4rt-id", path = "." }
 async-trait = "0.1"
 base64 = "0.23"
 notifications = { path = "crates/infrastructure/notifications" }
@@ -50,7 +50,7 @@ webauthn-rs = { version = "0.6.3", default-features = false, features = ["danger
 webauthn-authenticator-rs = { version = "0.6.3", features = ["softpasskey"] }
 
 [package]
-name = "laravel-rust-starter"
+name = "he4rt-id"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

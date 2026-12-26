@@ -35,7 +35,7 @@ O [script local](scripts/deploy.sh) usa SSH e Supervisor. Ele dispensa `FORGE_AP
 
 1. Confere o servidor, o usuário, o ambiente de produção, o emissor, o SQLite e as permissões de `.env`. Um bloqueio em `storage/deploy.lock` impede duas ativações simultâneas.
 2. Valida o SHA-256 do pacote em `pending/`. O envio por SSH só torna a pasta visível depois da transferência completa.
-3. Extrai o binário estático Linux x86_64 musl, `public/`, `resources/views/` e `lang/`. Vincula o `.env` e o `storage/` persistentes.
+3. Extrai o binário estático `he4rt-id` para Linux x86_64 musl, `public/`, `resources/views/` e `lang/`. Vincula o `.env` e o `storage/` persistentes.
 4. Faz um backup do SQLite, executa `PRAGMA quick_check` na cópia e aplica `./server migrate --force --no-interaction` no banco de produção.
 5. Inicia a nova versão em `127.0.0.1:8009`. Confere `/up`, a home, o redirecionamento de `/admin` para o login HTTPS, a descoberta OpenID Connect e a chave pública.
 6. Troca o link `current` de forma atômica. Reinicia web e fila, confere os binários dos dois processos e testa a porta 8008. Pode haver uma breve interrupção durante o reinício.
@@ -85,7 +85,7 @@ flock -n storage/deploy.lock mv -T pending "storage/cancelled-$(date -u +%Y%m%dT
 | Agendador | Cron 2265218, `cd /home/forge/id.heartdevs.com/current && ./server schedule:run` a cada minuto |
 | Backup | Cron 2265219, uma cópia do SQLite por hora, 24 posições no próprio servidor |
 
-Os dois daemons usam `/home/forge/id.heartdevs.com/current` como diretório de trabalho. O servidor precisa de Bash, tar, curl, jq, SQLite, `flock`, utilitários GNU e permissão para consultar e reiniciar esses processos com `sudo -n supervisorctl`.
+O pacote inclui o link relativo `server → he4rt-id` para manter os comandos do Forge compatíveis com as versões anteriores. Os dois daemons usam `/home/forge/id.heartdevs.com/current` como diretório de trabalho. O servidor precisa de Bash, tar, curl, jq, SQLite, `flock`, utilitários GNU e permissão para consultar e reiniciar esses processos com `sudo -n supervisorctl`.
 
 ```text
 /home/forge/id.heartdevs.com/

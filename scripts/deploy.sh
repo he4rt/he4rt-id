@@ -37,7 +37,7 @@ require_pushed_clean_tree() {
 build() {
     echo "Building $version for $target"
     cargo zigbuild --release --locked --target "$target" \
-        -p server -p laravel-rust-starter --features laravel-rust-starter/postgres
+        -p server -p he4rt-id --features he4rt-id/postgres
     npm ci --no-audit --no-fund --silent
     npm run build
     [[ $(git rev-parse HEAD) == "$commit" && -z $(git status --porcelain) ]] || fail "Checkout changed during build"
@@ -47,7 +47,8 @@ build() {
     trap 'find "$work" -depth -delete' EXIT
     local stage="$work/$version"
     mkdir -p "$stage/resources"
-    cp "${CARGO_TARGET_DIR:-target}/$target/release/laravel-rust-starter" "$stage/server"
+    cp "${CARGO_TARGET_DIR:-target}/$target/release/he4rt-id" "$stage/he4rt-id"
+    ln -s he4rt-id "$stage/server"
     cp -R public lang "$stage/"
     if [[ -e $stage/public/hot ]]; then rm "$stage/public/hot"; fi
     cp -R resources/views "$stage/resources/views"

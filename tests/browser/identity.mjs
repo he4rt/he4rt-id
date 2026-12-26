@@ -12,7 +12,7 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { chromium } from 'playwright';
 import { documentation } from './docs.mjs';
 
-const binary = process.env.TEST_BINARY ?? 'target/debug/laravel-rust-starter';
+const binary = process.env.TEST_BINARY ?? 'target/debug/he4rt-id';
 const directory = mkdtempSync(join(tmpdir(), 'he4rt-id-'));
 const run = randomUUID();
 const callback = `https://terceiro.example/callback/${run}`;

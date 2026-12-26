@@ -96,7 +96,7 @@ O Rust incorpora os artigos e as exportações no binário. O Vite compila as p�
 | [Painel de documentação](crates/panels/panel-docs/) | Leitor MDX, busca, Markdown e descoberta por agentes |
 | [Painel administrativo](crates/panels/panel-admin/) | Telas do He4rt Admin |
 
-As [regras do projeto](.ai/rules/index.md) detalham a organização do workspace. O [guia do starter](docs/starter.md) descreve o modo convencional, com `HE4RT_ID=false`, e os recursos compartilhados de e-mail e design system. O pacote e o binário mantêm o nome `laravel-rust-starter`.
+As [regras do projeto](.ai/rules/index.md) detalham a organização do workspace. O [guia do starter](docs/starter.md) descreve o modo convencional, com `HE4RT_ID=false`, e os recursos compartilhados de e-mail e design system. O pacote raiz e o binário se chamam `he4rt-id`. O pacote `server` compila o executável e a biblioteca raiz continua disponível como `app`.
 
 ## Testar
 

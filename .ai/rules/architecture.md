@@ -6,7 +6,7 @@ Build one application in a Cargo workspace. Keep Laravel setup in the root libra
 
 | Package | Path | Allowed runtime dependencies in this workspace |
 | --- | --- | --- |
-| `laravel-rust-starter` (library `app`) | `src/` | Domains, infrastructure and integrations |
+| `he4rt-id` (library `app`) | `src/` | Domains, infrastructure and integrations |
 | `<domain>` | `crates/domains/<domain>/` | Public APIs of other domains, infrastructure and standalone integration clients |
 | `<capability>` | `crates/infrastructure/<capability>/` | Laravel and third-party libraries |
 | `integration-<provider>` | `crates/integrations/integration-<provider>/` | The domain or infrastructure crate that owns the contract |

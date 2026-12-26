@@ -6,8 +6,8 @@ version = 4
 name = "accounts"
 version = "0.1.0"
 dependencies = [
+ "he4rt-id",
  "laravel-rust",
- "laravel-rust-starter",
  "rand 0.10.5",
  "serde",
  "serde_json",
@@ -1939,8 +1939,8 @@ name = "feature-flags"
 version = "0.1.0"
 dependencies = [
  "accounts",
+ "he4rt-id",
  "laravel-rust",
- "laravel-rust-starter",
  "serde",
  "serde_json",
  "teams",
@@ -2242,6 +2242,22 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8fe4badf6aa94b0c8888a01da97c6c5b5757556ca683880f3bc77ff3ca3d2aae"
 dependencies = [
  "hashbrown 0.17.2",
+]
+
+[[package]]
+name = "he4rt-id"
+version = "0.1.0"
+dependencies = [
+ "accounts",
+ "identity",
+ "identity-admin",
+ "integration-resend",
+ "laravel-rust",
+ "notifications",
+ "serde",
+ "serde_json",
+ "standardwebhooks",
+ "url",
 ]
 
 [[package]]
@@ -2606,10 +2622,10 @@ dependencies = [
  "authkestra-op",
  "aws-lc-rs",
  "base64 0.23.1",
+ "he4rt-id",
  "hex",
  "jsonwebtoken",
  "laravel-rust",
- "laravel-rust-starter",
  "rand 0.10.5",
  "regex",
  "serde",
@@ -2623,9 +2639,9 @@ name = "identity-admin"
 version = "0.1.0"
 dependencies = [
  "accounts",
+ "he4rt-id",
  "identity",
  "laravel-rust",
- "laravel-rust-starter",
 ]
 
 [[package]]
@@ -2751,9 +2767,9 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
+ "he4rt-id",
  "http",
  "laravel-rust",
- "laravel-rust-starter",
  "notifications",
  "serde",
  "serde_json",
@@ -3625,22 +3641,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "laravel-rust-starter"
-version = "0.1.0"
-dependencies = [
- "accounts",
- "identity",
- "identity-admin",
- "integration-resend",
- "laravel-rust",
- "notifications",
- "serde",
- "serde_json",
- "standardwebhooks",
- "url",
-]
-
-[[package]]
 name = "laravel-rust-validation-macros"
 version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3951,8 +3951,8 @@ name = "notifications"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "he4rt-id",
  "laravel-rust",
- "laravel-rust-starter",
  "serde",
  "serde_json",
  "tempfile",
@@ -4128,10 +4128,10 @@ dependencies = [
  "accounts",
  "async-trait",
  "feature-flags",
+ "he4rt-id",
  "identity",
  "identity-admin",
  "laravel-rust",
- "laravel-rust-starter",
  "notifications",
  "serde",
  "serde_json",
@@ -4144,10 +4144,10 @@ version = "0.1.0"
 dependencies = [
  "accounts",
  "base64 0.23.1",
+ "he4rt-id",
  "identity",
  "jsonwebtoken",
  "laravel-rust",
- "laravel-rust-starter",
  "serde",
  "serde_json",
  "sha2 0.11.3",
@@ -4161,8 +4161,8 @@ dependencies = [
 name = "panel-docs"
 version = "0.1.0"
 dependencies = [
+ "he4rt-id",
  "laravel-rust",
- "laravel-rust-starter",
  "serde",
  "serde_json",
 ]
@@ -5149,8 +5149,8 @@ name = "server"
 version = "0.1.0"
 dependencies = [
  "accounts",
+ "he4rt-id",
  "laravel-rust",
- "laravel-rust-starter",
  "mimalloc",
  "panel-admin",
  "panel-app",
@@ -5476,8 +5476,8 @@ name = "teams"
 version = "0.1.0"
 dependencies = [
  "accounts",
+ "he4rt-id",
  "laravel-rust",
- "laravel-rust-starter",
  "serde",
 ]
 

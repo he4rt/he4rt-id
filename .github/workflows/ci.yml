@@ -106,7 +106,7 @@ jobs:
                   npm run build
 
             - name: Build the server with SQLite and PostgreSQL
-              run: cargo build --locked -p server -p laravel-rust-starter --features laravel-rust-starter/postgres
+              run: cargo build --locked -p server -p he4rt-id --features he4rt-id/postgres
 
             - name: Install Chromium
               run: npx playwright install --with-deps chromium --only-shell

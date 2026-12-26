@@ -6,7 +6,7 @@ rust-version.workspace = true
 publish.workspace = true
 
 [[bin]]
-name = "laravel-rust-starter"
+name = "he4rt-id"
 path = "src/main.rs"
 
 [features]
