@@ -1,13 +1,12 @@
 import { Link, usePage } from '@inertiajs/react';
-import { CodeXml, ExternalLink, House, ShieldCheck, UserRound } from 'lucide-react';
+import { CodeXml, House, ShieldCheck, UserRound } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { StatusAlert } from '@/components/feedback/status-alert';
 import { Avatar } from '@/components/ui/avatar';
-import { Link as NativeLink } from '@/components/ui/link';
 import { Typography } from '@/components/ui/typography';
 import { HeartMark } from '@/components/heart-mark';
 import { IdentityAvatar } from '../components/identity-avatar';
-import { LogoutForm } from '../components/logout-form';
+import { UserMenu } from '../components/user-menu';
 import { panelUrls } from '../lib/urls';
 import type { PanelProps } from './panel-layout';
 import './account-layout.css';
@@ -46,27 +45,19 @@ function Navigation() {
 }
 
 function AccountHeader({ account, title, securityStatus }: Omit<IdentityProps, 'children'>) {
+    const heading = (
+        <Typography.Heading level={1} className="tracking-tight wrap-anywhere">
+            {title}
+        </Typography.Heading>
+    );
+    if (!securityStatus) return <div className="mb-6">{heading}</div>;
     return (
-        <div
-            className={
-                securityStatus
-                    ? 'relative mb-7 flex min-w-0 flex-col gap-5 overflow-hidden rounded-2xl border border-accent/20 bg-linear-to-r from-surface to-accent/10 p-5 sm:p-7'
-                    : 'mb-6 flex min-w-0 flex-col-reverse gap-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8'
-            }
-        >
+        <div className="relative mb-7 flex min-w-0 flex-col gap-5 overflow-hidden rounded-2xl border border-accent/20 bg-linear-to-r from-surface to-accent/10 p-5 sm:p-7">
             <div className="flex min-w-0 flex-col items-start gap-y-2 sm:max-w-3/4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
-                <Typography.Heading level={1} className="tracking-tight wrap-anywhere">
-                    {title}
-                </Typography.Heading>
+                {heading}
                 {securityStatus}
             </div>
-            <div
-                className={
-                    securityStatus
-                        ? 'flex min-w-0 items-center gap-3 sm:max-w-3/4'
-                        : 'flex min-w-0 items-center gap-3 sm:max-w-1/2'
-                }
-            >
+            <div className="flex min-w-0 items-center gap-3 sm:max-w-3/4">
                 <Avatar color="accent" className="size-11 shrink-0">
                     <Avatar.Fallback>
                         <IdentityAvatar avatar={account.avatar} name={account.name} />
@@ -81,15 +72,13 @@ function AccountHeader({ account, title, securityStatus }: Omit<IdentityProps, '
                     </Typography.Paragraph>
                 </div>
             </div>
-            {securityStatus && (
-                <img
-                    src={panelUrls.identityPass()}
-                    width="660"
-                    height="500"
-                    alt=""
-                    className="pointer-events-none absolute top-2 right-1 w-20 sm:top-1/2 sm:right-4 sm:w-1/4 sm:max-w-60 sm:-translate-y-1/2 lg:right-10"
-                />
-            )}
+            <img
+                src={panelUrls.identityPass()}
+                width="660"
+                height="500"
+                alt=""
+                className="pointer-events-none absolute top-2 right-1 w-20 sm:top-1/2 sm:right-4 sm:w-1/4 sm:max-w-60 sm:-translate-y-1/2 lg:right-10"
+            />
         </div>
     );
 }
@@ -116,14 +105,7 @@ export function IdentityLayout({ account, title, children, securityStatus }: Ide
                         {name}
                     </Link>
                     <Navigation />
-                    <div className="flex items-center gap-3 [&_button]:min-h-11">
-                        {account.canAdmin && (
-                            <NativeLink href={panelUrls.identityAdmin()} className="min-h-11 gap-1 text-sm text-muted">
-                                Admin <ExternalLink className="size-4" aria-hidden="true" />
-                            </NativeLink>
-                        )}
-                        <LogoutForm />
-                    </div>
+                    <UserMenu account={account} />
                 </div>
             </header>
             <main className="mx-auto min-w-0 max-w-6xl px-4 pt-6 pb-12 sm:px-8 sm:pt-9">
