@@ -67,3 +67,53 @@ async fn personal_tokens_require_confirmation_and_are_shown_once(app: Applicatio
     assert_eq!(PersonalAccessToken::of(&other).await?.len(), 1);
     Ok(())
 }
+
+#[laravel::test(app = common::create)]
+async fn cancelling_a_password_prompt_releases_home_but_keeps_tokens_protected(
+    app: Application,
+) -> laravel::Result<()> {
+    let confirm = "/app/confirm-password";
+    app.delete(confirm).await.assert_redirect_to("/login");
+    let user = User::factory().create().await?;
+    let login = common::sign_in(&app, &user).await;
+    let prompt = app.get(TOKENS).with_cookies_from(&login).await;
+    prompt.assert_redirect_to(confirm);
+    let page = app.get(confirm).with_cookies_from(&prompt).await;
+    let intention = page.assert_inertia().prop("intention").unwrap().clone();
+    assert!(intention.is_string());
+    let cancelled = app
+        .delete(confirm)
+        .with_cookies_from(&page)
+        .json(json!({"intention":intention}))
+        .await;
+    cancelled
+        .assert_redirect_to("/app/account/security")
+        .assert_session_missing("url.intended");
+    for _ in 0..2 {
+        app.get("/app").with_cookies_from(&cancelled).await.assert_ok();
+    }
+    app.get(TOKENS)
+        .with_cookies_from(&cancelled)
+        .await
+        .assert_redirect_to(confirm);
+    Ok(())
+}
+
+#[laravel::test(app = common::create)]
+async fn cancelling_an_old_prompt_does_not_discard_a_new_login_destination(app: Application) -> laravel::Result<()> {
+    let confirm = "/app/confirm-password";
+    let user = User::factory().create().await?;
+    let login = common::sign_in(&app, &user).await;
+    let prompt = app.get(TOKENS).with_cookies_from(&login).await;
+    let page = app.get(confirm).with_cookies_from(&prompt).await;
+    let intention = page.assert_inertia().prop("intention").unwrap().clone();
+    let oauth = format!("{}/app/mcp/authorize?state=another", common::ISSUER);
+    app.delete(confirm)
+        .with_cookies_from(&page)
+        .with_session(json!({"url":{"intended":oauth}}))
+        .json(json!({"intention":intention}))
+        .await
+        .assert_redirect_to("/app/account/security")
+        .assert_session_has("url.intended", oauth);
+    Ok(())
+}

@@ -98,3 +98,10 @@ pub struct ConfirmPassword {
     #[validate(required.message("Informe sua senha atual."))]
     pub password: Password,
 }
+
+#[laravel::input]
+#[validate(authenticated)]
+pub struct CancelConfirmation {
+    #[validate(regex(r"\A[A-Za-z0-9_-]{43}\z"))]
+    pub intention: Option<String>,
+}

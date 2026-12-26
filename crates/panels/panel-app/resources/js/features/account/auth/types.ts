@@ -6,3 +6,5 @@ export type ResetLink = {
     email: string;
     token: string;
 };
+
+export type PasswordConfirmation = { intention: string | null };

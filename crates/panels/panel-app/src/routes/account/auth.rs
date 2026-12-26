@@ -39,6 +39,7 @@ pub fn confirmations(route: &mut Router) {
         .middleware(super::two_factor::require_identity_mode)
         .group(|route| {
             route.get("/confirm-password", confirmations::create);
+            route.delete("/confirm-password", confirmations::destroy);
             route
                 .post("/confirm-password", confirmations::store)
                 .middleware(Throttle::per_minute(5).bucket("confirm-password"));
