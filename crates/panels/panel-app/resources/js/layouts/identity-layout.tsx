@@ -54,7 +54,7 @@ function AccountHeader({ account, title, securityStatus }: Omit<IdentityProps, '
     );
     if (!securityStatus) return <div className="mb-6">{heading}</div>;
     return (
-        <div className="relative mb-7 flex min-w-0 flex-col gap-5 overflow-hidden rounded-2xl border border-accent/20 bg-linear-to-r from-surface to-accent/10 p-5 sm:p-7">
+        <div className="relative mb-4 flex min-w-0 flex-col gap-5 overflow-hidden rounded-2xl border border-accent/20 bg-linear-to-r from-surface to-accent/10 p-5 sm:p-7">
             <div className="flex min-w-0 flex-col items-start gap-y-2 sm:max-w-3/4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
                 {heading}
                 {securityStatus}

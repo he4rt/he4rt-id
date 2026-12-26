@@ -21,7 +21,8 @@ export function ConnectionShortcuts({
                     <Button
                         key={id}
                         variant="secondary"
-                        className="h-auto min-h-11 min-w-0 flex-col gap-1 px-1 py-2 text-xs sm:flex-row sm:gap-2 sm:text-sm"
+                        fullWidth
+                        className="h-auto min-h-11 min-w-0 flex-col gap-1 rounded-lg px-1 py-2 text-xs sm:flex-row sm:gap-2 sm:text-sm"
                         onPress={() => document.getElementById(id)?.focus()}
                     >
                         {label}
