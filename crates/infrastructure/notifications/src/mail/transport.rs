@@ -1,4 +1,5 @@
 use laravel::mail::{Email, SentMessage, Transport};
+use laravel::queue::Refused;
 
 use super::{Status, actions, contracts::ProviderRefusal};
 
@@ -19,7 +20,7 @@ impl<T: Transport> Transport for TrackingTransport<T> {
         let message = actions::prepare(self.provider, email).await?;
         if message.status != Status::Pending {
             if message.provider_id().is_none() {
-                return Err(ProviderRefusal.into());
+                return Err(Refused::new(ProviderRefusal.to_string()).into());
             }
             return Ok(SentMessage::new(message.external_id));
         }
@@ -33,6 +34,7 @@ impl<T: Transport> Transport for TrackingTransport<T> {
             }
             Err(error) if error.downcast_ref::<ProviderRefusal>().is_some() => {
                 actions::record_result(self.provider, &message, email.id(), None).await?;
+                return Err(Refused::new(ProviderRefusal.to_string()).into());
             }
             _ => {}
         }

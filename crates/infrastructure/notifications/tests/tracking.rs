@@ -94,7 +94,8 @@ async fn a_retry_reuses_the_original_archive_and_stops_after_a_definitive_refusa
     let email = mail::render(Message::new().to("user@example.org").text("Exemplo"))?;
     let mailer = TrackingTransport::new("test", Retry(AtomicUsize::default()));
     for state in [Status::Pending, Status::Failed, Status::Failed] {
-        assert!(mailer.send(&email).await.is_err());
+        let error = mailer.send(&email).await.unwrap_err();
+        assert_eq!(error.is::<laravel::queue::Refused>(), state == Status::Failed);
         assert_eq!(MailMessage::query().first_or_fail().await?.status, state);
     }
     app.assert_database_count("mail_messages", 1).await;
