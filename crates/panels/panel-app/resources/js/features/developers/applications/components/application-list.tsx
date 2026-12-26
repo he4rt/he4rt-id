@@ -7,7 +7,8 @@ import { Card } from '@/components/ui/card';
 import { Typography } from '@/components/ui/typography';
 import { GuideLink } from '../../../../components/guide-link';
 import { panelUrls } from '../../../../lib/urls';
-import { rememberOrigin, useApplicationList } from '../hooks/use-application-list';
+import { rememberOrigin } from '@/hooks/use-list-origin';
+import { useApplicationList } from '../hooks/use-application-list';
 import { useRefresh } from '../hooks/use-refresh';
 import { environmentLabels } from '../labels';
 import type { Application, ApplicationsPage } from '../types';
@@ -36,7 +37,7 @@ function ApplicationRow({ app, rememberItem }: { app: Application; rememberItem:
                 id={`application-${app.id}`}
                 href={urls.show(app.id)}
                 onBefore={() => rememberItem(app.id)}
-                onSuccess={rememberOrigin}
+                onSuccess={rememberOrigin('applications/show')}
                 prefetch
                 className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-5 py-4 transition-colors hover:bg-default/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:gap-4 sm:px-6 md:grid-cols-[minmax(0,1fr)_auto_auto]"
             >

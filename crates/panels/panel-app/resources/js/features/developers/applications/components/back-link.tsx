@@ -1,16 +1,10 @@
 import { Link } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
-import { useListOrigin } from '../hooks/use-application-list';
+import { useListOrigin } from '@/hooks/use-list-origin';
 import { urls } from '../urls';
 
 export function BackLink() {
-    const fromList = useListOrigin();
-
-    function restoreOrigin() {
-        if (!fromList) return;
-        window.history.back();
-        return false;
-    }
+    const { fromList, restoreOrigin } = useListOrigin();
 
     return (
         <Link
