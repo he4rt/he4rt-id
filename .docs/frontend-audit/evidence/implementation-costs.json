@@ -1,0 +1,322 @@
+[
+    {
+        "role": "empty",
+        "path": "/app",
+        "round": 1,
+        "payloadBytes": 856,
+        "dom": 167,
+        "fcp": 48
+    },
+    {
+        "role": "empty",
+        "path": "/app",
+        "round": 2,
+        "payloadBytes": 856,
+        "dom": 167,
+        "fcp": 48
+    },
+    {
+        "role": "empty",
+        "path": "/app",
+        "round": 3,
+        "payloadBytes": 856,
+        "dom": 167,
+        "fcp": 40
+    },
+    {
+        "role": "empty",
+        "path": "/app",
+        "round": 4,
+        "payloadBytes": 856,
+        "dom": 167,
+        "fcp": 52
+    },
+    {
+        "role": "empty",
+        "path": "/app",
+        "round": 5,
+        "payloadBytes": 856,
+        "dom": 167,
+        "fcp": 48
+    },
+    {
+        "role": "fresh",
+        "path": "/app",
+        "round": 1,
+        "payloadBytes": 28774,
+        "dom": 324,
+        "fcp": 84
+    },
+    {
+        "role": "fresh",
+        "path": "/app",
+        "round": 2,
+        "payloadBytes": 28774,
+        "dom": 324,
+        "fcp": 72
+    },
+    {
+        "role": "fresh",
+        "path": "/app",
+        "round": 3,
+        "payloadBytes": 28774,
+        "dom": 324,
+        "fcp": 72
+    },
+    {
+        "role": "fresh",
+        "path": "/app",
+        "round": 4,
+        "payloadBytes": 28774,
+        "dom": 324,
+        "fcp": 72
+    },
+    {
+        "role": "fresh",
+        "path": "/app",
+        "round": 5,
+        "payloadBytes": 28774,
+        "dom": 324,
+        "fcp": 72
+    },
+    {
+        "role": "fresh",
+        "path": "/app/developers",
+        "round": 1,
+        "payloadBytes": 7661,
+        "dom": 515,
+        "fcp": 72
+    },
+    {
+        "role": "fresh",
+        "path": "/app/developers",
+        "round": 2,
+        "payloadBytes": 7661,
+        "dom": 515,
+        "fcp": 56
+    },
+    {
+        "role": "fresh",
+        "path": "/app/developers",
+        "round": 3,
+        "payloadBytes": 7661,
+        "dom": 515,
+        "fcp": 52
+    },
+    {
+        "role": "fresh",
+        "path": "/app/developers",
+        "round": 4,
+        "payloadBytes": 7661,
+        "dom": 515,
+        "fcp": 56
+    },
+    {
+        "role": "fresh",
+        "path": "/app/developers",
+        "round": 5,
+        "payloadBytes": 7661,
+        "dom": 515,
+        "fcp": 56
+    },
+    {
+        "role": "fresh",
+        "path": "/app/developers/1",
+        "round": 1,
+        "payloadBytes": 2645,
+        "dom": 432,
+        "fcp": 76
+    },
+    {
+        "role": "fresh",
+        "path": "/app/developers/1",
+        "round": 2,
+        "payloadBytes": 2645,
+        "dom": 432,
+        "fcp": 64
+    },
+    {
+        "role": "fresh",
+        "path": "/app/developers/1",
+        "round": 3,
+        "payloadBytes": 2645,
+        "dom": 432,
+        "fcp": 56
+    },
+    {
+        "role": "fresh",
+        "path": "/app/developers/1",
+        "round": 4,
+        "payloadBytes": 2645,
+        "dom": 432,
+        "fcp": 64
+    },
+    {
+        "role": "fresh",
+        "path": "/app/developers/1",
+        "round": 5,
+        "payloadBytes": 2645,
+        "dom": 432,
+        "fcp": 60
+    },
+    {
+        "role": "admin",
+        "path": "/admin/identity",
+        "round": 1,
+        "payloadBytes": 2449,
+        "dom": 503,
+        "fcp": 72
+    },
+    {
+        "role": "admin",
+        "path": "/admin/identity",
+        "round": 2,
+        "payloadBytes": 2449,
+        "dom": 503,
+        "fcp": 56
+    },
+    {
+        "role": "admin",
+        "path": "/admin/identity",
+        "round": 3,
+        "payloadBytes": 2449,
+        "dom": 503,
+        "fcp": 56
+    },
+    {
+        "role": "admin",
+        "path": "/admin/identity",
+        "round": 4,
+        "payloadBytes": 2449,
+        "dom": 503,
+        "fcp": 64
+    },
+    {
+        "role": "admin",
+        "path": "/admin/identity",
+        "round": 5,
+        "payloadBytes": 2449,
+        "dom": 503,
+        "fcp": 64
+    },
+    {
+        "role": "admin",
+        "path": "/admin/identity?section=clients&state=pending",
+        "round": 1,
+        "payloadBytes": 3827,
+        "dom": 725,
+        "fcp": 76
+    },
+    {
+        "role": "admin",
+        "path": "/admin/identity?section=clients&state=pending",
+        "round": 2,
+        "payloadBytes": 3827,
+        "dom": 725,
+        "fcp": 56
+    },
+    {
+        "role": "admin",
+        "path": "/admin/identity?section=clients&state=pending",
+        "round": 3,
+        "payloadBytes": 3827,
+        "dom": 725,
+        "fcp": 68
+    },
+    {
+        "role": "admin",
+        "path": "/admin/identity?section=clients&state=pending",
+        "round": 4,
+        "payloadBytes": 3827,
+        "dom": 725,
+        "fcp": 72
+    },
+    {
+        "role": "admin",
+        "path": "/admin/identity?section=clients&state=pending",
+        "round": 5,
+        "payloadBytes": 3827,
+        "dom": 725,
+        "fcp": 56
+    },
+    {
+        "role": "admin",
+        "path": "/admin/identity?section=audit",
+        "round": 1,
+        "payloadBytes": 4674,
+        "dom": 406,
+        "fcp": 68
+    },
+    {
+        "role": "admin",
+        "path": "/admin/identity?section=audit",
+        "round": 2,
+        "payloadBytes": 4674,
+        "dom": 406,
+        "fcp": 52
+    },
+    {
+        "role": "admin",
+        "path": "/admin/identity?section=audit",
+        "round": 3,
+        "payloadBytes": 4674,
+        "dom": 406,
+        "fcp": 60
+    },
+    {
+        "role": "admin",
+        "path": "/admin/identity?section=audit",
+        "round": 4,
+        "payloadBytes": 4674,
+        "dom": 406,
+        "fcp": 56
+    },
+    {
+        "role": "admin",
+        "path": "/admin/identity?section=audit",
+        "round": 5,
+        "payloadBytes": 4674,
+        "dom": 406,
+        "fcp": 60
+    },
+    {
+        "role": "fresh",
+        "path": "/docs/apps/registro",
+        "round": 1,
+        "payloadBytes": 8574,
+        "dom": 396,
+        "fcp": 60
+    },
+    {
+        "role": "fresh",
+        "path": "/docs/apps/registro",
+        "round": 2,
+        "payloadBytes": 8574,
+        "dom": 396,
+        "fcp": 48
+    },
+    {
+        "role": "fresh",
+        "path": "/docs/apps/registro",
+        "round": 3,
+        "payloadBytes": 8574,
+        "dom": 396,
+        "fcp": 52
+    },
+    {
+        "role": "fresh",
+        "path": "/docs/apps/registro",
+        "round": 4,
+        "payloadBytes": 8574,
+        "dom": 396,
+        "fcp": 60
+    },
+    {
+        "role": "fresh",
+        "path": "/docs/apps/registro",
+        "round": 5,
+        "payloadBytes": 8574,
+        "dom": 396,
+        "fcp": 60
+    }
+]

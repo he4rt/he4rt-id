@@ -2,6 +2,8 @@
 
 **26 de dezembro de 2026 · revisão [931bd17](https://github.com/he4rt/he4rt-id/commit/931bd17) · proposta para revisão**
 
+[Implementação e resultados da nova rodada](implementation.md)
+
 O primeiro investimento recomendado é **facilitar o caminho entre a pessoa, a aplicação e a decisão que ela precisa tomar**. A estrutura atual permite localizar uma conta rapidamente, mas o operador não consegue descobrir pela conta quais apps ela publicou. O desenvolvedor tem 17 guias à disposição, mas nenhum dos cadastros inspecionados oferece um link para eles. E o membro que mais usa o ID precisa atravessar mais controles para acessar os agentes.
 
 [30 achados por prioridade](findings.md) · [Proposta com três esboços](proposed-architecture.md) · [Ordem de execução](implementation-roadmap.md) · [Critérios de aceite](acceptance-criteria.md)
