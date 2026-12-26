@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 import { designTheme } from './scripts/design/vite';
+import { documentation } from './scripts/docs/vite';
 
 export default defineConfig(({ isSsrBuild }) => ({
     lint: {
@@ -54,6 +55,7 @@ export default defineConfig(({ isSsrBuild }) => ({
         singleQuote: true,
         ignorePatterns: [
             '**/*.md',
+            '**/*.mdx',
             'resources/css/theme.generated.css',
             'storybook-static/**',
             'crates/panels/panel-*/resources/views/**',
@@ -61,6 +63,7 @@ export default defineConfig(({ isSsrBuild }) => ({
     },
     plugins: lazyPlugins(() => [
         designTheme(),
+        documentation(),
         laravel({
             input: ['crates/panels/panel-app/resources/js/app.tsx', 'crates/panels/panel-admin/resources/js/app.tsx'],
             ssr: 'crates/panels/panel-app/resources/js/app.tsx',
