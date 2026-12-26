@@ -4183,6 +4183,7 @@ name = "panel-docs"
 version = "0.1.0"
 dependencies = [
  "he4rt-id",
+ "identity-mcp",
  "laravel-rust",
  "serde",
  "serde_json",

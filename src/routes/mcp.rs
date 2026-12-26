@@ -114,7 +114,7 @@ async fn serve(request: Request) -> laravel::Result<Response> {
         .with_max_request_body_bytes(65536)
         .with_allowed_hosts([url.host_str().or_abort(500)?])
         .with_allowed_origins([origin()]);
-    let agent = identity_mcp::Agent::new(access, Context::current().or_abort(500)?);
+    let agent = identity_mcp::Agent::new(access, Context::current().or_abort(500)?).await;
     let service = StreamableHttpService::new(
         move || Ok(agent.clone()),
         Arc::new(NeverSessionManager::default()),

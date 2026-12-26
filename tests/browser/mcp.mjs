@@ -65,6 +65,15 @@ export async function connectAgent(page, issuer) {
         clientInfo: { name: 'editor', version: '1' },
     });
     assert.equal((await init.json()).result.serverInfo.name, 'he4rt-id');
+    const resources = await rpc('resources/list', {});
+    const uri = issuer + '/docs/api/mcp.md';
+    assert.ok((await resources.json()).result.resources.some((item) => item.uri === uri));
+    const guide = await rpc('resources/read', { uri });
+    const [article] = (await guide.json()).result.contents;
+    assert.equal(article.mimeType, 'text/markdown');
+    assert.equal(article.text, await (await page.request.get(uri)).text());
+    const unknown = await rpc('resources/read', { uri: issuer + '/app' });
+    assert.equal((await unknown.json()).error.code, -32002);
     const list = await rpc('tools/list', {});
     const names = (await list.json()).result.tools.map((tool) => tool.name);
     assert.ok(names.includes('update_application_profile'));

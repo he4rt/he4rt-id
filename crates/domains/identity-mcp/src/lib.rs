@@ -4,7 +4,7 @@ mod models;
 pub mod oauth;
 mod tokens;
 mod tools;
-pub use tools::Agent;
+pub use tools::{Agent, Guide, Guides};
 
 pub use tokens::{Access, Connection, authenticate, connected, exchange, prune, revoke};
 
