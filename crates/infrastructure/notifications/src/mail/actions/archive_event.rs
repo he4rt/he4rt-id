@@ -2,31 +2,54 @@ use laravel::crypt;
 use laravel::db::{self, values};
 use laravel::model::update;
 
-use crate::mail::{IncomingEvent, MailEvent, MailMessage, Status, jobs::SyncMessage};
+use crate::mail::{Direction, IncomingEvent, MailEvent, MailMessage, Status, jobs::SyncMessage};
 
 pub async fn archive_event(event: IncomingEvent) -> laravel::Result<()> {
+    archive(event, false).await
+}
+
+pub async fn archive_tracked_event(event: IncomingEvent) -> laravel::Result<()> {
+    if event.direction != Direction::Outbound {
+        return Ok(());
+    }
+    archive(event, true).await
+}
+
+async fn archive(event: IncomingEvent, tracked_only: bool) -> laravel::Result<()> {
     let pending = db::transaction(async |_| {
         if let Some(transport_id) = &event.transport_id {
             super::submission::correlate(&event, transport_id).await?;
         }
-        db::table("mail_messages")
-            .insert_or_ignore(values! {
-                provider: event.provider,
-                external_id: &event.external_id,
-                direction: event.direction,
-                sender: &event.envelope.from,
-                recipients: event.envelope.to.join(", "),
-                subject: &event.envelope.subject,
-                status: event.kind,
-                last_event_at: event.occurred_at,
-                created_at: laravel::now(),
-            })
-            .await?;
-        let mut message = MailMessage::query()
-            .filter(MailMessage::provider.eq(event.provider) & MailMessage::external_id.eq(&event.external_id))
-            .lock_for_update()
-            .first_or_fail()
-            .await?;
+        if !tracked_only {
+            db::table("mail_messages")
+                .insert_or_ignore(values! {
+                    provider: event.provider,
+                    external_id: &event.external_id,
+                    direction: event.direction,
+                    sender: &event.envelope.from,
+                    recipients: event.envelope.to.join(", "),
+                    subject: &event.envelope.subject,
+                    status: event.kind,
+                    last_event_at: event.occurred_at,
+                    created_at: laravel::now(),
+                })
+                .await?;
+        }
+        let query = MailMessage::query()
+            .filter(MailMessage::provider.eq(event.provider) & MailMessage::external_id.eq(&event.external_id));
+        let mut message = if tracked_only {
+            let Some(message) = query
+                .filter(MailMessage::transport_id.is_not_null())
+                .lock_for_update()
+                .first()
+                .await?
+            else {
+                return Ok(None);
+            };
+            message
+        } else {
+            query.lock_for_update().first_or_fail().await?
+        };
         if message.direction != event.direction {
             return Err(laravel::Error::msg("inconsistent mail direction"));
         }

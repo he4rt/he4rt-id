@@ -299,3 +299,53 @@ async fn tracked_foreign_environments_are_ignored_but_external_receipts_still_ar
     app.assert_database_count("mail_messages", 1).await;
     Ok(())
 }
+
+fn identity() -> Application {
+    app::testing::configure()
+        .with_envs([
+            ("HE4RT_ID", "true"),
+            ("RESEND_WEBHOOK_SECRET", SECRET),
+            ("RESEND_API_KEY", "test-key"),
+            ("MAIL_MAILER", "better-mail"),
+        ])
+        .create()
+}
+
+#[laravel::test(app = identity)]
+async fn identity_only_archives_receipts_for_its_own_deliveries(app: Application) -> laravel::Result<()> {
+    use laravel::mail::{self, Message};
+
+    let http = client::fake()
+        .with("api.resend.com/emails", json!({"id":"msg-one"}))
+        .prevent_stray_requests();
+    let queue = queue::fake();
+    let body = payload("email.delivered", 2);
+    let mut other: serde_json::Value = serde_json::from_str(&body)?;
+    other["data"]["tags"] = json!({"mail_id":"other-app","app_env":"testing"});
+    deliver(&app, "foreign", &other.to_string(), 0, false)
+        .await
+        .assert_no_content();
+    deliver(&app, "unknown", &body, 0, false).await.assert_no_content();
+    deliver(&app, "inbound", &payload("email.received", 2), 0, false)
+        .await
+        .assert_no_content();
+    app.assert_database_count("mail_messages", 0).await;
+    app.assert_database_count("mail_events", 0).await;
+    queue.assert_nothing_pushed();
+
+    mail::to("reader@example.org")
+        .send(Message::new().subject("Receipt").text("Hello"))
+        .await?;
+    let sent = MailMessage::query().first_or_fail().await?;
+    other["data"]["email_id"] = json!("different-message");
+    other["data"]["tags"]["mail_id"] = json!(sent.transport_id);
+    deliver(&app, "mismatch", &other.to_string(), 0, false)
+        .await
+        .assert_no_content();
+    deliver(&app, "ours", &body, 0, false).await.assert_no_content();
+    app.assert_database_count("mail_messages", 1).await;
+    app.assert_database_count("mail_events", 2).await;
+    assert_eq!(MailMessage::find_or_fail(sent.id).await?.status, Status::Delivered);
+    http.assert_sent_count(1);
+    Ok(())
+}
