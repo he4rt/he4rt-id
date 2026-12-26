@@ -1,124 +1,151 @@
-# Deploy
+# Deploy do He4rt ID
 
-O He4rt ID vai para produção como um binário estático e uma pasta de assets. O build acontece na sua máquina. O servidor não compila nada e não precisa de Rust, Node ou Docker.
+O He4rt ID roda em [id.heartdevs.com](https://id.heartdevs.com) no [servidor solitary-purple](https://forge.laravel.com/3pontos/servers/1306442). O build acontece na máquina de quem publica. O Forge gerencia nginx, TLS, Supervisor e os agendamentos.
+
+| Objetivo | Comando na raiz do repositório |
+| --- | --- |
+| Conferir a instalação atual sem ativar pacotes | `./scripts/deploy.sh check` |
+| Compilar, enviar, ativar e publicar a release | `./scripts/deploy.sh` |
+| Enviar para ativação manual no Forge | `./scripts/deploy.sh stage` |
+| Publicar no GitHub o pacote já ativado | `./scripts/deploy.sh publish` |
+| Voltar à versão anterior | `./scripts/deploy.sh rollback` |
+
+## Publicar pelo Forge
+
+1. Use um checkout limpo do commit enviado para `origin/main`. Confira o [CI](https://github.com/he4rt/he4rt-id/actions).
+2. Execute `./scripts/deploy.sh stage`. Aguarde a mensagem `Staged v… on solitary-purple`. Mantenha o checkout e a pasta `dist/` até concluir a publicação.
+3. Em **3Pontos → Recipes**, abra [He4rt ID | Deploy id.heartdevs.com (solitary-purple)](https://forge.laravel.com/3pontos/recipes/346572). Escolha **Run** e selecione somente **solitary-purple**. A receita usa o usuário `forge`.
+4. Confira o log da execução. A última linha deve mostrar `He4rt ID OK`, a versão enviada, `web, queue, OIDC, JWKS`.
+5. Na mesma máquina e no mesmo commit, execute `./scripts/deploy.sh publish`. O comando confere a versão ativa e o SHA-256 antes de anexar o pacote e seu checksum à [release privada](https://github.com/he4rt/he4rt-id/releases).
+
+**Sem pacote em `pending/`, executar a receita só verifica a versão ativa.** Se houver um pacote, **Run** inicia a migração e a ativação. Para consultar a saúde sem consumir um pacote, use `./scripts/deploy.sh check`.
+
+Para fazer tudo pelo terminal, execute apenas `./scripts/deploy.sh`. Ele envia a [mesma receita](scripts/forge-recipe.sh) por SSH e publica a release. O botão **Deploy** do site e `forge deploy` usam o fluxo de repositório do Forge. Este site recebe o binário pronto por SSH.
+
+### Requisitos locais
+
+- Rust 1.99 ou superior, `cargo-zigbuild`, Zig e o alvo `rustup target add x86_64-unknown-linux-musl`.
+- Node.js e npm nas versões do [README](README.md#iniciar), Bash, Git, tar, `sha256sum` e `cmp`.
+- Chave SSH autorizada para `forge@deploy.example.com`. O script usa `BatchMode=yes`. Para um alias SSH da mesma máquina, exporte `DEPLOY_HOST` no shell.
+- GitHub CLI (`gh`) autenticada com acesso a `he4rt/he4rt-id` e permissão para publicar releases.
+
+O [script local](scripts/deploy.sh) usa SSH e Supervisor. Ele dispensa `FORGE_API_KEY` e o servidor dispensa credenciais do GitHub. O destino e os IDs dos processos estão nos scripts. As antigas variáveis de deploy do `.env` local deixaram de ser necessárias.
+
+### O que a receita faz
+
+1. Confere o servidor, o usuário, o ambiente de produção, o emissor, o SQLite e as permissões de `.env`. Um bloqueio em `storage/deploy.lock` impede duas ativações simultâneas.
+2. Valida o SHA-256 do pacote em `pending/`. O envio por SSH só torna a pasta visível depois da transferência completa.
+3. Extrai o binário estático Linux x86_64 musl, `public/`, `resources/views/` e `lang/`. Vincula o `.env` e o `storage/` persistentes.
+4. Faz um backup do SQLite, executa `PRAGMA quick_check` na cópia e aplica `./server migrate --force --no-interaction` no banco de produção.
+5. Inicia a nova versão em `127.0.0.1:8009`. Confere `/up`, a home, o redirecionamento de `/admin` para o login HTTPS, a descoberta OpenID Connect e a chave pública.
+6. Troca o link `current` de forma atômica. Reinicia web e fila, confere os binários dos dois processos e testa a porta 8008. Pode haver uma breve interrupção durante o reinício.
+7. Guarda a versão anterior em `previous` e mantém até cinco versões em `releases/`.
+
+A versão combina o número do `Cargo.toml` com o commit, por exemplo `v0.1.0+409403b`. Cada versão é única. Se só a publicação no GitHub falhar, repita `./scripts/deploy.sh publish`.
+
+## Conferir a produção
 
 ```sh
-./scripts/deploy.sh            # build, envio, migração, teste, ativação e release
-./scripts/deploy.sh rollback   # volta ao release anterior
+./scripts/deploy.sh check
+curl -fsS https://id.heartdevs.com/up
+curl -fsS https://id.heartdevs.com/.well-known/openid-configuration | jq .issuer
+curl -fsS https://id.heartdevs.com/jwks.json | jq '.keys[].kid'
 ```
 
-O script usa o servidor do Laravel Forge que já hospeda o [starter](https://starter.danielhe4rt.dev). Antes do primeiro deploy, siga a [preparação](#preparar-o-primeiro-deploy).
+O primeiro comando consulta o servidor diretamente. Os outros passam pela Cloudflare. O emissor deve ser exatamente `https://id.heartdevs.com`, sem barra final. **Mantenha esse endereço estável.** As aplicações identificam a pessoa pelo par `(iss, sub)`, e as passkeys dependem do domínio.
+
+Para validar o fluxo completo com uma conta de teste, entre na Academy e depois na Conf. A segunda deve reconhecer a sessão. Confira também a entrega de um e-mail de recuperação na caixa de teste.
+
+## Falhas e rollback
+
+- **Falha no checksum ou no teste da nova versão.** A versão ativa permanece em `current`. Confira o log da receita e `storage/logs/deploy-smoke.log`. Após corrigir a causa, repita **Run** se o pacote for válido e ainda não existir em `releases/`.
+- **Fila ou web falhou após a troca.** A receita tenta restaurar o link e reiniciar os dois processos da versão anterior. Confira `./scripts/deploy.sh check`. Preserve os logs e o backup antes de outra tentativa.
+- **Pacote pendente incorreto.** Confirme o conteúdo de `pending/version` e aguarde o término de qualquer execução. Para cancelar o pacote, mova a pasta inteira para fora de `pending/` sob o mesmo bloqueio. Gere uma versão nova se já existir uma pasta com esse nome em `releases/`.
+- **Problema funcional após a ativação.** Execute `./scripts/deploy.sh rollback`. O comando exige `previous` e nenhuma entrega pendente. O primeiro deploy pela receita estabelece esse link. A versão sem isolamento dos webhooks da Resend ficou fora dos destinos de rollback.
+
+```sh
+# No servidor, somente para cancelar um pacote pendente já identificado
+cd /home/forge/id.heartdevs.com
+cat pending/version
+flock -n storage/deploy.lock mv -T pending "storage/cancelled-$(date -u +%Y%m%dT%H%M%SZ)"
+```
+
+**O rollback mantém as migrações aplicadas.** Mesmo um teste em 8009 usa o banco de produção. Se a versão anterior for incompatível, interrompa as escritas e a fila antes de restaurar o banco. Preserve o estado atual e avalie os dados criados desde a cópia.
+
+## Infraestrutura
+
+| Recurso | Configuração |
+| --- | --- |
+| Organização, servidor e site no Forge | `3pontos`, `solitary-purple` (1306442), `id.heartdevs.com` (3566537) |
+| Site | Static HTML sem repositório, raiz pública `/home/forge/id.heartdevs.com/current/public` |
+| Receita | [346572](https://forge.laravel.com/3pontos/recipes/346572), usuário `forge` |
+| DNS e TLS | Cloudflare, registro A com proxy para `deploy.example.com`, Full (strict), Let's Encrypt no Forge |
+| Web | Daemon 1326524, `/home/forge/id.heartdevs.com/current/server` |
+| Fila | Daemon 1326525, `/home/forge/id.heartdevs.com/current/server queue:work` |
+| Agendador | Cron 2265218, `cd /home/forge/id.heartdevs.com/current && ./server schedule:run` a cada minuto |
+| Backup | Cron 2265219, uma cópia do SQLite por hora, 24 posições no próprio servidor |
+
+Os dois daemons usam `/home/forge/id.heartdevs.com/current` como diretório de trabalho. O servidor precisa de Bash, tar, curl, jq, SQLite, `flock`, utilitários GNU e permissão para consultar e reiniciar esses processos com `sudo -n supervisorctl`.
 
 ```text
-  Navegador ──HTTPS──► Cloudflare ──HTTPS──► nginx ──► 127.0.0.1:8008  current/server
-                                              │
-                                              └─ /build/* e arquivos de current/public
-  daemon da fila   current/server queue:work        e-mails e tarefas
-  cron             current/server schedule:run      a cada minuto
+/home/forge/id.heartdevs.com/
+├── .env                         # persistente, modo 600
+├── current -> releases/<versão>
+├── previous -> releases/<versão anterior>
+├── pending/                     # existe enquanto houver um pacote para ativar
+├── releases/<versão>/
+│   ├── server
+│   ├── public/build/
+│   ├── resources/views/
+│   ├── lang/                    # versões com traduções
+│   ├── .env -> ../../.env
+│   └── storage -> ../../storage
+└── storage/
+    ├── app/database.sqlite
+    ├── backups/
+    └── logs/
 ```
 
-## Escolha o domínio antes de tudo
+### Configuração da aplicação
 
-O `APP_URL` é o emissor OpenID Connect. Cada aplicação conectada grava esse endereço junto da identidade da pessoa. **Trocar o domínio depois quebra o vínculo das contas em todas as aplicações.** As chaves de acesso (passkeys) também param de funcionar, porque pertencem ao domínio.
-
-Os exemplos usam `id.example.com`. Troque pelo domínio real. O ID precisa do domínio inteiro e não funciona em um subcaminho.
-
-## Preparar o primeiro deploy
-
-### 1. Na sua máquina
-
-- Rust com o alvo estático: `rustup target add x86_64-unknown-linux-musl`
-- [`cargo-zigbuild`](https://github.com/rust-cross/cargo-zigbuild) e `zig`. Com `uv`, use `uv tool install cargo-zigbuild --with ziglang`
-- Node.js e npm
-- Acesso SSH a `forge@deploy.example.com`
-- `gh` autenticado neste repositório
-
-Acrescente ao `.env` local:
-
-```dotenv
-DEPLOY_DOMAIN=id.example.com
-DEPLOY_DAEMONS=1111111,2222222
-FORGE_API_KEY=<token da API do Forge>
-```
-
-`DEPLOY_DAEMONS` recebe os IDs dos dois daemons criados na etapa 5. Para outro servidor, defina também `DEPLOY_HOST`, `DEPLOY_PATH`, `FORGE_ORG` e `FORGE_SERVER`.
-
-### 2. Site, DNS e certificado
-
-1. Crie o site no Forge com o domínio escolhido, sem repositório.
-2. Aponte o registro A do domínio para `deploy.example.com`.
-3. Emita o certificado Let's Encrypt pelo Forge. Se a zona da Cloudflare usa SSL **strict**, o certificado precisa existir antes de ligar o proxy.
-
-### 3. Pastas e `.env` do servidor
-
-```sh
-ssh forge@deploy.example.com
-mkdir -p /home/forge/id.example.com/storage/{app,backups,logs}
-cd /home/forge/id.example.com
-echo "APP_KEY=base64:$(openssl rand -base64 32)" > .env && chmod 600 .env
-```
-
-Se o Forge criou uma pasta `current`, apague essa pasta. O deploy usa `current` como link e falha se encontrar um diretório.
-
-Complete o `.env` abaixo da `APP_KEY`:
+O arquivo do servidor fica em `/home/forge/id.heartdevs.com/.env`. O exemplo abaixo é uma referência para reconstrução. Preserve as chaves existentes ao atualizar. As versões com traduções usam `APP_LOCALE` e `APP_FALLBACK_LOCALE`.
 
 ```dotenv
 APP_NAME="He4rt ID"
 APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://id.heartdevs.com
 APP_LOCALE=pt_BR
 APP_FALLBACK_LOCALE=en
-APP_DEBUG=false
-APP_URL=https://id.example.com
+SERVER_HOST=127.0.0.1
 SERVER_PORT=8008
 HE4RT_ID=true
-
 LOG_CHANNEL=stderr
 LOG_LEVEL=info
-
 DB_CONNECTION=sqlite
 DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc&journal_mode=wal
-
 SESSION_DRIVER=database
 SESSION_LIFETIME=120
 SESSION_ENCRYPT=true
 CACHE_STORE=database
 QUEUE_CONNECTION=database
 FEATURE_STORE=database
-
+BCRYPT_ROUNDS=12
 MAIL_MAILER=better-mail
-MAIL_FROM_ADDRESS=id@example.com
+MAIL_FROM_ADDRESS=contato@id.heartdevs.com
 MAIL_FROM_NAME="He4rt ID"
-RESEND_API_KEY=
-RESEND_WEBHOOK_SECRET=
 INERTIA_SSR=false
 ```
 
-**Guarde a `APP_KEY` em um gerenciador de senhas.** Ela cifra a chave que assina os logins e os autenticadores de todas as contas. Sem ela, o backup do banco não recupera nenhum dos dois. Não reutilize a chave de outro ambiente.
+Adicione `APP_KEY`, `RESEND_API_KEY` e `RESEND_WEBHOOK_SECRET` apenas no servidor. Guarde uma cópia protegida da `APP_KEY` fora dele. Ela cifra a chave de assinatura e os autenticadores. Para rotacioná-la, preserve a chave anterior em `APP_PREVIOUS_KEYS` enquanto houver dados cifrados com ela.
 
-As portas 8001 a 8007 já têm dono nesse servidor. O script testa cada release na porta seguinte à `SERVER_PORT`, então deixe 8009 livre.
+A Resend usa o domínio verificado `id.heartdevs.com` em São Paulo. A fila consulta mensagens com uma chave de acesso total. O webhook `https://id.heartdevs.com/webhooks/resend` recebe eventos de envio da conta. O He4rt ID valida a assinatura e arquiva apenas entregas que ele próprio registrou.
 
-#### Banco de dados
+### nginx e Cloudflare
 
-SQLite atende um único servidor e dispensa outro serviço. Para usar PostgreSQL, crie um banco vazio e troque as duas linhas. O binário traz os dois drivers.
-
-```dotenv
-DB_CONNECTION=postgres
-DATABASE_URL=postgres://usuario:senha@127.0.0.1/he4rt_id
-```
-
-Escolha antes de abrir o cadastro. Não há migração automática de um banco para o outro.
-
-#### E-mail
-
-A recuperação de senha depende do e-mail. Use um remetente de um domínio verificado na Resend e uma chave com acesso total, porque o worker consulta o conteúdo das mensagens. Cadastre o webhook `https://id.example.com/webhooks/resend` com os eventos `email.*` e salve o segredo em `RESEND_WEBHOOK_SECRET`.
-
-### 4. nginx
-
-Na configuração do site no Forge, mantenha as linhas do Forge e use estes blocos no lugar dos blocos de PHP:
+O Forge define o `root` no bloco do domínio. Preserve os includes e as configurações de TLS. O arquivo do site contém os blocos abaixo.
 
 ```nginx
-root /home/forge/id.example.com/current/public;
-
 location /build/ {
     try_files $uri =404;
     expires 1y;
@@ -131,96 +158,53 @@ location / {
 location @he4rt_id {
     proxy_pass http://127.0.0.1:8008;
     proxy_http_version 1.1;
-    proxy_set_header Host $host;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header Host $server_name;
+    proxy_set_header X-Forwarded-For $remote_addr;
     proxy_set_header X-Forwarded-Proto $scheme;
     proxy_set_header Connection "";
 }
 ```
 
-A aplicação confia somente no proxy em `127.0.0.1`. O limite de tentativas usa o IP da pessoa, então o nginx precisa recuperar esse IP da Cloudflare. O servidor atual já faz isso em `/etc/nginx/conf.d/cloudflare.conf`.
+O nginx recupera o IP do visitante em `/etc/nginx/conf.d/cloudflare.conf`. A aplicação confia no proxy local. Preserve `no-store` nas páginas e os 20 segundos de cache definidos pelo emissor em `/jwks.json`.
 
-Não crie regra de cache na Cloudflare para esse domínio. As páginas respondem `no-store`, e o `/jwks.json` define o próprio prazo de 20 segundos.
+### Backups e manutenção
 
-### 5. Daemons e agendador
-
-Crie no Forge, com o usuário `forge` e o diretório `/home/forge/id.example.com/current`:
-
-| Tipo | Comando |
-| --- | --- |
-| Daemon web | `/home/forge/id.example.com/current/server` |
-| Daemon da fila | `/home/forge/id.example.com/current/server queue:work` |
-| Cron, a cada minuto | `cd /home/forge/id.example.com/current && ./server schedule:run` |
-
-Os daemons falham até o primeiro release existir. O script inicia os dois no fim do deploy. Copie os IDs para `DEPLOY_DAEMONS`.
-
-### 6. Backup
-
-Para SQLite, crie um cron por hora. Ele mantém as últimas 24 cópias.
+O cron do Forge executa o comando abaixo. O caractere `%` exige escape no crontab.
 
 ```sh
-sqlite3 /home/forge/id.example.com/storage/app/database.sqlite ".backup /home/forge/id.example.com/storage/backups/database-$(date +\%H).sqlite"
+umask 077 && cd /home/forge/id.heartdevs.com/storage && sqlite3 app/database.sqlite ".backup backups/database-$(date +\%H).sqlite"
 ```
 
-Para PostgreSQL, agende um `pg_dump`. Copie os backups para fora do servidor.
+A receita mantém também `storage/backups/pre-deploy.sqlite`, substituído antes de cada nova tentativa de migração. **As cópias são locais.** A restauração após perda do servidor exige uma cópia externa do banco e acesso às chaves.
 
-## Publicar
-
-O script exige uma árvore limpa e um commit já enviado para o `origin`.
+Após alterar o `.env`, reinicie **ambos** os daemons. Confira a organização e o servidor ativos antes de usar a CLI.
 
 ```sh
-./scripts/deploy.sh
+forge org:current
+forge server:current
+forge daemon:list
+forge daemon:logs 1326524
+forge daemon:logs 1326525
 ```
 
-1. Confere o `.env` do servidor. Ele para antes do build se faltar `HE4RT_ID=true`, `APP_KEY`, `SERVER_PORT` ou se o `APP_URL` for diferente do domínio.
-2. Compila o binário e os assets e envia o pacote para `releases/<versão>`.
-3. Aplica as migrações e testa o release em uma porta separada. O teste cobre a página inicial, o HTTPS dos redirecionamentos, a descoberta OpenID Connect e a chave de assinatura.
-4. Troca o link `current`, reinicia os daemons e volta ao release anterior se `/up` não responder.
-5. Publica o pacote como GitHub Release e mantém os cinco releases mais recentes no servidor.
-
-A versão combina o `Cargo.toml` e o commit, como `v0.1.0+5d59efc`. Para publicar o mesmo commit de novo, crie outro commit.
-
-## Depois do primeiro deploy
-
-1. Confira o emissor. O campo `issuer` deve ser exatamente o domínio, com HTTPS.
-
-   ```sh
-   curl -fsS https://id.example.com/.well-known/openid-configuration
-   curl -fsS https://id.example.com/jwks.json
-   ```
-
-2. Crie sua conta em `/register` e configure o autenticador ou a chave de acesso. **O segundo fator é obrigatório em produção.**
-3. Conceda o acesso de administrador no servidor. Entre de novo e abra `/admin/identity`.
-
-   ```sh
-   ssh forge@deploy.example.com "cd /home/forge/id.example.com/current && ./server identity:admin voce@example.com"
-   ```
-
-4. Peça uma recuperação de senha e confirme que o e-mail chegou. Isso testa a fila e a Resend juntas.
-5. Entre na `/academy` e depois na `/conf`. A segunda não deve pedir senha.
-
-Em produção, a Academy esconde o botão **Testar como instrutor** e recusa a troca de papel. Todos entram como estudantes. Para liberar a sala de instrutores, abra **Admin → Contas** e escolha **Tornar instrutor**.
-
-## Rollback
+Para conceder acesso a uma conta cadastrada, substitua o e-mail no comando abaixo. Use `--remove` para retirar o acesso. A alteração encerra as sessões da conta. Entre novamente com o segundo fator e abra [Admin → Identidade](https://id.heartdevs.com/admin/identity).
 
 ```sh
-./scripts/deploy.sh rollback
+ssh forge@deploy.example.com 'cd /home/forge/id.heartdevs.com/current && ./server identity:admin pessoa@example.com'
 ```
 
-O rollback troca o binário e os assets. **As migrações continuam aplicadas.** Se o release anterior não funcionar com o banco novo, pare os dois daemons, restaure um backup e inicie os daemons de novo.
+Em **Admin → Chaves**, a troca da chave de assinatura mantém a anterior publicada por 15 minutos. Essa rotação é independente da `APP_KEY`.
 
-## Operação
+Para recuperar a conta sem o autenticador, entre com a senha, escolha **Usar um código de recuperação** e cadastre outro método em **Segurança**. O administrador não remove o segundo fator de outra conta.
 
-Depois de mudar o `.env`, reinicie os dois daemons. Veja os registros com `forge daemon:logs <ID>`.
+### Reconstruir o servidor
 
-**Girar a chave de assinatura.** Abra **Admin → Chaves** e escolha **Trocar chave**. A chave anterior continua publicada por 15 minutos, tempo maior que a validade dos tokens.
+1. Crie o site estático no Forge com a raiz pública indicada acima. Configure o nginx, aponte o DNS e valide o certificado na origem antes de ativar o proxy.
+2. Restaure o `.env` com permissão `600` e o `storage/` com permissão `700` como usuário `forge`. Confira o banco restaurado com `sqlite3 -readonly storage/app/database.sqlite 'PRAGMA quick_check'`.
+3. Escolha uma release compatível com o banco. Baixe o pacote e o checksum do GitHub na máquina local. Transfira os dois para o servidor e execute `sha256sum -c v0.1.0+409403b.sha256` na pasta do pacote, substituindo a versão pela escolhida.
+4. Extraia a versão em `releases/`. Dentro de `releases/<versão>/`, crie os links com `ln -s ../../.env .env` e `ln -s ../../storage storage`. Aponte `current` para essa versão antes de iniciar os daemons.
+5. Recrie os daemons e os agendamentos. Atualize o host e os IDs nos scripts, sincronize a receita e confira a instalação com `./scripts/deploy.sh check`. A receita pressupõe uma instalação ativa com banco, chaves e processos existentes.
 
-**Trocar a `APP_KEY`.** Copie a chave atual para `APP_PREVIOUS_KEYS`, defina a nova em `APP_KEY` e reinicie os daemons. Mantenha a antiga na lista, porque os autenticadores já cadastrados continuam cifrados com ela.
+### Manter a receita sincronizada
 
-**Recuperar uma conta sem segundo fator.** A pessoa entra com a senha, escolhe **Usar um código de recuperação** e troca o método perdido em **Segurança**. O Admin não remove o segundo fator de ninguém. Quem perder o método e todos os códigos fica sem acesso, então oriente as pessoas a guardar os códigos fora do celular.
-
-## Atualizar uma instalação do starter ou do piloto
-
-As migrações novas preservam as contas. Elas desativam cadastros de aplicação que ficaram incompletos. O segredo das aplicações antigas não é copiado do piloto, então o titular precisa gerar outro em `/app/developers`.
-
-Os identificadores (`sub`), as chaves e o progresso da Academy e da Conf do piloto também não são copiados. O emissor cria identificadores novos no primeiro login.
+A fonte da receita é [scripts/forge-recipe.sh](scripts/forge-recipe.sh). Depois de alterar esse arquivo, copie o conteúdo para a receita 346572 em **Recipes → Edit**. Antes de executar **Run** para conferir a alteração, verifique se `pending/` está ausente. O Forge mantém o histórico de execuções na própria receita.
