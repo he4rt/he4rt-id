@@ -1,0 +1,65 @@
+Use o driver `he4rt` do Laravel Socialite para iniciar o login e receber o identificador do membro no seu servidor. Este exemplo usa PHP 8.4, Laravel 13 e uma aplicação com sessões habilitadas.
+
+## Instale o SDK local
+
+O pacote está em desenvolvimento. Para testar a versão do repositório, coloque uma cópia do [He4rt ID](https://github.com/he4rt/he4rt-id) na pasta `he4rt-id`, ao lado da pasta do seu projeto. Na raiz do seu app Laravel, registre o diretório local no Composer e instale o pacote.
+
+```bash
+composer config repositories.he4rt path ../he4rt-id/packages/laravel-he4rt-id-sdk
+composer require 'he4rt/laravel-he4rt-id-sdk:@dev'
+```
+
+Mantenha o diretório disponível enquanto usar essa instalação. O Composer pode criar um link simbólico para ele.
+
+## Configure o retorno
+
+Em [Minhas aplicações](/app/developers), crie uma aplicação de **Teste**. Se o clube roda em `http://localhost:8000`, [cadastre o retorno](/docs/apps/registro#escolha-a-url-de-retorno) em `http://localhost:8000/auth/he4rt/callback`. Copie as credenciais para o `.env` do clube e mantenha o segredo fora do Git.
+
+```dotenv
+APP_URL=http://localhost:8000
+HE4RT_ID_CLIENT_ID=seu_client_id
+HE4RT_ID_CLIENT_SECRET=seu_segredo
+```
+
+O SDK usa `https://id.heartdevs.com` por padrão. Se você também roda o ID em sua máquina, por exemplo na porta 8001, cadastre o clube **nessa instância** e defina `HE4RT_ID_ISSUER=http://localhost:8001`. Use nomes de cookies de sessão distintos nos dois projetos. Se mudar o caminho de retorno, configure `HE4RT_ID_REDIRECT_URI` e atualize tanto a rota quanto o cadastro.
+
+## Receba o membro
+
+Adicione estas rotas em `routes/web.php`. O SDK cuida do PKCE e valida o token de identidade. Mantenha a sessão entre as duas requisições para o Socialite conferir a tentativa de login.
+
+```php
+use He4rt\Id\Exceptions\AccessDenied;
+use He4rt\Id\Exceptions\SignInFailed;
+use Illuminate\Support\Facades\Route;
+use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\InvalidStateException;
+
+Route::get('/entrar/he4rt', fn () => Socialite::driver('he4rt')->redirect());
+
+Route::get('/auth/he4rt/callback', function () {
+    try {
+        $member = Socialite::driver('he4rt')->user();
+    } catch (AccessDenied) {
+        return redirect('/')->with('status', 'Você recusou o acesso.');
+    } catch (SignInFailed|InvalidStateException) {
+        return redirect('/')->with('status', 'Inicie o login novamente.');
+    }
+
+    session()->regenerate();
+    session(['member' => $member->getId()]);
+
+    return redirect('/');
+});
+```
+
+Na página inicial do clube, exiba `session('status')` para avisar sobre uma recusa ou falha. Inicie o login com um link comum, inclusive se o app usa Inertia.
+
+```html
+<a href="/entrar/he4rt">Entrar com He4rt ID</a>
+```
+
+## Confira a identidade
+
+Recuse o pedido na primeira tentativa e confira a mensagem. Depois autorize e entre de novo. O valor de `session('member')` deve ser o mesmo nas duas entradas bem-sucedidas.
+
+O exemplo guarda apenas o identificador na sessão. Para autenticar um usuário do Laravel, [associe o identificador ao emissor e à conta local](/docs/login/identidade) e use `Auth::login` com esse usuário. Se precisar de nome ou e-mail, peça esses dados no seu app.

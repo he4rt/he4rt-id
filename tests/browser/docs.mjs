@@ -11,7 +11,11 @@ export async function documentation(browser, issuer) {
     page.on('pageerror', (error) => errors.push(error.message));
     const button = (name) => page.getByRole('button', { name, exact: true });
     const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
-    await page.goto(issuer + '/developers');
+    const missing = await page.goto(issuer + '/docs/ausente');
+    assert.equal(missing.status(), 404);
+    await page.getByRole('link', { name: 'Abrir documentação' }).click();
+    await page.getByRole('banner').getByRole('link', { name: 'Conhecer a integração' }).click();
+    await page.waitForURL(issuer + '/developers');
     await page.getByRole('link', { name: 'Documentação', exact: true }).click();
     await page.waitForURL(issuer + '/docs');
     const menu = page.getByRole('navigation', { name: 'Documentação', exact: true });
@@ -49,6 +53,10 @@ export async function documentation(browser, issuer) {
         assert.equal(await clipboard(), await (await page.request.get(guide + '.md')).text());
     }
     await page.keyboard.press('Control+k');
+    for (const term of ['Laravel', 'SDK', 'Socialite']) {
+        await page.getByRole('searchbox').fill(term);
+        await page.getByRole('dialog').getByRole('link', { name: /Laravel e Socialite/ }).waitFor();
+    }
     await page.getByRole('searchbox').fill('descoberta');
     await page
         .getByRole('dialog')

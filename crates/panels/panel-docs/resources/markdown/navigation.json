@@ -23,6 +23,11 @@
                 "description": "Confira o que chega ao seu servidor quando alguém aceita ou recusa o acesso."
             },
             {
+                "slug": "integracoes/laravel",
+                "title": "Laravel e Socialite",
+                "description": "Instale o SDK local, configure o retorno e teste o login no seu app Laravel."
+            },
+            {
                 "slug": "apps/publicacao",
                 "title": "Publique seu app",
                 "description": "Separe as configurações de teste e produção e confira o login antes de convidar a comunidade."
