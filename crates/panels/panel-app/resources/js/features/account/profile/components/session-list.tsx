@@ -1,3 +1,4 @@
+import { GuideLink } from '../../../../components/guide-link';
 import { Form, router } from '@inertiajs/react';
 import { FormFields } from '@/components/forms/form-fields';
 import { SubmitButton } from '@/components/forms/submit-button';
@@ -78,16 +79,17 @@ export function SessionList({ devices }: { devices: SessionRow[] }) {
                 noValidate
                 resetOnSuccess
                 onSuccess={() => router.flushAll()}
-                className="border-t border-border py-5"
+                className="flex flex-col items-start border-t border-border py-5"
             >
                 <FormFields>
                     <AuthField
                         name="password"
                         label="Senha para sair dos outros dispositivos"
                         autoComplete="current-password"
-                        hint="Você continuará conectado neste navegador. Seus tokens pessoais continuarão válidos."
+                        hint="Você continua neste navegador e seus tokens pessoais continuam válidos. Todos os agentes MCP serão desconectados, mesmo que este seja o único dispositivo."
                     />
                 </FormFields>
+                <GuideLink href={profileUrls.mcpGuide()}>Como reconectar agentes MCP</GuideLink>
                 <SubmitButton
                     variant="secondary"
                     pendingLabel="Encerrando sessões"
@@ -101,7 +103,7 @@ export function SessionList({ devices }: { devices: SessionRow[] }) {
                     method="delete"
                     action={profileUrls.sessions()}
                     title="Sair de todos os dispositivos?"
-                    description="Você também sairá deste navegador. O He4rt ID vai pedir um novo login. Outros aplicativos podem manter sessões próprias."
+                    description="Você sairá do He4rt ID também neste navegador. Todos os agentes MCP precisarão de nova autorização. Seus tokens pessoais continuarão válidos. Outros apps podem manter sessões próprias."
                     trigger={
                         <Button variant="danger-soft" className="min-h-11 w-full sm:w-auto">
                             Sair de todos os dispositivos

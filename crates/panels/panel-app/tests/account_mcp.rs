@@ -20,6 +20,11 @@ struct Agent {
 
 impl Agent {
     async fn authorize(app: &Application, user: &User, choice: &str, write: bool) -> Self {
+        let login = common::sign_in(app, user).await;
+        Self::authorize_from(app, &login, choice, write).await
+    }
+
+    async fn authorize_from(app: &Application, login: &TestResponse, choice: &str, write: bool) -> Self {
         let registered = app
             .post("/oauth/mcp/register")
             .json(json!({"client_name":"Editor","redirect_uris":[CALLBACK],"token_endpoint_auth_method":"none"}))
@@ -30,8 +35,7 @@ impl Agent {
         let url = format!(
             "{AUTHORIZE}?client_id={client}&response_type=code&code_challenge_method=S256&code_challenge={challenge}&redirect_uri={CALLBACK}&state=xyz&resource={RESOURCE}&scope=mcp"
         );
-        let login = common::sign_in(app, user).await;
-        let answer = app.get(url).with_cookies_from(&login).await;
+        let answer = app.get(url).with_cookies_from(login).await;
         let page = answer.assert_inertia();
         page.component("consent/agent").equals("destination", CALLBACK);
         let decision = app
@@ -347,5 +351,134 @@ async fn a_registration_link_only_prefills_for_its_owner_for_fifteen_minutes(app
         .equals("draft", Value::Null)
         .equals("draftUnavailable", true);
     assert!(identity::queries::published_by(&owner).await?.is_empty());
+    Ok(())
+}
+
+#[derive(Clone, Copy)]
+enum SecurityAction {
+    SignOutOthers,
+    SignOutAll,
+    ChangePassword,
+    ResetPassword,
+}
+
+#[laravel::test(app = common::create)]
+async fn collective_sign_out_revokes_agents_even_on_the_only_device(app: Application) -> laravel::Result<()> {
+    verify_security_effects(&app, SecurityAction::SignOutOthers, false).await
+}
+
+#[laravel::test(app = common::create)]
+async fn collective_sign_out_keeps_only_the_current_browser_and_personal_token(
+    app: Application,
+) -> laravel::Result<()> {
+    verify_security_effects(&app, SecurityAction::SignOutOthers, true).await
+}
+
+#[laravel::test(app = common::create)]
+async fn signing_out_everywhere_preserves_only_the_personal_token(app: Application) -> laravel::Result<()> {
+    verify_security_effects(&app, SecurityAction::SignOutAll, true).await
+}
+
+#[laravel::test(app = common::create)]
+async fn a_password_change_preserves_only_the_current_browser(app: Application) -> laravel::Result<()> {
+    verify_security_effects(&app, SecurityAction::ChangePassword, true).await
+}
+
+#[laravel::test(app = common::create)]
+async fn a_password_reset_revokes_all_sessions_tokens_and_agents(app: Application) -> laravel::Result<()> {
+    verify_security_effects(&app, SecurityAction::ResetPassword, true).await
+}
+
+async fn verify_security_effects(
+    app: &Application,
+    action: SecurityAction,
+    another_device: bool,
+) -> laravel::Result<()> {
+    use SecurityAction::*;
+    let user = User::factory().create().await?;
+    let token = laravel::auth::PersonalAccessToken::create(&user, "CLI")
+        .scopes([accounts::identity::ACCOUNT_READ])
+        .await?;
+    let bearer = format!("Bearer {}", token.plain_text());
+    let login = common::sign_in(app, &user).await;
+    let other = if another_device {
+        Some(common::sign_in(app, &user).await)
+    } else {
+        None
+    };
+    let agent = Agent::authorize_from(app, &login, "allow", false).await;
+    let issued = agent.exchange(app, VERIFIER, RESOURCE).await.assert_ok().json();
+    let access = issued["access_token"].as_str().unwrap();
+    app.get("/api/me").header("authorization", &bearer).await.assert_ok();
+    rpc(app, access, "tools/list", json!({})).await.assert_ok();
+    let security = "/app/account/security";
+    app.get(security)
+        .with_cookies_from(&login)
+        .await
+        .assert_inertia()
+        .has_count("devices", 1 + usize::from(another_device));
+    let response = match action {
+        SignOutOthers => {
+            app.delete("/app/account/other-sessions")
+                .with_cookies_from(&login)
+                .json(json!({"password":"password"}))
+                .await
+        }
+        SignOutAll => {
+            app.delete("/app/account/sessions")
+                .with_cookies_from(&login)
+                .json(json!({}))
+                .await
+        }
+        ChangePassword => {
+            app.put(security)
+                .with_cookies_from(&login)
+                .form([
+                    ("current_password", "password"),
+                    ("password", "new-password"),
+                    ("password_confirmation", "new-password"),
+                ])
+                .await
+        }
+        ResetPassword => {
+            let mail = laravel::mail::fake();
+            app.post("/forgot-password")
+                .form([("email", user.email.as_str())])
+                .await
+                .assert_redirect();
+            let emails = mail.queued::<laravel::auth::ResetPasswordEmail>();
+            app.post("/reset-password")
+                .form([
+                    ("email", user.email.as_str()),
+                    ("token", emails[0].mailable().token.as_str()),
+                    ("password", "new-password"),
+                    ("password_confirmation", "new-password"),
+                ])
+                .await
+        }
+    };
+    if matches!(action, SignOutOthers | ChangePassword) {
+        response.assert_redirect_to(security);
+        app.get(security).with_cookies_from(&response).await.assert_ok();
+    } else {
+        response.assert_redirect_to("/login");
+        app.get(security)
+            .with_cookies_from(&login)
+            .await
+            .assert_redirect_to("/login");
+    }
+    if let Some(other) = other {
+        app.get(security)
+            .with_cookies_from(&other)
+            .await
+            .assert_redirect_to("/login");
+    }
+    rpc(app, access, "tools/list", json!({})).await.assert_unauthorized();
+    let api = app.get("/api/me").header("authorization", &bearer).await;
+    if matches!(action, ChangePassword | ResetPassword) {
+        api.assert_unauthorized();
+    } else {
+        api.assert_ok();
+    }
     Ok(())
 }

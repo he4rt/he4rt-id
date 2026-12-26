@@ -1,3 +1,4 @@
+import { GuideLink } from '../../../../components/guide-link';
 import { router } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { useIdentity } from '../../../../hooks/use-identity';
@@ -80,11 +81,12 @@ export default function Security({
                     title="Alterar senha"
                     description={
                         enabled
-                            ? 'Você continuará conectado neste dispositivo. As outras sessões serão encerradas e seus tokens pessoais serão revogados.'
+                            ? 'Você continua neste navegador. As outras sessões serão encerradas, os tokens pessoais serão revogados e todos os agentes MCP precisarão de nova autorização.'
                             : 'Ao trocar sua senha, você continuará conectado neste dispositivo e sairá dos demais.'
                     }
                     submit="Alterar senha"
                 >
+                    {enabled && <GuideLink href={profileUrls.mcpGuide()}>Como reconectar agentes MCP</GuideLink>}
                     <Input type="hidden" name="username" autoComplete="username" value={account.email} />
                     <AuthField
                         name="current_password"
