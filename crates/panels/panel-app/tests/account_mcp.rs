@@ -130,8 +130,21 @@ async fn consent_pkce_resource_and_token_rotation(app: Application) -> laravel::
         .await
         .assert_json_path("result.structuredContent.id", user.id);
     let refresh = tokens["refresh_token"].as_str().unwrap();
+    app.travel(3601.seconds());
+    rpc(&app, access, "tools/list", json!({}))
+        .await
+        .assert_unauthorized()
+        .assert_header(
+            "www-authenticate",
+            &format!(
+                "Bearer resource_metadata=\"{}/.well-known/oauth-protected-resource/mcp\", scope=\"mcp\", error=\"invalid_token\"",
+                common::ISSUER
+            ),
+        );
     let next = agent.refresh(&app, refresh).await.assert_ok().json();
-    rpc(&app, access, "tools/list", json!({})).await.assert_unauthorized();
+    rpc(&app, next["access_token"].as_str().unwrap(), "tools/list", json!({}))
+        .await
+        .assert_ok();
     agent.refresh(&app, refresh).await.assert_status(400);
     rpc(&app, next["access_token"].as_str().unwrap(), "tools/list", json!({}))
         .await
@@ -173,7 +186,14 @@ async fn tools_are_limited_to_the_owner_even_for_administrators(app: Application
     assert!(!list.json().to_string().contains(&credentials.secret));
     assert!(!list.json().to_string().contains(&foreign.client_id));
     let edit = async |id: &str| {
-        rpc(&app,access,"tools/call",json!({"name":"update_application_profile","arguments":{"client_id":id,"description":"Clube de leitura","published":true}})).await
+        let args = json!({"client_id": id, "description": "Clube de leitura", "published": true});
+        rpc(
+            &app,
+            access,
+            "tools/call",
+            json!({"name": "update_application_profile", "arguments": args}),
+        )
+        .await
     };
     edit(&foreign.client_id).await.assert_json_path("result.isError", true);
     edit(&mine.client_id)

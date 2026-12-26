@@ -21,20 +21,25 @@ pub fn routes(route: &mut Router) {
 }
 
 async fn metadata() -> Json<Value> {
-    Json(
-        json!({"resource":resource(),"authorization_servers":[issuer()],"scopes_supported":["mcp"],"bearer_methods_supported":["header"]}),
-    )
+    Json(json!({
+        "resource": resource(),
+        "authorization_servers": [issuer()],
+        "scopes_supported": ["mcp"],
+        "bearer_methods_supported": ["header"]
+    }))
 }
 
 async fn discovery() -> Json<Value> {
     Json(json!({
-        "issuer":issuer(),
-        "authorization_endpoint":format!("{}/app/mcp/authorize",origin()),
-        "registration_endpoint":format!("{}/register",issuer()),
-        "token_endpoint":format!("{}/token",issuer()),
-        "response_types_supported":["code"], "grant_types_supported":["authorization_code","refresh_token"],
-        "token_endpoint_auth_methods_supported":["none"], "code_challenge_methods_supported":["S256"],
-        "scopes_supported":["mcp"]
+        "issuer": issuer(),
+        "authorization_endpoint": format!("{}/app/mcp/authorize", origin()),
+        "registration_endpoint": format!("{}/register", issuer()),
+        "token_endpoint": format!("{}/token", issuer()),
+        "response_types_supported": ["code"],
+        "grant_types_supported": ["authorization_code", "refresh_token"],
+        "token_endpoint_auth_methods_supported": ["none"],
+        "code_challenge_methods_supported": ["S256"],
+        "scopes_supported": ["mcp"]
     }))
 }
 
@@ -91,10 +96,13 @@ async fn serve(request: Request) -> laravel::Result<Response> {
         None => None,
     };
     let Some(access) = access else {
-        let challenge = format!(
+        let mut challenge = format!(
             "Bearer resource_metadata=\"{}/.well-known/oauth-protected-resource/mcp\", scope=\"mcp\"",
             origin()
         );
+        if request.header("authorization").is_some() {
+            challenge.push_str(", error=\"invalid_token\"");
+        }
         return Ok(error("invalid_token")
             .with_status(401)
             .with_header("www-authenticate", challenge));
