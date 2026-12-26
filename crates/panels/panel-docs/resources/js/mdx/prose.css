@@ -47,7 +47,16 @@
 }
 
 .docs-prose pre code {
-    @apply bg-transparent p-0 font-mono text-sm leading-6 whitespace-pre text-foreground;
+    @apply bg-transparent p-0 font-mono whitespace-pre text-foreground;
+    font-size: inherit;
+    line-height: inherit;
+    counter-reset: line;
+}
+
+.docs-prose pre .line::before {
+    @apply me-4 inline-block w-[2ch] text-end text-muted/60 select-none;
+    counter-increment: line;
+    content: counter(line);
 }
 
 [data-theme='dark'] .docs-prose pre span[style] {

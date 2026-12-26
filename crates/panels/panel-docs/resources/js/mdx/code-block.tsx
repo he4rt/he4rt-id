@@ -27,10 +27,12 @@ export function CodeBlock({ children }: { children?: ReactNode }) {
 
     const Icon = message === 'Copiado' ? Check : Copy;
     return (
-        <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-surface">
-            <div className="flex min-h-11 items-center justify-between gap-2 border-b border-border ps-4 pe-1 text-xs font-medium text-muted">
-                <span>{language && language !== 'text' ? language : 'Exemplo'}</span>
-                <span role="status" className="ms-auto">
+        <div className="relative flex min-w-0 flex-row-reverse items-start border border-border bg-surface">
+            <div className="shrink-0 pt-1.5 text-muted sm:pt-3">
+                <span
+                    role="status"
+                    className="absolute end-11 top-2 bg-surface px-2 text-sm leading-10 empty:hidden sm:top-3"
+                >
                     {message}
                 </span>
                 <Button aria-label="Copiar código" variant="ghost" isIconOnly className="size-11" onPress={copy}>
@@ -39,8 +41,9 @@ export function CodeBlock({ children }: { children?: ReactNode }) {
             </div>
             <pre
                 ref={code}
+                aria-label={language && language !== 'text' ? `Exemplo em ${language}` : 'Exemplo de código'}
                 tabIndex={0}
-                className="overflow-x-auto p-4 text-sm leading-6 outline-offset-[-2px] focus-visible:outline-2 focus-visible:outline-focus"
+                className="min-w-0 flex-1 overflow-x-auto px-3 py-4 text-sm leading-6 outline-offset-[-2px] sm:px-5 sm:py-5 sm:text-base sm:leading-7 focus-visible:outline-2 focus-visible:outline-focus"
             >
                 {children}
             </pre>
