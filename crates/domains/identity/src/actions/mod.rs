@@ -6,6 +6,7 @@ mod review_client;
 mod revoke_access;
 mod rotate_key;
 mod rotate_secret;
+mod update_client_profile;
 
 use argon2::{Argon2, PasswordHasher};
 
@@ -17,6 +18,7 @@ pub use review_client::review_client;
 pub use revoke_access::revoke_access;
 pub use rotate_key::rotate_key;
 pub use rotate_secret::rotate_secret;
+pub use update_client_profile::update_client_profile;
 
 use crate::{Attempt, Grant};
 

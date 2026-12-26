@@ -1,6 +1,7 @@
-use super::super::data::PublicApplication;
+use super::super::{data::PublicApplication, requests::UpdateProfile};
 use crate::shared::{data::ProjectInfo, head::public};
-use identity::Client;
+use accounts::User;
+use identity::{Client, actions};
 use laravel::head;
 use laravel::inertia::{self, Page};
 use laravel::prelude::*;
@@ -28,4 +29,16 @@ pub async fn show(Params(client_id): Params<String>) -> laravel::Result<Page> {
             profile,
         },
     ))
+}
+
+pub async fn update(
+    Authenticated(actor): Authenticated<User>,
+    client: Client,
+    Valid(input): Valid<UpdateProfile>,
+) -> laravel::Result<Redirect> {
+    laravel::abort_unless(
+        actions::update_client_profile(&actor, &client, input.into()).await?,
+        404,
+    )?;
+    Ok(Redirect::back().with("status", "Informações do projeto salvas."))
 }

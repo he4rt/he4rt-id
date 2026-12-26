@@ -50,3 +50,26 @@ pub struct RotateSecret {
     #[validate(accepted.message("Confirme a troca de segredo."))]
     pub confirmed: bool,
 }
+
+#[laravel::input]
+#[validate(authorize(ClientPolicy::manage, route))]
+pub struct UpdateProfile {
+    #[validate(max_length(500).message("Use até 500 caracteres."))]
+    description: Option<String>,
+    #[validate(bail, max_length(2048), url("https").message("Informe um link HTTPS válido."))]
+    repository_url: Option<String>,
+    #[validate(bail, max_length(2048), url("https").message("Informe um link HTTPS válido."))]
+    landing_url: Option<String>,
+    published: Option<bool>,
+}
+
+impl From<UpdateProfile> for ClientProfile {
+    fn from(input: UpdateProfile) -> Self {
+        Self {
+            description: input.description,
+            repository_url: input.repository_url,
+            landing_url: input.landing_url,
+            published: input.published.unwrap_or(false),
+        }
+    }
+}

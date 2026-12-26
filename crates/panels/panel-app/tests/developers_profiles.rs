@@ -78,3 +78,67 @@ async fn a_site_alone_can_be_shared_with_members_without_publishing(app: Applica
         .equals("grants.0.published", false);
     Ok(())
 }
+
+#[laravel::test(app = common::create)]
+async fn only_the_owner_can_edit_publish_and_withdraw_the_profile(app: Application) -> laravel::Result<()> {
+    let owner = User::factory().create().await?;
+    let other = User::factory().create().await?;
+    let admin = User::factory().admin().create().await?;
+    let login = common::sign_in(&app, &owner).await;
+    app.post(DIRECTORY)
+        .with_cookies_from(&login)
+        .json(json!({"name":"Clube","environment":"sandbox","callback":"https://clube.example/retorno"}))
+        .await
+        .assert_redirect();
+    let client = Client::query().first_or_fail().await?;
+    let profile = format!("{DIRECTORY}/{}/profile", client.id);
+    let public = format!("/apps/{}", client.client_id);
+    assert!(!client.published);
+    assert!(actions::review_client(&admin, &client, Decision::Approve).await?);
+    app.put(&profile).await.assert_redirect_to("/login");
+    let stranger = common::sign_in(&app, &other).await;
+    let changes = json!({"description":"Olá", "published":true,"callback":"https://outro.example/callback"});
+    app.put(&profile)
+        .with_cookies_from(&stranger)
+        .json(changes.clone())
+        .await
+        .assert_forbidden();
+    app.put(&profile)
+        .with_cookies_from(&login)
+        .json(json!({"published":true}))
+        .await
+        .assert_invalid(&["description"]);
+    app.put(&profile)
+        .with_cookies_from(&login)
+        .json(json!({"landing_url":"https://user:secret@site.example/"}))
+        .await
+        .assert_invalid(&["landing_url"]);
+    app.get(&public).await.assert_not_found();
+    app.put(&profile)
+        .with_cookies_from(&login)
+        .json(changes)
+        .await
+        .assert_redirect();
+    app.get(&public)
+        .await
+        .assert_inertia()
+        .equals("profile.description", "Olá");
+    let saved = Client::find_or_fail(client.id).await?;
+    assert_eq!(client.callback, saved.callback);
+    assert_eq!(client.secret_hash, saved.secret_hash);
+    app.put(&profile)
+        .with_cookies_from(&login)
+        .json(json!({"description":null}))
+        .await
+        .assert_redirect();
+    app.get(&public).await.assert_not_found();
+    let hidden = Client::find_or_fail(client.id).await?;
+    assert!(hidden.description.is_none() && !hidden.published);
+    assert!(actions::disable_client(&owner, &client).await?);
+    app.put(&profile)
+        .with_cookies_from(&login)
+        .json(json!({"description":"Olá"}))
+        .await
+        .assert_not_found();
+    Ok(())
+}

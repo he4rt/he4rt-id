@@ -20,6 +20,7 @@ pub fn routes(route: &mut Router) {
             .middleware(Throttle::per_minute(20).bucket("application-changes"))
             .group(|route| {
                 route.post("/developers", applications::store);
+                route.put("/developers/{client}/profile", profiles::update);
                 route
                     .post("/developers/{client}/secrets", secrets::store)
                     .middleware(RequirePassword::within(10.minutes()));
