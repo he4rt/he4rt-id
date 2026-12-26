@@ -110,4 +110,4 @@ A última linha abre o Chromium e percorre documentação, cadastro, SSO, Develo
 
 Siga o [guia de deploy](../DEPLOY.md).
 
-[Plano de evolução](research/4-step/roadmap.md) · [Pesquisa de arquitetura](research/README.md) · [Design](../DESIGN.md)
+[Design](../DESIGN.md)
