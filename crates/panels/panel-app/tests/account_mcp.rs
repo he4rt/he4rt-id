@@ -19,12 +19,7 @@ struct Agent {
 }
 
 impl Agent {
-    async fn authorize(app: &Application, user: &User, choice: &str, write: bool) -> Self {
-        let login = common::sign_in(app, user).await;
-        Self::authorize_from(app, &login, choice, write).await
-    }
-
-    async fn authorize_from(app: &Application, login: &TestResponse, choice: &str, write: bool) -> Self {
+    async fn register(app: &Application, state: &str) -> (String, String) {
         let registered = app
             .post("/oauth/mcp/register")
             .json(json!({"client_name":"Editor","redirect_uris":[CALLBACK],"token_endpoint_auth_method":"none"}))
@@ -33,8 +28,18 @@ impl Agent {
         let client = registered.json()["client_id"].as_str().unwrap().to_owned();
         let challenge = BASE64_URL_SAFE_NO_PAD.encode(Sha256::digest(VERIFIER));
         let url = format!(
-            "{AUTHORIZE}?client_id={client}&response_type=code&code_challenge_method=S256&code_challenge={challenge}&redirect_uri={CALLBACK}&state=xyz&resource={RESOURCE}&scope=mcp"
+            "{AUTHORIZE}?client_id={client}&response_type=code&code_challenge_method=S256&code_challenge={challenge}&redirect_uri={CALLBACK}&state={state}&resource={RESOURCE}&scope=mcp"
         );
+        (client, url)
+    }
+
+    async fn authorize(app: &Application, user: &User, choice: &str, write: bool) -> Self {
+        let login = common::sign_in(app, user).await;
+        Self::authorize_from(app, &login, choice, write).await
+    }
+
+    async fn authorize_from(app: &Application, login: &TestResponse, choice: &str, write: bool) -> Self {
+        let (client, url) = Self::register(app, "xyz").await;
         let answer = app.get(url).with_cookies_from(login).await;
         let page = answer.assert_inertia();
         page.component("consent/agent").equals("destination", CALLBACK);
@@ -480,5 +485,104 @@ async fn verify_security_effects(
     } else {
         api.assert_ok();
     }
+    Ok(())
+}
+
+async fn open_request(app: &Application, login: &TestResponse, url: &str) -> String {
+    let response = app.get(url).with_cookies_from(login).await;
+    let page = response.assert_inertia();
+    page.component("consent/agent")
+        .equals("answered", false)
+        .missing("challenge")
+        .missing("state");
+    page.prop("flow").unwrap().as_str().unwrap().to_owned()
+}
+
+async fn decide_request(app: &Application, login: &TestResponse, flow: &str, choice: &str) -> TestResponse {
+    app.post(AUTHORIZE)
+        .with_cookies_from(login)
+        .header("X-Inertia", "true")
+        .json(json!({"flow": flow, "choice": choice}))
+        .await
+}
+
+#[laravel::test(app = common::create)]
+async fn independent_agent_requests_can_be_decided_in_either_order(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let login = common::sign_in(&app, &user).await;
+    for deny_first in [true, false] {
+        let (_, url_a) = Agent::register(&app, "one").await;
+        let (client, url_b) = Agent::register(&app, "two").await;
+        let a = open_request(&app, &login, &url_a).await;
+        let b = open_request(&app, &login, &url_b).await;
+        assert_ne!(a, b);
+        let mut requests = [(&a, "deny", "one"), (&b, "allow", "two")];
+        if !deny_first {
+            requests.reverse();
+        }
+        for (flow, choice, state) in requests {
+            let result = decide_request(&app, &login, flow, choice).await;
+            let url = url::Url::parse(result.header("x-inertia-location").unwrap()).unwrap();
+            let fields: std::collections::HashMap<_, _> = url.query_pairs().collect();
+            assert_eq!(fields["state"], state);
+            if choice == "deny" {
+                assert_eq!(fields["error"], "access_denied");
+            } else {
+                let agent = Agent {
+                    client: client.clone(),
+                    code: fields["code"].to_string(),
+                };
+                agent.exchange(&app, VERIFIER, RESOURCE).await.assert_ok();
+            }
+            decide_request(&app, &login, flow, "allow").await.assert_status(410);
+        }
+    }
+    app.assert_database_count("mcp_grants", 2).await;
+    Ok(())
+}
+
+#[laravel::test(app = common::create)]
+async fn duplicate_tabs_share_one_decision_even_after_refusal(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let login = common::sign_in(&app, &user).await;
+    for (first, second) in [("allow", "deny"), ("deny", "allow")] {
+        let (_, url) = Agent::register(&app, "same").await;
+        let a = open_request(&app, &login, &url).await;
+        let b = open_request(&app, &login, &url).await;
+        assert_eq!(a, b);
+        decide_request(&app, &login, &a, first).await.assert_status(409);
+        decide_request(&app, &login, &b, second).await.assert_status(410);
+        app.get(&url)
+            .with_cookies_from(&login)
+            .await
+            .assert_inertia()
+            .equals("answered", true);
+    }
+    app.assert_database_count("mcp_grants", 1).await;
+    Ok(())
+}
+
+#[laravel::test(app = common::create)]
+async fn agent_requests_are_scoped_to_the_browser_bounded_and_expire_separately(
+    app: Application,
+) -> laravel::Result<()> {
+    app.freeze_time();
+    let user = User::factory().create().await?;
+    let login = common::sign_in(&app, &user).await;
+    let other = common::sign_in(&app, &user).await;
+    let (_, url) = Agent::register(&app, "first").await;
+    let first = open_request(&app, &login, &url).await;
+    let next = open_request(&app, &login, &url.replace("state=first", "state=next")).await;
+    app.travel(60.seconds());
+    let mut latest = String::new();
+    for index in 1..=7 {
+        latest = open_request(&app, &login, &url.replace("state=first", &format!("state={index}"))).await;
+    }
+    decide_request(&app, &login, &first, "allow").await.assert_status(410);
+    decide_request(&app, &other, &latest, "allow").await.assert_status(410);
+    app.travel(540.seconds());
+    decide_request(&app, &login, &next, "allow").await.assert_status(410);
+    decide_request(&app, &login, &latest, "allow").await.assert_status(409);
+    app.assert_database_count("mcp_grants", 1).await;
     Ok(())
 }

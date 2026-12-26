@@ -20,6 +20,7 @@ pub struct Decide {
 pub struct AuthorizeAgent {
     #[validate(regex(r"\A(allow|deny)\z"))]
     pub choice: String,
+    #[validate(regex(r"\A[A-Za-z0-9_-]{43}\z"))]
     pub flow: String,
     pub edit_apps: Option<bool>,
     pub revoke_connections: Option<bool>,

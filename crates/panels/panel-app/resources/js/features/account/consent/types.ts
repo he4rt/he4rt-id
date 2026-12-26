@@ -12,4 +12,5 @@ export type AgentConfirmation = {
     destination: string;
     email: string;
     flow: string;
+    answered: boolean;
 };

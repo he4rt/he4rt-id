@@ -11,6 +11,7 @@ pub struct Confirmation<'a> {
 
 #[derive(serde::Serialize)]
 pub struct AgentConfirmation<'a> {
+    pub answered: bool,
     pub flow: &'a str,
     pub agent: &'a str,
     pub destination: &'a str,

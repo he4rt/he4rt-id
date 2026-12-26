@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use accounts::User;
 use base64::{Engine, prelude::BASE64_URL_SAFE_NO_PAD};
-use laravel::{auth::Authorizable, crypt, model::create};
+use laravel::{auth::Authorizable, cache, crypt, model::create, time::ToSpan};
 use serde::{Deserialize, Serialize};
 use url::Url;
 
@@ -91,7 +91,10 @@ impl Registration {
     }
 }
 
-#[derive(Serialize, Deserialize)]
+const CONSENT_TTL: i64 = 600;
+const MAX_REQUESTS: usize = 8;
+
+#[derive(Clone, Serialize, Deserialize)]
 pub struct Consent {
     pub agent: String,
     pub redirect_uri: String,
@@ -101,6 +104,7 @@ pub struct Consent {
     challenge: String,
     state: Option<String>,
     expires: i64,
+    pub answered: bool,
 }
 
 pub fn consent(user: &User, fields: &Fields) -> Option<Consent> {
@@ -128,38 +132,88 @@ pub fn consent(user: &User, fields: &Fields) -> Option<Consent> {
         client_hash: hash(client_id),
         challenge: challenge.clone(),
         state: fields.get("state").cloned(),
-        expires: now() + 600,
+        expires: now() + CONSENT_TTL,
+        answered: false,
     })
 }
 
+// Read under the same lock used to write. Parallel HTTP requests can each hold
+// an older copy of the browser session when two tabs submit together.
+async fn update_requests<T>(binding: &str, update: impl FnOnce(&mut Vec<Consent>) -> T) -> laravel::Result<T> {
+    let key = format!("mcp-consent:{}", hash(binding));
+    cache::lock(&format!("{key}:lock"), 10.seconds())?
+        .block(3.seconds())
+        .get(async || {
+            let requests: Option<Vec<Consent>> = cache::get(&key).await?;
+            let mut requests = requests.unwrap_or_default();
+            requests.retain(|request| request.expires > now());
+            let result = update(&mut requests);
+            cache::put(&key, requests, CONSENT_TTL.seconds()).await?;
+            Ok(result)
+        })
+        .await
+}
+
 impl Consent {
+    pub async fn remember(self, binding: &str) -> laravel::Result<Self> {
+        update_requests(binding, |requests| {
+            if let Some(duplicate) = requests.iter().find(|other| {
+                other.user_id == self.user_id
+                    && other.client_hash == self.client_hash
+                    && other.redirect_uri == self.redirect_uri
+                    && other.challenge == self.challenge
+                    && other.state == self.state
+            }) {
+                return duplicate.clone();
+            }
+            if requests.len() >= MAX_REQUESTS {
+                let oldest = requests.iter().position(|request| request.answered).unwrap_or(0);
+                requests.remove(oldest);
+            }
+            requests.push(self.clone());
+            self
+        })
+        .await
+    }
+
+    async fn claim(user: &User, binding: &str, flow: &str) -> laravel::Result<Option<Self>> {
+        update_requests(binding, |requests| {
+            let request = requests
+                .iter_mut()
+                .find(|request| request.user_id == user.id && request.flow == flow && !request.answered)?;
+            request.answered = true;
+            Some(request.clone())
+        })
+        .await
+    }
+
     pub async fn decide(
-        self,
         user: &User,
+        binding: &str,
         flow: &str,
         allow: bool,
         edit_apps: bool,
         revoke_connections: bool,
     ) -> laravel::Result<Option<String>> {
         user.authorize(identity::ClientPolicy::connections, ()).await?;
-        if self.user_id != user.id || self.flow != flow || self.expires <= now() {
+        let Some(consent) = Self::claim(user, binding, flow).await? else {
             return Ok(None);
-        }
-        let mut url = Url::parse(&self.redirect_uri)?;
+        };
+        let mut url = Url::parse(&consent.redirect_uri)?;
         if allow {
             let code = random();
             create!(Grant {
                 user_id: user.id,
                 identity_version: user.identity_version,
-                agent: self.agent,
-                client_hash: self.client_hash,
-                redirect_uri: self.redirect_uri,
+                agent: consent.agent,
+                client_hash: consent.client_hash,
+                redirect_uri: consent.redirect_uri,
                 resource: resource(),
                 edit_apps,
                 revoke_connections,
-                flow: self.flow,
+                flow: consent.flow,
                 code_hash: hash(&code),
-                challenge: self.challenge,
+                challenge: consent.challenge,
                 access_until: 0,
                 expires: now() + 60
             })
@@ -168,7 +222,7 @@ impl Consent {
         } else {
             url.query_pairs_mut().append_pair("error", "access_denied");
         }
-        if let Some(state) = self.state {
+        if let Some(state) = consent.state {
             url.query_pairs_mut().append_pair("state", &state);
         }
         Ok(Some(url.into()))

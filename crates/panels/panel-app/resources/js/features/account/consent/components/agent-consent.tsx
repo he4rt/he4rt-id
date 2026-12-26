@@ -7,9 +7,9 @@ import type { AgentConfirmation } from '../types';
 import { urls } from '../urls';
 
 export function AgentConsent({ agent, destination, email, flow }: AgentConfirmation) {
-    const [failed, setFailed] = useState(false);
+    const [failed, setFailed] = useState<'unavailable' | 'network'>();
     function failure() {
-        setFailed(true);
+        setFailed('network');
         return false;
     }
     return (
@@ -43,7 +43,10 @@ export function AgentConsent({ agent, destination, email, flow }: AgentConfirmat
                 transform={(data) => ({ ...data, flow })}
                 method="post"
                 onError={failure}
-                onHttpException={failure}
+                onHttpException={(response) => {
+                    setFailed(response.status === 410 ? 'unavailable' : 'network');
+                    return false;
+                }}
                 onNetworkError={failure}
             >
                 {({ processing }) => (
@@ -72,17 +75,24 @@ export function AgentConsent({ agent, destination, email, flow }: AgentConfirmat
                                 value="deny"
                                 variant="secondary"
                                 className="min-h-11 grow"
-                                isDisabled={failed}
+                                isDisabled={Boolean(failed)}
                             >
                                 Recusar
                             </SubmitButton>
-                            <SubmitButton name="choice" value="allow" className="min-h-11 grow" isDisabled={failed}>
+                            <SubmitButton
+                                name="choice"
+                                value="allow"
+                                className="min-h-11 grow"
+                                isDisabled={Boolean(failed)}
+                            >
                                 Conectar agente
                             </SubmitButton>
                         </div>
                         {failed && (
                             <Typography.Paragraph role="alert" className="text-danger" size="sm">
-                                Volte ao agente e inicie uma nova conexão.
+                                {failed === 'unavailable'
+                                    ? 'Este pedido já foi respondido ou expirou. Confira o resultado no agente. Se ele ainda aguarda a conexão, faça um novo pedido por lá.'
+                                    : 'Não foi possível confirmar a resposta. Volte ao agente e inicie uma nova conexão.'}
                             </Typography.Paragraph>
                         )}
                     </>
