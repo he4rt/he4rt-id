@@ -1,0 +1,381 @@
+{
+    "chromium": "161.0.8219.4",
+    "review": "931bd17",
+    "screens": [
+        {
+            "role": "guest",
+            "url": "/",
+            "status": 200,
+            "finalUrl": "/",
+            "panel": "he4rt-id",
+            "heading": "Uma conta.\nToda a He4rt.",
+            "links": [
+                ["He4rt ID", "/"],
+                ["Developers", "/developers"],
+                ["Entrar", "/login"],
+                ["Criar conta", "/register"],
+                ["Entrar", "/login"],
+                ["He4rt Developers", "/developers"],
+                ["OpenID Connect", "/.well-known/openid-configuration"]
+            ],
+            "linksToDocs": 0
+        },
+        {
+            "role": "guest",
+            "url": "/developers",
+            "status": 200,
+            "finalUrl": "/developers",
+            "panel": "he4rt-id",
+            "heading": "Login He4rt\nno seu app.",
+            "links": [
+                ["He4rt ID", "/"],
+                ["Developers", "/developers"],
+                ["Entrar", "/login"],
+                ["Entrar com He4rt ID", "/app/developers"],
+                ["Documentação", "/docs"],
+                ["He4rt Developers", "/developers"],
+                ["OpenID Connect", "/.well-known/openid-configuration"]
+            ],
+            "linksToDocs": 1
+        },
+        {
+            "role": "guest",
+            "url": "/docs",
+            "status": 200,
+            "finalUrl": "/docs",
+            "panel": "docs",
+            "heading": "Conheça o He4rt ID",
+            "links": [
+                ["He4rt ID / Docs", "/docs"],
+                ["Developers", "/developers"],
+                ["Conheça o He4rt ID", "/docs"],
+                ["llms.txt", "/llms.txt"],
+                ["llms-full.txt", "/llms-full.txt"]
+            ],
+            "linksToDocs": 19
+        },
+        {
+            "role": "guest",
+            "url": "/docs/ausente",
+            "status": 404,
+            "finalUrl": "/docs/ausente",
+            "panel": "he4rt-id",
+            "heading": "Página não encontrada",
+            "links": [["Voltar ao início", "/"]],
+            "linksToDocs": 0
+        },
+        {
+            "role": "guest",
+            "url": "/apps/app000000000000000000000001",
+            "status": 200,
+            "finalUrl": "/apps/app000000000000000000000001",
+            "panel": "he4rt-id",
+            "heading": "Clube de Leitura 001",
+            "links": [
+                ["He4rt ID", "/"],
+                ["Developers", "/developers"],
+                ["Entrar", "/login"],
+                ["He4rt Developers", "/developers"],
+                ["OpenID Connect", "/.well-known/openid-configuration"]
+            ],
+            "linksToDocs": 0
+        },
+        {
+            "role": "fresh",
+            "url": "/",
+            "status": 200,
+            "finalUrl": "/app",
+            "panel": "he4rt-id",
+            "heading": "Minha conta",
+            "links": [
+                ["He4rt ID", "/app"],
+                ["Início", "/app"],
+                ["Meu perfil", "/app/account/profile"],
+                ["Segurança", "/app/account/security"],
+                ["Developers", "/app/developers"]
+            ],
+            "connections": 88,
+            "lastEvents": 8,
+            "linksToDocs": 1
+        },
+        {
+            "role": "fresh",
+            "url": "/app",
+            "status": 200,
+            "finalUrl": "/app",
+            "panel": "he4rt-id",
+            "heading": "Minha conta",
+            "links": [
+                ["He4rt ID", "/app"],
+                ["Início", "/app"],
+                ["Meu perfil", "/app/account/profile"],
+                ["Segurança", "/app/account/security"],
+                ["Developers", "/app/developers"]
+            ],
+            "connections": 88,
+            "lastEvents": 8,
+            "linksToDocs": 1
+        },
+        {
+            "role": "fresh",
+            "url": "/app/developers",
+            "status": 200,
+            "finalUrl": "/app/developers",
+            "panel": "he4rt-id",
+            "heading": "He4rt Developers",
+            "links": [
+                ["He4rt ID", "/app"],
+                ["Início", "/app"],
+                ["Meu perfil", "/app/account/profile"],
+                ["Segurança", "/app/account/security"],
+                ["Developers", "/app/developers"]
+            ],
+            "linksToDocs": 0
+        },
+        {
+            "role": "fresh",
+            "url": "/app/developers/1",
+            "status": 200,
+            "finalUrl": "/app/developers/1",
+            "panel": "he4rt-id",
+            "heading": "Clube de Leitura 001",
+            "links": [
+                ["He4rt ID", "/app"],
+                ["Início", "/app"],
+                ["Meu perfil", "/app/account/profile"],
+                ["Segurança", "/app/account/security"],
+                ["Developers", "/app/developers"],
+                ["Minhas aplicações", "/app/developers"],
+                ["", "http://localhost:18957/.well-known/openid-configuration"]
+            ],
+            "lastEvents": 30,
+            "linksToDocs": 0
+        },
+        {
+            "role": "fresh",
+            "url": "/docs",
+            "status": 200,
+            "finalUrl": "/docs",
+            "panel": "docs",
+            "heading": "Conheça o He4rt ID",
+            "links": [
+                ["He4rt ID / Docs", "/docs"],
+                ["Developers", "/developers"],
+                ["Conheça o He4rt ID", "/docs"],
+                ["llms.txt", "/llms.txt"],
+                ["llms-full.txt", "/llms-full.txt"]
+            ],
+            "linksToDocs": 19
+        },
+        {
+            "role": "fresh",
+            "url": "/docs/ausente",
+            "status": 404,
+            "finalUrl": "/docs/ausente",
+            "panel": "he4rt-id",
+            "heading": "Página não encontrada",
+            "links": [["Voltar ao início", "/"]],
+            "linksToDocs": 0
+        },
+        {
+            "role": "fresh",
+            "url": "/docs/apps/registro",
+            "status": 200,
+            "finalUrl": "/docs/apps/registro",
+            "panel": "docs",
+            "heading": "Cadastre a aplicação",
+            "links": [
+                ["He4rt ID / Docs", "/docs"],
+                ["Developers", "/developers"],
+                ["Conheça o He4rt ID", "/docs"],
+                ["llms.txt", "/llms.txt"],
+                ["llms-full.txt", "/llms-full.txt"]
+            ],
+            "linksToDocs": 20
+        },
+        {
+            "role": "fresh",
+            "url": "/docs/quickstart",
+            "status": 200,
+            "finalUrl": "/docs/quickstart",
+            "panel": "docs",
+            "heading": "Primeiro login",
+            "links": [
+                ["He4rt ID / Docs", "/docs"],
+                ["Developers", "/developers"],
+                ["Conheça o He4rt ID", "/docs"],
+                ["Anterior Conheça o He4rt ID", "/docs"],
+                ["llms.txt", "/llms.txt"],
+                ["llms-full.txt", "/llms-full.txt"]
+            ],
+            "linksToDocs": 20
+        },
+        {
+            "role": "fresh",
+            "url": "/developers",
+            "status": 200,
+            "finalUrl": "/developers",
+            "panel": "he4rt-id",
+            "heading": "Login He4rt\nno seu app.",
+            "links": [
+                ["He4rt ID", "/"],
+                ["Developers", "/developers"],
+                ["Minha conta", "/app"],
+                ["Abrir minhas aplicações", "/app/developers"],
+                ["Documentação", "/docs"],
+                ["He4rt Developers", "/developers"],
+                ["OpenID Connect", "/.well-known/openid-configuration"]
+            ],
+            "linksToDocs": 1
+        },
+        {
+            "role": "admin",
+            "url": "/app",
+            "status": 200,
+            "finalUrl": "/app",
+            "panel": "he4rt-id",
+            "heading": "Minha conta",
+            "links": [
+                ["He4rt ID", "/app"],
+                ["Início", "/app"],
+                ["Meu perfil", "/app/account/profile"],
+                ["Segurança", "/app/account/security"],
+                ["Developers", "/app/developers"]
+            ],
+            "connections": 0,
+            "lastEvents": 0,
+            "linksToDocs": 1
+        },
+        {
+            "role": "admin",
+            "url": "/admin/identity?q=2",
+            "status": 200,
+            "finalUrl": "/admin/identity",
+            "panel": "he4rt-id",
+            "heading": "Contas",
+            "links": [
+                ["Contas", "/admin/identity?section=accounts"],
+                ["Aplicações", "/admin/identity?section=clients"],
+                ["Em análise 20", "/admin/identity?section=clients&state=pending"],
+                ["Acessos", "/admin/identity?section=activity"],
+                ["Auditoria", "/admin/identity?section=audit"],
+                ["Chaves", "/admin/identity?section=keys"],
+                ["Minha conta", "/app"],
+                ["P Pessoa admin", "/app"],
+                ["Contas 500", "/admin/identity?section=accounts"],
+                ["Suspensas 38", "/admin/identity?section=accounts&state=suspended"]
+            ],
+            "total": 1,
+            "query": "2",
+            "linksToDocs": 0
+        },
+        {
+            "role": "admin",
+            "url": "/admin/identity?section=activity&q=2",
+            "status": 200,
+            "finalUrl": "/admin/identity",
+            "panel": "he4rt-id",
+            "heading": "Acessos",
+            "links": [
+                ["Contas", "/admin/identity?section=accounts"],
+                ["Aplicações", "/admin/identity?section=clients"],
+                ["Em análise 20", "/admin/identity?section=clients&state=pending"],
+                ["Acessos", "/admin/identity?section=activity"],
+                ["Auditoria", "/admin/identity?section=audit"],
+                ["Chaves", "/admin/identity?section=keys"],
+                ["Minha conta", "/app"],
+                ["P Pessoa admin", "/app"],
+                ["Limpar filtros", "/admin/identity?section=activity"]
+            ],
+            "total": 333,
+            "query": "2",
+            "linksToDocs": 0,
+            "activityText": "Acessos\n\nAcompanhe os logins e as autorizações de cada conta.\n\nBuscar acessos\nBuscar\nLimpar filtros\n333 resultados\n\nDo evento mais recente ao mais antigo, em horário de Brasília.\n\nLogin realizado\n\nConta #2 · app000000000000000000000141\n26/12/2026, 18:45:43\n\nLogin realizado\n\nConta #2 · app000000000000000000000070\n26/12/2026, 18:41:13\n\nLogin realizado\n\nConta #2 · app000000000000000000000159\n26/12/2026, 18:36:43\n\nLogin realizado\n\nConta #2 · app00000"
+        }
+    ],
+    "paths": [
+        {
+            "role": "guest",
+            "width": 390,
+            "from404": ["/", "/developers", "/docs"],
+            "docsToConsole": ["Abrir menu", "Developers", "Entrar com He4rt ID"],
+            "afterCTA": "/login",
+            "footer": {
+                "label": "OpenID Connect",
+                "type": "application/json",
+                "landing": "/.well-known/openid-configuration"
+            }
+        },
+        {
+            "role": "guest",
+            "width": 1440,
+            "from404": ["/", "/developers", "/docs"],
+            "docsToConsole": ["Developers", "Entrar com He4rt ID"],
+            "afterCTA": "/login",
+            "footer": {
+                "label": "OpenID Connect",
+                "type": "application/json",
+                "landing": "/.well-known/openid-configuration"
+            }
+        },
+        {
+            "role": "fresh",
+            "width": 390,
+            "from404": ["/app", "/docs/api/mcp", "/docs"],
+            "docsToConsole": ["Abrir menu", "Developers", "Abrir minhas aplicações"],
+            "afterCTA": "/app/developers",
+            "footer": {
+                "label": "OpenID Connect",
+                "type": "application/json",
+                "landing": "/.well-known/openid-configuration"
+            }
+        },
+        {
+            "role": "fresh",
+            "width": 1440,
+            "from404": ["/app", "/docs/api/mcp", "/docs"],
+            "docsToConsole": ["Developers", "Abrir minhas aplicações"],
+            "afterCTA": "/app/developers",
+            "footer": {
+                "label": "OpenID Connect",
+                "type": "application/json",
+                "landing": "/.well-known/openid-configuration"
+            }
+        }
+    ],
+    "articles": [
+        {
+            "slug": "apps/registro",
+            "links": [
+                ["Developers", "/developers"],
+                ["He4rt Developers", "/developers"],
+                ["painel de aplicações", "/app/developers"],
+                ["Minhas aplicações", "/app/developers"]
+            ]
+        },
+        {
+            "slug": "quickstart",
+            "links": [
+                ["Developers", "/developers"],
+                ["He4rt Developers", "/app/developers"]
+            ]
+        },
+        {
+            "slug": "apps/credenciais",
+            "links": [
+                ["Developers", "/developers"],
+                ["He4rt Developers", "/app/developers"],
+                ["a conta He4rt", "/app"]
+            ]
+        },
+        {
+            "slug": "api/mcp",
+            "links": [
+                ["Developers", "/developers"],
+                ["Minha conta", "/app"],
+                ["Minha conta", "/app"]
+            ]
+        }
+    ],
+    "activity": "Acessos\n\nAcompanhe os logins e as autorizações de cada conta.\n\nBuscar acessos\nBuscar\nLimpar filtros\n333 resultados\n\nDo evento mais recente ao mais antigo, em horário de Brasília.\n\nLogin realizado\n\nConta #2 · app000000000000000000000141\n26/12/2026, 18:45:43\n\nLogin realizado\n\nConta #2 · app000000000000000000000070\n26/12/2026, 18:41:13\n\nLogin realizado\n\nConta #2 · app000000000000000000000159\n26/12/2026, 18:36:43\n\nLogin realizado\n\nConta #2 · app000000000000000000000081\n26/12/2026, 18:32:13"
+}
