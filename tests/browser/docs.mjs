@@ -36,6 +36,18 @@ export async function documentation(browser, issuer) {
     assert.equal(file.suggestedFilename(), 'quickstart.md');
     assert.equal(await readFile(await file.path(), 'utf8'), markdown);
 
+    const guide = issuer + '/docs/apps/registro';
+    for (const hash of ['#preencha-o-formulário', '#inexistente', '#%']) {
+        await page.goto(guide + '?draft=privado' + hash);
+        await page.locator('article h2').first().waitFor();
+        await button('Mais opções').click();
+        await page.getByText('Copiar link', { exact: true }).click();
+        const expected = hash.includes('formulário') ? new URL(guide + hash).href : guide;
+        await page.waitForFunction(async (url) => (await navigator.clipboard.readText()) === url, expected);
+        await button('Copiar Markdown').click();
+        await page.getByText('Markdown copiado').waitFor();
+        assert.equal(await clipboard(), await (await page.request.get(guide + '.md')).text());
+    }
     await page.keyboard.press('Control+k');
     await page.getByRole('searchbox').fill('descoberta');
     await page

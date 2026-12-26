@@ -3,10 +3,14 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ButtonGroup } from '@/components/ui/button-group';
 import { Dropdown } from '@/components/ui/dropdown';
-import type { ArticlePage } from '../types';
-import { articleUrl, markdownUrl } from '../urls';
+import type { ArticlePage, Heading } from '../types';
+import { markdownUrl, shareUrl } from '../urls';
 
-export function ArticleActions({ slug, markdown }: Pick<ArticlePage, 'slug' | 'markdown'>) {
+export function ArticleActions({
+    slug,
+    markdown,
+    headings,
+}: Pick<ArticlePage, 'slug' | 'markdown'> & { headings: Heading[] }) {
     const [message, setMessage] = useState('');
     useEffect(() => {
         if (!message) return;
@@ -53,9 +57,7 @@ export function ArticleActions({ slug, markdown }: Pick<ArticlePage, 'slug' | 'm
                                 id="link"
                                 textValue="Copiar link"
                                 className="min-h-11 gap-2"
-                                onAction={() =>
-                                    copy(new URL(articleUrl(slug), window.location.origin).href, 'Link copiado')
-                                }
+                                onAction={() => copy(shareUrl(slug, headings), 'Link copiado')}
                             >
                                 <Link2 className="size-4" aria-hidden="true" /> Copiar link
                             </Dropdown.Item>

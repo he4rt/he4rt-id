@@ -5,7 +5,7 @@ import { Dropdown } from '@/components/ui/dropdown';
 import { Link } from '@/components/ui/link';
 import { Typography } from '@/components/ui/typography';
 import type { Heading } from '../types';
-import { agentIndexUrl, fullTextUrl } from '../urls';
+import { agentIndexUrl, fullTextUrl, sectionForHash } from '../urls';
 
 function useCurrentHeading(headings: Heading[]) {
     const [active, setActive] = useState(headings[0]?.id);
@@ -13,13 +13,10 @@ function useCurrentHeading(headings: Heading[]) {
     useEffect(() => {
         const article = document.querySelector('article');
         if (!article || !headings.length) return;
-        function fragment() {
-            return headings.find(({ id }) => window.location.hash === '#' + encodeURIComponent(id));
-        }
         function update() {
             const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
             // Near the end, several anchors can share the same scroll position.
-            const target = fragment();
+            const target = sectionForHash(headings, window.location.hash);
             if (atEnd && target && (document.getElementById(target.id)?.getBoundingClientRect().top ?? 0) >= 110) {
                 setActive(target.id);
                 return;
@@ -35,7 +32,7 @@ function useCurrentHeading(headings: Heading[]) {
         function align() {
             if (!document.getElementById(headings[0].id)) return;
             observer.disconnect();
-            const target = fragment();
+            const target = sectionForHash(headings, window.location.hash);
             if (target) document.getElementById(target.id)?.scrollIntoView();
             update();
         }

@@ -32,7 +32,7 @@ export default function Show({ slug, navigation, markdown }: ArticlePage) {
                         <span className="hidden text-sm font-medium text-accent xl:block">{section?.title}</span>
                         <ContentsDropdown headings={headings} />
                         <div id="artigo" tabIndex={-1} className="flex rounded-xl focus-visible:outline-focus">
-                            <ArticleActions slug={slug} markdown={markdown} />
+                            <ArticleActions headings={headings} slug={slug} markdown={markdown} />
                         </div>
                     </div>
                     <article className="docs-article min-w-0 wrap-anywhere">
