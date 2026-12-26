@@ -25,7 +25,7 @@ Para fazer tudo pelo terminal, execute apenas `./scripts/deploy.sh`. Ele envia a
 ### Requisitos locais
 
 - Rust 1.99 ou superior, `cargo-zigbuild`, Zig e o alvo `rustup target add x86_64-unknown-linux-musl`.
-- Node.js e npm nas versões do [README](README.md#iniciar), Bash, Git, tar, `sha256sum` e `cmp`.
+- Node.js e npm nas versões do [guia de desenvolvimento](docs/desenvolvimento.md#iniciar), Bash, Git, tar, `sha256sum` e `cmp`.
 - Chave SSH autorizada para `forge@deploy.example.com`. O script usa `BatchMode=yes`. Para um alias SSH da mesma máquina, exporte `DEPLOY_HOST` no shell.
 - GitHub CLI (`gh`) autenticada com acesso a `he4rt/he4rt-id` e permissão para publicar releases.
 
