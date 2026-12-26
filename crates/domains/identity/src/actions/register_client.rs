@@ -8,6 +8,7 @@ use laravel::validation::invalid;
 use regex::Regex;
 use url::Url;
 
+use crate::models::SANDBOX;
 use crate::{Client, ClientPolicy, Credentials, NewClient};
 
 pub async fn register_client(actor: &User, input: NewClient) -> laravel::Result<(Client, Credentials)> {
@@ -38,10 +39,10 @@ pub async fn register_client(actor: &User, input: NewClient) -> laravel::Result<
         {
             invalid!(name => "O projeto já tem um cliente nesse ambiente. Escolha outro nome ou ambiente.");
         }
-        let is_public = input.callback.starts_with("https://");
-        if is_public
+        let is_sandbox = input.environment == SANDBOX;
+        if !is_sandbox
             && Client::query()
-                .filter(Client::callback.eq(&input.callback))
+                .filter(Client::callback.eq(&input.callback) & Client::environment.eq(&input.environment))
                 .exists()
                 .await?
         {
@@ -58,7 +59,7 @@ pub async fn register_client(actor: &User, input: NewClient) -> laravel::Result<
             repository_url: input.profile.repository_url,
             landing_url: input.profile.landing_url,
             published: input.profile.published,
-            status: "pending",
+            status: if is_sandbox { "active" } else { "pending" },
             secret_hash
         })
         .await
@@ -72,7 +73,7 @@ pub fn validate_registration(input: &NewClient) -> laravel::Result<()> {
     if !NAME.is_match(&input.name) || !NAME.is_match(&input.project) {
         invalid!(name => "Use de 2 a 60 caracteres no nome e no projeto, sem símbolos especiais.");
     }
-    if !matches!(input.environment.as_str(), "sandbox" | "production") {
+    if !matches!(input.environment.as_str(), SANDBOX | "production") {
         invalid!(environment => "Escolha o ambiente de teste ou produção.");
     }
     if let Err(reason) = check_callback(&input.callback, &input.environment, &crate::issuer::origin()) {
@@ -83,7 +84,7 @@ pub fn validate_registration(input: &NewClient) -> laravel::Result<()> {
 
 const INEXACT: &str = "Use um retorno HTTPS exato no domínio da aplicação, sem parâmetros ou fragmento.";
 const NO_PATH: &str = "Inclua o caminho da URL. Se o retorno fica na raiz, termine o endereço com uma barra.";
-const NOT_LOCAL: &str = "Use HTTPS. Sem ele, só valem http://localhost e http://127.0.0.1 no ambiente de teste.";
+const NOT_LOCAL: &str = "Use HTTPS. Sem ele, só valem localhost, 127.0.0.1 e domínios .test, no ambiente de teste.";
 
 fn check_callback(value: &str, environment: &str, issuer: &str) -> Result<(), &'static str> {
     let (Ok(url), Ok(issuer)) = (Url::parse(value), Url::parse(issuer)) else {
@@ -99,7 +100,7 @@ fn check_callback(value: &str, environment: &str, issuer: &str) -> Result<(), &'
     }
     match url.scheme() {
         "https" => {}
-        "http" if environment == "sandbox" && is_local(&url) => {}
+        "http" if environment == SANDBOX && is_local(&url) => {}
         "http" => return Err(NOT_LOCAL),
         _ => return Err(INEXACT),
     }
@@ -116,12 +117,16 @@ fn check_callback(value: &str, environment: &str, issuer: &str) -> Result<(), &'
 }
 
 fn is_local(url: &Url) -> bool {
+    is_loopback(url) || url.host_str().is_some_and(|host| host.ends_with(".test"))
+}
+
+fn is_loopback(url: &Url) -> bool {
     matches!(url.host_str(), Some("localhost" | "127.0.0.1"))
 }
 
 /// No client can receive a code meant for the issuer. Local names share one machine, where the port sets servers apart.
 fn reaches_issuer(url: &Url, issuer: &Url) -> bool {
-    if is_local(url) && is_local(issuer) {
+    if is_loopback(url) && is_loopback(issuer) {
         return url.port_or_known_default() == issuer.port_or_known_default();
     }
     url.host_str().map(|host| host.trim_end_matches('.')) == issuer.host_str()
@@ -140,7 +145,7 @@ mod tests {
             assert_eq!(check("https://clube.localhost:19990/retorno"), Ok(()));
             assert_eq!(check("https://clube.test/"), Ok(()));
             assert_eq!(check("https://clube.test"), Err(NO_PATH));
-            assert_eq!(check("http://clube.test/r"), Err(NOT_LOCAL));
+            assert_eq!(check("http://clube.example/r"), Err(NOT_LOCAL));
             for value in [
                 "https://id.he4rt.test/callback",
                 "https://id.he4rt.test.:8443/retorno",
@@ -158,20 +163,30 @@ mod tests {
 
     #[test]
     fn plain_http_reaches_only_the_developer_machine_in_tests() {
-        for value in ["http://localhost:3000/retorno", "http://127.0.0.1:3000/retorno"] {
+        for value in [
+            "http://localhost:3000/retorno",
+            "http://127.0.0.1:3000/retorno",
+            "http://clube.test/retorno",
+        ] {
             assert_eq!(check_callback(value, "sandbox", ISSUER), Ok(()), "{value}");
             assert_eq!(check_callback(value, "production", ISSUER), Err(NOT_LOCAL), "{value}");
         }
         for value in [
-            "http://localhost.clube.test/r",
-            "http://127.0.0.1.clube.test/r",
+            "http://localhost.clube.example/r",
+            "http://127.0.0.1.clube.example/r",
             "http://192.168.0.10:3000/r",
+            "http://clubetest/r",
+            "http://clube.test.example/r",
             "http://0.0.0.0:3000/r",
         ] {
             assert_eq!(check_callback(value, "sandbox", ISSUER), Err(NOT_LOCAL), "{value}");
         }
         assert_eq!(
             check_callback("http://localhost@clube.test/r", "sandbox", ISSUER),
+            Err(INEXACT)
+        );
+        assert_eq!(
+            check_callback("http://id.he4rt.test/r", "sandbox", ISSUER),
             Err(INEXACT)
         );
     }

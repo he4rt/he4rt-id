@@ -31,6 +31,7 @@ async fn only_active_apps_with_explicit_publication_have_a_public_page(app: Appl
         .assert_inertia()
         .component("applications/public")
         .equals("appName", "Clube")
+        .equals("sandbox", false)
         .equals("profile.description", "Leituras da comunidade")
         .equals("profile.repositoryUrl", "https://git.example/grupo/clube")
         .equals("profile.landingUrl", "https://clube.example")
@@ -54,7 +55,7 @@ async fn a_site_alone_can_be_shared_with_members_without_publishing(app: Applica
     app.post(DIRECTORY)
         .with_cookies_from(&login)
         .json(json!({
-            "name": "Clube", "environment": "sandbox", "callback": "https://clube.example/retorno",
+            "name": "Clube", "environment": "production", "callback": "https://clube.example/retorno",
             "landing_url": "https://clube.example"
         }))
         .await
@@ -87,7 +88,7 @@ async fn only_the_owner_can_edit_publish_and_withdraw_the_profile(app: Applicati
     let login = common::sign_in(&app, &owner).await;
     app.post(DIRECTORY)
         .with_cookies_from(&login)
-        .json(json!({"name":"Clube","environment":"sandbox","callback":"https://clube.example/retorno"}))
+        .json(json!({"name":"Clube","environment":"production","callback":"https://clube.example/retorno"}))
         .await
         .assert_redirect();
     let client = Client::query().first_or_fail().await?;

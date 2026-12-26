@@ -4,6 +4,7 @@ export type Confirmation = {
     destination: string;
     email: string;
     reauth: boolean;
+    sandbox: boolean;
 };
 
 export type AgentConfirmation = {

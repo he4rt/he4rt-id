@@ -23,6 +23,15 @@ pub struct Client {
     pub secret_hash: Option<String>,
 }
 
+/// Test applications sign in without a review, so every screen must say what they are.
+pub(crate) const SANDBOX: &str = "sandbox";
+
+impl Client {
+    pub fn is_sandbox(&self) -> bool {
+        self.environment == SANDBOX
+    }
+}
+
 pub struct ClientPolicy;
 
 #[policy]

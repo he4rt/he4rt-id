@@ -297,6 +297,7 @@ async function applications(browser) {
     await owner.waitForURL(issuer + '/app/developers/create');
     await owner.locator('input[name=name]').fill(project);
     await owner.locator('input[name=callback]').fill(callback + '?x=1');
+    await owner.getByText('Produção', { exact: true }).click();
     await owner.getByRole('button', { name: 'Cadastrar aplicação', exact: true }).click();
     await owner.getByText('Use um retorno HTTPS', { exact: false }).waitFor();
     assert.equal(owner.url(), issuer + '/app/developers/create');

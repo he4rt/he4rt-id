@@ -57,6 +57,12 @@ export function ApplicationDetails({ application: app, issuer }: Pick<Applicatio
                         Atualizar para tentar de novo.
                     </StatusAlert>
                 )}
+                {app.status === 'active' && app.environment === 'sandbox' && (
+                    <StatusAlert status="warning" title="Ambiente de teste (sandbox)">
+                        O login já funciona, sem aprovação. Quem entrar verá um aviso de que o app está em teste. Para
+                        abrir o projeto à comunidade, cadastre a versão de Produção.
+                    </StatusAlert>
+                )}
                 {app.status === 'pending' && (
                     <Typography.Paragraph color="muted" size="sm">
                         O login será liberado após a aprovação pela equipe do He4rt ID.

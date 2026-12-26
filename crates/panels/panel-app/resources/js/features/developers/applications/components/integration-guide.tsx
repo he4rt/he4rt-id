@@ -22,7 +22,8 @@ export function IntegrationGuide({ issuer }: { issuer: string }) {
                     <Disclosure.Body className="min-w-0 p-3 pb-0">
                         <ol className="list-decimal space-y-3 pl-5 text-sm leading-relaxed text-muted marker:text-accent">
                             <li>
-                                Cadastre uma aplicação por ambiente. Guarde o segredo no backend e aguarde a aprovação.
+                                Cadastre uma aplicação por ambiente e guarde o segredo no backend. O ambiente de teste
+                                funciona na hora. Produção passa por aprovação.
                             </li>
                             <li>
                                 Use a configuração da aplicação com uma biblioteca OpenID Connect. Gere state, nonce e

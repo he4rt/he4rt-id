@@ -82,5 +82,6 @@ impl TryFrom<Activity> for Entry {
 #[serde(rename_all = "camelCase")]
 pub struct PublicApplication {
     pub app_name: String,
+    pub sandbox: bool,
     pub profile: ProjectInfo,
 }

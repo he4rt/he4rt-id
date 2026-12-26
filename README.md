@@ -65,8 +65,8 @@ Em **Gerenciar tokens**, consulte o último uso e revogue um token individualmen
 
 Comece pelo [primeiro login](http://localhost:8000/docs/quickstart). O exemplo acompanha um clube de leitura desde o cadastro do app até a identificação de um membro que voltou para votar.
 
-1. Cadastre a aplicação em `/app/developers` com a URL de retorno HTTPS. No ambiente de teste, `http://localhost` e `http://127.0.0.1` também valem. Guarde o segredo no backend, porque ele aparece uma única vez.
-2. Um administrador confere o domínio e aprova o cadastro em `/admin/identity`.
+1. Cadastre a aplicação em `/app/developers` com a URL de retorno HTTPS. No ambiente de teste, `http://localhost`, `http://127.0.0.1` e domínios `.test` também valem. Guarde o segredo no backend, porque ele aparece uma única vez.
+2. No ambiente de teste, o app já nasce ativo e o membro vê um aviso ao autorizar. Em produção, um administrador confere o domínio e aprova o cadastro em `/admin/identity`.
 3. Aponte uma biblioteca OpenID Connect para o emissor, que é o `APP_URL`. Use o fluxo de código com PKCE S256, `state`, `nonce`, escopo `openid` e autenticação `client_secret_basic`.
 4. Vincule a conta local pelo par `(iss, sub)`. O ID envia somente o identificador da pessoa e não informa nome, e-mail ou papéis.
 

@@ -83,7 +83,7 @@ export function CreateApplication({ count, draft }: Pick<CreateApplicationPage, 
                                     </div>
                                     <FieldFeedback
                                         error={errors.environment}
-                                        hint="Um cadastro por ambiente. Os dois usam o mesmo emissor e a mesma conta."
+                                        hint="Teste é um sandbox: o login funciona na hora, com um aviso para quem entra. Produção exige HTTPS e passa pela aprovação da equipe."
                                     />
                                 </RadioGroup>
                                 <div className="mt-4">
@@ -95,7 +95,7 @@ export function CreateApplication({ count, draft }: Pick<CreateApplicationPage, 
                                         placeholder="https://clube.example.com/callback"
                                         isRequired
                                         maxLength={500}
-                                        hint="Use o endereço HTTPS exato, sem parâmetros ou fragmento. No ambiente de teste, http://localhost e http://127.0.0.1 também valem."
+                                        hint="Use o endereço HTTPS exato, sem parâmetros ou fragmento. No ambiente de teste, localhost, 127.0.0.1 e domínios .test também valem com HTTP."
                                     />
                                 </div>
                                 <Typography.Heading level={3} className="mt-4 mb-2 border-t border-border pt-5">

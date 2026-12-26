@@ -39,6 +39,7 @@ pub(crate) async fn resolve(
                     destination,
                     email: &user.email,
                     reauth,
+                    sandbox: application.sandbox,
                 },
             )
             .without_ssr()

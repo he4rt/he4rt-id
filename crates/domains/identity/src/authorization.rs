@@ -25,10 +25,12 @@ pub struct Authorization {
 pub struct Application {
     pub name: String,
     pub callback: String,
+    pub sandbox: bool,
 }
 
 pub async fn application(id: &str) -> laravel::Result<Option<Application>> {
     Ok(queries::active(id).await?.map(|client| Application {
+        sandbox: client.is_sandbox(),
         name: client.name,
         callback: client.callback,
     }))

@@ -80,7 +80,7 @@ async fn invalid_clients_are_never_registered(app: Application) -> laravel::Resu
 }
 
 #[laravel::test(app = local)]
-async fn developers_share_local_callbacks_but_not_public_ones(app: Application) -> laravel::Result<()> {
+async fn only_production_reserves_a_callback(app: Application) -> laravel::Result<()> {
     let register = async |callback: &str, environment: &str| {
         let user = User::factory().create().await?;
         let response = app
@@ -107,8 +107,16 @@ async fn developers_share_local_callbacks_but_not_public_ones(app: Application) 
         .assert_redirect();
     register("https://clube.example/retorno", "production")
         .await?
+        .assert_redirect();
+    register("https://clube.example/retorno", "production")
+        .await?
         .assert_invalid(&["callback"]);
-    app.assert_database_count("identity_clients", 3).await;
+    app.assert_database_count("identity_clients", 4).await;
+    let statuses = ::identity::Client::query()
+        .order_by(::identity::Client::id)
+        .pluck(::identity::Client::status)
+        .await?;
+    assert_eq!(statuses, ["active", "active", "active", "pending"]);
     Ok(())
 }
 
@@ -147,7 +155,7 @@ async fn a_new_application_opens_with_its_secret_only_once(app: Application) -> 
         .assert_inertia()
         .component("applications/show")
         .equals("application.clientId", &client.client_id)
-        .equals("application.status", "pending")
+        .equals("application.status", "active")
         .missing("application.secretHash")
         .has_count("activity", 0);
     app.get(&path)

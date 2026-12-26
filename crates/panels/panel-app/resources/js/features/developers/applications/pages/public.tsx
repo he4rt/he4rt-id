@@ -4,11 +4,11 @@ import { Card } from '@/components/ui/card';
 import { Typography } from '@/components/ui/typography';
 import type { PublicApplication } from '../types';
 
-export default function PublicApp({ appName, profile }: PublicApplication) {
+export default function PublicApp({ appName, profile, sandbox }: PublicApplication) {
     const links = profile.landingUrl || profile.repositoryUrl;
     return (
         <PublicLayout
-            eyebrow="App da comunidade"
+            eyebrow={sandbox ? 'App em ambiente de teste' : 'App da comunidade'}
             title={appName}
             description={profile.description ?? 'Aplicação que usa o He4rt ID para login.'}
             aside={

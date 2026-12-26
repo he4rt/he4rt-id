@@ -136,7 +136,7 @@ export function ApplicationList({ applications }: { applications: Application[] 
                         <EmptyState
                             icon={Boxes}
                             title="Nenhuma aplicação ainda"
-                            description="Cadastre seu primeiro projeto para acompanhar a aprovação, configurar o login e testar a autorização."
+                            description="Cadastre seu primeiro projeto no ambiente de teste e entre com o He4rt ID na hora, sem aprovação."
                             action={<CreateLink />}
                         />
                     )}

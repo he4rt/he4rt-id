@@ -14,7 +14,7 @@ const steps = [
     {
         marker: '02',
         title: 'Guarde as credenciais',
-        description: 'Salve o segredo no backend e aguarde a aprovação.',
+        description: 'Salve o segredo no backend. No ambiente de teste, o login já funciona.',
     },
     {
         marker: '03',

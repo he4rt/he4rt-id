@@ -26,6 +26,7 @@ pub async fn show(Params(client_id): Params<String>) -> laravel::Result<Page> {
     Ok(inertia::render(
         "applications/public",
         PublicApplication {
+            sandbox: client.is_sandbox(),
             app_name: client.name,
             profile,
         },

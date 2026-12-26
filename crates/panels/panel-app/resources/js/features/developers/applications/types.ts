@@ -44,5 +44,6 @@ export type ApplicationPage = {
 
 export type PublicApplication = {
     appName: string;
+    sandbox: boolean;
     profile: ProjectInfo;
 };

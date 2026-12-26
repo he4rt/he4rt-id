@@ -6,7 +6,7 @@ Abra [He4rt Developers](/developers) e entre com sua conta da comunidade. Se já
 
 - **Nome da aplicação** é o nome que o membro reconhece no pedido de acesso. Use algo como `Clube de Leitura`.
 - **Projeto** agrupa os cadastros de teste e produção. Se ficar em branco, o painel usa o nome da aplicação.
-- **Ambiente** começa em **Teste**. Escolha **Produção** ao [publicar o clube](/docs/apps/publicacao).
+- **Ambiente** começa em **Teste**, um sandbox que funciona sem aprovação. Escolha **Produção** ao [publicar o clube](/docs/apps/publicacao).
 - **URL de retorno** é a rota do seu servidor que recebe a resposta do He4rt ID.
 
 O nome e o projeto aceitam de 2 a 60 caracteres, com letras, números, espaços, pontos, traços e sublinhados. Cada projeto comporta um cadastro por ambiente. O limite é de 20 aplicações por conta, incluindo as desativadas.
@@ -19,9 +19,9 @@ Se o servidor do clube atende em `https://clube.example` e recebe a resposta em 
 https://clube.example/retorno
 ```
 
-Troque o domínio do exemplo por um que você controla. Use HTTPS, sem credenciais, parâmetros ou fragmentos na URL. Cada cadastro precisa de um endereço exclusivo. O domínio do He4rt ID é reservado.
+Troque o domínio do exemplo por um que você controla. Use HTTPS, sem credenciais, parâmetros ou fragmentos na URL. Em **Produção**, cada cadastro precisa de um endereço exclusivo. O domínio do He4rt ID é reservado.
 
-No ambiente de **Teste**, o retorno também pode apontar para a sua máquina, com `http://localhost` ou `http://127.0.0.1`. Informe a porta do seu servidor. Esses endereços podem se repetir entre cadastros.
+No ambiente de **Teste**, o retorno também pode apontar para a sua máquina, com `http://localhost`, `http://127.0.0.1` ou um domínio `.test`, como `http://clube.test`. Informe a porta do seu servidor, se houver.
 
 ```text
 http://localhost:3000/retorno
@@ -52,8 +52,9 @@ O segredo aparece uma única vez. Se você fechar a página antes de salvá-lo, 
 
 </Callout>
 
-## Aguarde a aprovação
+## Saiba quando o login começa a funcionar
 
-O cadastro começa **Em revisão**. A administração da He4rt confere a aplicação e o domínio. Na página do cadastro ou em **Minhas aplicações**, clique em **Atualizar** para consultar o status.
+- Em **Teste**, o cadastro já nasce **Ativa**. [Teste o retorno](/docs/apps/retorno) assim que guardar o segredo.
+- Em **Produção**, o cadastro começa **Em revisão**. A administração da He4rt confere a aplicação e o domínio. Clique em **Atualizar** na página do cadastro para consultar o status.
 
-A equipe também precisa aprovar as aplicações de teste. Quando o status mudar para **Ativa**, [teste o retorno](/docs/apps/retorno).
+Como ninguém revisa os apps de teste, o pedido de acesso avisa o membro de que ele está entrando em uma **aplicação de teste**. Use esse ambiente para desenvolver e convide a comunidade quando a versão de **Produção** estiver ativa.

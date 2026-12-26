@@ -6,6 +6,7 @@ pub struct Confirmation<'a> {
     pub destination: String,
     pub email: &'a str,
     pub reauth: bool,
+    pub sandbox: bool,
 }
 
 #[derive(serde::Serialize)]
