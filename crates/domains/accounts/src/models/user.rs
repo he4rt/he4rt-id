@@ -1,4 +1,5 @@
-use laravel::auth::{Authenticatable, RememberToken, policy};
+use laravel::auth::{Authenticatable, RememberToken, TwoFactorCredentials, policy};
+use laravel::crypt::Encrypted;
 use laravel::hash::PasswordHash;
 use laravel::mail::Address;
 use laravel::model::{Faker, IntoCreate, create, factory, model};
@@ -25,6 +26,8 @@ pub struct User {
     pub password: PasswordHash,
     #[serde(skip)]
     pub remember_token: Option<RememberToken>,
+    #[serde(skip)]
+    pub two_factor: Option<Encrypted<TwoFactorCredentials>>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }

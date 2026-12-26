@@ -14,7 +14,11 @@ pub async fn totp_id(user_id: u64) -> laravel::Result<Option<u64>> {
 }
 
 pub async fn totp_enrolled(user_id: u64) -> laravel::Result<bool> {
-    Ok(totp_id(user_id).await?.is_some())
+    Ok(totp_id(user_id).await?.is_some()
+        || User::query()
+            .filter(User::id.eq(user_id) & User::two_factor.is_not_null())
+            .exists()
+            .await?)
 }
 
 fn authenticator(secret: Secret, email: &str) -> laravel::Result<TOTP> {

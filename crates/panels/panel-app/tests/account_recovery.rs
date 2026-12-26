@@ -63,6 +63,8 @@ async fn a_recovery_code_replaces_the_second_factor_once(app: Application) -> la
     let user = User::factory().create().await?;
     let (_, codes) = enroll(&app, &password_login(&app, &user).await).await?;
     assert_eq!(codes.len(), 10);
+    assert!(User::find_or_fail(user.id).await?.two_factor.is_some());
+    app.assert_database_count("authenticators", 0).await;
 
     app.post(RECOVERY)
         .json(json!({ "code": codes[0] }))
@@ -181,13 +183,48 @@ async fn removing_the_only_factor_requires_a_new_one_with_new_codes(app: Applica
         .await;
     removed.assert_redirect_to(format!("{PAGE}?setup=1"));
     app.get(SECURITY)
-        .with_cookies_from(&verified)
+        .with_cookies_from(&removed)
         .await
         .assert_redirect_to(PAGE);
 
-    let (verified, new) = enroll(&app, &verified).await?;
+    let (verified, new) = enroll(&app, &removed).await?;
     app.get(SECURITY).with_cookies_from(&verified).await.assert_ok();
     assert!(!recovery_codes::redeem(user.id, &old[0]).await?);
     assert!(recovery_codes::redeem(user.id, &new[0]).await?);
+    Ok(())
+}
+
+#[laravel::test(app = identity)]
+async fn both_generations_of_authenticators_reject_reused_codes(app: Application) -> laravel::Result<()> {
+    app.freeze_time();
+    for legacy in [true, false] {
+        let user = User::factory().create().await?;
+        let code = if legacy {
+            let (secret, uri) = second_factor::setup(&user)?;
+            let totp = TOTP::from_url(uri)?;
+            let now = laravel::now().timestamp().as_second() as u64;
+            assert!(second_factor::verify(user.id, Some(&secret), &totp.generate(now)).await?);
+            app.travel(30.seconds());
+            totp.generate(now + 30)
+        } else {
+            enroll(&app, &password_login(&app, &user).await).await?;
+            app.travel(30.seconds());
+            User::find_or_fail(user.id).await?.two_factor.unwrap().current_code()
+        };
+        let login = password_login(&app, &user).await;
+        let verify = "/app/two-factor/totp/verify";
+        let fields = json!({"code":code,"remember":false});
+        app.post(verify)
+            .with_cookies_from(&login)
+            .json(fields.clone())
+            .await
+            .assert_ok();
+        let again = password_login(&app, &user).await;
+        app.post(verify)
+            .with_cookies_from(&again)
+            .json(fields)
+            .await
+            .assert_invalid(&["code"]);
+    }
     Ok(())
 }

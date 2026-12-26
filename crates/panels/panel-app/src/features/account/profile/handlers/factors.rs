@@ -1,4 +1,6 @@
 use accounts::{Factor, User, actions, flags};
+use laravel::auth::TwoFactor;
+use laravel::db;
 use laravel::prelude::*;
 use laravel::validation::invalid;
 
@@ -11,6 +13,7 @@ pub async fn destroy(
     Authenticated(user): Authenticated<User>,
     Params(factor): Params<String>,
     session: Session,
+    two_factor: TwoFactor<User>,
     Valid(_): Valid<DeleteFactor>,
 ) -> laravel::Result<Redirect> {
     let (factor, notice) = match factor.as_str() {
@@ -21,7 +24,14 @@ pub async fn destroy(
     if !recent_proof(&user, &session) {
         invalid!(confirmed => "Sua confirmação expirou. Confirme sua identidade e tente novamente.");
     }
-    if actions::remove_factor(&user, factor).await? {
+    let protected = db::transaction(async |_| {
+        if factor == Factor::Authenticator && user.two_factor.is_some() {
+            two_factor.disable().await?;
+        }
+        actions::remove_factor(&user, factor).await
+    })
+    .await?;
+    if protected {
         return Ok(redirect!(edit).with("status", notice));
     }
     // Without a factor the session is no longer verified, and the recent proof only allows a new enrollment.
