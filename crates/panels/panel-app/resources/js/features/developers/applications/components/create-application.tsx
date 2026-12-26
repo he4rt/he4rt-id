@@ -11,7 +11,7 @@ import { RadioGroup } from '@/components/ui/radio-group';
 import { Typography } from '@/components/ui/typography';
 import type { CreateApplicationPage } from '../types';
 import { urls } from '../urls';
-import { GuideLink } from './guide-link';
+import { GuideLink } from '../../../../components/guide-link';
 import { ProjectFields } from './project-fields';
 
 export function CreateApplication({
