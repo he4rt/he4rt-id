@@ -7,12 +7,12 @@ use std::collections::{BTreeMap, HashSet};
 use accounts::User;
 use authkestra_engine::auth::state::{IDENTITY_ATTR_AUTH_TIME, Identity};
 use authkestra_engine::token::jwk::Jwk;
+use authkestra_op::OpConfig;
 use authkestra_op::handlers::{AuthorizeOutcome, AuthorizeRequest, OidcDiscovery, TokenRequest};
 use authkestra_op::handlers::{handle_authorize, handle_token};
-use authkestra_op::{AuthorizationCode, OpConfig};
 use base64::prelude::{BASE64_STANDARD, Engine};
 use jsonwebtoken::{Algorithm, Validation, decode, decode_header};
-use laravel::db::{self, col};
+use laravel::db;
 use laravel::model::create;
 use laravel::str;
 use serde::Deserialize;
@@ -62,15 +62,6 @@ async fn lock_account(account: u64, identity_version: i64) -> laravel::Result<bo
     Ok(user.is_some_and(|user| user.suspended_at.is_none() && user.identity_version == identity_version))
 }
 
-/// External applications have no device. Products end with the browser that opened them.
-pub(crate) async fn device_active(account: u64, device: Option<&str>) -> laravel::Result<bool> {
-    let Some(device) = device else { return Ok(true) };
-    Ok(!db::table("identity_device_revocations")
-        .filter(col("account_id").eq(account) & col("device").eq(device) & col("expires_at").gt(now()))
-        .exists()
-        .await?)
-}
-
 /// Lock an active registration so a review or a new secret waits for this exchange, and the reverse.
 async fn active_client(client_id: &str) -> laravel::Result<Option<Client>> {
     Client::query()
@@ -96,7 +87,6 @@ pub async fn ensure_subject(account: u64) -> laravel::Result<String> {
 pub(crate) struct Approval<'a> {
     pub user: &'a User,
     pub auth_time: i64,
-    pub device: &'a str,
     pub application: &'a Application,
     pub request: &'a Authorization,
 }
@@ -106,20 +96,15 @@ pub(crate) async fn issue(approval: Approval<'_>) -> laravel::Result<String> {
     let Approval {
         user,
         auth_time,
-        device,
         application,
         request,
     } = approval;
-    let device = application.internal.then(|| device.to_owned());
-    if !application.internal {
-        let client = active_client(&request.client_id).await?;
-        laravel::abort_unless(
-            client.is_some_and(|client| client.callback == application.callback),
-            400,
-        )?;
-    }
+    let client = active_client(&request.client_id).await?;
+    laravel::abort_unless(
+        client.is_some_and(|client| client.callback == application.callback),
+        400,
+    )?;
     laravel::abort_unless(lock_account(user.id, user.identity_version).await?, 400)?;
-    laravel::abort_unless(device_active(user.id, device.as_deref()).await?, 400)?;
 
     let subject = ensure_subject(user.id).await?;
     let grant = Grant::first_or_create(
@@ -151,7 +136,6 @@ pub(crate) async fn issue(approval: Approval<'_>) -> laravel::Result<String> {
     let binding = Binding {
         grant_id: grant.id,
         identity_version: user.identity_version,
-        device,
     };
     let mut store = Store::new(&request.client_id, None, &application.callback, Some(binding));
     match handle_authorize(parameters, identity, &config(), &mut store).await {
@@ -162,13 +146,6 @@ pub(crate) async fn issue(approval: Approval<'_>) -> laravel::Result<String> {
 
 fn has_code(location: &str) -> bool {
     url::Url::parse(location).is_ok_and(|url| url.query_pairs().any(|(key, value)| key == "code" && !value.is_empty()))
-}
-
-/// Spend a code on behalf of a product that runs inside this application.
-pub(crate) async fn redeem(code: &str) -> laravel::Result<Option<(AuthorizationCode, Grant, i64, Option<String>)>> {
-    Ok(store::take(code)
-        .await?
-        .map(|(code, grant, binding)| (code, grant, binding.identity_version, binding.device)))
 }
 
 // Basic carries form-encoded components, but the engine splits the credentials without decoding them.

@@ -1,5 +1,5 @@
 use crate::issuer::{self, Approval};
-use crate::{Attempt, Withdrawal, actions, digest, now, products, queries, random};
+use crate::{Attempt, Withdrawal, actions, digest, now, queries, random};
 use accounts::User;
 use base64::prelude::{BASE64_URL_SAFE_NO_PAD, Engine};
 use laravel::db;
@@ -25,21 +25,12 @@ pub struct Authorization {
 pub struct Application {
     pub name: String,
     pub callback: String,
-    pub internal: bool,
 }
 
 pub async fn application(id: &str) -> laravel::Result<Option<Application>> {
-    if let Some(product) = products::find(id) {
-        return Ok(Some(Application {
-            name: product.name.into(),
-            callback: product.callback,
-            internal: true,
-        }));
-    }
     Ok(queries::active(id).await?.map(|client| Application {
         name: client.name,
         callback: client.callback,
-        internal: false,
     }))
 }
 
@@ -166,13 +157,7 @@ impl Attempt {
             == 1)
     }
 
-    pub async fn decide(
-        &self,
-        user: &User,
-        auth_time: i64,
-        device: &str,
-        choice: Option<&str>,
-    ) -> laravel::Result<Outcome> {
+    pub async fn decide(&self, user: &User, auth_time: i64, choice: Option<&str>) -> laravel::Result<Outcome> {
         let body: Authorization = serde_json::from_str(&self.payload)?;
         let app = application(&self.client_id).await?.ok_or_else(invalid)?;
         laravel::abort_unless(body.redirect_uri == app.callback && self.bind(user.id).await?, 400)?;
@@ -214,11 +199,10 @@ impl Attempt {
                 .filter(Withdrawal::account.eq(user.id) & Withdrawal::client_id.eq(&self.client_id))
                 .exists()
                 .await?
-            || (!app.internal
-                && !queries::connections(user)
-                    .await?
-                    .iter()
-                    .any(|grant| grant.client_id == self.client_id));
+            || !queries::connections(user)
+                .await?
+                .iter()
+                .any(|grant| grant.client_id == self.client_id);
         if consent && body.prompt.as_deref() == Some("none") {
             laravel::abort_unless(current().delete().await? == 1, 400)?;
             return Ok(Outcome::Redirect(body.error("consent_required")));
@@ -240,7 +224,6 @@ impl Attempt {
             let location = issuer::issue(Approval {
                 user,
                 auth_time,
-                device,
                 application: &app,
                 request: &body,
             })

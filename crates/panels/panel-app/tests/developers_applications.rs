@@ -55,7 +55,7 @@ async fn invalid_clients_are_never_registered(app: Application) -> laravel::Resu
     });
     for (field, value) in [
         ("callback", "https://test.example/retorno?x=1"),
-        ("callback", "https://id.he4rt.test/academy/callback"),
+        ("callback", "https://id.he4rt.test/callback"),
         ("environment", "preview"),
         ("name", "!"),
     ] {

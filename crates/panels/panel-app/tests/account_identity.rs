@@ -6,7 +6,22 @@ use panel_app::PanelAppServiceProvider;
 use totp_rs::TOTP;
 
 const PROOF: &str = "/app/identity-proof";
-const AUTHORIZE: &str = "/authorize?client_id=academy&redirect_uri=https%3A%2F%2Fid.he4rt.test%2Facademy%2Fcallback&state=state&nonce=nonce&scope=openid&response_type=code&code_challenge_method=S256&code_challenge=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+const AUTHORIZE: &str = "/authorize?client_id=clube&redirect_uri=https%3A%2F%2Fclube.he4rt.test%2Fcallback&state=state&nonce=nonce&scope=openid&response_type=code&code_challenge_method=S256&code_challenge=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+
+async fn register_club() -> laravel::Result<()> {
+    use identity::Client;
+    use laravel::model::create;
+    create!(Client {
+        client_id: "clube",
+        owner: "test-owner",
+        project: "Clube",
+        name: "Clube",
+        callback: "https://clube.he4rt.test/callback",
+        status: "active",
+    })
+    .await?;
+    Ok(())
+}
 
 fn identity() -> Application {
     identity_app("false")
@@ -46,6 +61,7 @@ async fn password_login_preserves_its_attempt_and_partial_sessions_can_end(app: 
         .await
         .assert_unauthorized();
     let user = User::factory().create().await?;
+    register_club().await?;
     let started = app.get(AUTHORIZE).await;
     let tx = identity::Attempt::query().first_or_fail().await?.flow;
     let authenticated = app
@@ -73,6 +89,7 @@ async fn proof_requires_a_real_factor_survives_session_renewal_and_expires_on_lo
 ) -> laravel::Result<()> {
     app.freeze_time();
     app.get("/register").await.assert_inertia().equals("he4rtId", true);
+    register_club().await?;
     let started = app.get(AUTHORIZE).await;
     let tx = identity::Attempt::query().first_or_fail().await?.flow;
     let registration = app
@@ -144,6 +161,7 @@ async fn local_password_login_requires_a_password_and_preserves_the_attempt(app:
     app.freeze_time();
     let user = User::factory().create().await?;
     app.get(PROOF).acting_as(&user).await.assert_redirect_to("/login");
+    register_club().await?;
     let started = app.get(AUTHORIZE).await;
     let tx = identity::Attempt::query().first_or_fail().await?.flow;
     let login = app
@@ -525,7 +543,7 @@ async fn new_account_mutations_are_limited_to_the_identity_panel(app: Applicatio
     Ok(())
 }
 
-const GRANT: &str = "/app/account/grants/academy";
+const GRANT: &str = "/app/account/grants/clube";
 
 #[laravel::test(app = common::create)]
 async fn the_starter_does_not_offer_grant_management(app: Application) -> laravel::Result<()> {
@@ -555,6 +573,7 @@ async fn withdrawing_access_requires_verified_login_and_explicit_confirmation(ap
 #[laravel::test(app=identity)]
 async fn attempts_are_bound_to_the_browser_and_expire_even_when_bound(app: Application) -> laravel::Result<()> {
     app.freeze_time();
+    register_club().await?;
     let first = app.get(AUTHORIZE).await;
     let item = identity::Attempt::query().first_or_fail().await?;
     let url = format!("/login?tx={}", item.flow);
@@ -575,9 +594,10 @@ async fn attempts_are_bound_to_the_browser_and_expire_even_when_bound(app: Appli
 
 #[laravel::test(app=identity)]
 async fn authorization_checks_the_exact_callback_and_minimal_profile(app: Application) -> laravel::Result<()> {
+    register_club().await?;
     for url in [
         AUTHORIZE.replace("he4rt.test", "other.test"),
-        AUTHORIZE.replace("=academy&", "=conf&"),
+        AUTHORIZE.replace("=clube&", "=outro&"),
         format!("{AUTHORIZE}&state=another"),
     ] {
         app.get(url).await.assert_status(400);
@@ -593,7 +613,7 @@ async fn authorization_checks_the_exact_callback_and_minimal_profile(app: Applic
     ] {
         app.get(url).await.assert_status(303).assert_header(
             "location",
-            &format!("https://id.he4rt.test/academy/callback?error={reason}&state=state"),
+            &format!("https://clube.he4rt.test/callback?error={reason}&state=state"),
         );
     }
     app.assert_database_count("identity_attempts", 0).await;
@@ -607,6 +627,7 @@ async fn consent_follows_the_session_and_only_one_decision_wins(app: Application
         .post("/login")
         .form([("email", user.email.as_str()), ("password", "password")])
         .await;
+    register_club().await?;
     let consent = app
         .get(format!("{AUTHORIZE}&prompt=consent"))
         .with_cookies_from(&login)
@@ -615,7 +636,7 @@ async fn consent_follows_the_session_and_only_one_decision_wins(app: Application
         .assert_inertia()
         .component("consent/show")
         .equals("email", &user.email)
-        .equals("destination", "id.he4rt.test")
+        .equals("destination", "clube.he4rt.test")
         .missing("nonce")
         .missing("state");
     let flow = identity::Attempt::query().first_or_fail().await?.flow;
@@ -633,7 +654,7 @@ async fn consent_follows_the_session_and_only_one_decision_wins(app: Application
         .assert_status(409)
         .assert_header(
             "x-inertia-location",
-            "https://id.he4rt.test/academy/callback?error=access_denied&state=state",
+            "https://clube.he4rt.test/callback?error=access_denied&state=state",
         );
     app.post("/app/account/consent")
         .with_cookies_from(&consent)

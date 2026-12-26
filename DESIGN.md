@@ -20,8 +20,6 @@ O painel de autenticação usa `data-panel="he4rt-id"` quando a central de ident
 
 O painel de documentação usa `data-panel="docs"` com densidade confortável. Para leituras longas no modo escuro, use fundo neutro quente, texto suave e títulos mais claros. Sublinhe os links no texto e reserve a cor de destaque para a navegação ativa, o foco e os links sob o ponteiro.
 
-As páginas da Academy e da Conf usam `data-panel="academy"` e `data-panel="conf"`, sempre no modo claro. O fundo claro mostra que a pessoa saiu da conta e entrou em um produto. O roxo identifica a Academy e o laranja identifica a Conf. As cores de `art` servem só para as ilustrações dos produtos e nunca para texto ou controles.
-
 Reserve o destaque para a ação principal de cada tarefa. Use superfícies para agrupar informações relacionadas. Toda mensagem de estado precisa de texto compreensível sem depender da cor.
 
 ```yaml
@@ -44,13 +42,6 @@ colors:
     orange: "#C2410C"
     green: "#15803D"
     teal: "#0F766E"
-  art:
-    academy-deep: "#24154D"
-    academy-highlight: "#7449FF"
-    academy-edge: "#B39AFF"
-    conf-deep: "#431633"
-    conf-highlight: "#F43D70"
-    conf-edge: "#FFB139"
   light:
     border: "#E2E2E6"
     success: "#22C55E"
@@ -77,7 +68,7 @@ colors:
 
 Use `Typography` do design system para o texto da interface. Use `Typography.Heading` com nível 1 para o título da página, 2 para seções e 3 para os itens de uma seção. Escolha o nível pela hierarquia do conteúdo. Nunca escreva títulos HTML diretamente no JSX, inclusive em funções de renderização e exemplos.
 
-Reserve a classe `ds-hero-title` para o título das páginas públicas de apresentação: a entrada do ID, o guia de Developers, a Academy e a Conf.
+Reserve a classe `ds-hero-title` para o título das páginas públicas de apresentação: a entrada do ID e o guia de Developers.
 
 Nos artigos da documentação, use Outfit em peso regular, com entrelinha ampla. Deixe mais espaço antes de uma seção do que entre parágrafos. Mantenha os exemplos de código em fonte monoespaçada.
 
@@ -213,22 +204,6 @@ components:
   button-identity:
     backgroundColor: "{colors.identity}"
     textColor: "{colors.dark.background}"
-  button-academy:
-    backgroundColor: "{colors.team.violet}"
-    textColor: "{colors.on-primary}"
-  button-conf:
-    backgroundColor: "{colors.team.orange}"
-    textColor: "{colors.on-primary}"
-  art-academy:
-    backgroundColor: "{colors.art.academy-deep}"
-    textColor: "{colors.art.academy-edge}"
-  art-academy-highlight:
-    backgroundColor: "{colors.art.academy-highlight}"
-  art-conf:
-    backgroundColor: "{colors.art.conf-deep}"
-    textColor: "{colors.art.conf-edge}"
-  art-conf-highlight:
-    backgroundColor: "{colors.art.conf-highlight}"
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"

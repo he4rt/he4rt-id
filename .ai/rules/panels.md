@@ -43,7 +43,7 @@ crates/panels/panel-admin/
 
 ### Groups
 
-Use `account` for authentication and personal settings. Use `setup` for administrative configuration such as [feature flags](feature-flags.md). Use `products` for the Academy and the Conf, which keep their own sessions and check them in the handler. Use `developers` for applications that sign in with He4rt ID. Give new features a group that describes the purpose shared by their routes and pages.
+Use `account` for authentication and personal settings. Use `setup` for administrative configuration such as [feature flags](feature-flags.md). Use `developers` for applications that sign in with He4rt ID. Give new features a group that describes the purpose shared by their routes and pages.
 
 ## Handlers
 

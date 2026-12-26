@@ -12,7 +12,6 @@ use crate::{Code, Grant, digest, now};
 pub(super) struct Binding {
     pub grant_id: u64,
     pub identity_version: i64,
-    pub device: Option<String>,
 }
 
 pub(super) struct Store {
@@ -48,7 +47,7 @@ fn failure(error: laravel::Error) -> StoreError {
 }
 
 /// Spend a code once. It is worthless when the account, the login or the grant has changed since it was issued.
-pub(super) async fn take(code: &str) -> laravel::Result<Option<(AuthorizationCode, Grant, Binding)>> {
+async fn take(code: &str) -> laravel::Result<Option<(AuthorizationCode, Binding)>> {
     let Some(row) = Code::query().filter(Code::hash.eq(digest(code))).first().await? else {
         return Ok(None);
     };
@@ -60,7 +59,7 @@ pub(super) async fn take(code: &str) -> laravel::Result<Option<(AuthorizationCod
     if Code::query().filter(Code::id.eq(row.id)).delete().await? != 1 {
         return Ok(None);
     }
-    if !active || row.expires <= now() || !super::device_active(grant.account, row.device.as_deref()).await? {
+    if !active || row.expires <= now() {
         return Ok(None);
     }
     let mut issued: AuthorizationCode = serde_json::from_str(&row.payload)?;
@@ -68,9 +67,8 @@ pub(super) async fn take(code: &str) -> laravel::Result<Option<(AuthorizationCod
     let binding = Binding {
         grant_id: grant.id,
         identity_version: row.identity_version,
-        device: row.device,
     };
-    Ok(Some((issued, grant, binding)))
+    Ok(Some((issued, binding)))
 }
 
 #[async_trait]
@@ -91,7 +89,6 @@ impl AuthorizationCodeStore for Store {
             grant_id: binding.grant_id,
             payload,
             identity_version: binding.identity_version,
-            device: binding.device.clone(),
             expires: now() + super::CODE_SECONDS
         })
         .await
@@ -100,7 +97,7 @@ impl AuthorizationCodeStore for Store {
     }
 
     async fn consume_code(&mut self, code: &str) -> Result<Option<AuthorizationCode>, StoreError> {
-        let Some((issued, _, binding)) = take(code).await.map_err(failure)? else {
+        let Some((issued, binding)) = take(code).await.map_err(failure)? else {
             return Ok(None);
         };
         self.binding = Some(binding);

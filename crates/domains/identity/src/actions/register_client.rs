@@ -74,7 +74,7 @@ fn validate(input: &NewClient) -> laravel::Result<()> {
     Ok(())
 }
 
-/// Only this application may use its own host, so no client can receive a code meant for a product.
+/// Only this application may use its own host, so no client can receive a code meant for the issuer.
 fn valid_callback(value: &str, issuer: &str) -> bool {
     let (Ok(url), Ok(issuer)) = (Url::parse(value), Url::parse(issuer)) else {
         return false;
@@ -99,7 +99,7 @@ mod tests {
         let valid = |value| valid_callback(value, "https://id.he4rt.test");
         assert!(valid("https://clube.localhost:19990/retorno"));
         for value in [
-            "https://id.he4rt.test/academy/callback",
+            "https://id.he4rt.test/callback",
             "https://id.he4rt.test.:8443/retorno",
             "http://clube.test/r",
             "https://clube.test/r?next=x",

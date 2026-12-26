@@ -111,7 +111,7 @@ jobs:
             - name: Install Chromium
               run: npx playwright install --with-deps chromium --only-shell
 
-            - name: Test sign-in, products, applications and administration on SQLite
+            - name: Test sign-in, applications and administration on SQLite
               run: npm run test:id
 
             - name: Test the same journeys on PostgreSQL

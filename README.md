@@ -1,8 +1,8 @@
 # He4rt ID
 
-O He4rt ID é a conta única da He4rt. Ele oferece login com OpenID Connect para os produtos da casa e para aplicações da comunidade. A conta, o segundo fator, os dispositivos e o consentimento ficam no ID. Cada produto associa o par `(iss, sub)` aos próprios dados e decide as permissões da pessoa.
+O He4rt ID é a conta única da He4rt. Ele oferece login com OpenID Connect para aplicações da comunidade. A conta, o segundo fator, os dispositivos e o consentimento ficam no ID. Cada app associa o par `(iss, sub)` aos próprios dados e decide as permissões da pessoa.
 
-Tudo roda em um único binário Rust, com páginas em Inertia e React. O mesmo processo serve o ID, o emissor OpenID Connect, a Academy, a Conf, o Developers, a documentação e o Admin.
+Tudo roda em um único binário Rust, com páginas em Inertia e React. O mesmo processo serve o ID, o emissor OpenID Connect, o Developers, a documentação e o Admin.
 
 ## Iniciar
 
@@ -13,7 +13,7 @@ npm run setup
 npm run dev
 ```
 
-O primeiro comando instala as dependências, cria o `.env` com `HE4RT_ID=true`, gera a chave e aplica as migrações em um SQLite local. O segundo inicia o servidor, a fila e o Vite. Abra [localhost:8000](http://localhost:8000). Use `localhost` em vez do IP, porque o navegador só aceita os cookies seguros dos produtos em uma origem confiável.
+O primeiro comando instala as dependências, cria o `.env` com `HE4RT_ID=true`, gera a chave e aplica as migrações em um SQLite local. O segundo inicia o servidor, a fila e o Vite. Abra [localhost:8000](http://localhost:8000). Use `localhost` em vez do IP, porque o navegador só aceita os cookies seguros do login em uma origem confiável.
 
 | Caminho | Quem acessa | Função |
 | --- | --- | --- |
@@ -23,12 +23,11 @@ O primeiro comando instala as dependências, cria o `.env` com `HE4RT_ID=true`, 
 | `/app/account/profile`, `/app/account/security` | Contas | Perfil, senha, segundo fator, códigos de recuperação e sessões |
 | `/app/account/tokens` | Contas com senha confirmada | Criar, consultar e revogar tokens pessoais |
 | `GET /api/me` | Ferramentas com um token pessoal | Consultar ID e nome da conta |
-| `/academy`, `/conf` | Todos | Produtos da He4rt, com sessão e dados próprios |
 | `/developers` | Todos | Apresentação do login com He4rt ID |
 | `/docs`, `/docs/quickstart` | Todos | Guias de integração para a comunidade e referência da API |
 | `/llms.txt`, `/llms-full.txt` | Todos | Índice para agentes e documentação completa em Markdown |
 | `/app/developers` | Contas | Cadastro de aplicações, segredos e teste de conexão |
-| `/admin/identity` | Administradores | Contas, instrutores da Academy, aplicações, acessos, auditoria e chaves |
+| `/admin/identity` | Administradores | Contas, aplicações, acessos, auditoria e chaves |
 | `/.well-known/openid-configuration`, `/jwks.json` | Aplicações | Descoberta e chaves públicas |
 | `/authorize`, `/token`, `/userinfo` | Aplicações | Protocolo OpenID Connect |
 
@@ -47,8 +46,6 @@ Crie a conta em `/register` e execute o comando abaixo. A pessoa precisa entrar 
 ```sh
 cargo laravel identity:admin pessoa@example.com
 ```
-
-O administrador concede e retira o papel de instrutor da Academy em **Admin → Contas**. A pessoa não precisa ter aberto a Academy antes. Cada mudança entra na auditoria.
 
 ## Usar um token pessoal
 
@@ -73,14 +70,7 @@ Comece pelo [primeiro login](http://localhost:8000/docs/quickstart). O exemplo a
 
 O código vale 60 segundos e serve para uma única troca. O token de acesso e o ID token valem cinco minutos.
 
-| Ação | Academy e Conf | Aplicações externas |
-| --- | --- | --- |
-| Sair de um produto | Encerra só aquele produto | Sem efeito |
-| Sair do ID | Mantém as sessões abertas, por até duas horas | Mantém as sessões abertas |
-| Encerrar uma sessão em Segurança | Encerra os produtos abertos por aquele login | A aplicação controla a própria sessão |
-| Sair dos outros dispositivos com a senha | Preserva as sessões válidas deste navegador e encerra as demais | O ID recusa os códigos e tokens anteriores. A aplicação controla a própria sessão |
-| Sair de todos ou suspender a conta | Encerra tudo na próxima requisição | Recusa os tokens emitidos |
-| Retirar o acesso em `/app` | Pede autorização na próxima entrada | Recusa códigos e tokens e pede autorização de novo |
+Cada app gerencia a própria sessão. Sair do ID ou remover um dispositivo não encerra sessões externas. Sair de todos ou dos outros dispositivos e suspender a conta invalidam códigos e tokens anteriores. Retirar o acesso em `/app` invalida os códigos e tokens da aplicação e exige um novo consentimento.
 
 ## Publicar um artigo
 
@@ -96,11 +86,10 @@ O Rust incorpora os artigos e as exportações no binário. O Vite compila as p�
 
 | Componente | Responsabilidade |
 | --- | --- |
-| [Domínio de identidade](crates/domains/identity/src/) | Clientes, consentimento, [emissor](crates/domains/identity/src/issuer/), chaves de assinatura e sessões dos produtos |
-| [Domínio de produtos](crates/domains/products/src/) | Membros, papéis e progresso da Academy e da Conf |
+| [Domínio de identidade](crates/domains/identity/src/) | Clientes, consentimento, [emissor](crates/domains/identity/src/issuer/), chaves de assinatura |
 | [Administração do ID](crates/domains/identity-admin/src/) | Revisão de aplicações, privilégios, rotação de chave e auditoria |
 | [Endpoints OIDC](src/routes/oidc.rs) | Descoberta, JWKS, `/token` e `/userinfo` |
-| [Painel do usuário](crates/panels/panel-app/) | Autenticação, `/authorize`, conta, Developers, Academy e Conf |
+| [Painel do usuário](crates/panels/panel-app/) | Autenticação, `/authorize`, conta e Developers |
 | [Painel de documentação](crates/panels/panel-docs/) | Leitor MDX, busca, Markdown e descoberta por agentes |
 | [Painel administrativo](crates/panels/panel-admin/) | Telas do He4rt Admin |
 
@@ -114,7 +103,7 @@ npm run test:stories
 cargo build -p server && npm run build && npm run test:id
 ```
 
-A última linha abre o Chromium e percorre documentação, cadastro, SSO, produtos, Developers e Admin contra o servidor compilado. Ela usa um SQLite temporário. A [CI](.github/workflows/ci.yml) repete o percurso no PostgreSQL.
+A última linha abre o Chromium e percorre documentação, cadastro, SSO, Developers e Admin contra o servidor compilado. Ela usa um SQLite temporário. A [CI](.github/workflows/ci.yml) repete o percurso no PostgreSQL.
 
 ## Publicar
 

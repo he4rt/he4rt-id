@@ -109,18 +109,8 @@ async fn a_device_handle_only_revokes_an_active_session_of_its_owner(app: Applic
     let handle = &devices.iter().find(|device| !device.current).unwrap().handle;
     assert_eq!(handle.len(), 64);
     assert!(!actions::revoke_device(&stranger, "different", handle).await?);
-    app.assert_database_count("identity_device_revocations", 0).await;
-    let now = laravel::now().timestamp().as_second();
-    db::table("identity_device_revocations")
-        .insert(db::values! { account_id: owner.id, device: "expired", expires_at: now })
-        .await?;
     assert!(actions::revoke_device(&owner, "here", handle).await?);
     assert!(!actions::revoke_device(&owner, "here", handle).await?);
-    let revocations = db::table("identity_device_revocations")
-        .select(["account_id", "device", "expires_at"])
-        .get::<(u64, String, i64)>()
-        .await?;
-    assert_eq!(revocations, vec![(owner.id, handle.clone(), now + 3 * 60 * 60)]);
     assert_eq!(User::find_or_fail(owner.id).await?.identity_version, 0);
     app.assert_database_count("sessions", 2).await;
     app.travel(3.hours());

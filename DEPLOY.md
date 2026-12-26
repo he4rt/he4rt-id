@@ -54,7 +54,7 @@ curl -fsS https://id.heartdevs.com/jwks.json | jq '.keys[].kid'
 
 O primeiro comando consulta o servidor diretamente. Os outros passam pela Cloudflare. O emissor deve ser exatamente `https://id.heartdevs.com`, sem barra final. **Mantenha esse endereço estável.** As aplicações identificam a pessoa pelo par `(iss, sub)`, e as passkeys dependem do domínio.
 
-Para validar o fluxo completo com uma conta de teste, entre na Academy e depois na Conf. A segunda deve reconhecer a sessão. Confira também a entrega de um e-mail de recuperação na caixa de teste.
+Para validar o fluxo completo com uma conta de teste, entre em uma aplicação ativa e confira o retorno após autorizar o acesso. Confira também a entrega de um e-mail de recuperação na caixa de teste.
 
 ## Falhas e rollback
 

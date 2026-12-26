@@ -2,7 +2,6 @@ mod account;
 mod developers;
 mod home;
 mod landing;
-mod products;
 
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::inertia;
@@ -11,11 +10,6 @@ use laravel::prelude::*;
 use crate::shared::middleware::HandleInertiaRequests;
 
 pub fn routes(route: &mut Router) {
-    // A product keeps its own session, so an expired ID session must not redirect its visitors.
-    route
-        .middleware(inertia::middleware(HandleInertiaRequests))
-        .middleware(account::two_factor::require_identity_mode)
-        .group(products::routes);
     route
         .middleware(inertia::middleware(HandleInertiaRequests))
         .middleware(crate::features::account::consent::continue_attempt)

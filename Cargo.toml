@@ -34,7 +34,6 @@ feature-flags = { path = "crates/domains/feature-flags" }
 identity = { path = "crates/domains/identity" }
 identity-admin = { path = "crates/domains/identity-admin" }
 hex = "0.4"
-products = { path = "crates/domains/products" }
 rand = "0.10"
 regex = "1"
 url = "2"

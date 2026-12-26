@@ -26,8 +26,6 @@ pub struct Code {
     #[serde(skip)]
     pub payload: String,
     pub identity_version: i64,
-    #[serde(skip)]
-    pub device: Option<String>,
     pub expires: i64,
 }
 

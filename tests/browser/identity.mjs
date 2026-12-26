@@ -125,11 +125,6 @@ async function signIn(page, profile, create = false) {
     await page.waitForURL(issuer + '/app');
 }
 
-async function member(page, product, role) {
-    await page.waitForURL(`${issuer}/${product}`);
-    await page.getByTestId('role').getByText(role, { exact: true }).waitFor();
-}
-
 async function confirm(page, container, trigger, action) {
     await container.getByRole('button', { name: trigger, exact: true }).click();
     const dialog = page.getByRole('alertdialog');
@@ -193,75 +188,6 @@ const exchange = (page, { clientId, secret }, grant) =>
 const userinfo = (page, tokens) =>
     page.request.get(issuer + '/userinfo', { headers: { authorization: 'Bearer ' + tokens.access_token } });
 
-async function products(browser) {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-    const academy = await context.newPage();
-    const conf = await context.newPage();
-    const profile = person('membro');
-
-    step('Cadastrar pela Academy com autenticador, com outra entrada aberta na Conf');
-    await academy.goto(issuer + '/academy');
-    await academy.getByTestId('login').click();
-    await academy.waitForURL((url) => url.pathname === '/login' && url.searchParams.has('tx'));
-    await conf.goto(issuer + '/conf/login');
-    await conf.waitForURL((url) => url.pathname === '/login');
-    await academy.getByRole('link', { name: 'Criar conta', exact: true }).click();
-    await academy.waitForURL((url) => url.pathname === '/register' && url.searchParams.has('tx'));
-    await submitPassword(academy, profile, true);
-    await member(academy, 'academy', 'Estudante');
-
-    step('Retomar a Conf por SSO');
-    await conf.reload();
-    await member(conf, 'conf', 'Participante');
-
-    step('Guardar o progresso de cada produto em separado');
-    const lesson = academy.getByRole('button', { name: /O primeiro endpoint/ });
-    await lesson.click();
-    await academy.getByText('1 de 3 aulas concluídas').waitFor();
-    assert.equal(await lesson.getAttribute('aria-pressed'), 'true');
-    await conf.reload();
-    await conf.getByText('0 de 3 palestras salvas').waitFor();
-
-    step('Abrir a sala de instrutores só para instrutores');
-    await academy.goto(issuer + '/academy/studio');
-    await academy.getByText('Este conteúdo é exclusivo de instrutores da Academy.').waitFor();
-    await academy.getByRole('button', { name: 'Testar como instrutor' }).click();
-    await academy.getByTestId('studio').click();
-    await academy.getByRole('heading', { name: 'Sala de instrutores' }).waitFor();
-
-    step('Recusar o consentimento sem perder a sessão do produto');
-    await academy.goto(issuer + '/academy/login?prompt=consent');
-    await academy.locator('[name=choice][value=deny]').click();
-    await academy.getByText('Autorização recusada.', { exact: false }).waitFor();
-    await academy.getByTestId('dashboard').waitFor();
-
-    step('Exigir uma autenticação nova quando o produto pede');
-    await academy.goto(issuer + '/academy/login?max_age=0');
-    await academy.locator('[name=choice][value=reauth]').click();
-    await academy.waitForURL((url) => url.pathname === '/login');
-    await submitPassword(academy, profile, false);
-    await member(academy, 'academy', 'Instrutor');
-
-    step('Sair da Academy sem encerrar a Conf');
-    await academy.getByRole('button', { name: 'Sair' }).click();
-    await academy.getByTestId('login').waitFor();
-    await conf.reload();
-    await conf.getByTestId('dashboard').waitFor();
-    await academy.getByTestId('silent').click();
-    await member(academy, 'academy', 'Instrutor');
-
-    step('Encerrar os produtos ao sair de todos os dispositivos');
-    const security = await context.newPage();
-    await security.goto(issuer + '/app/account/security');
-    await confirm(security, security, 'Sair de todos os dispositivos', 'Sair de todos');
-    await security.waitForURL(issuer + '/login');
-    for (const page of [academy, conf]) {
-        await page.reload();
-        await page.getByTestId('login').waitFor();
-    }
-    await context.close();
-}
-
 async function recovery(browser) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
@@ -279,18 +205,16 @@ async function recovery(browser) {
         },
     });
 
-    step('Cadastrar pela Academy com chave de acesso e voltar à Academy');
-    await page.goto(issuer + '/academy/login');
-    await page.getByRole('link', { name: 'Criar conta', exact: true }).click();
-    await page.waitForURL((url) => url.pathname === '/register' && url.searchParams.has('tx'));
+    step('Cadastrar uma conta com chave de acesso');
+    await page.goto(issuer + '/register');
     await sendPassword(page, profile, true);
     await page.getByRole('button', { name: 'Cadastrar chave de acesso' }).click();
     const codes = await saveCodes(page);
-    await member(page, 'academy', 'Estudante');
+    await page.waitForURL(issuer + '/app');
 
-    step('Entrar na Conf com um código de recuperação em um aparelho sem a chave');
+    step('Entrar com um código de recuperação em um aparelho sem a chave');
     const other = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
-    await other.goto(issuer + '/conf/login');
+    await other.goto(issuer + '/login');
     await sendPassword(other, profile, false);
     await other.getByRole('button', { name: 'Usar um código de recuperação' }).click();
     const field = other.getByLabel('Código de recuperação');
@@ -299,17 +223,15 @@ async function recovery(browser) {
     await other.getByText('Código inválido ou já utilizado.', { exact: false }).waitFor();
     await field.fill(codes[0].toUpperCase());
     await other.getByRole('button', { name: 'Usar código' }).click();
-    await member(other, 'conf', 'Participante');
+    await other.waitForURL(issuer + '/app');
 
-    step('Encerrar as outras sessões e manter a Conf neste dispositivo');
+    step('Encerrar as outras sessões e manter o login neste dispositivo');
     await other.goto(issuer + '/app/account/security');
     await other.getByLabel('Senha para sair dos outros dispositivos', { exact: true }).fill(profile.password);
     await other.getByRole('button', { name: 'Sair dos outros dispositivos', exact: true }).click();
     await other.getByText('Você saiu dos outros dispositivos.', { exact: true }).waitFor();
     await page.reload();
-    await page.getByTestId('login').waitFor();
-    await other.goto(issuer + '/conf');
-    await member(other, 'conf', 'Participante');
+    await page.waitForURL(issuer + '/login');
 
     step('Trocar a chave perdida por um autenticador');
     await other.goto(issuer + '/app/account/security');
@@ -441,8 +363,8 @@ try {
     browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
     step('Consultar a documentação e copiar exemplos em Markdown');
     await documentation(browser, issuer);
-    for (const suite of [products, recovery, applications]) await suite(browser);
-    console.log('He4rt ID, Academy, Conf, Developers e Admin verificados no Chromium.');
+    for (const suite of [recovery, applications]) await suite(browser);
+    console.log('He4rt ID, Developers e Admin verificados no Chromium.');
 } catch (error) {
     // Playwright's messages can include form values and codes, so print only where it failed.
     const line = error.stack?.match(/identity\.mjs:\d+:\d+/)?.[0];

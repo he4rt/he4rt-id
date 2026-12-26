@@ -26,8 +26,7 @@ pub(crate) async fn resolve(
 ) -> laravel::Result<Response> {
     user.authorize(identity::ClientPolicy::connections, ()).await?;
     let time = accounts::identity::auth_time(user, session).or_abort(403)?;
-    let device = accounts::queries::device_handle(&session.id());
-    match attempt.decide(user, time, &device, choice).await? {
+    match attempt.decide(user, time, choice).await? {
         Outcome::Confirm { application, reauth } => {
             let destination = url::Url::parse(&application.callback)?
                 [url::Position::BeforeHost..url::Position::AfterPort]
