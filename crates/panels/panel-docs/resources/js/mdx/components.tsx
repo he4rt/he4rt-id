@@ -49,6 +49,25 @@ function Step({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export const components: MDXComponents = {
+    CardGrid: ({ children }: { children: ReactNode }) => <div className="docs-grid">{children}</div>,
+    Parameters: ({ children }: { children: ReactNode }) => (
+        <div
+            className="docs-parameters overflow-auto rounded-xl border border-border"
+            tabIndex={0}
+            role="region"
+            aria-label="Parâmetros"
+        >
+            {children}
+        </div>
+    ),
+    Response: ({ status, children }: { status: string; children: ReactNode }) => (
+        <div className="space-y-3">
+            <Typography.Paragraph size="sm" weight="semibold">
+                HTTP {status}
+            </Typography.Paragraph>
+            {children}
+        </div>
+    ),
     Diagram: ({ children }: { children: ReactNode }) => (
         <figure
             className="overflow-x-auto rounded-xl border border-border bg-surface p-4"

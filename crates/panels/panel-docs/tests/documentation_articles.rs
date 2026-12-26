@@ -73,7 +73,14 @@ async fn discovery_covers_published_pages_and_their_plain_markdown(app: Applicat
         .assert_see_in_order(&["# Conheça o He4rt ID", "# Primeiro login", "# Cadastre a aplicação"])
         .assert_dont_see("<Callout")
         .assert_dont_see("<CodeTab")
-        .assert_dont_see("<Endpoint");
+        .assert_dont_see("<Endpoint")
+        .assert_dont_see("<Parameters")
+        .assert_dont_see("<CardGrid")
+        .assert_dont_see("<Response")
+        .assert_dont_see("<Diagram")
+        .assert_see("**HTTP 200**")
+        .assert_see("```mermaid")
+        .assert_see("| `grant_type` | `authorization_code` |");
     let home = app.get("/docs").await;
     home.assert_ok().assert_inertia().equals("slug", "index");
     let raw = app.get("/docs/index.md").await;

@@ -22,6 +22,10 @@ pub fn render(mdx: &str) -> String {
             continue;
         }
         match tag {
+            "<CardGrid>" | "</CardGrid>" | "<Parameters>" | "</Parameters>" | "</Response>" => {}
+            tag if tag.starts_with("<Response ") => {
+                writeln!(output, "**HTTP {}**", attribute(tag, "status")).unwrap();
+            }
             "<Steps>" => step = 0,
             tag if tag.starts_with("<Step ") => {
                 step += 1;

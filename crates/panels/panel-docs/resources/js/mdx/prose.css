@@ -30,3 +30,32 @@
 [data-theme='dark'] .docs-prose figure img {
     @apply invert;
 }
+
+.docs-grid ul {
+    @apply grid list-none gap-3 space-y-0 ps-0 sm:grid-cols-2;
+}
+
+.docs-grid a {
+    @apply flex h-full min-h-14 items-center justify-between gap-2 rounded-xl border border-border bg-surface px-4 py-3 text-sm font-semibold text-foreground no-underline hover:border-accent/60 hover:text-accent;
+}
+
+.docs-grid a::after {
+    @apply text-lg text-accent;
+    content: '→';
+}
+
+.docs-parameters table {
+    @apply w-full text-start text-sm leading-6;
+}
+
+.docs-parameters th {
+    @apply bg-surface text-start;
+}
+
+.docs-parameters :is(td, th) {
+    @apply px-3 py-3 align-top sm:px-4;
+}
+
+.docs-parameters td {
+    @apply border-t border-border;
+}
