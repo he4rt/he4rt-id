@@ -320,9 +320,39 @@ async function applications(browser) {
     const admin = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
     await owner.route(callback + '**', (route) => route.fulfill({ body: 'Retorno local' }));
 
-    step('Cadastrar uma aplicação a partir da página de Developers');
+    step('Emitir um token após confirmar a senha e revogar o acesso à API');
     const operator = person('operador');
-    await signIn(owner, person('publicador'), true);
+    const publisher = person('publicador');
+    await signIn(owner, publisher, true);
+    await owner.goto(issuer + '/app/account/security');
+    await owner.getByRole('button', { name: 'Gerenciar tokens' }).click();
+    await owner.waitForURL(issuer + '/app/confirm-password');
+    await owner.locator('input[name=password]').fill(publisher.password);
+    await owner.getByRole('button', { name: 'Confirmar senha' }).click();
+    await owner.waitForURL(issuer + '/app/account/tokens');
+    await owner.getByLabel('Nome do token').fill('CLI do notebook');
+    await owner.getByRole('button', { name: 'Criar token' }).click();
+    await owner.getByRole('button', { name: 'Mostrar', exact: true }).click();
+    const token = await owner.locator('#personal-token').textContent();
+    const me = () => owner.request.get(issuer + '/api/me', { headers: { Authorization: 'Bearer ' + token } });
+    assert.equal((await (await me()).json()).name, publisher.name);
+    for (const [width, height] of [
+        [390, 844],
+        [768, 1024],
+        [1024, 768],
+        [1440, 900],
+    ]) {
+        await owner.setViewportSize({ width, height });
+        assert.ok(await owner.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    }
+    await owner.reload();
+    await owner.getByLabel('Nome do token').waitFor();
+    assert.equal(await owner.locator('#personal-token').count(), 0);
+    await confirm(owner, owner, 'Revogar token', 'Revogar');
+    await owner.getByText('Você ainda não tem tokens.').waitFor();
+    assert.equal((await me()).status(), 401);
+
+    step('Cadastrar uma aplicação a partir da página de Developers');
     await owner.goto(issuer + '/developers');
     await owner.getByTestId('developers-start').click();
     await owner.waitForURL(issuer + '/app/developers');

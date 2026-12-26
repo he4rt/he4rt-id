@@ -39,3 +39,23 @@ impl From<Device> for SessionRow {
         }
     }
 }
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TokenRow {
+    id: i64,
+    name: String,
+    expires_at: Option<Timestamp>,
+    last_used_at: Option<Timestamp>,
+}
+
+impl From<laravel::auth::PersonalAccessToken> for TokenRow {
+    fn from(token: laravel::auth::PersonalAccessToken) -> Self {
+        Self {
+            id: token.id,
+            name: token.name,
+            expires_at: token.expires_at,
+            last_used_at: token.last_used_at,
+        }
+    }
+}

@@ -1,13 +1,26 @@
+use laravel::auth::RequirePassword;
 use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
 
 use crate::features::account::profile::handlers::{
-    avatars, devices, factors, passwords, profiles, recovery_codes, sessions,
+    avatars, devices, factors, passwords, profiles, recovery_codes, sessions, tokens,
 };
 
 pub fn routes(route: &mut Router) {
     route.get("/account/profile", profiles::edit);
     route.get("/account/security", passwords::edit);
+    route
+        .middleware(super::two_factor::require_identity_mode)
+        .middleware(RequirePassword::within(10.minutes()))
+        .group(|route| {
+            route.get("/account/tokens", tokens::index);
+            route
+                .middleware(Throttle::per_minute(8).bucket("token-changes"))
+                .group(|route| {
+                    route.post("/account/tokens", tokens::store);
+                    route.delete("/account/tokens/{id}", tokens::destroy);
+                });
+        });
     route
         .middleware(Throttle::per_minute(8).bucket("account-changes"))
         .group(|route| {

@@ -1,3 +1,4 @@
+mod issue_token;
 mod remove_factor;
 mod revoke_device;
 mod revoke_sessions;
@@ -5,6 +6,7 @@ mod set_admin;
 mod set_suspension;
 mod update_profile;
 
+pub use issue_token::issue_token;
 pub use remove_factor::remove_factor;
 pub use revoke_device::revoke_device;
 pub use revoke_sessions::revoke_sessions;

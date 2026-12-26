@@ -1,5 +1,7 @@
 export const profileUrls = {
     avatar: () => '/app/account/avatar',
+    tokens: () => '/app/account/tokens',
+    token: (id: number) => `/app/account/tokens/${id}`,
     sessions: () => '/app/account/sessions',
     device: (handle: string) => `/app/account/sessions/${handle}`,
     recoveryCodes: () => '/app/account/recovery-codes',

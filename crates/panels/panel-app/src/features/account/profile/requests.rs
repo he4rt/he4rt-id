@@ -55,3 +55,14 @@ pub struct DeleteFactor {}
 #[laravel::input]
 #[validate(authenticated)]
 pub struct CreateRecoveryCodes {}
+
+#[laravel::input]
+#[validate(authenticated)]
+pub struct CreateToken {
+    #[validate(bail, required.message("Informe um nome para o token."), max_length(60).message("Use até 60 caracteres."))]
+    pub name: String,
+}
+
+#[laravel::input]
+#[validate(authenticated)]
+pub struct DeleteToken {}

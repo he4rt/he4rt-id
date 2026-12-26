@@ -1,3 +1,5 @@
+import { router } from '@inertiajs/react';
+import { Button } from '@/components/ui/button';
 import { useIdentity } from '../../../../hooks/use-identity';
 import { FactorSection } from '../components/factor-section';
 import { RecoverySection } from '../components/recovery-section';
@@ -59,10 +61,28 @@ export default function Security({
                     />
                 )}
                 {enabled && !passwordOnly && <RecoverySection remaining={recoveryCodes} recentProof={recentProof} />}
+                {enabled && (
+                    <FormSection
+                        title="Tokens pessoais"
+                        description="Permita que uma ferramenta de linha de comando consulte seu nome e ID."
+                    >
+                        <Button
+                            variant="secondary"
+                            className="min-h-11 w-full sm:w-auto"
+                            onPress={() => router.visit(profileUrls.tokens())}
+                        >
+                            Gerenciar tokens
+                        </Button>
+                    </FormSection>
+                )}
                 <SettingsForm
                     action={panelUrls.security()}
                     title="Alterar senha"
-                    description="Ao trocar sua senha, você continuará conectado neste dispositivo e sairá dos demais."
+                    description={
+                        enabled
+                            ? 'Você continuará conectado neste dispositivo. As outras sessões serão encerradas e seus tokens pessoais serão revogados.'
+                            : 'Ao trocar sua senha, você continuará conectado neste dispositivo e sairá dos demais.'
+                    }
                     submit="Alterar senha"
                 >
                     <Input type="hidden" name="username" autoComplete="username" value={account.email} />

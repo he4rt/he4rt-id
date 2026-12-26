@@ -17,3 +17,12 @@ export type SecurityPage = AccountPage & {
     recoveryCodes: number;
     recentProof: boolean;
 };
+
+export type TokenRow = {
+    id: number;
+    name: string;
+    expiresAt: string | null;
+    lastUsedAt: string | null;
+};
+
+export type TokensPage = AccountPage & { tokens: TokenRow[] };
