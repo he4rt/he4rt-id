@@ -4,7 +4,6 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 target=x86_64-unknown-linux-musl
-host=${DEPLOY_HOST:?Set DEPLOY_HOST}
 site=/home/forge/id.heartdevs.com
 repo=he4rt/he4rt-id
 
@@ -13,9 +12,20 @@ remote() { ssh -o BatchMode=yes "$host" "$@"; }
 recipe() { remote bash -s -- "$@" < scripts/forge-recipe.sh; }
 
 case "${1:-deploy}" in
-    check|rollback) recipe "$1"; exit ;;
-    deploy|stage|publish) ;;
+    check|rollback|deploy|stage|publish) ;;
     *) fail "Usage: $0 [deploy|stage|publish|check|rollback]" ;;
+esac
+
+host=${DEPLOY_HOST:-}
+if [[ -z $host && -f .env ]]; then
+    host=$(node -p "require('node:util').parseEnv(require('node:fs').readFileSync('.env', 'utf8')).DEPLOY_HOST || ''")
+fi
+[[ -n $host ]] || fail "Set DEPLOY_HOST in .env or the environment"
+[[ $host =~ ^([a-zA-Z0-9_][a-zA-Z0-9_.-]*@)?[a-zA-Z0-9_][a-zA-Z0-9_.-]*$ ]] ||
+    fail "DEPLOY_HOST must be an SSH alias or user@hostname"
+
+case "${1:-deploy}" in
+    check|rollback) recipe "$1"; exit ;;
 esac
 
 commit=$(git rev-parse HEAD)

@@ -10,6 +10,16 @@ O He4rt ID roda em [id.heartdevs.com](https://id.heartdevs.com) no [servidor sol
 | Publicar no GitHub o pacote já ativado | `./scripts/deploy.sh publish` |
 | Voltar à versão anterior | `./scripts/deploy.sh rollback` |
 
+## Configurar o destino
+
+Na raiz do projeto, defina `DEPLOY_HOST` no `.env` local com o endereço SSH do servidor ou um alias do seu `~/.ssh/config`. Por exemplo, se o alias `he4rt-producao` já define o usuário `forge`, use a configuração abaixo.
+
+```dotenv
+DEPLOY_HOST=he4rt-producao
+```
+
+O script lê apenas `DEPLOY_HOST` do arquivo. Um valor informado no terminal tem prioridade, como em `DEPLOY_HOST=he4rt-producao ./scripts/deploy.sh check`. Sem destino, o script para antes de se conectar. Mantenha o endereço real fora do Git e deixe o campo vazio no `.env.example`.
+
 ## Publicar pelo Forge
 
 1. Use um checkout limpo do commit enviado para `origin/main`. Confira o [CI](https://github.com/he4rt/he4rt-id/actions).
@@ -26,10 +36,10 @@ Para fazer tudo pelo terminal, execute apenas `./scripts/deploy.sh`. Ele envia a
 
 - Rust 1.99 ou superior, `cargo-zigbuild`, Zig e o alvo `rustup target add x86_64-unknown-linux-musl`.
 - Node.js e npm nas versões do [guia de desenvolvimento](docs/desenvolvimento.md#iniciar), Bash, Git, tar, `sha256sum` e `cmp`.
-- Chave SSH autorizada para `forge@deploy.example.com`. O script usa `BatchMode=yes`. Para um alias SSH da mesma máquina, exporte `DEPLOY_HOST` no shell.
+- Chave SSH autorizada para o usuário `forge`. O script usa `BatchMode=yes`.
 - GitHub CLI (`gh`) autenticada com acesso a `he4rt/he4rt-id` e permissão para publicar releases.
 
-O [script local](scripts/deploy.sh) usa SSH e Supervisor. Ele dispensa `FORGE_API_KEY` e o servidor dispensa credenciais do GitHub. O destino e os IDs dos processos estão nos scripts. As antigas variáveis de deploy do `.env` local deixaram de ser necessárias.
+O [script local](scripts/deploy.sh) usa SSH e Supervisor. Ele dispensa `FORGE_API_KEY` e o servidor dispensa credenciais do GitHub. Os IDs dos processos ficam na receita do Forge.
 
 ### O que a receita faz
 
@@ -79,7 +89,7 @@ flock -n storage/deploy.lock mv -T pending "storage/cancelled-$(date -u +%Y%m%dT
 | Organização, servidor e site no Forge | `3pontos`, `solitary-purple` (1306442), `id.heartdevs.com` (3566537) |
 | Site | Static HTML sem repositório, raiz pública `/home/forge/id.heartdevs.com/current/public` |
 | Receita | [346572](https://forge.laravel.com/3pontos/recipes/346572), usuário `forge` |
-| DNS e TLS | Cloudflare, registro A com proxy para `deploy.example.com`, Full (strict), Let's Encrypt no Forge |
+| DNS e TLS | Cloudflare, registro A com proxy para o endereço de origem do servidor, Full (strict), Let's Encrypt no Forge |
 | Web | Daemon 1326524, `/home/forge/id.heartdevs.com/current/server` |
 | Fila | Daemon 1326525, `/home/forge/id.heartdevs.com/current/server queue:work` |
 | Agendador | Cron 2265218, `cd /home/forge/id.heartdevs.com/current && ./server schedule:run` a cada minuto |
@@ -190,7 +200,7 @@ forge daemon:logs 1326525
 Para conceder acesso a uma conta cadastrada, substitua o e-mail no comando abaixo. Use `--remove` para retirar o acesso. A alteração encerra as sessões da conta. Entre novamente com o segundo fator e abra [Admin → Identidade](https://id.heartdevs.com/admin/identity).
 
 ```sh
-ssh forge@deploy.example.com 'cd /home/forge/id.heartdevs.com/current && ./server identity:admin pessoa@example.com'
+ssh he4rt-producao 'cd /home/forge/id.heartdevs.com/current && ./server identity:admin pessoa@example.com'
 ```
 
 Em **Admin → Chaves**, a troca da chave de assinatura mantém a anterior publicada por 15 minutos. Essa rotação é independente da `APP_KEY`.
@@ -203,7 +213,7 @@ Para recuperar a conta sem o autenticador, entre com a senha, escolha **Usar um 
 2. Restaure o `.env` com permissão `600` e o `storage/` com permissão `700` como usuário `forge`. Confira o banco restaurado com `sqlite3 -readonly storage/app/database.sqlite 'PRAGMA quick_check'`.
 3. Escolha uma release compatível com o banco. Baixe o pacote e o checksum do GitHub na máquina local. Transfira os dois para o servidor e execute `sha256sum -c v0.1.0+409403b.sha256` na pasta do pacote, substituindo a versão pela escolhida.
 4. Extraia a versão em `releases/`. Dentro de `releases/<versão>/`, crie os links com `ln -s ../../.env .env` e `ln -s ../../storage storage`. Aponte `current` para essa versão antes de iniciar os daemons.
-5. Recrie os daemons e os agendamentos. Atualize o host e os IDs nos scripts, sincronize a receita e confira a instalação com `./scripts/deploy.sh check`. A receita pressupõe uma instalação ativa com banco, chaves e processos existentes.
+5. Recrie os daemons e os agendamentos. Atualize `DEPLOY_HOST` no `.env` local e os IDs na receita, sincronize a receita e confira a instalação com `./scripts/deploy.sh check`. A receita pressupõe uma instalação ativa com banco, chaves e processos existentes.
 
 ### Manter a receita sincronizada
 
