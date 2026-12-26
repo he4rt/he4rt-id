@@ -1,0 +1,34 @@
+<Endpoint method="GET" path="/userinfo" />
+
+## Consulte a identidade
+
+Envie o `access_token` recebido na [troca do código](/docs/api/token) no cabeçalho `Authorization`. A consulta também aceita `POST` com o mesmo cabeçalho.
+
+```bash
+curl -fsS https://id.heartdevs.com/userinfo \
+  -H "Authorization: Bearer $ACCESS_TOKEN"
+```
+
+## Compare o identificador
+
+Uma resposta HTTP 200 contém somente o campo `sub`.
+
+```json
+{
+  "sub": "b3b4bb8f-7d53-4d7d-8382-07db148fb261"
+}
+```
+
+Compare o `sub` com o do [ID token validado](/docs/login/identidade) na mesma tentativa. Se forem diferentes, descarte a resposta. Se você já validou o ID token e precisa apenas do identificador para abrir a sessão, ele já está disponível ali.
+
+## Quando o acesso expira
+
+Um token vencido, inválido ou com a autorização retirada gera HTTP 401.
+
+```json
+{
+  "error": "invalid_token"
+}
+```
+
+O endpoint também recusa o `id_token` e [tokens pessoais](/docs/api/me). Se o membro quiser reconectar o app, inicie uma [nova autorização](/docs/api/authorize).

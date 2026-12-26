@@ -1,0 +1,21 @@
+<Endpoint method="GET" path="/jwks.json" />
+
+## Consulte as chaves
+
+O conjunto de chaves públicas, ou JWKS, permite conferir a assinatura dos ID tokens. Encontre o endereço no campo `jwks_uri` da [configuração do emissor](/docs/api/discovery).
+
+```bash
+curl -fsS https://id.heartdevs.com/jwks.json
+```
+
+A resposta contém uma lista `keys`. Cada item inclui uma chave pública e o seu identificador `kid`. O endpoint é público e informa `Cache-Control: public, max-age=20`.
+
+## Selecione a chave correta
+
+Deixe a biblioteca OpenID Connect localizar o `kid` do cabeçalho do token na lista de chaves do emissor configurado. Confira a assinatura com `RS256` e prossiga com as [outras validações do ID token](/docs/login/identidade).
+
+## Acompanhe a rotação
+
+O ID pode publicar mais de uma chave durante uma troca. A chave anterior permanece disponível por 15 minutos para que os apps consigam verificar tokens emitidos antes da mudança.
+
+Se a biblioteca encontrar um `kid` desconhecido, atualize o conjunto em cache com uma nova consulta ao endereço de confiança. Se a chave continuar ausente, rejeite o token. Evite fixar a primeira chave da lista na configuração do app.

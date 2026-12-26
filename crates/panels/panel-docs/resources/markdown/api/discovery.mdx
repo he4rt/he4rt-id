@@ -1,0 +1,52 @@
+<Endpoint method="GET" path="/.well-known/openid-configuration" />
+
+## Consulte os metadados
+
+Este é o primeiro pedido que você pode fazer, antes mesmo de cadastrar o clube. A consulta é pública.
+
+<CodeTabs>
+
+<CodeTab label="cURL">
+
+```bash
+curl -fsS https://id.heartdevs.com/.well-known/openid-configuration
+```
+
+</CodeTab>
+
+<CodeTab label="HTTP">
+
+```http
+GET /.well-known/openid-configuration HTTP/1.1
+Host: id.heartdevs.com
+Accept: application/json
+```
+
+</CodeTab>
+
+</CodeTabs>
+
+## Leia a resposta
+
+O ID responde com JSON. Neste recorte, veja quais URLs usar em cada etapa.
+
+```json
+{
+  "issuer": "https://id.heartdevs.com",
+  "authorization_endpoint": "https://id.heartdevs.com/authorize",
+  "token_endpoint": "https://id.heartdevs.com/token",
+  "userinfo_endpoint": "https://id.heartdevs.com/userinfo",
+  "jwks_uri": "https://id.heartdevs.com/jwks.json"
+}
+```
+
+Configure `https://id.heartdevs.com` como emissor de confiança na biblioteca OIDC. Ela deve conferir se `issuer` é idêntico ao valor configurado antes de usar as URLs recebidas.
+
+## Confira as opções da biblioteca
+
+- O único escopo aceito é `openid`.
+- A autorização usa `response_type=code` e PKCE `S256`. A resposta volta nos parâmetros da URL de retorno.
+- A troca usa `grant_type=authorization_code` e autenticação `client_secret_basic`.
+- Os ID tokens usam a assinatura `RS256`.
+
+Se sua biblioteca acrescentar `profile`, `email` ou `offline_access` por padrão, remova esses escopos antes de [iniciar a autorização](/docs/api/authorize).

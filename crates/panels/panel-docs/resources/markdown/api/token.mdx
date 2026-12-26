@@ -1,0 +1,45 @@
+<Endpoint method="POST" path="/token" />
+
+## Autentique o cliente
+
+Faça a troca no servidor do projeto em até **60 segundos** após a emissão do código. Use `client_secret_basic` com o Client ID e o segredo daquele ambiente. O código só pode ser usado uma vez.
+
+## Envie o formulário
+
+A biblioteca OIDC deve montar o cabeçalho `Authorization: Basic`. Envie o corpo como `application/x-www-form-urlencoded` com exatamente estes quatro campos.
+
+- `grant_type` com o valor `authorization_code`.
+- `code` com o código recebido no [retorno](/docs/apps/retorno).
+- `redirect_uri` com a mesma URL usada ao iniciar a autorização.
+- `code_verifier` com o valor original da tentativa. Ele deve ter de 43 a 128 caracteres dentre letras e números ASCII, ponto, hífen, sublinhado e til.
+
+Este exemplo de diagnóstico consome o código. Use-o em uma tentativa separada da que a biblioteca vai processar. As variáveis privadas já devem estar disponíveis no servidor. Execute somente em um ambiente de teste privado. A resposta contém tokens reais.
+
+```bash
+curl --silent --show-error --fail-with-body https://id.heartdevs.com/token \
+  --user "$CLIENT_ID:$CLIENT_SECRET" \
+  --data-urlencode "grant_type=authorization_code" \
+  --data-urlencode "code=$CODE" \
+  --data-urlencode "redirect_uri=$REDIRECT_URI" \
+  --data-urlencode "code_verifier=$CODE_VERIFIER"
+```
+
+## Leia a resposta
+
+Exemplo de resposta de sucesso com os tokens abreviados.
+
+```json
+{
+  "access_token": "token_de_acesso",
+  "token_type": "Bearer",
+  "expires_in": 300,
+  "id_token": "token_de_identidade",
+  "scope": "openid"
+}
+```
+
+[Valide o `id_token`](/docs/login/identidade) antes de abrir a sessão. Use o `access_token` apenas para [consultar o identificador](/docs/api/userinfo). Os tokens valem cinco minutos. Para obter novos tokens, inicie outra autorização. O ID não emite `refresh_token`.
+
+## Se a troca falhar
+
+O limite é de 300 pedidos por minuto. Credenciais incorretas geram `401 invalid_client`. Um código vencido, já usado ou associado a outro verificador pode gerar `400 invalid_grant`. Revise a [causa do erro](/docs/ajuda/erros) e inicie uma nova tentativa em vez de reenviar o mesmo código.

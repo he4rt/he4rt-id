@@ -1,0 +1,37 @@
+<Endpoint method="GET" path="/api/me" />
+
+## Use um token pessoal
+
+Esse recurso serve para uma ferramenta consultar o ID e o nome da própria pessoa que criou o token. Para oferecer **Entrar com He4rt ID** a outras pessoas, siga o [guia do primeiro login](/docs/quickstart).
+
+## Crie a credencial
+
+1. Em [Segurança](/app/account/security), escolha **Gerenciar tokens** e confirme a senha se necessário.
+2. Dê um nome ao token, como `Terminal do notebook`, e clique em **Criar token**.
+3. Copie o valor antes de fechar a tela. Guarde-o em um gerenciador de segredos e carregue-o como `HE4RT_TOKEN` na ferramenta.
+
+O token dura 30 dias e tem somente a permissão `account:read`. Mantenha-o privado. O login de outra pessoa nunca exige que ela compartilhe um token pessoal com seu app.
+
+## Faça a consulta
+
+```bash
+curl -fsS https://id.heartdevs.com/api/me \
+  -H "Authorization: Bearer $HE4RT_TOKEN"
+```
+
+A resposta HTTP 200 contém o ID numérico da conta e o nome. Exemplo fictício abaixo.
+
+```json
+{
+  "id": 42,
+  "name": "Joana"
+}
+```
+
+Esse `id` é próprio da API de conta. Use o [`sub` do OpenID Connect](/docs/login/identidade) para reconhecer membros no login do seu app.
+
+## Controle o acesso
+
+O limite é de 60 consultas por minuto. Um token ausente, expirado ou revogado gera HTTP 401. Uma credencial válida sem a permissão necessária gera HTTP 403.
+
+Em [Gerenciar tokens](/app/account/tokens), confira o último uso e escolha **Revogar token** quando a ferramenta deixar de precisar dele. Alterar ou redefinir a senha revoga todos os tokens pessoais. Sair dos dispositivos mantém esses tokens ativos.

@@ -1,0 +1,48 @@
+<Endpoint method="GET" path="/authorize" />
+
+## Inicie o login
+
+Redirecione o navegador do membro a `https://id.heartdevs.com/authorize`. O ID conduz a entrada e o consentimento e devolve o navegador à URL registrada. Gere os valores de segurança a cada [tentativa de login](/docs/login/oidc).
+
+## Monte o pedido
+
+O exemplo mostra os parâmetros em formato JSON para facilitar a leitura. Envie-os nos parâmetros da URL de um `GET` ou no corpo de um `POST` como `application/x-www-form-urlencoded`. Cada campo deve aparecer uma única vez.
+
+```json
+{
+  "client_id": "app0123456789abcdef01234567",
+  "redirect_uri": "https://clube.example/retorno",
+  "response_type": "code",
+  "scope": "openid",
+  "state": "valor_aleatorio_por_tentativa",
+  "nonce": "outro_valor_aleatorio_por_tentativa",
+  "code_challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+  "code_challenge_method": "S256"
+}
+```
+
+### Campos obrigatórios
+
+- `client_id` identifica o [cadastro ativo](/docs/apps/registro).
+- `redirect_uri` precisa ser idêntico à URL de retorno registrada.
+- `response_type` deve ser `code` e `scope` deve ser apenas `openid`.
+- `state` e `nonce` precisam ser aleatórios, independentes e sem caracteres de controle. Os limites são 512 e 255 bytes, respectivamente.
+- `code_challenge` é o resultado do [PKCE](/docs/login/oidc) em Base64URL sem preenchimento. Use `S256` em `code_challenge_method`.
+
+O desafio acima vem do [exemplo oficial de PKCE](https://www.rfc-editor.org/rfc/rfc7636.html#appendix-B). Gere seu próprio par a cada tentativa e substitua os demais valores ilustrativos. Guarde o segredo do cliente e o `code_verifier` para a troca no servidor.
+
+### Controle da interação
+
+Por padrão, o ID pede login ou autorização apenas quando necessário. Para mudar isso, escolha **um** valor de `prompt`.
+
+- `login` pede uma nova autenticação.
+- `consent` pede uma nova decisão de acesso.
+- `none` impede telas de interação. Se a pessoa precisar entrar ou consentir, o retorno terá `login_required` ou `consent_required`.
+
+O campo opcional `max_age` aceita de um a nove dígitos e informa a idade máxima da autenticação em segundos. Com `max_age=0`, o ID exige nova autenticação. Confira `auth_time` no ID token ao usar essa opção.
+
+## Trate o retorno
+
+Com sucesso, a URL recebe `code` e `state`. Uma recusa do membro devolve `error=access_denied` e `state`. Em ambos os casos, [confira a tentativa](/docs/apps/retorno) antes de prosseguir. Se o cadastro estiver inativo ou o retorno divergir, o ID responde com HTTP 400 sem redirecionar.
+
+O limite é de 80 pedidos por minuto. Para outras falhas, veja [erros de integração](/docs/ajuda/erros).
