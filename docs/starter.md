@@ -209,7 +209,7 @@ Adicione exemplos em `resources/stories`, incluindo testes de interação para o
 ## Adaptar a um novo produto
 
 - Altere `APP_NAME` no `.env` e no `.env.example` do novo projeto. Esse nome alimenta a interface, os títulos de página e o remetente padrão.
-- Personalize o tema em `DESIGN.md`, a marca em `crates/panels/panel-app/resources/js/components/app-name.tsx`, a ilustração em `layers-art.tsx` e o ícone em `public/favicon.svg`.
+- Personalize o tema em `DESIGN.md`, a marca em `crates/panels/panel-app/resources/js/components/app-name.tsx`, a ilustração em `layers-art.tsx` e o ícone em `public/favicon.svg`, `favicon.ico` e `apple-touch-icon.png`.
 - Troque a entrada pública em `crates/panels/panel-app/resources/js/features/landing/pages/index.tsx`. O menu autenticado fica em `layouts/panel-layout.tsx` e os caminhos compartilhados em `lib/urls.ts` do mesmo painel.
 - Configure os destinos da barra lateral administrativa em `crates/panels/panel-admin/resources/js/layouts/admin-layout.tsx` e as URLs em `lib/urls.ts`. Use o mesmo layout persistente nas páginas novas para preservar o estado do menu.
 - Adicione páginas privadas ao grupo `/app` em `crates/panels/panel-app/src/routes/mod.rs`. Use `account/profile` como exemplo de rota, formulário, handler e teste.
