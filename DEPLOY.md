@@ -22,7 +22,7 @@ O script lê apenas `DEPLOY_HOST` do arquivo. Um valor informado no terminal tem
 
 ## Publicar pelo Forge
 
-1. Use um checkout limpo do commit enviado para `origin/main`. Confira o [CI](https://github.com/he4rt/he4rt-id/actions).
+1. Use um checkout limpo do commit enviado para `origin/0.x`. Confira o [CI](https://github.com/he4rt/he4rt-id/actions).
 2. Execute `./scripts/deploy.sh stage`. Aguarde a mensagem `Staged v… on solitary-purple`. Mantenha o checkout e a pasta `dist/` até concluir a publicação.
 3. Em **3Pontos → Recipes**, abra [He4rt ID | Deploy id.heartdevs.com (solitary-purple)](https://forge.laravel.com/3pontos/recipes/346572). Escolha **Run** e selecione somente **solitary-purple**. A receita usa o usuário `forge`.
 4. Confira o log da execução. A última linha deve mostrar `He4rt ID OK`, a versão enviada, `web, queue, OIDC, JWKS`.

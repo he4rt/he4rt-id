@@ -37,7 +37,7 @@ archive="$version.tar.gz"
 require_pushed_clean_tree() {
     [[ -z $(git status --porcelain) ]] || fail "Working tree has uncommitted changes"
     git fetch --quiet origin
-    git merge-base --is-ancestor "$commit" origin/main || fail "Push this commit to origin/main first"
+    git merge-base --is-ancestor "$commit" origin/0.x || fail "Push this commit to origin/0.x first"
     gh repo view "$repo" --json name >/dev/null
     if gh release view "$version" --repo "$repo" >/dev/null 2>&1; then
         fail "GitHub Release $version already exists"
