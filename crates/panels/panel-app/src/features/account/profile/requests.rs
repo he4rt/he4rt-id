@@ -66,3 +66,10 @@ pub struct CreateToken {
 #[laravel::input]
 #[validate(authenticated)]
 pub struct DeleteToken {}
+
+#[laravel::input]
+#[validate(authenticated)]
+pub struct DeleteOtherSessions {
+    #[validate(required.message("Informe sua senha atual."))]
+    pub password: Password,
+}

@@ -3,6 +3,7 @@ export const profileUrls = {
     tokens: () => '/app/account/tokens',
     token: (id: number) => `/app/account/tokens/${id}`,
     sessions: () => '/app/account/sessions',
+    otherSessions: () => '/app/account/other-sessions',
     device: (handle: string) => `/app/account/sessions/${handle}`,
     recoveryCodes: () => '/app/account/recovery-codes',
     factor: (factor: 'authenticator' | 'passkey') => `/app/account/factors/${factor}`,

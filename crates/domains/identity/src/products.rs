@@ -137,3 +137,25 @@ pub async fn close_session(key: &str) -> laravel::Result<()> {
         .await?;
     Ok(())
 }
+
+/// Carry this browser's still-valid product session across the ID session rotation.
+pub(crate) async fn keep_session(product: &Product, key: &str, user: &User, device: &str) -> laravel::Result<()> {
+    let Some(mut session) = ProductSession::query()
+        .filter(ProductSession::hash.eq(digest(key)) & ProductSession::product.eq(product.id))
+        .filter(ProductSession::account.eq(user.id) & ProductSession::identity_version.eq(user.identity_version))
+        .filter(ProductSession::expires.gt(now()))
+        .lock_for_update()
+        .first()
+        .await?
+    else {
+        return Ok(());
+    };
+    if issuer::device_active(user.id, Some(&session.device)).await? {
+        laravel::model::update!(session {
+            identity_version: user.identity_version + 1,
+            device: device.to_owned()
+        })
+        .await?;
+    }
+    Ok(())
+}

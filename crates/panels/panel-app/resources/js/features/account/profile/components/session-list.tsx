@@ -1,3 +1,7 @@
+import { Form, router } from '@inertiajs/react';
+import { FormFields } from '@/components/forms/form-fields';
+import { SubmitButton } from '@/components/forms/submit-button';
+import { AuthField } from '../../../../components/auth-field';
 import { StatusBadge } from '@/components/data-display/status-badge';
 import { FormSection } from '@/components/forms/form-section';
 import { ConfirmVisit } from '@/components/overlays/confirm-visit';
@@ -68,6 +72,30 @@ export function SessionList({ devices }: { devices: SessionRow[] }) {
                     Nenhuma sessão disponível para consulta.
                 </Typography.Paragraph>
             )}
+            <Form
+                action={profileUrls.otherSessions()}
+                method="delete"
+                noValidate
+                resetOnSuccess
+                onSuccess={() => router.flushAll()}
+                className="border-t border-border py-5"
+            >
+                <FormFields>
+                    <AuthField
+                        name="password"
+                        label="Senha para sair dos outros dispositivos"
+                        autoComplete="current-password"
+                        hint="Você continuará conectado neste navegador. Seus tokens pessoais continuarão válidos."
+                    />
+                </FormFields>
+                <SubmitButton
+                    variant="secondary"
+                    pendingLabel="Encerrando sessões"
+                    className="mt-3 min-h-11 w-full sm:w-auto"
+                >
+                    Sair dos outros dispositivos
+                </SubmitButton>
+            </Form>
             <div className="border-t border-border pt-5">
                 <ConfirmVisit
                     method="delete"

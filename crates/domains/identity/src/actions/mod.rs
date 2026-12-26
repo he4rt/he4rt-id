@@ -1,4 +1,5 @@
 mod disable_client;
+mod logout_other_devices;
 mod record_activity;
 mod register_client;
 mod review_client;
@@ -9,6 +10,7 @@ mod rotate_secret;
 use argon2::{Argon2, PasswordHasher};
 
 pub use disable_client::disable_client;
+pub use logout_other_devices::logout_other_devices;
 pub use record_activity::record_activity;
 pub use register_client::register_client;
 pub use review_client::review_client;

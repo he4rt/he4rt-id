@@ -1,6 +1,7 @@
 pub mod avatars;
 pub mod devices;
 pub mod factors;
+pub mod other_sessions;
 pub mod passwords;
 pub mod profiles;
 pub mod recovery_codes;

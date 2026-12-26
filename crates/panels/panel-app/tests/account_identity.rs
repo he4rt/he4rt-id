@@ -364,6 +364,46 @@ async fn a_member_revokes_a_single_owned_browser_then_all_sessions(app: Applicat
 }
 
 #[laravel::test(app = database_sessions)]
+async fn signing_out_other_devices_keeps_this_browser_and_personal_tokens(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    laravel::auth::PersonalAccessToken::create(&user, "CLI").await?;
+    let fields = [("email", user.email.as_str()), ("password", "password")];
+    let first = app.post("/login").form(fields).await;
+    let other = app.post("/login").form(fields).await;
+    let path = "/app/account/other-sessions";
+    app.delete(path)
+        .with_cookies_from(&first)
+        .json(json!({"password":"wrong"}))
+        .await
+        .assert_invalid_messages(&[("password", "Senha incorreta")]);
+    app.get(PROOF).with_cookies_from(&other).await.assert_ok();
+    let kept = app
+        .delete(path)
+        .with_cookies_from(&first)
+        .json(json!({"password":"password"}))
+        .await;
+    kept.assert_redirect_to(SECURITY);
+    app.get(PROOF)
+        .with_cookies_from(&kept)
+        .await
+        .assert_ok()
+        .assert_json_path("identity_version", 1);
+    app.get(SECURITY)
+        .with_cookies_from(&kept)
+        .await
+        .assert_inertia()
+        .has_count("devices", 1);
+    for expired in [&first, &other] {
+        app.get(PROOF)
+            .with_cookies_from(expired)
+            .await
+            .assert_redirect_to("/login");
+    }
+    app.assert_database_count("personal_access_tokens", 1).await;
+    Ok(())
+}
+
+#[laravel::test(app = database_sessions)]
 async fn account_changes_keep_the_current_browser_and_invalidate_old_credentials(
     app: Application,
 ) -> laravel::Result<()> {

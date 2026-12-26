@@ -300,6 +300,16 @@ async function recovery(browser) {
     await other.getByRole('button', { name: 'Usar código' }).click();
     await member(other, 'conf', 'Participante');
 
+    step('Encerrar as outras sessões e manter a Conf neste dispositivo');
+    await other.goto(issuer + '/app/account/security');
+    await other.getByLabel('Senha para sair dos outros dispositivos', { exact: true }).fill(profile.password);
+    await other.getByRole('button', { name: 'Sair dos outros dispositivos', exact: true }).click();
+    await other.getByText('Você saiu dos outros dispositivos.', { exact: true }).waitFor();
+    await page.reload();
+    await page.getByTestId('login').waitFor();
+    await other.goto(issuer + '/conf');
+    await member(other, 'conf', 'Participante');
+
     step('Trocar a chave perdida por um autenticador');
     await other.goto(issuer + '/app/account/security');
     await other.getByText('9 códigos disponíveis').waitFor();
