@@ -55,6 +55,12 @@ export async function documentation(browser, issuer) {
         await page.getByText('Markdown copiado').waitFor();
         assert.equal(await clipboard(), await (await page.request.get(guide + '.md')).text());
     }
+    const section = 'saiba-quando-o-login-começa-a-funcionar';
+    await page.locator('a[href="#' + section + '"]').click();
+    await page.locator('a[aria-current="location"][href="#' + section + '"]').waitFor();
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const heading = await page.locator('#' + section).boundingBox();
+    assert.ok(heading.y >= 72 && heading.y + heading.height <= 900);
     await page.keyboard.press('Control+k');
     for (const term of ['Laravel', 'SDK', 'Socialite']) {
         await page.getByRole('searchbox').fill(term);

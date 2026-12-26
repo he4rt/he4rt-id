@@ -40,12 +40,20 @@ function useCurrentHeading(headings: Heading[]) {
         align();
         window.addEventListener('scroll', update, { passive: true });
         window.addEventListener('resize', update);
-        window.addEventListener('hashchange', update);
+        // Run after Inertia’s deferred scroll, which looks up the encoded fragment literally.
+        let alignment: number;
+        function changeSection() {
+            window.clearTimeout(alignment);
+            if (window.location.hash.includes('%')) alignment = window.setTimeout(align);
+            else update();
+        }
+        window.addEventListener('hashchange', changeSection);
         return () => {
             observer.disconnect();
             window.removeEventListener('scroll', update);
             window.removeEventListener('resize', update);
-            window.removeEventListener('hashchange', update);
+            window.clearTimeout(alignment);
+            window.removeEventListener('hashchange', changeSection);
         };
     }, [headings]);
 
