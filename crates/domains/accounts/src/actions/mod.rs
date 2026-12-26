@@ -1,3 +1,4 @@
+mod confirm_email;
 mod issue_token;
 mod remove_factor;
 mod revoke_device;
@@ -6,6 +7,7 @@ mod set_admin;
 mod set_suspension;
 mod update_profile;
 
+pub use confirm_email::confirm_email;
 pub use issue_token::issue_token;
 pub use remove_factor::remove_factor;
 pub use revoke_device::revoke_device;

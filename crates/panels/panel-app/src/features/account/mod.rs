@@ -4,3 +4,4 @@ pub mod consent;
 pub mod profile;
 pub mod teams;
 pub mod two_factor;
+pub mod verification;

@@ -1,5 +1,5 @@
 use accounts::{User, UserPolicy, flags};
-use laravel::auth::Authorizable;
+use laravel::auth::{Authorizable, MustVerifyEmail};
 use laravel::feature;
 use laravel::session::Session;
 use laravel::time::Timestamp;
@@ -32,6 +32,7 @@ impl From<Team> for TeamSummary {
 pub struct Account {
     name: String,
     email: String,
+    email_verified: bool,
     avatar: Option<String>,
     created_at: Timestamp,
     can_admin: bool,
@@ -60,6 +61,7 @@ impl Account {
             teams,
             current_team,
             can_admin: user.can(UserPolicy::access_admin, ()).await?,
+            email_verified: user.has_verified_email(),
             name: user.name,
             email: user.email,
             avatar: user.avatar,

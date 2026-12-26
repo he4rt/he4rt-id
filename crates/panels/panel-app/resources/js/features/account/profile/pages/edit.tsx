@@ -1,5 +1,6 @@
 import { useIdentity } from '../../../../hooks/use-identity';
 import { AvatarForm } from '../components/avatar-form';
+import { EmailSection } from '../components/email-section';
 import { AuthField } from '../../../../components/auth-field';
 import { PanelLayout } from '../../../../layouts/panel-layout';
 import type { AccountPage } from '../../../../lib/types';
@@ -39,6 +40,7 @@ export default function EditProfile({ account }: AccountPage) {
                         placeholder="Digite sua senha"
                     />
                 </SettingsForm>
+                {enabled && <EmailSection account={account} />}
             </div>
         </PanelLayout>
     );

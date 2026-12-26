@@ -32,7 +32,7 @@ O primeiro comando instala as dependências, cria o `.env` com `HE4RT_ID=true`, 
 
 O Laravel usa `APP_LOCALE=pt_BR` e `APP_FALLBACK_LOCALE=en` para as mensagens de autenticação e os e-mails da conta. As traduções ficam em [lang/pt_BR.json](../lang/pt_BR.json).
 
-O cadastro pede um aplicativo autenticador ou uma chave de acesso. Para usar só a senha no seu computador, defina `HE4RT_ID_LOCAL_PASSWORD_ONLY=true` no `.env`. Essa opção não tem efeito em produção. Com `MAIL_MAILER=log`, o link de recuperação de senha aparece no terminal.
+O cadastro pede um aplicativo autenticador ou uma chave de acesso. Para usar só a senha no seu computador, defina `HE4RT_ID_LOCAL_PASSWORD_ONLY=true` no `.env`. Essa opção não tem efeito em produção. Com `MAIL_MAILER=log`, os links de recuperação de senha e de confirmação de e-mail aparecem no terminal.
 
 O Laravel gerencia os novos autenticadores TOTP do He4rt ID. Quem já tinha um autenticador continua usando a mesma chave. O primeiro método cadastrado gera dez códigos de recuperação de uso único. O banco guarda só o resumo de cada um. Em **Segurança**, a pessoa gera códigos novos ou remove um método para trocar de aparelho. As duas ações exigem um segundo fator confirmado nos últimos dez minutos.
 

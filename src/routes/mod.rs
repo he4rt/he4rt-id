@@ -4,6 +4,7 @@ pub mod api;
 pub mod mcp;
 pub mod oidc;
 pub mod two_factor;
+pub mod verification;
 pub mod webhooks;
 
 #[middleware]

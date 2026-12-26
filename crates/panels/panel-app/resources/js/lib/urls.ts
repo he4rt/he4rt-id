@@ -17,6 +17,7 @@ export const panelUrls = {
     team: (id: number) => `/app/teams/${id}`,
     switchTeam: (id: number) => `/app/teams/${id}/current`,
     profile: () => '/app/account/profile',
+    verifyEmail: () => '/app/verify-email',
     security: () => '/app/account/security',
     twoFactor: () => '/app/two-factor',
     logout: () => '/app/logout',

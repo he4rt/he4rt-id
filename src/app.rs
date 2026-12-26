@@ -41,6 +41,7 @@ pub fn configure() -> ApplicationBuilder {
             routing.routes(crate::routes::oidc::routes);
             routing.routes(crate::routes::mcp::routes);
             routing.web(crate::routes::two_factor::routes);
+            routing.web(crate::routes::verification::routes);
             routing.routes(crate::routes::webhooks::routes);
             routing.health("/up");
         })

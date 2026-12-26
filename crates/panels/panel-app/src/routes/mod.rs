@@ -36,6 +36,7 @@ pub fn routes(route: &mut Router) {
                             .group(account::teams::routes);
                         account::auth::confirmations(route);
                         account::profile::routes(route);
+                        account::verification::routes(route);
                         account::connections::routes(route);
                         account::consent::authenticated(route);
                         developers::applications::routes(route);
