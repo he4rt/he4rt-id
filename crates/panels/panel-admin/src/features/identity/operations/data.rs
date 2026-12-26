@@ -88,6 +88,7 @@ pub struct Application {
 
 impl Application {
     pub fn new(client: Client, publisher: Option<Publisher>) -> Self {
+        let status = client.status_label();
         Self {
             id: client.id,
             client_id: client.client_id,
@@ -105,13 +106,7 @@ impl Application {
                 value: client.environment,
             },
             status: Label {
-                label: match client.status.as_str() {
-                    "active" => "Ativa",
-                    "pending" => "Em análise",
-                    "rejected" => "Recusada",
-                    "disabled" => "Desativada",
-                    _ => "Processando",
-                },
+                label: status,
                 value: client.status,
             },
         }

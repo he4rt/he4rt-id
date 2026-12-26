@@ -1,5 +1,5 @@
 import { Form, Link, router } from '@inertiajs/react';
-import { SearchX } from 'lucide-react';
+import { SearchX, X } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { EmptyState } from '@/components/feedback/empty-state';
 import { SubmitButton } from '@/components/forms/submit-button';
@@ -23,8 +23,8 @@ const copy = {
         empty: 'Os cadastros do Developers aparecerão aqui.',
     },
     activity: {
-        label: 'Buscar acessos',
-        hint: 'Conta, evento ou Client ID',
+        label: 'Buscar no histórico de acessos',
+        hint: 'ID da conta, evento ou Client ID',
         empty: 'Os eventos de login e consentimento aparecerão aqui.',
     },
     audit: {
@@ -42,7 +42,11 @@ const options = {
 
 export function Directory({ section }: { section: Listing }) {
     const [pending, setPending] = useState(false);
-    const { page, pageSize, total, search, state, rows } = section.data;
+    const { page, pageSize, total, search, state, rows, filters } = section.data;
+    const filtered = !!search || state !== 'all' || Object.keys(filters).length > 0;
+    const history = section.value === 'activity';
+    const account = history && /^#?\d+$/.test(search) ? search.replace('#', '') : '';
+    const unit = history ? (total === 1 ? 'evento' : 'eventos') : total === 1 ? 'resultado' : 'resultados';
     const { label, hint, empty } = copy[section.value];
 
     const searchInput = useRef<HTMLInputElement>(null);
@@ -59,7 +63,7 @@ export function Directory({ section }: { section: Listing }) {
 
     function visit(next: number, term = search, filter = state) {
         if (pending) return;
-        router.visit(urls.section(section.value, term, next, filter), {
+        router.visit(urls.section(section.value, { search: term, page: next, state: filter, filters }), {
             ...options,
             onStart: () => setPending(true),
             onFinish: () => setPending(false),
@@ -76,9 +80,9 @@ export function Directory({ section }: { section: Listing }) {
                 }
             >
                 <Form
-                    key={JSON.stringify([search, state])}
+                    key={JSON.stringify([search, state, filters])}
                     action={urls.directory()}
-                    transform={(data) => ({ ...data, section: section.value, state })}
+                    transform={(data) => ({ ...filters, ...data, section: section.value, state })}
                     options={options}
                     onStart={() => setPending(true)}
                     onFinish={() => setPending(false)}
@@ -105,7 +109,7 @@ export function Directory({ section }: { section: Listing }) {
                     <SubmitButton variant="primary" className="min-h-11 rounded-xl max-sm:px-4" isDisabled={pending}>
                         Buscar
                     </SubmitButton>
-                    {(search || state !== 'all') && (
+                    {filtered && (
                         <Link
                             prefetch
                             preserveScroll
@@ -122,6 +126,29 @@ export function Directory({ section }: { section: Listing }) {
                     onSelect={(filter) => visit(1, searchInput.current?.value ?? search, filter)}
                 />
             </div>
+            {Object.keys(filters).length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                    {Object.entries(filters).map(([key, value]) => (
+                        <Link
+                            key={key}
+                            prefetch
+                            only={options.only}
+                            preserveScroll
+                            href={urls.section(section.value, {
+                                search,
+                                state,
+                                filters: { ...filters, [key]: undefined },
+                            })}
+                            className="inline-flex min-h-11 min-w-0 items-center gap-2 rounded-lg bg-default px-3 text-sm wrap-anywhere hover:underline"
+                        >
+                            <span className="sr-only">Remover filtro</span>
+                            {key === 'publisher' ? 'Publicador #' : 'Client ID '}
+                            {value}
+                            <X aria-hidden="true" className="size-4 shrink-0" />
+                        </Link>
+                    ))}
+                </div>
+            )}
             <span
                 ref={summary}
                 role="status"
@@ -129,13 +156,20 @@ export function Directory({ section }: { section: Listing }) {
                 className="scroll-mt-4 rounded-lg text-sm text-muted tabular-nums focus-visible:outline-2 focus-visible:outline-focus"
             >
                 {rows.length > 0 ? `${(page - 1) * pageSize + 1}–${(page - 1) * pageSize + rows.length} de ` : ''}
-                {total.toLocaleString('pt-BR')} {total === 1 ? 'resultado' : 'resultados'}
+                {total.toLocaleString('pt-BR')} {unit}
+                {account && ' da conta #' + account}
             </span>
             {!rows.length ? (
-                page > 1 || search || state !== 'all' ? (
+                page > 1 || filtered ? (
                     <EmptyState
                         icon={SearchX}
-                        title={page > 1 ? 'Esta página ficou vazia' : 'Nenhum resultado'}
+                        title={
+                            page > 1
+                                ? 'Esta página ficou vazia'
+                                : filters.publisher && !search && state === 'all'
+                                  ? 'Nenhum app publicado por esta conta'
+                                  : 'Nenhum resultado'
+                        }
                         description={
                             page > 1
                                 ? 'Os registros podem ter mudado desde a última consulta.'
@@ -146,7 +180,7 @@ export function Directory({ section }: { section: Listing }) {
                                 prefetch
                                 href={
                                     page > 1
-                                        ? urls.section(section.value, search, 1, state)
+                                        ? urls.section(section.value, { search, state, filters })
                                         : urls.section(section.value)
                                 }
                                 className={buttonVariants({ variant: 'secondary' })}

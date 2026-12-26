@@ -20,13 +20,13 @@ import { NightSky } from './night-sky';
 export function OperationsLayout({ children }: { children: ReactNode }) {
     const { operator, section, summary } = usePage<OperationsPage>().props;
     const queue = section.value === 'clients' && section.data.state === 'pending';
-    const review = urls.section('clients', '', 1, 'pending');
+    const review = urls.section('clients', { state: 'pending' });
     const current = queue ? review : urls.section(section.value);
     const items = [
         { group: 'Gestão', label: 'Contas', href: urls.section('accounts'), icon: Users },
         { group: 'Gestão', label: 'Aplicações', href: urls.section('clients'), icon: AppWindow },
         { group: 'Gestão', label: 'Em análise', href: review, icon: Inbox, count: summary.pending },
-        { group: 'Segurança', label: 'Acessos', href: urls.section('activity'), icon: Activity },
+        { group: 'Segurança', label: 'Histórico de acessos', href: urls.section('activity'), icon: Activity },
         { group: 'Segurança', label: 'Auditoria', href: urls.section('audit'), icon: History },
         { group: 'Segurança', label: 'Chaves', href: urls.section('keys'), icon: KeyRound },
     ];

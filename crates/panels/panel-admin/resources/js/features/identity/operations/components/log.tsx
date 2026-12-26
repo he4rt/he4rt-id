@@ -37,8 +37,8 @@ export function Log({ section }: { section: Extract<Listing, { value: 'activity'
                                     ) : (
                                         <Link
                                             prefetch
-                                            className="text-accent hover:underline"
-                                            href={urls.section('accounts', String(user))}
+                                            className="text-accent underline underline-offset-4"
+                                            href={urls.section('accounts', { search: String(user) })}
                                         >
                                             {audit ? 'Operador' : 'Conta'} #{user}
                                         </Link>
