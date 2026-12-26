@@ -26,7 +26,7 @@ export function PublicLayout({ eyebrow, title, highlight, description, actions, 
     return (
         <div className="public-layout flex min-h-dvh flex-col">
             <header className="border-b border-border">
-                <div className="mx-auto flex min-h-18 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-8">
+                <div className="mx-auto flex min-h-18 w-full max-w-6xl flex-wrap items-center justify-between gap-x-3 px-4 sm:px-8">
                     <Link
                         href={panelUrls.landing()}
                         className="inline-flex min-h-11 items-center gap-2 rounded-lg text-lg font-bold tracking-tight text-foreground focus-visible:outline-2 focus-visible:outline-accent"
@@ -34,13 +34,13 @@ export function PublicLayout({ eyebrow, title, highlight, description, actions, 
                         <HeartMark className="h-6 w-7" />
                         {name}
                     </Link>
-                    <nav aria-label="Navegação principal" className="flex items-center gap-2 sm:gap-5">
+                    <nav aria-label="Navegação principal" className="flex flex-wrap items-center gap-2 sm:gap-5">
                         <Link
                             href={panelUrls.developersGuide()}
                             prefetch
                             className="inline-flex min-h-11 items-center rounded-lg text-sm font-semibold text-muted hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
                         >
-                            Developers
+                            Conhecer a integração
                         </Link>
                         <Link
                             href={signedIn ? panelUrls.home() : panelUrls.login()}
@@ -77,10 +77,10 @@ export function PublicLayout({ eyebrow, title, highlight, description, actions, 
                         href={panelUrls.developersGuide()}
                         className="inline-flex min-h-11 items-center gap-2 rounded-lg text-muted hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
                     >
-                        <CodeXml className="size-4" aria-hidden="true" /> He4rt Developers
+                        <CodeXml className="size-4" aria-hidden="true" /> Conhecer a integração
                     </Link>
                     <NativeLink href={panelUrls.discovery()} className="min-h-11 gap-1 text-sm text-muted">
-                        OpenID Connect <ArrowUpRight className="size-4" aria-hidden="true" />
+                        Metadados OIDC (JSON) <ArrowUpRight className="size-4" aria-hidden="true" />
                     </NativeLink>
                 </div>
             </footer>

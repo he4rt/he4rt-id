@@ -97,7 +97,7 @@ export function NavigationDrawer(props: NavigationProps) {
                                 href={developersUrl()}
                                 className="min-h-11 gap-1 text-sm font-medium text-foreground"
                             >
-                                Developers <ArrowUpRight aria-hidden="true" className="size-4" />
+                                Conhecer a integração <ArrowUpRight aria-hidden="true" className="size-4" />
                             </NativeLink>
                         </Drawer.Footer>
                     </Drawer.Dialog>

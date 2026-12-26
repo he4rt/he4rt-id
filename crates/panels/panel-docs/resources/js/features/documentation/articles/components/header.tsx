@@ -75,9 +75,9 @@ export function Header({ navigation, slug }: NavigationProps) {
                 <div className="flex items-center justify-end gap-4">
                     <NativeLink
                         href={developersUrl()}
-                        className="hidden min-h-11 items-center gap-1.5 text-sm font-medium text-foreground hover:text-accent md:inline-flex"
+                        className="hidden min-h-11 items-center gap-1.5 text-sm font-medium text-foreground hover:text-accent lg:inline-flex"
                     >
-                        Developers <ArrowUpRight aria-hidden="true" className="size-4 text-muted" />
+                        Conhecer a integração <ArrowUpRight aria-hidden="true" className="size-4 text-muted" />
                     </NativeLink>
                     <ThemeToggle />
                 </div>
