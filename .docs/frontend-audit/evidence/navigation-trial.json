@@ -1,0 +1,102 @@
+[
+    {
+        "width": 1440,
+        "role": "empty",
+        "trial": "MCP no resumo",
+        "tab": 7,
+        "visible": true
+    },
+    {
+        "width": 1440,
+        "role": "empty",
+        "trial": "Ajuda do campo de retorno",
+        "section": "#escolha-a-url-de-retorno",
+        "visible": true,
+        "query": false,
+        "referrer": false,
+        "opener": false,
+        "preserved": true
+    },
+    {
+        "width": 1440,
+        "role": "fresh",
+        "trial": "MCP no resumo",
+        "tab": 7,
+        "visible": true
+    },
+    {
+        "width": 1024,
+        "role": "empty",
+        "trial": "MCP no resumo",
+        "tab": 7,
+        "visible": true
+    },
+    {
+        "width": 1024,
+        "role": "empty",
+        "trial": "Ajuda do campo de retorno",
+        "section": "#escolha-a-url-de-retorno",
+        "visible": true,
+        "query": false,
+        "referrer": false,
+        "opener": false,
+        "preserved": true
+    },
+    {
+        "width": 1024,
+        "role": "fresh",
+        "trial": "MCP no resumo",
+        "tab": 7,
+        "visible": true
+    },
+    {
+        "width": 768,
+        "role": "empty",
+        "trial": "MCP no resumo",
+        "tab": 7,
+        "visible": true
+    },
+    {
+        "width": 768,
+        "role": "empty",
+        "trial": "Ajuda do campo de retorno",
+        "section": "#escolha-a-url-de-retorno",
+        "visible": true,
+        "query": false,
+        "referrer": false,
+        "opener": false,
+        "preserved": true
+    },
+    {
+        "width": 768,
+        "role": "fresh",
+        "trial": "MCP no resumo",
+        "tab": 7,
+        "visible": true
+    },
+    {
+        "width": 390,
+        "role": "empty",
+        "trial": "MCP no resumo",
+        "tab": 7,
+        "visible": true
+    },
+    {
+        "width": 390,
+        "role": "empty",
+        "trial": "Ajuda do campo de retorno",
+        "section": "#escolha-a-url-de-retorno",
+        "visible": true,
+        "query": false,
+        "referrer": false,
+        "opener": false,
+        "preserved": true
+    },
+    {
+        "width": 390,
+        "role": "fresh",
+        "trial": "MCP no resumo",
+        "tab": 7,
+        "visible": true
+    }
+]
