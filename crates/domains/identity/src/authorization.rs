@@ -185,8 +185,11 @@ impl Attempt {
             )
         };
         if choice == Some("deny") {
-            laravel::abort_unless(current().delete().await? == 1, 400)?;
-            actions::record_activity(user.id, &self.client_id, "Acesso recusado").await?;
+            db::transaction(async |_| {
+                laravel::abort_unless(current().delete().await? == 1, 400)?;
+                actions::record_activity(user.id, &self.client_id, "Acesso recusado").await
+            })
+            .await?;
             return Ok(Outcome::Redirect(body.error("access_denied")));
         }
         if self.stage == "reauth" {
