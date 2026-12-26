@@ -1,5 +1,5 @@
 import { router, useRemember } from '@inertiajs/react';
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import type { Application } from '../types';
 
 type Filters = {
@@ -35,9 +35,14 @@ export function rememberOrigin({ component }: { component: string }) {
     if (component === 'applications/show') router.remember(true, originKey);
 }
 
-export function restoreOrigin() {
-    if (router.restore(originKey) === true && window.history.length > 1) {
-        window.history.back();
-        return false;
-    }
+function subscribeToVisits(notify: () => void) {
+    return router.on('finish', notify);
+}
+
+export function useListOrigin() {
+    return useSyncExternalStore(
+        subscribeToVisits,
+        () => router.restore(originKey) === true && window.history.length > 1,
+        () => false,
+    );
 }
