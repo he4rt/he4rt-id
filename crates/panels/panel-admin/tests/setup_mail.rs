@@ -323,15 +323,11 @@ async fn only_admins_can_preview_discovered_email_templates(app: Application) ->
         .equals("recipient", &admin.email)
         .equals("mailer", "log");
     for (name, subject, body) in [
-        (
-            "laravel::auth.reset-password",
-            "Reset your password",
-            "Recuperar acesso",
-        ),
+        ("laravel::auth.reset-password", "Redefina sua senha", "Recuperar acesso"),
         (
             "laravel::auth.verify-email",
-            "Verify your email address",
-            "Verify your email address",
+            "Confirme seu e-mail",
+            "Confirme seu e-mail",
         ),
         (
             "better-mail::mail.test-message",
@@ -353,6 +349,9 @@ async fn only_admins_can_preview_discovered_email_templates(app: Application) ->
             assert!(globals.iter().any(|value| value == key), "{name} {globals:?}");
         }
         if name.starts_with("laravel::") {
+            let mut archived = Content::default();
+            archived.envelope.subject = subject.to_owned();
+            assert!(archived.is_private());
             assert_eq!(variables[0]["path"], "minutes");
             assert!(variables[0]["value"].as_u64().is_some_and(|n| n > 0));
             assert_eq!(variables[1]["path"], "url");
@@ -419,6 +418,9 @@ async fn template_tests_queue_only_the_catalog_preview_for_the_chosen_address(ap
         let html = preview.prop("preview.html").unwrap().as_str();
         let text = preview.prop("preview.text").unwrap().as_str();
         if name.starts_with("laravel::") {
+            let mut archived = Content::default();
+            archived.envelope.subject = subject.to_owned();
+            assert!(!archived.is_private());
             assert!(html.unwrap().contains("https://example.org/preview"));
         }
         app.post(TEMPLATE_TESTS)

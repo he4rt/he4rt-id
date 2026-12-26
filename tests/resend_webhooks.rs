@@ -188,7 +188,7 @@ async fn a_template_test_is_tracked_as_a_single_delivery_with_fictitious_links(
     http.assert_sent(|request| {
         let body = request.data();
         body["to"] == json!(["preview@example.org"])
-            && body["subject"] == "[Teste] Reset your password"
+            && body["subject"] == "[Teste] Redefina sua senha"
             && body["cc"].is_null()
             && body["bcc"].is_null()
             && body["tags"][0] == json!({"name":"better_mail","value":"test"})

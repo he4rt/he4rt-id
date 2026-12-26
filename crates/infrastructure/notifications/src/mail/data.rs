@@ -64,8 +64,14 @@ impl Content {
         self.tags
             .iter()
             .any(|(key, value)| key == "better_mail" && value == "private")
-            || self.envelope.subject.eq_ignore_ascii_case("Reset your password")
-            || self.envelope.subject.eq_ignore_ascii_case("Verify your email address")
+            || [
+                "Reset your password",
+                "Verify your email address",
+                "Redefina sua senha",
+                "Confirme seu e-mail",
+            ]
+            .iter()
+            .any(|subject| self.envelope.subject.eq_ignore_ascii_case(subject))
             || self.text.iter().chain(&self.html).any(|body| {
                 ["/reset-password/", "/verify-email/", "/email/verify/"]
                     .iter()
