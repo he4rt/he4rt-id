@@ -329,14 +329,32 @@ async function applications(browser) {
     await visitor.goto(publicUrl);
     await visitor.getByRole('heading', { name: project }).waitFor();
     await visitor.getByText('Encontros de leitura da comunidade').waitFor();
-    assert.equal(await visitor.getByRole('link', { name: /Visitar site/ }).getAttribute('href'), 'https://clube.example');
-    assert.equal(await visitor.getByRole('link', { name: /Repositório/ }).getAttribute('href'), 'https://git.example/clube/livros');
-    for (const [width, height] of [[1440, 900], [1024, 768], [768, 1024], [390, 844]]) {
+    assert.equal(
+        await visitor.getByRole('link', { name: /Visitar site/ }).getAttribute('href'),
+        'https://clube.example',
+    );
+    assert.equal(
+        await visitor.getByRole('link', { name: /Repositório/ }).getAttribute('href'),
+        'https://git.example/clube/livros',
+    );
+    for (const [width, height] of [
+        [1440, 900],
+        [1024, 768],
+        [768, 1024],
+        [390, 844],
+    ]) {
         for (const page of [owner, visitor]) {
             await page.setViewportSize({ width, height });
-            assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), String(width));
+            assert.ok(
+                await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+                String(width),
+            );
         }
     }
+    await owner.getByText('Publicar página do app', { exact: true }).click();
+    await owner.getByRole('button', { name: 'Salvar projeto' }).click();
+    await owner.getByRole('link', { name: 'Ver página pública' }).waitFor({ state: 'detached' });
+    assert.equal((await visitor.request.get(publicUrl)).status(), 404);
     await visitor.close();
 
     step('Entregar a identidade uma única vez, mesmo com oito trocas simultâneas');
@@ -367,7 +385,8 @@ async function applications(browser) {
     step('Retirar o acesso enquanto a aplicação troca um código');
     const late = await codeFor(owner, clientId, false);
     await owner.goto(issuer + '/app');
-    await owner.getByRole('link', { name: 'Página do app' }).waitFor();
+    await owner.getByRole('link', { name: /Visitar site/ }).waitFor();
+    assert.equal(await owner.getByRole('link', { name: 'Página do app' }).count(), 0);
     const [answer] = await Promise.all([
         exchange(owner, credentials, late),
         confirm(owner, owner.locator(`[data-grant="${clientId}"]`), 'Retirar acesso', 'Retirar acesso'),
