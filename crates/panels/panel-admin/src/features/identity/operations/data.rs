@@ -48,7 +48,6 @@ pub struct Member {
     pub email: String,
     pub admin: bool,
     pub suspended: bool,
-    pub instructor: bool,
     pub can_suspend: bool,
 }
 
@@ -132,8 +131,6 @@ impl From<identity_admin::IdentityAudit> for Change {
                     "account.reactivated" => "Conta reativada",
                     "admin.granted" => "Acesso administrativo concedido",
                     "admin.revoked" => "Acesso administrativo removido",
-                    "instructor.granted" => "Papel de instrutor concedido",
-                    "instructor.revoked" => "Papel de instrutor removido",
                     "client.approved" => "Aplicação aprovada",
                     "client.rejected" => "Aplicação recusada",
                     "client.disabled" => "Aplicação desativada",

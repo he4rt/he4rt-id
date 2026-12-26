@@ -1,4 +1,3 @@
-pub mod instructors;
 pub mod keys;
 pub mod operations;
 pub mod reactivations;

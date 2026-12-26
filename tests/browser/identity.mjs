@@ -384,13 +384,6 @@ async function applications(browser) {
     await confirm(admin, admin.getByRole('listitem').filter({ hasText: clientId }), 'Aprovar', 'Aprovar aplicação');
     await admin.getByText('Aplicação aprovada.', { exact: true }).waitFor();
 
-    step('Tornar o publicador instrutor da Academy pelo Admin');
-    await admin.goto(`${issuer}/admin/identity?q=publicador-${run}`);
-    await confirm(admin, admin.getByRole('listitem'), 'Tornar instrutor', 'Tornar instrutor');
-    await admin.getByText('Papel de instrutor concedido na Academy.', { exact: true }).waitFor();
-    await owner.goto(issuer + '/academy/login');
-    await member(owner, 'academy', 'Instrutor');
-
     step('Entregar a identidade uma única vez, mesmo com oito trocas simultâneas');
     const grant = await codeFor(owner, clientId, true);
     const answers = await Promise.all(Array.from({ length: 8 }, () => exchange(owner, credentials, grant)));

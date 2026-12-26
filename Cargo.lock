@@ -2626,7 +2626,6 @@ dependencies = [
  "identity",
  "laravel-rust",
  "laravel-rust-starter",
- "products",
 ]
 
 [[package]]
@@ -4134,7 +4133,6 @@ dependencies = [
  "laravel-rust",
  "laravel-rust-starter",
  "notifications",
- "products",
  "serde",
  "serde_json",
  "teams",

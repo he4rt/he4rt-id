@@ -22,8 +22,6 @@ export const urls = {
         id +
         (suspended ? '/reactivations' : '/suspensions') +
         query('accounts', filters.search, filters.page, filters.state),
-    instructor: (id: number, filters: Directory<unknown>) =>
-        root + '/accounts/' + id + '/instructor' + query('accounts', filters.search, filters.page, filters.state),
     review: (id: number, filters: Directory<unknown>) =>
         root + '/clients/' + id + '/reviews' + query('clients', filters.search, filters.page, filters.state),
     rotate: () => root + '/keys',

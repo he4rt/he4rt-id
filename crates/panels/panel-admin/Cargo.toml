@@ -12,7 +12,6 @@ identity-admin = { workspace = true }
 notifications = { workspace = true }
 feature-flags = { workspace = true }
 laravel-rust = { workspace = true, features = ["inertia"] }
-products = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 teams = { workspace = true }

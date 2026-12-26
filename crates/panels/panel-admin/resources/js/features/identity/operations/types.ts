@@ -13,7 +13,6 @@ export type Member = {
     email: string;
     admin: boolean;
     suspended: boolean;
-    instructor: boolean;
     canSuspend: boolean;
 };
 

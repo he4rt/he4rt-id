@@ -72,10 +72,6 @@ async fn members(
     }
     let results = query.order_by(User::id.desc()).paginate(12).page(page).await?;
     let mut directory = directory(&results, search, filter);
-    let accounts: Vec<u64> = results.items().iter().map(|user| user.id).collect();
-    let subjects = identity::queries::subjects(&accounts).await?;
-    let known: Vec<String> = subjects.values().cloned().collect();
-    let instructors = products::queries::instructors(&known).await?;
     for user in results.into_items() {
         directory.rows.push(Member {
             id: user.id,
@@ -84,9 +80,6 @@ async fn members(
             email: user.email,
             admin: user.is_admin,
             suspended: user.suspended_at.is_some(),
-            instructor: subjects
-                .get(&user.id)
-                .is_some_and(|subject| instructors.contains(subject)),
         });
     }
     Ok(directory)

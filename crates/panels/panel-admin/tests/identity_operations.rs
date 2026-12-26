@@ -190,64 +190,6 @@ async fn suspension_and_reactivation_are_confirmed_and_audited(app: Application)
 }
 
 #[laravel::test(app = identity_app)]
-async fn an_administrator_manages_the_academy_instructors(app: Application) -> laravel::Result<()> {
-    let admin = User::factory().admin().create().await?;
-    let user = User::factory().create().await?;
-    let url = format!("{ADMIN}/accounts/{}/instructor", user.id);
-    let confirmed = json!({"confirmed": 1});
-    app.post(&url).await.assert_unauthorized();
-    for request in [app.post(&url), app.delete(&url)] {
-        request
-            .acting_as(&user)
-            .with_session(session(&user))
-            .json(confirmed.clone())
-            .await
-            .assert_forbidden();
-    }
-    app.post(&url)
-        .acting_as(&admin)
-        .with_session(session(&admin))
-        .json(json!({"confirmed": 0}))
-        .await
-        .assert_invalid(&["confirmed"]);
-
-    // The account never opened the Academy.
-    for (request, repeated, instructor) in [
-        (app.post(&url), app.post(&url), true),
-        (app.delete(&url), app.delete(&url), false),
-    ] {
-        request
-            .acting_as(&admin)
-            .with_session(session(&admin))
-            .json(confirmed.clone())
-            .await
-            .assert_redirect();
-        app.get(format!("{ADMIN}?q={}", user.id))
-            .acting_as(&admin)
-            .with_session(session(&admin))
-            .await
-            .assert_inertia()
-            .equals("section.data.rows.0.instructor", instructor);
-        repeated
-            .acting_as(&admin)
-            .with_session(session(&admin))
-            .json(confirmed.clone())
-            .await
-            .assert_invalid(&["confirmed"]);
-    }
-    let operations: Vec<_> = IdentityAudit::query()
-        .order_by(IdentityAudit::id)
-        .get()
-        .await?
-        .into_iter()
-        .map(|entry| (entry.actor_id, entry.operation, entry.target))
-        .collect();
-    let entry = |operation: &str| (Some(admin.id), operation.to_string(), user.id.to_string());
-    assert_eq!(operations, [entry("instructor.granted"), entry("instructor.revoked")]);
-    Ok(())
-}
-
-#[laravel::test(app = identity_app)]
 async fn the_signing_key_rotates_only_when_the_operator_saw_the_active_one(app: Application) -> laravel::Result<()> {
     let admin = User::factory().admin().create().await?;
     let proof = session(&admin);
@@ -370,7 +312,7 @@ async fn monitoring_is_paginated_and_searchable_by_account(app: Application) -> 
     for _ in 0..21 {
         create!(Activity {
             account: user.id,
-            client_id: "academy",
+            client_id: "clube",
             action: "Login realizado",
             occurred_at: laravel::now().timestamp().as_second(),
         })
@@ -384,7 +326,7 @@ async fn monitoring_is_paginated_and_searchable_by_account(app: Application) -> 
         .equals("section.data.total", 21)
         .equals("section.data.page", 2)
         .equals("section.data.rows.0.account", user.id)
-        .equals("section.data.rows.0.clientId", "academy")
+        .equals("section.data.rows.0.clientId", "clube")
         .missing("section.data.rows.1")
         .missing("section.data.rows.0.email");
     Ok(())

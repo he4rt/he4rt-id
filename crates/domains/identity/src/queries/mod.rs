@@ -1,5 +1,3 @@
-use std::collections::HashMap;
-
 use accounts::User;
 
 use crate::{Client, Grant, KeyStatus, Subject};
@@ -20,12 +18,6 @@ pub async fn subject(account: u64) -> laravel::Result<Option<String>> {
         .filter(Subject::account.eq(account))
         .value(Subject::subject)
         .await
-}
-
-/// Subjects of the accounts that already used an application, by account.
-pub async fn subjects(accounts: &[u64]) -> laravel::Result<HashMap<u64, String>> {
-    let subjects = Subject::query().filter(Subject::account.is_in(accounts)).get().await?;
-    Ok(subjects.into_iter().map(|row| (row.account, row.subject)).collect())
 }
 
 pub async fn published_by(user: &User) -> laravel::Result<Vec<Client>> {

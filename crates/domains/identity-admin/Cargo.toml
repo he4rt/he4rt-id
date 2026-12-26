@@ -9,7 +9,6 @@ publish.workspace = true
 accounts = { workspace = true }
 identity = { workspace = true }
 laravel-rust = { workspace = true, features = ["database"] }
-products = { workspace = true }
 
 [dev-dependencies]
 app = { workspace = true }
