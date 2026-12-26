@@ -17,6 +17,7 @@ pub fn routes(route: &mut Router) {
             account::consent::routes(route);
             landing::routes(route);
             developers::guide::routes(route);
+            developers::applications::public(route);
             route.middleware(RedirectIfAuthenticated).group(|route| {
                 account::auth::guests(route);
                 account::two_factor::guests(route);

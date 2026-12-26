@@ -18,3 +18,9 @@ export type Team = {
     slug: string;
     color: string;
 };
+
+export type ProjectInfo = {
+    description: string | null;
+    repositoryUrl: string | null;
+    landingUrl: string | null;
+};

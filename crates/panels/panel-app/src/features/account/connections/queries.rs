@@ -1,5 +1,5 @@
 use super::data::{Directory, Entry, Grant};
-use crate::shared::data::Account;
+use crate::shared::data::{Account, ProjectInfo};
 use accounts::User;
 use identity::{Activity, Client};
 use laravel::session::Session;
@@ -36,14 +36,14 @@ pub async fn directory(user: User, session: &Session) -> laravel::Result<Directo
             .get()
             .await?
         {
-            clients.insert(client.client_id, (client.name, client.callback));
+            clients.insert(client.client_id.clone(), client);
         }
     }
     let mut activity = Vec::new();
     for (id, client_id, action, at) in recent {
         let name = clients
             .get(&client_id)
-            .map_or("Aplicação", |(name, _)| name.as_str())
+            .map_or("Aplicação", |client| client.name.as_str())
             .to_owned();
         activity.push(Entry {
             id,
@@ -59,12 +59,14 @@ pub async fn directory(user: User, session: &Session) -> laravel::Result<Directo
         grants: grants
             .into_iter()
             .filter_map(|grant| {
-                let (name, callback) = clients.get(&grant.client_id).cloned()?;
+                let client = clients.remove(&grant.client_id)?;
                 Some(Grant {
                     generation: grant.generation,
                     client_id: grant.client_id,
-                    name,
-                    callback,
+                    profile: ProjectInfo::from(&client),
+                    published: client.published,
+                    name: client.name,
+                    callback: client.callback,
                 })
             })
             .collect(),

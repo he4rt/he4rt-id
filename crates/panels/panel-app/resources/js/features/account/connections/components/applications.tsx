@@ -1,3 +1,6 @@
+import { Link } from '@inertiajs/react';
+import { ProjectLinks } from '../../../../components/project-links';
+import { panelUrls } from '../../../../lib/urls';
 import { useRef, useState } from 'react';
 import { LayoutGrid, SearchX, Link2, ShieldCheck } from 'lucide-react';
 import { EmptyState } from '@/components/feedback/empty-state';
@@ -75,7 +78,7 @@ export function Applications({ grants, activity }: { grants: Grant[]; activity: 
                                         aria-hidden="true"
                                         className="size-10 shrink-0 rounded-lg bg-accent/10 p-2.5 text-accent"
                                     />
-                                    <div className="min-w-0">
+                                    <div className="min-w-0 flex-1">
                                         <Typography.Heading
                                             level={3}
                                             className="line-clamp-2 wrap-anywhere"
@@ -86,6 +89,26 @@ export function Applications({ grants, activity }: { grants: Grant[]; activity: 
                                         <Typography.Paragraph size="sm" color="muted" truncate title={grant.callback}>
                                             {new URL(grant.callback).host}
                                         </Typography.Paragraph>
+                                        {grant.profile.description && (
+                                            <Typography.Paragraph
+                                                size="sm"
+                                                className="mt-2 whitespace-pre-line wrap-anywhere"
+                                            >
+                                                {grant.profile.description}
+                                            </Typography.Paragraph>
+                                        )}
+                                        <div className="flex min-w-0 flex-col items-start">
+                                            <ProjectLinks {...grant.profile} />
+                                            {grant.published && (
+                                                <Link
+                                                    prefetch
+                                                    href={panelUrls.publicApp(grant.clientId)}
+                                                    className="inline-flex min-h-11 items-center text-sm text-accent hover:underline"
+                                                >
+                                                    Página do app
+                                                </Link>
+                                            )}
+                                        </div>
                                         {latest && (
                                             <Typography.Paragraph size="xs" color="muted" className="mt-1">
                                                 {latest.action} ·{' '}

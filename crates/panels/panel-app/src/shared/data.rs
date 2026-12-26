@@ -81,3 +81,21 @@ impl RegistrationFlags {
         })
     }
 }
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProjectInfo {
+    pub description: Option<String>,
+    pub repository_url: Option<String>,
+    pub landing_url: Option<String>,
+}
+
+impl From<&identity::Client> for ProjectInfo {
+    fn from(client: &identity::Client) -> Self {
+        Self {
+            description: client.description.clone(),
+            repository_url: client.repository_url.clone(),
+            landing_url: client.landing_url.clone(),
+        }
+    }
+}

@@ -41,7 +41,7 @@ Group notification code by channel in `crates/infrastructure/notifications/src/`
 | --- | --- | --- |
 | `panel-app` | Public landing and guest authentication | `/`, `/login`, `/register`, `/forgot-password`, `/reset-password/{token}` |
 | `panel-app` | Authenticated users | `/app` |
-| `panel-app` | Community app developers | `/developers` |
+| `panel-app` | Developers and visitors of published apps | `/developers`, `/apps/{client_id}` |
 | `panel-docs` | Community app developers and agents | `/docs`, `/docs.md`, `/docs/*`, `/llms.txt`, `/llms-full.txt` |
 | `panel-admin` | Administrators | `/admin` |
 

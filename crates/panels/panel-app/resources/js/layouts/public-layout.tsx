@@ -13,9 +13,9 @@ import './public-layout.css';
 type PublicLayoutProps = {
     eyebrow: string;
     title: string;
-    highlight: string;
+    highlight?: string;
     description: string;
-    actions: ReactNode;
+    actions?: ReactNode;
     aside: ReactNode;
     children?: ReactNode;
 };
@@ -55,14 +55,17 @@ export function PublicLayout({ eyebrow, title, highlight, description, actions, 
                 <section className="public-hero grid min-w-0 items-center gap-8 py-10 md:grid-cols-2 md:py-16 lg:py-20">
                     <div className="min-w-0">
                         <Eyebrow>{eyebrow}</Eyebrow>
-                        <Typography.Heading level={1} className="ds-hero-title mt-5 mb-5">
+                        <Typography.Heading level={1} className="ds-hero-title mt-5 mb-5 wrap-anywhere">
                             {title}
-                            <span className="block text-accent">{highlight}</span>
+                            {highlight && <span className="block text-accent">{highlight}</span>}
                         </Typography.Heading>
-                        <Typography.Paragraph color="muted" className="max-w-[42ch] text-pretty lg:text-lg">
+                        <Typography.Paragraph
+                            color="muted"
+                            className="max-w-[42ch] text-pretty whitespace-pre-line wrap-anywhere lg:text-lg"
+                        >
                             {description}
                         </Typography.Paragraph>
-                        <div className="mt-7 flex flex-wrap gap-3">{actions}</div>
+                        {actions && <div className="mt-7 flex flex-wrap gap-3">{actions}</div>}
                     </div>
                     {aside}
                 </section>

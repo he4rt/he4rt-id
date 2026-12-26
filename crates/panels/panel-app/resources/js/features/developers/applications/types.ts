@@ -1,4 +1,4 @@
-import type { Account } from '../../../lib/types';
+import type { Account, ProjectInfo } from '../../../lib/types';
 
 export type Application = {
     id: number;
@@ -8,6 +8,8 @@ export type Application = {
     environment: 'sandbox' | 'production';
     callback: string;
     status: string;
+    profile: ProjectInfo;
+    published: boolean;
 };
 
 export type Activity = {
@@ -27,4 +29,9 @@ export type ApplicationsPage = {
     issuer: string;
     applications: Application[];
     activity: Activity[];
+};
+
+export type PublicApplication = {
+    appName: string;
+    profile: ProjectInfo;
 };

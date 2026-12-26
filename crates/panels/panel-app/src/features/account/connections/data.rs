@@ -1,4 +1,4 @@
-use crate::shared::data::Account;
+use crate::shared::data::{Account, ProjectInfo};
 use laravel::time::Timestamp;
 use serde::Serialize;
 
@@ -18,6 +18,8 @@ pub struct Grant {
     pub client_id: String,
     pub name: String,
     pub callback: String,
+    pub profile: ProjectInfo,
+    pub published: bool,
 }
 
 #[derive(Serialize)]

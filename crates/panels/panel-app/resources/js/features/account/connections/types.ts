@@ -1,10 +1,12 @@
-import type { Account } from '../../../lib/types';
+import type { Account, ProjectInfo } from '../../../lib/types';
 
 export type Grant = {
     generation: string;
     clientId: string;
     name: string;
     callback: string;
+    profile: ProjectInfo;
+    published: boolean;
 };
 
 export type Activity = {

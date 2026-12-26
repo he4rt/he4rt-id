@@ -1,5 +1,6 @@
 export const panelUrls = {
     landing: () => '/',
+    publicApp: (clientId: string) => `/apps/${clientId}`,
     developers: () => '/app/developers',
     developersGuide: () => '/developers',
     docs: () => '/docs',

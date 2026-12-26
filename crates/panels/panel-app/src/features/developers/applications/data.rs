@@ -1,4 +1,4 @@
-use crate::shared::data::Account;
+use crate::shared::data::{Account, ProjectInfo};
 use identity::Client;
 use laravel::time::Timestamp;
 use serde::Serialize;
@@ -22,11 +22,15 @@ pub struct Application {
     environment: String,
     callback: String,
     status: String,
+    profile: ProjectInfo,
+    published: bool,
 }
 
 impl From<Client> for Application {
     fn from(client: Client) -> Self {
         Self {
+            profile: ProjectInfo::from(&client),
+            published: client.published,
             id: client.id,
             client_id: client.client_id,
             project: client.project,
@@ -45,4 +49,11 @@ pub struct Entry {
     pub client_id: String,
     pub action: String,
     pub occurred_at: Timestamp,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PublicApplication {
+    pub app_name: String,
+    pub profile: ProjectInfo,
 }
