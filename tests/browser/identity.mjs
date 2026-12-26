@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { chromium } from 'playwright';
 import { documentation } from './docs.mjs';
+import { connectAgent } from './mcp.mjs';
 
 const binary = process.env.TEST_BINARY ?? 'target/debug/he4rt-id';
 const directory = mkdtempSync(join(tmpdir(), 'he4rt-id-'));
@@ -284,6 +285,9 @@ async function applications(browser) {
     await confirm(owner, owner, 'Revogar token', 'Revogar');
     await owner.getByText('Você ainda não tem tokens.').waitFor();
     assert.equal((await me()).status(), 401);
+
+    step('Autorizar o agente por OAuth e retirar o acesso ao MCP');
+    await connectAgent(owner, issuer);
 
     step('Cadastrar uma aplicação a partir da página de Developers');
     await owner.goto(issuer + '/developers');

@@ -5,7 +5,7 @@ import type { AgentConfirmation } from '../types';
 export default function Agent(props: AgentConfirmation) {
     return (
         <AccountLayout
-            title="Conectar agente ao He4rt ID?"
+            title="Conectar agente?"
             description="Continue apenas se você iniciou a conexão. Confira o endereço de retorno, pois o próprio agente informa o nome."
         >
             <AgentConsent {...props} />

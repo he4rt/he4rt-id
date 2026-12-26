@@ -1,0 +1,200 @@
+#[path = "common/identity.rs"]
+mod common;
+
+use accounts::User;
+use base64::prelude::{BASE64_URL_SAFE_NO_PAD, Engine};
+use identity::{Client, NewClient, actions};
+use laravel::testing::{TestResponse, prelude::*};
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+
+const CALLBACK: &str = "http://127.0.0.1:3344/callback";
+const VERIFIER: &str = "verifier-verifier-verifier-verifier-verifier";
+const RESOURCE: &str = "https://id.he4rt.test/mcp";
+const AUTHORIZE: &str = "/app/mcp/authorize";
+
+struct Agent {
+    client: String,
+    code: String,
+}
+
+impl Agent {
+    async fn authorize(app: &Application, user: &User, choice: &str, write: bool) -> Self {
+        let registered = app
+            .post("/oauth/mcp/register")
+            .json(json!({"client_name":"Editor","redirect_uris":[CALLBACK],"token_endpoint_auth_method":"none"}))
+            .await;
+        registered.assert_status(201);
+        let client = registered.json()["client_id"].as_str().unwrap().to_owned();
+        let challenge = BASE64_URL_SAFE_NO_PAD.encode(Sha256::digest(VERIFIER));
+        let url = format!(
+            "{AUTHORIZE}?client_id={client}&response_type=code&code_challenge_method=S256&code_challenge={challenge}&redirect_uri={CALLBACK}&state=xyz&resource={RESOURCE}&scope=mcp"
+        );
+        let login = common::sign_in(app, user).await;
+        let answer = app.get(url).with_cookies_from(&login).await;
+        let page = answer.assert_inertia();
+        page.component("consent/agent").equals("destination", CALLBACK);
+        let decision = app
+            .post(AUTHORIZE)
+            .with_cookies_from(&answer)
+            .header("X-Inertia", "true")
+            .json(
+                json!({"flow":page.prop("flow").unwrap(),"choice":choice,"edit_apps":write,"revoke_connections":write}),
+            )
+            .await;
+        let location = url::Url::parse(decision.header("x-inertia-location").unwrap()).unwrap();
+        let fields: std::collections::HashMap<_, _> = location.query_pairs().collect();
+        assert_eq!(fields["state"], "xyz");
+        if choice == "deny" {
+            assert_eq!(fields["error"], "access_denied");
+        }
+        Self {
+            client,
+            code: fields.get("code").map(ToString::to_string).unwrap_or_default(),
+        }
+    }
+    async fn exchange(&self, app: &Application, verifier: &str, resource: &str) -> TestResponse {
+        app.post("/oauth/mcp/token")
+            .form([
+                ("grant_type", "authorization_code"),
+                ("client_id", self.client.as_str()),
+                ("code", &self.code),
+                ("redirect_uri", CALLBACK),
+                ("code_verifier", verifier),
+                ("resource", resource),
+            ])
+            .await
+    }
+    async fn refresh(&self, app: &Application, token: &str) -> TestResponse {
+        app.post("/oauth/mcp/token")
+            .form([
+                ("grant_type", "refresh_token"),
+                ("client_id", self.client.as_str()),
+                ("refresh_token", token),
+                ("resource", RESOURCE),
+            ])
+            .await
+    }
+}
+
+async fn rpc(app: &Application, token: &str, method: &str, params: Value) -> TestResponse {
+    app.post("/mcp")
+        .header("authorization", format!("Bearer {token}"))
+        .header("mcp-protocol-version", "2025-11-25")
+        .json(json!({"jsonrpc":"2.0","id":1,"method":method,"params":params}))
+        .header("accept", "application/json, text/event-stream")
+        .await
+}
+
+#[laravel::test(app=common::create)]
+async fn consent_pkce_resource_and_token_rotation(app: Application) -> laravel::Result<()> {
+    app.post("/mcp").await.assert_unauthorized().assert_header(
+        "www-authenticate",
+        &format!(
+            "Bearer resource_metadata=\"{}/.well-known/oauth-protected-resource/mcp\", scope=\"mcp\"",
+            common::ISSUER
+        ),
+    );
+    app.get("/.well-known/oauth-protected-resource/mcp")
+        .await
+        .assert_json_path("resource", RESOURCE);
+    app.post("/oauth/mcp/register")
+        .json(json!({"redirect_uris":["http://example.org/callback"]}))
+        .await
+        .assert_status(400);
+    let user = User::factory().create().await?;
+    let denied = Agent::authorize(&app, &user, "deny", false).await;
+    assert!(denied.code.is_empty());
+    app.assert_database_count("mcp_grants", 0).await;
+    let agent = Agent::authorize(&app, &user, "allow", false).await;
+    agent.exchange(&app, &"z".repeat(43), RESOURCE).await.assert_status(400);
+    agent.exchange(&app, VERIFIER, common::ISSUER).await.assert_status(400);
+    let tokens = agent.exchange(&app, VERIFIER, RESOURCE).await.assert_ok().json();
+    agent.exchange(&app, VERIFIER, RESOURCE).await.assert_status(400);
+    let access = tokens["access_token"].as_str().unwrap();
+    app.get("/api/me")
+        .header("Authorization", format!("Bearer {access}"))
+        .await
+        .assert_unauthorized();
+    let listed = rpc(&app, access, "tools/list", json!({})).await;
+    listed.assert_ok().assert_json_count_at("result.tools", 4);
+    let denied = rpc(
+        &app,
+        access,
+        "tools/call",
+        json!({"name":"update_application_profile","arguments":{"client_id":"x","published":true}}),
+    )
+    .await;
+    assert!(denied.json()["error"].is_object());
+    rpc(&app, access, "tools/call", json!({"name":"get_account","arguments":{}}))
+        .await
+        .assert_json_path("result.structuredContent.id", user.id);
+    let refresh = tokens["refresh_token"].as_str().unwrap();
+    let next = agent.refresh(&app, refresh).await.assert_ok().json();
+    rpc(&app, access, "tools/list", json!({})).await.assert_unauthorized();
+    agent.refresh(&app, refresh).await.assert_status(400);
+    rpc(&app, next["access_token"].as_str().unwrap(), "tools/list", json!({}))
+        .await
+        .assert_unauthorized();
+    Ok(())
+}
+
+#[laravel::test(app=common::create)]
+async fn tools_are_limited_to_the_owner_even_for_administrators(app: Application) -> laravel::Result<()> {
+    let user = User::factory().admin().create().await?;
+    let other = User::factory().create().await?;
+    let agent = Agent::authorize(&app, &user, "allow", true).await;
+    let tokens = agent.exchange(&app, VERIFIER, RESOURCE).await.assert_ok().json();
+    let access = tokens["access_token"].as_str().unwrap();
+    let register = async |owner: &User| {
+        actions::register_client(
+            owner,
+            NewClient {
+                project: "Clube".into(),
+                name: "Clube".into(),
+                environment: "sandbox".into(),
+                callback: "http://localhost:8000/".into(),
+                profile: Default::default(),
+            },
+        )
+        .await
+    };
+    let (mine, credentials) = register(&user).await?;
+    let (foreign, _) = register(&other).await?;
+    let list = rpc(
+        &app,
+        access,
+        "tools/call",
+        json!({"name":"list_applications","arguments":{}}),
+    )
+    .await;
+    list.assert_ok()
+        .assert_json_count_at("result.structuredContent.applications", 1);
+    assert!(!list.json().to_string().contains(&credentials.secret));
+    assert!(!list.json().to_string().contains(&foreign.client_id));
+    let edit = async |id: &str| {
+        rpc(&app,access,"tools/call",json!({"name":"update_application_profile","arguments":{"client_id":id,"description":"Clube de leitura","published":true}})).await
+    };
+    edit(&foreign.client_id).await.assert_json_path("result.isError", true);
+    edit(&mine.client_id)
+        .await
+        .assert_json_path("result.structuredContent.published", true);
+    assert!(!Client::find_or_fail(foreign.id).await?.published);
+    assert!(Client::find_or_fail(mine.id).await?.published);
+    let login = common::sign_in(&app, &user).await;
+    let page = app.get("/app").with_cookies_from(&login).await;
+    let id = page.assert_inertia().prop("agents.0.id").unwrap().as_u64().unwrap();
+    let path = format!("/app/account/agents/{id}");
+    app.delete(&path)
+        .with_cookies_from(&common::sign_in(&app, &other).await)
+        .json(json!({}))
+        .await
+        .assert_not_found();
+    app.delete(path)
+        .with_cookies_from(&login)
+        .json(json!({}))
+        .await
+        .assert_redirect();
+    rpc(&app, access, "tools/list", json!({})).await.assert_unauthorized();
+    Ok(())
+}

@@ -40,6 +40,7 @@ export function AgentConsent({ agent, destination, email, flow }: AgentConfirmat
             </Typography.Paragraph>
             <Form
                 action={urls.agent()}
+                transform={(data) => ({ ...data, flow })}
                 method="post"
                 onError={failure}
                 onHttpException={failure}
@@ -47,7 +48,6 @@ export function AgentConsent({ agent, destination, email, flow }: AgentConfirmat
             >
                 {({ processing }) => (
                     <>
-                        <input type="hidden" name="flow" value={flow} />
                         <Typography.Heading level={2} className="mb-1">
                             Permissões opcionais
                         </Typography.Heading>
