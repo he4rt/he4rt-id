@@ -28,16 +28,20 @@ pub async fn register_client(actor: &User, input: NewClient) -> laravel::Result<
         if Client::query().filter(Client::owner.eq(&owner)).count().await? >= 20 {
             invalid!(name => "Você atingiu o limite de 20 aplicações.");
         }
+        let project = input.project.as_ref().unwrap_or(&input.name);
         if Client::query()
             .filter(
                 Client::owner.eq(&owner)
-                    & Client::project.eq(&input.project)
+                    & Client::project.eq(project)
                     & Client::environment.eq(&input.environment),
             )
             .exists()
             .await?
         {
-            invalid!(name => "O projeto já tem um cliente nesse ambiente. Escolha outro nome ou ambiente.");
+            if input.project.is_some() {
+                invalid!(project => "Este projeto já tem uma aplicação neste ambiente. Escolha outro projeto ou ambiente.");
+            }
+            invalid!(name => "Este nome já identifica um projeto neste ambiente. Altere o nome, informe outro projeto ou escolha outro ambiente.");
         }
         let is_sandbox = input.environment == SANDBOX;
         if !is_sandbox
@@ -51,7 +55,7 @@ pub async fn register_client(actor: &User, input: NewClient) -> laravel::Result<
         create!(Client {
             client_id: &client_id,
             owner,
-            project: input.project,
+            project: project.clone(),
             name: input.name,
             callback: input.callback,
             environment: input.environment,
@@ -70,8 +74,11 @@ pub async fn register_client(actor: &User, input: NewClient) -> laravel::Result<
 
 pub fn validate_registration(input: &NewClient) -> laravel::Result<()> {
     static NAME: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[\p{L}\p{M}\p{N} ._-]{2,60}$").unwrap());
-    if !NAME.is_match(&input.name) || !NAME.is_match(&input.project) {
-        invalid!(name => "Use de 2 a 60 caracteres no nome e no projeto, sem símbolos especiais.");
+    if !NAME.is_match(&input.name) {
+        invalid!(name => "Use de 2 a 60 caracteres no nome, sem símbolos especiais.");
+    }
+    if input.project.as_ref().is_some_and(|project| !NAME.is_match(project)) {
+        invalid!(project => "Use de 2 a 60 caracteres no projeto, sem símbolos especiais.");
     }
     if !matches!(input.environment.as_str(), SANDBOX | "production") {
         invalid!(environment => "Escolha o ambiente de teste ou produção.");

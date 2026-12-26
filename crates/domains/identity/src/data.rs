@@ -38,7 +38,7 @@ fn public_link(link: &str) -> bool {
 
 pub struct NewClient {
     pub name: String,
-    pub project: String,
+    pub project: Option<String>,
     pub callback: String,
     pub environment: String,
     pub profile: ClientProfile,

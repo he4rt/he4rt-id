@@ -163,7 +163,7 @@ async fn tools_are_limited_to_the_owner_even_for_administrators(app: Application
         actions::register_client(
             owner,
             NewClient {
-                project: "Clube".into(),
+                project: Some("Clube".into()),
                 name: "Clube".into(),
                 environment: "sandbox".into(),
                 callback: "http://localhost:8000/".into(),

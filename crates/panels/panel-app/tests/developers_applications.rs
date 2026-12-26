@@ -61,6 +61,7 @@ async fn invalid_clients_are_never_registered(app: Application) -> laravel::Resu
         ("callback", "https://terceiro.example"),
         ("environment", "preview"),
         ("name", "!"),
+        ("project", "!"),
         ("repository_url", "https://token@github.com/org/repo"),
         ("landing_url", "javascript:alert(1)"),
         ("landing_url", "http://clube.example"),
@@ -76,6 +77,41 @@ async fn invalid_clients_are_never_registered(app: Application) -> laravel::Resu
             .assert_invalid(&[field]);
     }
     app.assert_database_count("identity_clients", 0).await;
+    Ok(())
+}
+
+#[laravel::test(app = local)]
+async fn a_duplicate_project_points_to_the_field_that_named_it(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let register = async |name: &str, project: Option<&str>, environment: &str| {
+        app.post(DIRECTORY)
+            .acting_as(&user)
+            .with_session(json!({
+                (identity::PASSWORD): [user.id, laravel::now().timestamp().as_second()],
+                (identity::VERSION): user.identity_version
+            }))
+            .json(json!({
+                "name": name, "project": project, "environment": environment, "callback": "https://clube.example/retorno"
+            }))
+            .await
+    };
+
+    register("Clube", None, "sandbox").await.assert_redirect();
+    register("Clube", None, "sandbox")
+        .await
+        .assert_invalid_messages(&[("name", "nome já identifica um projeto")])
+        .assert_valid(&["project"]);
+    for name in ["Clube", "Clube de sábado"] {
+        register(name, Some("Clube"), "sandbox")
+            .await
+            .assert_invalid_messages(&[("project", "neste ambiente")])
+            .assert_valid(&["name"]);
+    }
+    register("Clube de sábado", Some("Leitura"), "sandbox")
+        .await
+        .assert_redirect();
+    register("Clube", None, "production").await.assert_redirect();
+    app.assert_database_count("identity_clients", 3).await;
     Ok(())
 }
 
@@ -181,7 +217,7 @@ async fn an_application_shows_only_its_own_activity_and_only_to_its_owner(app: A
             &owner,
             NewClient {
                 profile: Default::default(),
-                project: name.into(),
+                project: Some(name.into()),
                 name: name.into(),
                 environment: "sandbox".into(),
                 callback: format!("https://{name}.localhost/callback"),

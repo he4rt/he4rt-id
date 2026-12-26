@@ -26,7 +26,7 @@ impl Draft {
     pub(crate) fn link(self, user: &User) -> Result<String, &'static str> {
         let registration = NewClient {
             name: self.name.clone(),
-            project: self.project.clone().unwrap_or_else(|| self.name.clone()),
+            project: self.project.clone(),
             callback: self.callback.clone(),
             environment: self.environment.clone(),
             profile: Default::default(),

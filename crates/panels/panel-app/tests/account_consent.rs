@@ -33,7 +33,7 @@ impl Club {
             &owner,
             NewClient {
                 profile: Default::default(),
-                project: "Clube".into(),
+                project: Some("Clube".into()),
                 name: "Clube do livro".into(),
                 environment: environment.into(),
                 callback: CALLBACK.into(),

@@ -28,7 +28,7 @@ pub struct CreateApplication {
 impl From<CreateApplication> for NewClient {
     fn from(input: CreateApplication) -> Self {
         Self {
-            project: input.project.unwrap_or_else(|| input.name.clone()),
+            project: input.project,
             name: input.name,
             environment: input.environment,
             callback: input.callback,
