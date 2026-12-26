@@ -3,7 +3,9 @@ use laravel::feature::RequireFeature;
 use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
 
-use crate::features::account::auth::handlers::{password_reset_links, passwords, registrations, sessions};
+use crate::features::account::auth::handlers::{
+    confirmations, password_reset_links, passwords, registrations, sessions,
+};
 
 pub fn guests(route: &mut Router) {
     route.get("/login", sessions::create);
@@ -30,4 +32,15 @@ pub fn guests(route: &mut Router) {
 
 pub fn authenticated(route: &mut Router) {
     route.post("/logout", sessions::destroy);
+}
+
+pub fn confirmations(route: &mut Router) {
+    route
+        .middleware(super::two_factor::require_identity_mode)
+        .group(|route| {
+            route.get("/confirm-password", confirmations::create);
+            route
+                .post("/confirm-password", confirmations::store)
+                .middleware(Throttle::per_minute(5).bucket("confirm-password"));
+        });
 }

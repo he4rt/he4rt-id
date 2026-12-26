@@ -1,4 +1,5 @@
 use crate::features::developers::applications::handlers::{applications, secrets};
+use laravel::auth::RequirePassword;
 use laravel::http::{Next, middleware, middleware::Throttle};
 use laravel::prelude::*;
 
@@ -15,8 +16,12 @@ pub fn routes(route: &mut Router) {
             .middleware(Throttle::per_minute(20).bucket("application-changes"))
             .group(|route| {
                 route.post("/developers", applications::store);
-                route.post("/developers/{client}/secrets", secrets::store);
-                route.delete("/developers/{client}", applications::destroy);
+                route
+                    .post("/developers/{client}/secrets", secrets::store)
+                    .middleware(RequirePassword::within(10.minutes()));
+                route
+                    .delete("/developers/{client}", applications::destroy)
+                    .middleware(RequirePassword::within(10.minutes()));
             });
     });
 }

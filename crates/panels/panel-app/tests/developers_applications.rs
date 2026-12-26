@@ -72,3 +72,60 @@ async fn invalid_clients_are_never_registered(app: Application) -> laravel::Resu
     app.assert_database_count("identity_clients", 0).await;
     Ok(())
 }
+
+#[laravel::test(app = local)]
+async fn changing_client_credentials_needs_recent_password_confirmation(app: Application) -> laravel::Result<()> {
+    app.freeze_time();
+    let user = User::factory().create().await?;
+    let login = app
+        .post("/login")
+        .form([("email", user.email.as_str()), ("password", "password")])
+        .await;
+    app.post(DIRECTORY)
+        .with_cookies_from(&login)
+        .json(json!({"name":"Clube","environment":"sandbox","callback":"https://clube.localhost/callback"}))
+        .await
+        .assert_redirect_to(DIRECTORY);
+    let client = ::identity::Client::query().first_or_fail().await?;
+    let path = format!("{DIRECTORY}/{}", client.id);
+    let secret = format!("{path}/secrets");
+    let confirm = "/app/confirm-password";
+    app.post(&secret)
+        .with_cookies_from(&login)
+        .form([("confirmed", "1")])
+        .await
+        .assert_redirect_to(confirm);
+    app.delete(&path)
+        .with_cookies_from(&login)
+        .json(json!({"confirmed":true}))
+        .await
+        .assert_status(423);
+    app.get(confirm)
+        .with_cookies_from(&login)
+        .await
+        .assert_inertia()
+        .component("auth/confirm-password");
+    app.post(confirm)
+        .with_cookies_from(&login)
+        .form([("password", "wrong")])
+        .await
+        .assert_invalid_messages(&[("password", "Senha incorreta")]);
+    let confirmed = app
+        .post(confirm)
+        .with_cookies_from(&login)
+        .form([("password", "password")])
+        .await;
+    confirmed.assert_redirect_to(DIRECTORY);
+    app.post(&secret)
+        .with_cookies_from(&confirmed)
+        .json(json!({"confirmed":true}))
+        .await
+        .assert_redirect_to(DIRECTORY);
+    app.travel(11.minutes());
+    app.post(&secret)
+        .with_cookies_from(&confirmed)
+        .json(json!({"confirmed":true}))
+        .await
+        .assert_status(423);
+    Ok(())
+}

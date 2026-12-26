@@ -40,6 +40,7 @@ pub fn routes(route: &mut Router) {
                         route
                             .middleware(account::two_factor::require_starter)
                             .group(account::teams::routes);
+                        account::auth::confirmations(route);
                         account::profile::routes(route);
                         account::connections::routes(route);
                         account::consent::authenticated(route);

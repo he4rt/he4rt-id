@@ -91,3 +91,10 @@ pub struct UpdatePassword {
     )]
     pub password: Password,
 }
+
+#[laravel::input]
+#[validate(authenticated)]
+pub struct ConfirmPassword {
+    #[validate(required.message("Informe sua senha atual."))]
+    pub password: Password,
+}
