@@ -49,6 +49,15 @@ function Step({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export const components: MDXComponents = {
+    Diagram: ({ children }: { children: ReactNode }) => (
+        <figure
+            className="overflow-x-auto rounded-xl border border-border bg-surface p-4"
+            tabIndex={0}
+            aria-label="Diagrama"
+        >
+            {children}
+        </figure>
+    ),
     Callout,
     Endpoint,
     Steps,

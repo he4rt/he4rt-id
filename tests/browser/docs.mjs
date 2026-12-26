@@ -63,6 +63,8 @@ export async function documentation(browser, issuer) {
     }
     await page.goto(issuer + '/docs/login/oidc#pkce');
     await page.locator('#pkce').waitFor();
+    await page.locator('article figure img').waitFor();
+    await page.locator('article figure img').evaluate((image) => image.decode());
     await page.locator('a[aria-current="location"][href="#pkce"]').waitFor();
     const position = await page.locator('#pkce').boundingBox();
     assert.ok(position.y >= 72 && position.y < 900);

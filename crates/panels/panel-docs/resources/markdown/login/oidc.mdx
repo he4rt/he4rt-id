@@ -2,15 +2,24 @@ O **OpenID Connect** (OIDC) é o protocolo que permite ao clube confirmar a iden
 
 ## O caminho de uma tentativa
 
-```text
-Pessoa  → Clube       Entrar com He4rt ID
-Clube   → He4rt ID   Pedido de autorização
-Pessoa  → He4rt ID   Login e consentimento
-ID      → Clube       Código de uso único pelo navegador
-Clube   → He4rt ID   Troca do código pelo servidor
-ID      → Clube       ID token e token de acesso
-Clube   → Pessoa      Sessão local e página de votação
+<Diagram>
+
+```mermaid Do clique em Entrar até a criação da sessão do clube
+sequenceDiagram
+    participant P as Membro
+    participant C as Clube
+    participant ID as He4rt ID
+    P->>C: Entrar com He4rt ID
+    C->>ID: Iniciar autorização
+    ID->>P: Solicitar login e consentimento
+    P->>ID: Permitir acesso
+    ID-->>C: Código pelo navegador
+    C->>ID: Trocar o código no servidor
+    ID-->>C: ID token e token de acesso
+    C-->>P: Abrir sessão e mostrar votação
 ```
+
+</Diagram>
 
 Esse fluxo se chama **Authorization Code**. O navegador recebe um código de curta duração. Só o servidor do clube tem as credenciais e o verificador necessários para trocá-lo.
 

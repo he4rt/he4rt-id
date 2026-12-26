@@ -15,6 +15,27 @@ const highlighting: RehypeShikiOptions = {
     fallbackLanguage: 'text',
 };
 
+function diagrams() {
+    return async (tree: Root) => {
+        const { renderMermaidSVG } = await import('beautiful-mermaid');
+        visit(tree, 'element', (node) => {
+            if (node.tagName !== 'pre') return;
+            const code = node.children[0];
+            if (code?.type !== 'element' || !String(code.properties.className).includes('language-mermaid')) return;
+            const svg = renderMermaidSVG(toString(code), { transparent: true, font: 'Inter' }).replace(
+                /@import [^\n]+/,
+                '',
+            );
+            node.tagName = 'img';
+            node.properties = {
+                src: 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64'),
+                alt: code.data?.meta ?? 'Diagrama',
+            };
+            node.children = [];
+        });
+    };
+}
+
 export function documentation(): Plugin {
     return {
         name: 'he4rt-docs',
@@ -44,7 +65,7 @@ export function documentation(): Plugin {
                 { value: source, path },
                 {
                     remarkPlugins: [gfm],
-                    rehypePlugins: query === 'outline' ? [slug, outline] : [slug, [shiki, highlighting]],
+                    rehypePlugins: query === 'outline' ? [slug, outline] : [slug, diagrams, [shiki, highlighting]],
                 },
             );
             return query === 'outline' ? 'export default ' + JSON.stringify(headings) : String(article);

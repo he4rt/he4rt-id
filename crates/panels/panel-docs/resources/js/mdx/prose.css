@@ -22,3 +22,11 @@
     counter-increment: step;
     content: counter(step);
 }
+
+.docs-prose figure img {
+    @apply mx-auto w-full min-w-md max-w-xl;
+}
+
+[data-theme='dark'] .docs-prose figure img {
+    @apply invert;
+}
