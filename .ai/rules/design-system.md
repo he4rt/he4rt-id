@@ -1,6 +1,6 @@
 # Design system
 
-Read [DESIGN.md](../../DESIGN.md) before any UI change. Apply its tokens and component guidance to both panels, shared components and stories.
+Read [DESIGN.md](../../DESIGN.md) before any UI change. Apply its tokens and component guidance to all panels, shared components and stories.
 
 ## Theme
 

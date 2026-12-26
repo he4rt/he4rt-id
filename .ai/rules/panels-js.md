@@ -7,7 +7,7 @@ These rules cover `crates/panels/panel-*/resources` and the shared `resources/`.
 ```text
 resources/
 ├── css/app.css                      shared stylesheet entry
-└── js/                              alias @, shared by both panels
+└── js/                              alias @, shared by all panels
     ├── components/                  shared design system and common UI
     ├── hooks/
     └── lib/pages.ts                 finds a page by its name
@@ -37,7 +37,7 @@ There is no Wayfinder and no type generator in this stack, so two files in each 
 - `types.ts` mirrors `data.rs` of the same feature. Change both in one commit. Do not declare a prop's shape anywhere else.
 - `urls.ts` has one function for each URL the feature calls. Never write a URL string in a component. When you change a route, search `urls.ts` for it.
 
-- Server-side rendering covers `panel-app` only. The plugin takes one entry, and only this panel has public pages.
+- Server-side rendering covers `panel-app` only. The plugin takes one entry. The docs panel renders its MDX articles on the client.
 - A prop that can be missing (deferred, optional) is `prop?: T`. A value that can be empty is `T | null`.
 
 ## Visual system

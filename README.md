@@ -2,7 +2,7 @@
 
 O He4rt ID é a conta única da He4rt. Ele oferece login com OpenID Connect para os produtos da casa e para aplicações da comunidade. A conta, o segundo fator, os dispositivos e o consentimento ficam no ID. Cada produto associa o par `(iss, sub)` aos próprios dados e decide as permissões da pessoa.
 
-Tudo roda em um único binário Rust, com páginas em Inertia e React. O mesmo processo serve o ID, o emissor OpenID Connect, a Academy, a Conf, o Developers e o Admin.
+Tudo roda em um único binário Rust, com páginas em Inertia e React. O mesmo processo serve o ID, o emissor OpenID Connect, a Academy, a Conf, o Developers, a documentação e o Admin.
 
 ## Iniciar
 
@@ -24,7 +24,9 @@ O primeiro comando instala as dependências, cria o `.env` com `HE4RT_ID=true`, 
 | `/app/account/tokens` | Contas com senha confirmada | Criar, consultar e revogar tokens pessoais |
 | `GET /api/me` | Ferramentas com um token pessoal | Consultar ID e nome da conta |
 | `/academy`, `/conf` | Todos | Produtos da He4rt, com sessão e dados próprios |
-| `/developers` | Todos | Guia de integração |
+| `/developers` | Todos | Apresentação do login com He4rt ID |
+| `/docs`, `/docs/quickstart` | Todos | Guias de integração para a comunidade e referência da API |
+| `/llms.txt`, `/llms-full.txt` | Todos | Índice para agentes e documentação completa em Markdown |
 | `/app/developers` | Contas | Cadastro de aplicações, segredos e teste de conexão |
 | `/admin/identity` | Administradores | Contas, instrutores da Academy, aplicações, acessos, auditoria e chaves |
 | `/.well-known/openid-configuration`, `/jwks.json` | Aplicações | Descoberta e chaves públicas |
@@ -62,6 +64,8 @@ Em **Gerenciar tokens**, consulte o último uso e revogue um token individualmen
 
 ## Conectar uma aplicação
 
+Comece pelo [primeiro login](http://localhost:8000/docs/quickstart). O exemplo acompanha um clube de leitura desde o cadastro do app até a identificação de um membro que voltou para votar.
+
 1. Cadastre a aplicação em `/app/developers` com a URL de retorno HTTPS. Guarde o segredo no backend, porque ele aparece uma única vez.
 2. Um administrador confere o domínio e aprova o cadastro em `/admin/identity`.
 3. Aponte uma biblioteca OpenID Connect para o emissor, que é o `APP_URL`. Use o fluxo de código com PKCE S256, `state`, `nonce`, escopo `openid` e autenticação `client_secret_basic`.
@@ -78,6 +82,16 @@ O código vale 60 segundos e serve para uma única troca. O token de acesso e o 
 | Sair de todos ou suspender a conta | Encerra tudo na próxima requisição | Recusa os tokens emitidos |
 | Retirar o acesso em `/app` | Pede autorização na próxima entrada | Recusa códigos e tokens e pede autorização de novo |
 
+## Publicar um artigo
+
+1. Crie um arquivo em [`panel-docs/resources/markdown/`](crates/panels/panel-docs/resources/markdown/), por exemplo `apps/exemplo.mdx`. Essa pasta é pública e faz parte do build do frontend. Mantenha pesquisas internas e rascunhos privados fora dela.
+2. Em [`navigation.json`](crates/panels/panel-docs/resources/markdown/navigation.json), acrescente `{"slug":"apps/exemplo","title":"Meu primeiro app","description":"Crie uma votação no clube."}` na posição de leitura desejada. O painel usa esse título como H1 e inclui as seções `##` e `###` no índice lateral.
+3. Rode `npm run dev` e abra `/docs/apps/exemplo`. Confira também `/docs/apps/exemplo.md`. **Copiar Markdown** e **Baixar .md** usam o mesmo conteúdo. Os links absolutos dos arquivos e do [sitemap](http://localhost:8000/docs/sitemap.xml) usam `APP_URL`.
+
+Use Markdown e os componentes dos [exemplos de login](crates/panels/panel-docs/resources/markdown/quickstart.mdx) e da [referência da API](crates/panels/panel-docs/resources/markdown/api/). Escreva cada tag em uma linha própria, com atributos entre aspas duplas. Use apenas os componentes reconhecidos pelo [exportador](crates/panels/panel-docs/build/markdown.rs). Para que a versão de texto fique completa, evite expressões JavaScript, imports e HTML avulso no MDX.
+
+O Rust incorpora os artigos e as exportações no binário. O Vite compila as páginas, exemplos e diagramas para o navegador. Ao publicar uma mudança, reconstrua ambos a partir do mesmo commit.
+
 ## Arquitetura
 
 | Componente | Responsabilidade |
@@ -87,6 +101,7 @@ O código vale 60 segundos e serve para uma única troca. O token de acesso e o 
 | [Administração do ID](crates/domains/identity-admin/src/) | Revisão de aplicações, privilégios, rotação de chave e auditoria |
 | [Endpoints OIDC](src/routes/oidc.rs) | Descoberta, JWKS, `/token` e `/userinfo` |
 | [Painel do usuário](crates/panels/panel-app/) | Autenticação, `/authorize`, conta, Developers, Academy e Conf |
+| [Painel de documentação](crates/panels/panel-docs/) | Leitor MDX, busca, Markdown e descoberta por agentes |
 | [Painel administrativo](crates/panels/panel-admin/) | Telas do He4rt Admin |
 
 As [regras do projeto](.ai/rules/index.md) detalham a organização do workspace. O [guia do starter](docs/starter.md) descreve o modo convencional, com `HE4RT_ID=false`, e os recursos compartilhados de e-mail e design system. O pacote e o binário mantêm o nome `laravel-rust-starter`.
@@ -99,7 +114,7 @@ npm run test:stories
 cargo build -p server && npm run build && npm run test:id
 ```
 
-A última linha abre o Chromium e percorre cadastro, SSO, produtos, Developers e Admin contra o servidor compilado. Ela usa um SQLite temporário. A [CI](.github/workflows/ci.yml) repete o percurso no PostgreSQL.
+A última linha abre o Chromium e percorre documentação, cadastro, SSO, produtos, Developers e Admin contra o servidor compilado. Ela usa um SQLite temporário. A [CI](.github/workflows/ci.yml) repete o percurso no PostgreSQL.
 
 ## Publicar
 
