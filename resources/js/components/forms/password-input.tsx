@@ -27,7 +27,7 @@ export function PasswordInput({ label, autoComplete = 'current-password', ...pro
                     preventFocusOnPress
                     aria-label={`${visible ? 'Ocultar' : 'Mostrar'} ${label.toLowerCase()}`}
                     onPress={() => setVisible(!visible)}
-                    className="size-11 text-foreground/65"
+                    className="button-inset size-11 text-foreground/65"
                 >
                     <Visibility aria-hidden="true" className="size-5" />
                 </Button>

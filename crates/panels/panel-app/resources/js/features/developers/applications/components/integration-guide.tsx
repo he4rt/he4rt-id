@@ -7,17 +7,7 @@ import type { Application } from '../types';
 import { urls } from '../urls';
 import { CallbackCheck } from './callback-check';
 import { CopyValue } from '../../../../components/copy-value';
-
-function GuideHeading({ children }: { children: string }) {
-    return (
-        <Disclosure.Heading>
-            <Disclosure.Trigger className="flex min-h-11 w-full items-center gap-3 rounded-lg bg-default/50 py-2 ps-3 pe-5 text-start text-sm font-medium text-foreground hover:bg-default aria-expanded:bg-accent/10">
-                {children}
-                <Disclosure.Indicator className="text-muted data-[expanded=true]:text-accent" />
-            </Disclosure.Trigger>
-        </Disclosure.Heading>
-    );
-}
+import { DisclosureHeading } from '../../../../components/disclosure-heading';
 
 export function IntegrationGuide({ issuer }: { issuer: string }) {
     return (
@@ -27,7 +17,7 @@ export function IntegrationGuide({ issuer }: { issuer: string }) {
             </Typography.Heading>
             <CopyValue value={issuer} label="Emissor" />
             <Disclosure>
-                <GuideHeading>Guia OpenID Connect</GuideHeading>
+                <DisclosureHeading>Guia OpenID Connect</DisclosureHeading>
                 <Disclosure.Content>
                     <Disclosure.Body className="min-w-0 p-3 pb-0">
                         <ol className="list-decimal space-y-3 pl-5 text-sm leading-relaxed text-muted marker:text-accent">
@@ -74,7 +64,7 @@ export function ClientSettings({ issuer, app }: { issuer: string; app: Applicati
     };
     return (
         <Disclosure>
-            <GuideHeading>Configuração do cliente</GuideHeading>
+            <DisclosureHeading>Configuração do cliente</DisclosureHeading>
             <Disclosure.Content>
                 <Disclosure.Body className="min-w-0 pb-3">
                     <CopyValue label="oidc.json" value={JSON.stringify(config, null, 2)} />

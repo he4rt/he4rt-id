@@ -102,10 +102,10 @@ export function ContentsDropdown({ headings }: { headings: Heading[] }) {
         <Dropdown>
             <Button
                 variant="ghost"
-                className="min-h-11 gap-1.5 px-1 text-sm text-muted xl:hidden"
+                className="min-h-11 min-w-11 gap-1.5 rounded-xl px-3 text-sm text-muted xl:hidden"
                 aria-label="Nesta página"
             >
-                <List aria-hidden="true" className="size-4" />
+                <List aria-hidden="true" className="size-4 min-[380px]:max-sm:hidden" />
                 <span className="max-[380px]:sr-only">Nesta página</span>
                 <ChevronDown aria-hidden="true" className="size-3.5" />
             </Button>

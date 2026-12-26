@@ -174,6 +174,10 @@ Antes de criar uma tela, consulte o catálogo. Use as composições compartilhad
 
 Mantenha o rótulo e a largura do botão durante o envio. Exiba o progresso da ação acionada e bloqueie o envio duplicado. Em formulários com mais de uma ação, preserve a operação escolhida.
 
+Em botões agrupados, acompanhe os cantos externos do grupo e mantenha a junção reta. Para ações dentro de campos e blocos de código, use `button-inset` com a variante `ghost`. O fundo e o foco ficam dentro da borda sem reduzir a área de toque.
+
+Em linhas expansíveis, deixe espaço entre as bordas, o rótulo e a seta. Confira o alinhamento com a linha fechada, aberta, sob o ponteiro e com foco pelo teclado.
+
 ### Campos
 
 Exiba o rótulo acima do controle e a mensagem perto do campo. Ao enviar dados inválidos, coloque o foco no primeiro erro. Preserve entradas não sensíveis.

@@ -38,7 +38,7 @@ export function CopyValue({ label, value, id, masked = false, children }: CopyPr
                         (masked ? 'Mostre o valor e copie manualmente.' : 'Selecione o valor e copie manualmente.')}
                 </span>
             </div>
-            <div className="flex min-w-0 flex-wrap items-center gap-1 rounded-lg border border-border bg-background px-2">
+            <div className="flex min-w-0 flex-wrap items-center gap-1 rounded-lg border border-border bg-background ps-2">
                 <Typography.Code
                     id={id}
                     aria-hidden={masked}
@@ -46,7 +46,7 @@ export function CopyValue({ label, value, id, masked = false, children }: CopyPr
                 >
                     {masked ? '••••••••••••' : value}
                 </Typography.Code>
-                <div className="ml-auto flex shrink-0 items-center">
+                <div className="ms-auto flex shrink-0 items-center [&>button]:button-inset">
                     {children}
                     <Button
                         variant="ghost"

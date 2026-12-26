@@ -2,6 +2,15 @@
     --font-sans: var(--ds-typography-body-font-family), ui-sans-serif, system-ui, sans-serif;
 }
 
+@utility button-inset {
+    @apply min-h-11 rounded-xl border-4 border-transparent bg-clip-padding;
+
+    &:focus-visible,
+    &[data-focus-visible='true'] {
+        @apply ring-0 ring-offset-0 outline-2 outline-solid -outline-offset-4 outline-focus;
+    }
+}
+
 @layer base {
     :root {
         --radius: var(--ds-rounded-base);

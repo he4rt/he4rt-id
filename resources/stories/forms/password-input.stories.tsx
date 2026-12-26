@@ -44,7 +44,11 @@ export const Visibility: Story = {
         await expect(password).toHaveAttribute('type', 'password');
         await userEvent.type(password, 'amostra123');
         await userEvent.tab();
-        await expect(canvas.getByRole('button', { name: 'Mostrar senha' })).toHaveFocus();
+        const toggle = canvas.getByRole('button', { name: 'Mostrar senha' });
+        await expect(toggle).toHaveFocus();
+        await expect(toggle.getBoundingClientRect().width).toBeGreaterThanOrEqual(44);
+        await expect(toggle.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+        await expect(getComputedStyle(toggle).outlineStyle).toBe('solid');
         await userEvent.keyboard('{Enter}');
         await expect(password).toHaveAttribute('type', 'text');
         await expect(password).toHaveValue('amostra123');

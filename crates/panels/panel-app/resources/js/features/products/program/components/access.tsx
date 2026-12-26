@@ -7,6 +7,7 @@ import { Chip } from '@/components/ui/chip';
 import { Disclosure } from '@/components/ui/disclosure';
 import { Link as NativeLink } from '@/components/ui/link';
 import { Typography } from '@/components/ui/typography';
+import { DisclosureHeading } from '../../../../components/disclosure-heading';
 import { programs } from '../catalog';
 import type { Membership, ProductId, ProgramPage } from '../types';
 import { urls } from '../urls';
@@ -79,22 +80,18 @@ export function Access({ product, member, demonstration }: Omit<ProgramPage, 'no
                         {programs[product].invitation}
                     </Typography.Paragraph>
                 )}
-                <Disclosure className="border-t border-border pt-2">
-                    <Disclosure.Heading>
-                        <Disclosure.Trigger className="flex min-h-11 w-full items-center justify-between gap-2 text-sm font-semibold">
-                            Opções de autenticação <Disclosure.Indicator />
-                        </Disclosure.Trigger>
-                    </Disclosure.Heading>
+                <Disclosure>
+                    <DisclosureHeading>Opções de autenticação</DisclosureHeading>
                     <Disclosure.Content>
-                        <Disclosure.Body className="p-0">
+                        <Disclosure.Body className="px-1">
                             {options.map(({ id, label, href }) => (
                                 <NativeLink
                                     key={id}
                                     href={href}
                                     data-testid={id}
-                                    className="flex min-h-11 w-full items-center justify-between text-sm text-accent"
+                                    className="flex min-h-11 w-full items-center justify-between gap-3 text-sm text-accent"
                                 >
-                                    {label} <ArrowRight className="size-4" aria-hidden="true" />
+                                    {label} <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
                                 </NativeLink>
                             ))}
                         </Disclosure.Body>

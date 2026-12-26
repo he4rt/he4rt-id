@@ -35,7 +35,13 @@ export function CodeBlock({ children }: { children?: ReactNode }) {
                 >
                     {message}
                 </span>
-                <Button aria-label="Copiar código" variant="ghost" isIconOnly className="size-11" onPress={copy}>
+                <Button
+                    aria-label="Copiar código"
+                    variant="ghost"
+                    isIconOnly
+                    className="button-inset size-11"
+                    onPress={copy}
+                >
                     <Icon aria-hidden="true" className="size-4" />
                 </Button>
             </div>
