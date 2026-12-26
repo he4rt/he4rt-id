@@ -1,3 +1,4 @@
+import { ConnectionShortcuts } from '../components/connection-shortcuts';
 import { Agents } from '../components/agents';
 import { ShieldAlert, ShieldCheck } from 'lucide-react';
 import { Chip } from '@/components/ui/chip';
@@ -20,6 +21,7 @@ export default function Connections({ account, agents, grants, activity, passwor
                 </Chip>
             }
         >
+            <ConnectionShortcuts grants={grants} agents={agents} activity={activity} />
             <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
                 <div className="grid min-w-0 gap-6">
                     <Applications grants={grants} activity={activity} />

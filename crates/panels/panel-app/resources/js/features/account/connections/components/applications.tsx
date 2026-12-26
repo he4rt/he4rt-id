@@ -12,6 +12,8 @@ import { Typography } from '@/components/ui/typography';
 import type { Grant, Activity } from '../types';
 import { RevokeAccess } from './revoke-access';
 
+const PREVIEW_LIMIT = 5;
+
 const date = new Intl.DateTimeFormat('pt-BR', {
     dateStyle: 'short',
     timeStyle: 'short',
@@ -24,28 +26,30 @@ function normalize(text: string) {
 
 export function Applications({ grants, activity }: { grants: Grant[]; activity: Activity[] }) {
     const [search, setSearch] = useState('');
-    const heading = useRef<HTMLDivElement>(null);
+    const [expanded, setExpanded] = useState(false);
+    const heading = useRef<HTMLHeadingElement>(null);
     const term = normalize(search);
     const matches = grants.filter((grant) => normalize(grant.name + ' ' + new URL(grant.callback).host).includes(term));
-    function afterRemoval() {
+    const visible = expanded || term ? matches : matches.slice(0, PREVIEW_LIMIT);
+    function resetSearch() {
         setSearch('');
         heading.current?.focus();
     }
     return (
         <Card className="min-w-0 gap-3 border border-border p-5 shadow-none sm:p-6">
-            <div
+            <Typography.Heading
+                level={2}
+                id="aplicacoes"
                 ref={heading}
                 tabIndex={-1}
-                className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="flex scroll-mt-6 flex-wrap items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
-                <Typography.Heading level={2} className="flex flex-wrap items-center gap-2">
-                    <ShieldCheck className="hidden size-5 text-accent min-[360px]:block" aria-hidden="true" />
-                    Aplicações conectadas
-                    <Chip size="sm" className="tabular-nums">
-                        {grants.length}
-                    </Chip>
-                </Typography.Heading>
-            </div>
+                <ShieldCheck className="hidden size-5 text-accent min-[360px]:block" aria-hidden="true" />
+                Aplicações conectadas
+                <Chip size="sm" className="tabular-nums">
+                    {grants.length}
+                </Chip>
+            </Typography.Heading>
             <Typography.Paragraph size="sm" color="muted">
                 As aplicações recebem o mesmo identificador da sua conta. Seu nome, e-mail e permissões ficam privados.
             </Typography.Paragraph>
@@ -58,14 +62,26 @@ export function Applications({ grants, activity }: { grants: Grant[]; activity: 
                     </SearchField.Group>
                 </SearchField>
             )}
-            {term && (
-                <span role="status" className="sr-only">
-                    {matches.length} de {grants.length} conexões
-                </span>
+            {(term || grants.length > PREVIEW_LIMIT) && (
+                <div className="flex min-h-11 items-center justify-between gap-2">
+                    <Typography.Paragraph role="status" size="sm" color="muted">
+                        {visible.length} de {grants.length} conexões
+                    </Typography.Paragraph>
+                    {!term && (
+                        <Button
+                            variant="ghost"
+                            className="min-h-11"
+                            aria-expanded={expanded}
+                            onPress={() => setExpanded(!expanded)}
+                        >
+                            {expanded ? 'Ver menos' : 'Ver todas'}
+                        </Button>
+                    )}
+                </div>
             )}
             {matches.length ? (
                 <ul className="min-w-0 divide-y divide-border">
-                    {matches.map((grant) => {
+                    {visible.map((grant) => {
                         const latest = activity.find((event) => event.clientId === grant.clientId);
                         return (
                             <li
@@ -119,7 +135,7 @@ export function Applications({ grants, activity }: { grants: Grant[]; activity: 
                                         )}
                                     </div>
                                 </div>
-                                <RevokeAccess grant={grant} afterRemoval={afterRemoval} />
+                                <RevokeAccess grant={grant} afterRemoval={resetSearch} />
                             </li>
                         );
                     })}
@@ -130,7 +146,14 @@ export function Applications({ grants, activity }: { grants: Grant[]; activity: 
                     title="Nenhuma conexão encontrada"
                     description="Confira a busca ou veja todas as aplicações."
                     action={
-                        <Button variant="secondary" className="min-h-11" onPress={() => setSearch('')}>
+                        <Button
+                            variant="secondary"
+                            className="min-h-11"
+                            onPress={() => {
+                                setExpanded(true);
+                                resetSearch();
+                            }}
+                        >
                             Ver todas
                         </Button>
                     }

@@ -1,8 +1,7 @@
-import { ArrowRight, Bot } from 'lucide-react';
+import { Bot } from 'lucide-react';
 import { ConfirmVisit } from '@/components/overlays/confirm-visit';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Link } from '@/components/ui/link';
 import { Typography } from '@/components/ui/typography';
 import type { AgentConnection } from '../types';
 import { urls } from '../urls';
@@ -10,7 +9,12 @@ import { urls } from '../urls';
 export function Agents({ agents }: { agents: AgentConnection[] }) {
     return (
         <Card className="min-w-0 gap-3 border border-border p-5 shadow-none sm:p-6">
-            <Typography.Heading level={2} className="flex items-center gap-2">
+            <Typography.Heading
+                level={2}
+                id="agentes"
+                tabIndex={-1}
+                className="flex scroll-mt-6 items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            >
                 <Bot className="size-5 shrink-0 text-accent" aria-hidden="true" />
                 {agents.length ? 'Agentes conectados' : 'Conecte seu agente via MCP'}
             </Typography.Heading>
@@ -53,10 +57,6 @@ export function Agents({ agents }: { agents: AgentConnection[] }) {
                     ))}
                 </ul>
             )}
-            <Link href={urls.mcpGuide()} className="min-h-11 self-start gap-2 text-sm font-medium text-accent">
-                Ver guia do MCP
-                <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
         </Card>
     );
 }
