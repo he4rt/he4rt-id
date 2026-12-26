@@ -16,12 +16,14 @@ export function ApplicationFilters({
     environment,
     onEnvironment,
     total,
+    onReset,
 }: {
     search: string;
     onSearch: (value: string) => void;
     environment: EnvironmentFilter;
     onEnvironment: (value: EnvironmentFilter) => void;
     total: number;
+    onReset: () => void;
 }) {
     return (
         <div className="grid min-w-0 gap-2">
@@ -49,9 +51,16 @@ export function ApplicationFilters({
                         </Button>
                     ))}
                 </div>
-                <span role="status" className="text-sm text-muted tabular-nums">
-                    {total} {total === 1 ? 'aplicação' : 'aplicações'}
-                </span>
+                <div className="flex min-h-11 flex-wrap items-center gap-2">
+                    {total > 0 && (search || environment !== 'all') && (
+                        <Button variant="ghost" className="min-h-11" onPress={onReset}>
+                            Limpar filtros
+                        </Button>
+                    )}
+                    <span role="status" className="text-sm text-muted tabular-nums">
+                        {total} {total === 1 ? 'aplicação' : 'aplicações'}
+                    </span>
+                </div>
             </div>
         </div>
     );

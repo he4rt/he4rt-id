@@ -1,6 +1,5 @@
 import { Link } from '@inertiajs/react';
 import { Boxes, ChevronRight, Plus, SearchX } from 'lucide-react';
-import { useState } from 'react';
 import { EmptyState } from '@/components/feedback/empty-state';
 import { StatusAlert } from '@/components/feedback/status-alert';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -8,11 +7,12 @@ import { Card } from '@/components/ui/card';
 import { Typography } from '@/components/ui/typography';
 import { GuideLink } from '../../../../components/guide-link';
 import { panelUrls } from '../../../../lib/urls';
+import { rememberOrigin, useApplicationList } from '../hooks/use-application-list';
 import { useRefresh } from '../hooks/use-refresh';
 import { environmentLabels } from '../labels';
 import type { Application, ApplicationsPage } from '../types';
 import { urls } from '../urls';
-import { ApplicationFilters, type EnvironmentFilter } from './application-filters';
+import { ApplicationFilters } from './application-filters';
 import { ApplicationLimit } from './application-limit';
 import { ApplicationStatus } from './application-status';
 
@@ -28,12 +28,15 @@ function CreateLink() {
     );
 }
 
-function ApplicationRow({ app }: { app: Application }) {
+function ApplicationRow({ app, rememberItem }: { app: Application; rememberItem: (id: number) => void }) {
     const { host } = new URL(app.callback);
     return (
         <li data-client-id={app.clientId}>
             <Link
+                id={`application-${app.id}`}
                 href={urls.show(app.id)}
+                onBefore={() => rememberItem(app.id)}
+                onSuccess={rememberOrigin}
                 prefetch
                 className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-5 py-4 transition-colors hover:bg-default/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:gap-4 sm:px-6 md:grid-cols-[minmax(0,1fr)_auto_auto]"
             >
@@ -69,8 +72,7 @@ function ApplicationRow({ app }: { app: Application }) {
 }
 
 export function ApplicationList({ applications, limit }: Pick<ApplicationsPage, 'applications' | 'limit'>) {
-    const [environment, setEnvironment] = useState<EnvironmentFilter>('all');
-    const [search, setSearch] = useState('');
+    const { environment, setEnvironment, search, setSearch, resetFilters, rememberItem } = useApplicationList();
     const { pending, stale, refresh } = useRefresh(urls.index(), ['applications', 'limit']);
     const term = normalize(search);
     const visible = applications.filter(
@@ -80,11 +82,6 @@ export function ApplicationList({ applications, limit }: Pick<ApplicationsPage, 
                 normalize(value).includes(term),
             ),
     );
-
-    function resetFilters() {
-        setEnvironment('all');
-        setSearch('');
-    }
 
     return (
         <section aria-label="Aplicações" className="grid min-w-0 grid-cols-1 gap-4">
@@ -118,13 +115,14 @@ export function ApplicationList({ applications, limit }: Pick<ApplicationsPage, 
                     environment={environment}
                     onEnvironment={setEnvironment}
                     total={visible.length}
+                    onReset={resetFilters}
                 />
             )}
             {visible.length > 0 ? (
                 <Card className="min-w-0 overflow-hidden border border-border p-0 shadow-none">
                     <ul className="min-w-0 divide-y divide-border">
                         {visible.map((app) => (
-                            <ApplicationRow key={app.id} app={app} />
+                            <ApplicationRow key={app.id} app={app} rememberItem={rememberItem} />
                         ))}
                     </ul>
                 </Card>
