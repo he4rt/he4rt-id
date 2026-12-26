@@ -1,0 +1,31 @@
+## Posso começar sem um cadastro aprovado?
+
+Você já pode consultar os [metadados públicos](/docs/api/discovery), preparar o botão de entrada e implementar a [rota de retorno](/docs/apps/retorno). O login com uma conta da comunidade exige um cadastro ativo, inclusive em **Teste**.
+
+## Posso usar localhost no retorno?
+
+Seu ambiente de desenvolvimento precisa oferecer uma URL HTTPS válida no navegador de teste. Use, por exemplo, um domínio local com certificado confiável e um caminho fixo. Um retorno como `http://localhost:3000/retorno` falha no cadastro por usar HTTP.
+
+## Meu app roda só no navegador. Onde guardo o segredo?
+
+A troca de código exige que um servidor autentique o cliente com o segredo. Crie uma pequena camada de servidor para iniciar o login e receber o retorno. Mantenha o segredo fora dos arquivos públicos, do armazenamento do navegador e de aplicativos distribuídos aos membros.
+
+## Por que o painel gerou um state diferente do meu app?
+
+A ferramenta de teste cria uma tentativa própria. Ela serve para exercitar a autorização e conferir o endereço de retorno. Para testar uma sessão válida, [inicie a entrada pelo seu app](/docs/apps/retorno).
+
+## Como faço para mostrar o nome da pessoa?
+
+Pergunte qual nome ela prefere usar no seu projeto. O login OIDC entrega o identificador `sub`. O token pessoal de [`/api/me`](/docs/api/me) é para uso da própria pessoa em uma ferramenta privada.
+
+## Preciso pedir consentimento em toda visita?
+
+O ID pode reutilizar uma autorização anterior. A pessoa volta a decidir quando retira o acesso ou quando o app solicita `prompt=consent`. Enquanto a sessão local estiver válida, o clube pode reconhecer o membro sem repetir o login.
+
+## A sessão acaba quando o token expira?
+
+Seu projeto controla a duração da sessão local. Os tokens do ID valem cinco minutos. Se precisar de um token novo, inicie outra autorização. Para uma ação sensível, considere [pedir uma autenticação recente](/docs/api/authorize).
+
+## Como compartilho estas instruções com meu agente?
+
+Use **Copiar Markdown** no artigo desejado. Um agente com acesso à web pode consultar o [índice de artigos](/llms.txt) e seguir os links para as páginas em Markdown. Se ele não puder acessar a web, forneça o [guia do primeiro login em Markdown](/docs/quickstart.md) diretamente e use valores fictícios nos exemplos.

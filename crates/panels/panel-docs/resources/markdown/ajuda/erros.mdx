@@ -1,0 +1,45 @@
+## Localize a falha
+
+Observe até onde o navegador chegou e qual requisição falhou. Registre o caminho, o status HTTP e o nome do erro. Remova parâmetros da URL, cabeçalhos de autorização, segredos e tokens antes de compartilhar um diagnóstico.
+
+## O navegador parou no He4rt ID
+
+**HTTP 400 antes do retorno.** Confira se a aplicação está **Ativa**, se o `client_id` pertence ao ambiente escolhido e se o `redirect_uri` bate exatamente com o endereço em [He4rt Developers](/app/developers). Verifique também se a biblioteca repetiu algum parâmetro.
+
+## O navegador voltou com um erro
+
+Primeiro, valide o `state` recebido. Quando o valor faltar ou divergir, abandone a tentativa. Se a sessão corresponder, trate o campo `error`.
+
+- `access_denied` indica que o membro recusou. Permita que ele volte ao projeto sem insistir.
+- `login_required` ou `consent_required` indicam que uma tentativa com `prompt=none` precisa de interação. Exiba o botão de entrada e inicie um novo pedido sem `prompt=none` quando a pessoa clicar.
+- `invalid_scope` pede uma revisão dos escopos. Envie apenas `openid`.
+- `unsupported_response_type` pede `response_type=code`.
+- `invalid_request` pode indicar um `nonce` ausente, um desafio PKCE inválido ou opções que o ID não reconhece. Compare o pedido com os [campos de autorização](/docs/api/authorize).
+
+## O servidor recusou a troca
+
+O [endpoint de token](/docs/api/token) devolve erros em JSON. Por exemplo, um código vencido pode produzir a seguinte resposta com HTTP 400.
+
+```json
+{
+  "error": "invalid_grant"
+}
+```
+
+### HTTP 400
+
+- `invalid_grant` indica um problema com o código ou o verificador. Inicie um login novo. Confira o prazo de 60 segundos, a correspondência do verificador com o desafio e se o seu servidor tentou trocar o mesmo código duas vezes.
+- `invalid_request` pode indicar um formulário incorreto. Use `application/x-www-form-urlencoded` com os quatro campos esperados, sem repetições.
+- `unsupported_grant_type` indica um fluxo incompatível. Use `authorization_code`.
+
+### HTTP 401
+
+`invalid_client` indica que o ID não autenticou a aplicação. Confira o status do cadastro e o uso de HTTP Basic. Após [trocar o segredo](/docs/apps/credenciais), atualize todas as instâncias do servidor.
+
+## A consulta do membro falhou
+
+`401 invalid_token` em [`/userinfo`](/docs/api/userinfo) pode indicar token expirado ou acesso retirado. Confirme que enviou o `access_token` da troca como Bearer. Em [`/api/me`](/docs/api/me), use um token pessoal com `account:read`.
+
+## O serviço pediu uma pausa
+
+Diante de HTTP 429, interrompa novas chamadas e respeite o tempo de espera indicado, se houver. Em HTTP 503 com `temporarily_unavailable`, informe que o serviço está temporariamente indisponível. Se a troca ficou sem confirmação, peça um novo login após a recuperação.

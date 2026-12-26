@@ -1,0 +1,102 @@
+[
+    {
+        "title": "Seu primeiro app",
+        "pages": [
+            {
+                "slug": "index",
+                "title": "Conheça o He4rt ID",
+                "description": "Use a conta da comunidade para receber membros no seu projeto."
+            },
+            {
+                "slug": "quickstart",
+                "title": "Primeiro login",
+                "description": "Conecte um clube de leitura ao He4rt ID, do botão de entrada à sessão do primeiro membro."
+            },
+            {
+                "slug": "apps/registro",
+                "title": "Cadastre a aplicação",
+                "description": "Escolha um ambiente, registre a URL de retorno e guarde as credenciais do projeto."
+            },
+            {
+                "slug": "apps/retorno",
+                "title": "Teste o retorno",
+                "description": "Confira o que chega ao seu servidor quando alguém aceita ou recusa o acesso."
+            },
+            {
+                "slug": "apps/publicacao",
+                "title": "Publique seu app",
+                "description": "Separe as configurações de teste e produção e confira o login antes de convidar a comunidade."
+            }
+        ]
+    },
+    {
+        "title": "Identidade e acesso",
+        "pages": [
+            {
+                "slug": "login/oidc",
+                "title": "Como o login funciona",
+                "description": "Acompanhe uma tentativa de login com OpenID Connect, PKCE e consentimento."
+            },
+            {
+                "slug": "login/identidade",
+                "title": "Identifique o membro",
+                "description": "Valide o ID token e associe o membro à conta certa no seu projeto."
+            },
+            {
+                "slug": "apps/credenciais",
+                "title": "Credenciais e acesso",
+                "description": "Troque o segredo do cliente, entenda a retirada de acesso e desative uma aplicação."
+            }
+        ]
+    },
+    {
+        "title": "Referência da API",
+        "pages": [
+            {
+                "slug": "api/discovery",
+                "title": "Descoberta do emissor",
+                "description": "Consulte a configuração pública do He4rt ID para configurar seu cliente OpenID Connect."
+            },
+            {
+                "slug": "api/authorize",
+                "title": "Autorização",
+                "description": "Envie o navegador ao He4rt ID para solicitar acesso à identidade do membro."
+            },
+            {
+                "slug": "api/token",
+                "title": "Troca de código",
+                "description": "Troque o código recebido no retorno por um ID token e um token de acesso."
+            },
+            {
+                "slug": "api/userinfo",
+                "title": "Dados do membro",
+                "description": "Consulte o identificador do membro com o token de acesso da aplicação."
+            },
+            {
+                "slug": "api/jwks",
+                "title": "Chaves públicas",
+                "description": "Encontre a chave que sua biblioteca usa para conferir a assinatura do ID token."
+            },
+            {
+                "slug": "api/me",
+                "title": "Tokens pessoais",
+                "description": "Leia o ID e o nome da sua própria conta em uma ferramenta de linha de comando."
+            }
+        ]
+    },
+    {
+        "title": "Ajuda",
+        "pages": [
+            {
+                "slug": "ajuda/erros",
+                "title": "Erros de integração",
+                "description": "Localize a etapa que falhou e saiba quando é preciso começar um novo login."
+            },
+            {
+                "slug": "ajuda/faq",
+                "title": "Perguntas frequentes",
+                "description": "Tire dúvidas sobre cadastro, privacidade, sessões e testes do seu app."
+            }
+        ]
+    }
+]
