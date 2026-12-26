@@ -1,4 +1,4 @@
-use crate::features::account::consent::handlers::{agents, authorizations, decisions};
+use crate::features::account::consent::handlers::{addresses, agents, authorizations, decisions};
 use laravel::http::middleware::{PreventRequestForgery, Throttle};
 use laravel::prelude::*;
 
@@ -24,6 +24,9 @@ pub fn authenticated(route: &mut Router) {
             route.delete("/account/agents/{id}", agents::destroy);
         });
     route
-        .post("/account/consent", decisions::store)
-        .middleware(super::two_factor::require_identity_mode);
+        .middleware(super::two_factor::require_identity_mode)
+        .group(|route| {
+            route.post("/account/consent", decisions::store);
+            route.get("/account/consent/address", addresses::show);
+        });
 }

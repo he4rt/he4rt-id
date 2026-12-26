@@ -62,4 +62,4 @@ Na página inicial do clube, exiba `session('status')` para avisar sobre uma rec
 
 Recuse o pedido na primeira tentativa e confira a mensagem. Depois autorize e entre de novo. O valor de `session('member')` deve ser o mesmo nas duas entradas bem-sucedidas.
 
-O exemplo guarda apenas o identificador na sessão. Para autenticar um usuário do Laravel, [associe o identificador ao emissor e à conta local](/docs/login/identidade) e use `Auth::login` com esse usuário. Para receber o nome, inicie o login com `Socialite::driver('he4rt')->scopes(['profile'])->redirect()` e leia `$member->getName()`. Se precisar do e-mail, peça no seu app.
+O exemplo guarda apenas o identificador na sessão. Para autenticar um usuário do Laravel, [associe o identificador ao emissor e à conta local](/docs/login/identidade) e use `Auth::login` com esse usuário. Para receber o nome e o e-mail, inicie o login com `Socialite::driver('he4rt')->scopes(['profile', 'email'])->redirect()`. No retorno, leia `$member->getName()` e `$member->getEmail()`. O e-mail pode vir vazio, então [trate esse caso](/docs/api/userinfo).

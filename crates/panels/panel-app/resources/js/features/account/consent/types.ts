@@ -8,7 +8,10 @@ export type Confirmation = {
     reauth: boolean;
     sandbox: boolean;
     shared: SharedData;
+    emailWithheld: boolean;
 };
+
+export type AddressRequest = { tx: string; application: string; email: string };
 
 export type AgentConfirmation = {
     agent: string;

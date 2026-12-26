@@ -10,7 +10,7 @@ export function EmailSection({ account }: AccountPage) {
     return (
         <FormSection
             title="Confirmação do e-mail"
-            description="Confirme que você recebe mensagens neste endereço. Você continua entrando normalmente sem isso."
+            description="Um app só recebe seu e-mail se ele estiver confirmado e você permitir. Para entrar no ID, a confirmação não é necessária."
         >
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">

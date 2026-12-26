@@ -64,8 +64,8 @@ Comece pelo [primeiro login](http://localhost:8000/docs/quickstart). O exemplo a
 
 1. Cadastre a aplicação em `/app/developers` com a URL de retorno HTTPS. No ambiente de teste, `http://localhost`, `http://127.0.0.1` e domínios `.test` também valem. Guarde o segredo no backend, porque ele aparece uma única vez.
 2. No ambiente de teste, o app já nasce ativo e o membro vê um aviso ao autorizar. Em produção, um administrador confere o domínio e aprova o cadastro em `/admin/identity`.
-3. Aponte uma biblioteca OpenID Connect para o emissor, que é o `APP_URL`. Use o fluxo de código com PKCE S256, `state`, `nonce`, escopo `openid` (ou `openid profile`, para receber o nome) e autenticação `client_secret_basic`.
-4. Vincule a conta local pelo par `(iss, sub)`. O ID envia o identificador da pessoa e, com o escopo `profile` permitido, o nome em `/userinfo`. Ele não informa e-mail ou papéis.
+3. Aponte uma biblioteca OpenID Connect para o emissor, que é o `APP_URL`. Use o fluxo de código com PKCE S256, `state`, `nonce`, escopo `openid` (com `profile` e `email`, se o app precisar deles) e autenticação `client_secret_basic`.
+4. Vincule a conta local pelo par `(iss, sub)`. O ID envia o identificador da pessoa e, com os escopos `profile` e `email` permitidos, o nome e o e-mail confirmado em `/userinfo`. Um app de teste recebe só o e-mail de quem o criou. O ID não informa papéis.
 
 Em **Sobre o projeto**, o responsável pode informar uma descrição, o repositório público e a landing page. Quem autorizou o app vê esses dados em **Aplicações conectadas**. Para compartilhar a apresentação com qualquer pessoa, marque **Publicar página do app** e salve. O link fica disponível quando o app está ativo. Desmarque a opção e salve para retirar a página.
 

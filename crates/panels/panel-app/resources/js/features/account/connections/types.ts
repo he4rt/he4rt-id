@@ -10,6 +10,7 @@ export type Grant = {
     profile: ProjectInfo;
     published: boolean;
     sharesName: boolean;
+    sharesEmail: boolean;
 };
 
 export type Activity = {

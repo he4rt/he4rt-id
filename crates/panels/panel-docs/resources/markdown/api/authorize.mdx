@@ -25,7 +25,7 @@ O exemplo mostra os parâmetros em formato JSON para facilitar a leitura. Envie-
 
 - `client_id` identifica o [cadastro ativo](/docs/apps/registro).
 - `redirect_uri` precisa ser idêntico à URL de retorno registrada.
-- `response_type` deve ser `code`. Em `scope`, envie `openid` ou `openid profile`.
+- `response_type` deve ser `code`. Em `scope`, envie `openid` e acrescente `profile` ou `email` se precisar.
 - `state` e `nonce` precisam ser aleatórios, independentes e sem caracteres de controle. Os limites são 512 e 255 bytes, respectivamente.
 - `code_challenge` é o resultado do [PKCE](/docs/login/oidc) em Base64URL sem preenchimento. Use `S256` em `code_challenge_method`.
 
@@ -33,7 +33,7 @@ O desafio acima vem do [exemplo oficial de PKCE](https://www.rfc-editor.org/rfc/
 
 ### Dados do membro
 
-O escopo `openid` entrega só o identificador. Acrescente `profile` se o clube precisa mostrar o nome da pessoa. O membro vê o que será compartilhado antes de permitir, e o clube lê o nome em [`/userinfo`](/docs/api/userinfo). Peça só o que vai usar. Se você acrescentar um escopo depois, quem já autorizou o app verá o pedido outra vez.
+O escopo `openid` entrega só o identificador. Acrescente `profile` para receber o nome e `email` para receber o e-mail confirmado. O membro vê o que será compartilhado antes de permitir, e o clube lê os dados em [`/userinfo`](/docs/api/userinfo). Quem ainda não confirmou o e-mail faz isso no ID e volta ao mesmo login. Peça só o que vai usar. Se você acrescentar um escopo depois, quem já autorizou o app verá o pedido outra vez.
 
 ### Controle da interação
 

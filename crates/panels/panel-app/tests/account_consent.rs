@@ -161,7 +161,22 @@ async fn discovery_describes_only_what_the_issuer_accepts(app: Application) {
         .assert_json_path("token_endpoint", format!("{ISSUER}/token"))
         .assert_json_path("userinfo_endpoint", format!("{ISSUER}/userinfo"))
         .assert_json_path("jwks_uri", format!("{ISSUER}/jwks.json"))
-        .assert_json_path("scopes_supported", ["openid", "profile"])
+        .assert_json_path("scopes_supported", ["openid", "profile", "email"])
+        .assert_json_path(
+            "claims_supported",
+            [
+                "sub",
+                "iss",
+                "aud",
+                "exp",
+                "iat",
+                "name",
+                "email",
+                "email_verified",
+                "nonce",
+                "auth_time",
+            ],
+        )
         .assert_json_path("response_types_supported", ["code"])
         .assert_json_path("grant_types_supported", ["authorization_code"])
         .assert_json_path("code_challenge_methods_supported", ["S256"])
@@ -316,6 +331,129 @@ async fn a_member_decides_when_an_application_receives_their_name(app: Applicati
         !restarted.shared().profile,
         "a new consent starts from what the application asks"
     );
+    Ok(())
+}
+
+const WITH_EMAIL: &str = "openid email";
+
+async fn identity_of(app: &Application, tokens: &Value) -> Value {
+    app.get("/userinfo").token(access(tokens)).await.json()
+}
+
+#[laravel::test(app = common::create)]
+async fn a_confirmed_address_reaches_an_application_only_through_userinfo(app: Application) -> laravel::Result<()> {
+    let club = Club::approved().await?;
+    let member = User::factory().create().await?;
+    let browser = sign_in(&app, &member).await;
+    app.get(club.authorize_url_for(WITH_EMAIL))
+        .with_cookies_from(&browser)
+        .await
+        .assert_inertia()
+        .component("consent/show")
+        .equals("shared.email", &member.email)
+        .equals("shared.name", None::<String>);
+    let tokens = club.tokens_for(&app, &browser, WITH_EMAIL).await;
+    let claims = verified_claims(&app, &tokens, &club.credentials.client_id).await;
+    assert!(
+        !claims.to_string().contains(&member.email),
+        "tokens carry only the subject"
+    );
+    assert_eq!(
+        identity_of(&app, &tokens).await,
+        json!({"sub": claims["sub"], "email": &member.email, "email_verified": true})
+    );
+
+    // A new address is private until it is confirmed, and the member still signs in.
+    accounts::actions::update_profile(member, "Ana".into(), "ana@example.org".into()).await?;
+    assert_eq!(identity_of(&app, &tokens).await, json!({"sub": claims["sub"]}));
+    let answer = app
+        .get(club.authorize_url_for(WITH_EMAIL))
+        .with_cookies_from(&browser)
+        .await;
+    assert_eq!(answer.status(), 303);
+    Ok(())
+}
+
+#[laravel::test(app = common::create)]
+async fn an_unconfirmed_address_is_confirmed_before_the_member_can_share_it(app: Application) -> laravel::Result<()> {
+    let mail = laravel::mail::fake();
+    let club = Club::approved().await?;
+    let member = User::factory().unverified().create().await?;
+    let browser = sign_in(&app, &member).await;
+    club.tokens(&app, &browser).await;
+
+    let page = app
+        .get(club.authorize_url_for(WITH_EMAIL))
+        .with_cookies_from(&browser)
+        .await;
+    let request = page.assert_inertia();
+    request.component("consent/address").equals("email", &member.email);
+    let tx = request.prop("tx").unwrap().as_str().unwrap().to_owned();
+    app.post("/app/account/consent")
+        .with_cookies_from(&page)
+        .header("X-Inertia", "true")
+        .json(json!({"tx": tx, "choice": "allow"}))
+        .await
+        .assert_inertia()
+        .component("consent/address");
+
+    let waiting = format!("/app/account/consent/address?tx={tx}");
+    let sent = app
+        .post("/app/verify-email")
+        .with_cookies_from(&page)
+        .form([("tx", tx.as_str())])
+        .await;
+    sent.assert_redirect_to(&waiting);
+    let link = mail.queued::<laravel::auth::VerificationEmail>()[0]
+        .mailable()
+        .url
+        .clone();
+    let resume = format!("/app?tx={tx}");
+    app.get(&link)
+        .with_cookies_from(&page)
+        .await
+        .assert_redirect_to("/app/verify-email");
+    for path in ["/app/verify-email", waiting.as_str()] {
+        app.get(path).with_cookies_from(&page).await.assert_redirect_to(&resume);
+    }
+    app.get(&resume)
+        .with_cookies_from(&page)
+        .await
+        .assert_inertia()
+        .component("consent/show")
+        .equals("shared.email", &member.email);
+    let tokens = club.tokens_for(&app, &browser, WITH_EMAIL).await;
+    assert_eq!(identity_of(&app, &tokens).await["email"], member.email);
+    Ok(())
+}
+
+#[laravel::test(app = common::create)]
+async fn a_test_application_receives_only_the_address_of_its_owner(app: Application) -> laravel::Result<()> {
+    let sandbox = Club::register_in("sandbox").await?;
+    let member = User::factory().unverified().create().await?;
+    let browser = sign_in(&app, &member).await;
+    app.get(sandbox.authorize_url_for(WITH_EMAIL))
+        .with_cookies_from(&browser)
+        .await
+        .assert_inertia()
+        .component("consent/show")
+        .equals("emailWithheld", true)
+        .equals("shared.email", None::<String>);
+    let tokens = sandbox.tokens_for(&app, &browser, WITH_EMAIL).await;
+    assert_eq!(
+        tokens["scope"], "openid",
+        "the application learns that it did not receive the address"
+    );
+    assert!(identity_of(&app, &tokens).await.get("email").is_none());
+    let again = app
+        .get(sandbox.authorize_url_for(WITH_EMAIL))
+        .with_cookies_from(&browser)
+        .await;
+    assert_eq!(again.status(), 303);
+
+    let owner = sign_in(&app, &sandbox.owner).await;
+    let tokens = sandbox.tokens_for(&app, &owner, WITH_EMAIL).await;
+    assert_eq!(identity_of(&app, &tokens).await["email"], sandbox.owner.email);
     Ok(())
 }
 

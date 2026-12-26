@@ -35,6 +35,7 @@ pub(crate) async fn resolve(
         Outcome::Confirm {
             application,
             scopes,
+            email_withheld,
             reauth,
         } => {
             let destination = url::Url::parse(&application.callback)?
@@ -51,11 +52,16 @@ pub(crate) async fn resolve(
                     sandbox: application.sandbox,
                     shared: Shared {
                         name: scopes.profile.then_some(&user.name),
+                        email: scopes.email.then_some(&user.email),
                     },
+                    email_withheld,
                 },
             )
             .without_ssr()
             .into_response())
+        }
+        Outcome::VerifyEmail { application } => {
+            Ok(super::addresses::page(attempt, application.name, user).into_response())
         }
         Outcome::Login => {
             auth.logout().await?;

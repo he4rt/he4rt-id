@@ -21,18 +21,24 @@ Com o escopo `openid`, a resposta HTTP 200 contém somente o campo `sub`.
 
 Compare o `sub` com o do [ID token validado](/docs/login/identidade) na mesma tentativa. Se forem diferentes, descarte a resposta. Se você já validou o ID token e precisa apenas do identificador para abrir a sessão, ele já está disponível ali.
 
-## Receba o nome do membro
+## Receba o nome e o e-mail
 
-Se o clube pediu `openid profile` e o membro permitiu, a resposta também traz `name`.
+Se o clube pediu `openid profile email` e o membro permitiu, a resposta também traz `name`, `email` e `email_verified`.
 
 ```json
 {
   "sub": "b3b4bb8f-7d53-4d7d-8382-07db148fb261",
-  "name": "Lua Martins"
+  "name": "Lua Martins",
+  "email": "lua@example.org",
+  "email_verified": true
 }
 ```
 
-O valor é o nome atual da conta e pode mudar entre um login e outro. Use-o para exibir a pessoa e continue vinculando a conta por `iss` e `sub`. O nome chega apenas por este endpoint e nunca aparece nos tokens. Se o membro retirar o acesso, as novas consultas são recusadas. Cuide do que o clube já guardou.
+São os valores atuais da conta e podem mudar entre um login e outro. Continue vinculando a conta por `iss` e `sub`, nunca pelo e-mail. Esses dados chegam apenas por este endpoint e nunca aparecem nos tokens.
+
+Trate `email` como opcional. O ID só envia um endereço confirmado, então o campo some quando o membro troca o e-mail e ainda não confirmou o novo. Em um app de **Teste**, só quem criou o app compartilha o próprio e-mail. As outras pessoas entram sem ele, e `email` não aparece no `scope` da [troca do código](/docs/api/token).
+
+ Se o membro retirar o acesso, as novas consultas são recusadas. Cuide do que o clube já guardou.
 
 ## Quando o acesso expira
 

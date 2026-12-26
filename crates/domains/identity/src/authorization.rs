@@ -2,6 +2,7 @@ use crate::issuer::{self, Approval};
 use crate::{Attempt, Scopes, Withdrawal, actions, digest, now, queries, random};
 use accounts::User;
 use base64::prelude::{BASE64_URL_SAFE_NO_PAD, Engine};
+use laravel::auth::MustVerifyEmail;
 use laravel::db;
 use laravel::model::create;
 use serde::{Deserialize, Serialize};
@@ -28,11 +29,25 @@ pub struct Application {
     pub name: String,
     pub callback: String,
     pub sandbox: bool,
+    owner: String,
+}
+
+impl Application {
+    /// Nobody reviewed a test application, so it receives an e-mail only from its own owner.
+    async fn allowed(&self, requested: Scopes, user: &User) -> laravel::Result<Scopes> {
+        let shares_email =
+            requested.email && (!self.sandbox || queries::subject(user.id).await?.as_ref() == Some(&self.owner));
+        Ok(Scopes {
+            email: shares_email,
+            ..requested
+        })
+    }
 }
 
 pub async fn application(id: &str) -> laravel::Result<Option<Application>> {
     Ok(queries::active(id).await?.map(|client| Application {
         sandbox: client.is_sandbox(),
+        owner: client.owner,
         name: client.name,
         callback: client.callback,
     }))
@@ -146,7 +161,12 @@ pub enum Outcome {
     Confirm {
         application: Application,
         scopes: Scopes,
+        email_withheld: bool,
         reauth: bool,
+    },
+    /// The member must confirm the address before an application can receive it.
+    VerifyEmail {
+        application: Application,
     },
     Login,
     Redirect(String),
@@ -170,6 +190,8 @@ impl Attempt {
         let body: Authorization = serde_json::from_str(&self.payload)?;
         let app = application(&self.client_id).await?.ok_or_else(invalid)?;
         laravel::abort_unless(body.redirect_uri == app.callback && self.bind(user.id).await?, 400)?;
+        let scopes = app.allowed(body.scopes, user).await?;
+        let email_withheld = body.scopes.email && !scopes.email;
         let current = || {
             Attempt::query().filter(
                 Attempt::id.eq(self.id)
@@ -190,7 +212,8 @@ impl Attempt {
             if choice.is_none() {
                 return Ok(Outcome::Confirm {
                     application: app,
-                    scopes: body.scopes,
+                    scopes,
+                    email_withheld,
                     reauth: true,
                 });
             }
@@ -212,15 +235,19 @@ impl Attempt {
             || !queries::connections(user)
                 .await?
                 .iter()
-                .any(|grant| grant.client_id == self.client_id && grant.shared().covers(body.scopes));
+                .any(|grant| grant.client_id == self.client_id && grant.shared().covers(scopes));
         if consent && body.prompt.as_deref() == Some("none") {
             laravel::abort_unless(current().delete().await? == 1, 400)?;
             return Ok(Outcome::Redirect(body.error("consent_required")));
         }
+        if consent && scopes.email && !user.has_verified_email() {
+            return Ok(Outcome::VerifyEmail { application: app });
+        }
         if consent && choice.is_none() {
             return Ok(Outcome::Confirm {
                 application: app,
-                scopes: body.scopes,
+                scopes,
+                email_withheld,
                 reauth: false,
             });
         }
@@ -237,6 +264,7 @@ impl Attempt {
                 auth_time,
                 application: &app,
                 request: &body,
+                scopes,
             })
             .await?;
             let action = if consent { "Acesso permitido" } else { "Login realizado" };

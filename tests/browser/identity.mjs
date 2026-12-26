@@ -48,10 +48,14 @@ const env = {
     QUEUE_CONNECTION: 'sync',
     MAIL_MAILER: 'log',
     INERTIA_SSR: 'false',
-    LOG_LEVEL: 'warn',
+    LOG_CHANNEL: 'stderr,stdout',
+    LOG_STDERR_LEVEL: 'warn',
+    LOG_STDOUT_LEVEL: 'info',
 };
 const command = (...args) => execFileSync(binary, args, { env, stdio: ['ignore', 'ignore', 'inherit'] });
 
+let server;
+let output = '';
 let stage = 'Iniciar o servidor';
 function step(name) {
     stage = name;
@@ -431,6 +435,26 @@ async function applications(browser) {
     ).json();
     assert.deepEqual(await (await userinfo(owner, named)).json(), { sub: claims.sub, name: publisher.name });
 
+    step('Confirmar o e-mail e voltar ao mesmo login para compartilhar');
+    await owner.goto(authorization(other.clientId, 'openid email').url);
+    await owner.getByRole('heading', { name: 'Confirme seu e-mail' }).waitFor();
+    await owner.getByRole('button', { name: 'Enviar link', exact: true }).click();
+    await owner.getByText('Pedido recebido.', { exact: false }).waitFor();
+    const inbox = () => output.match(new RegExp(`${issuer}/verify-email/[^\\s"\\\\)>]+`, 'g'))?.at(-1);
+    while (!inbox()) await wait(50);
+    await owner.goto(inbox());
+    await owner.getByText('Seu e-mail: ' + publisher.email).waitFor();
+    await owner.locator('[name=choice][value=allow]').click();
+    await owner.waitForURL((url) => url.href.startsWith(callback));
+    const reachable = await (
+        await exchange(owner, other, await codeFor(owner, other.clientId, false, 'openid email'))
+    ).json();
+    assert.deepEqual(await (await userinfo(owner, reachable)).json(), {
+        sub: claims.sub,
+        email: publisher.email,
+        email_verified: true,
+    });
+
     step('Trocar a chave e manter válidos os tokens anteriores');
     const before = await kids(admin);
     await admin.goto(issuer + '/admin/identity?section=keys');
@@ -455,11 +479,11 @@ async function applications(browser) {
     assert.equal((await userinfo(owner, tokens)).status(), 401);
 }
 
-let server;
 let browser;
 try {
     command('migrate');
-    server = spawn(binary, { env, stdio: ['ignore', 'ignore', 'inherit'] });
+    server = spawn(binary, { env, stdio: ['ignore', 'pipe', 'inherit'] });
+    server.stdout.setEncoding('utf8').on('data', (text) => (output += text));
     for (let attempt = 0; ; attempt++) {
         if (
             await fetch(issuer + '/up').then(

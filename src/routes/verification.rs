@@ -25,5 +25,5 @@ async fn show(
         }
         Err(error) => return Err(error),
     };
-    Ok(Redirect::to("/app/account/profile").with("status", status))
+    Ok(Redirect::to("/app/verify-email").with("status", status))
 }

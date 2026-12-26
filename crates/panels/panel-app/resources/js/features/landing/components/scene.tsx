@@ -19,7 +19,7 @@ const signUpFields = [
     { label: 'Senha', value: '••••••••••••' },
 ];
 
-const onlyIdentifier = { name: null };
+const onlyIdentifier = { name: null, email: null };
 
 const indexOf = (step: Step) => story.findIndex((frame) => frame.step === step);
 

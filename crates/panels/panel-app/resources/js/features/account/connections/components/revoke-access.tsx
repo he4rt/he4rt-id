@@ -5,6 +5,7 @@ import { AlertDialog } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { Typography } from '@/components/ui/typography';
+import { received } from '../lib/received';
 import type { Grant } from '../types';
 import { urls } from '../urls';
 
@@ -62,8 +63,8 @@ export function RevokeAccess({ grant, afterRemoval }: { grant: Grant; afterRemov
                                         </strong>
                                         A aplicação precisará da sua autorização no próximo login. Para encerrar sessões
                                         já abertas, saia também no próprio app.
-                                        {grant.sharesName &&
-                                            ' O app pode ter guardado o nome que recebeu. Para apagá-lo, fale com quem cuida do app.'}
+                                        {received(grant) &&
+                                            ` O app pode ter guardado seu ${received(grant)}. Para apagar, fale com quem cuida do app.`}
                                     </Typography.Paragraph>
                                     {failure && (
                                         <Typography.Paragraph

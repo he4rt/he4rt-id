@@ -27,4 +27,4 @@ export type ProjectInfo = {
 };
 
 /** Account data that an application asks for besides the identifier. */
-export type SharedData = { name: string | null };
+export type SharedData = { name: string | null; email: string | null };

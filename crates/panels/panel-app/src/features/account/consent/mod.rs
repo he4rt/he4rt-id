@@ -21,6 +21,14 @@ async fn load(req: &Request, flow: &str) -> laravel::Result<Attempt> {
     authorization::resume(flow, &binding).await?.or_abort(400)
 }
 
+/// Whether this browser can still continue the sign-in.
+pub async fn is_pending(request: &Request, flow: &str) -> laravel::Result<bool> {
+    let Some(binding) = request.cookie(&cookie_name(flow)) else {
+        return Ok(false);
+    };
+    Ok(authorization::resume(flow, &binding).await?.is_some())
+}
+
 #[middleware]
 pub async fn continue_attempt(
     auth: Auth<User>,

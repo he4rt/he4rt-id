@@ -8,12 +8,21 @@ pub struct Confirmation<'a> {
     pub reauth: bool,
     pub sandbox: bool,
     pub shared: Shared<'a>,
+    pub email_withheld: bool,
 }
 
 /// The account data that the application asks for, as it will receive it.
 #[derive(serde::Serialize)]
 pub struct Shared<'a> {
     pub name: Option<&'a str>,
+    pub email: Option<&'a str>,
+}
+
+#[derive(serde::Serialize)]
+pub struct Address<'a> {
+    pub tx: &'a str,
+    pub application: String,
+    pub email: &'a str,
 }
 
 #[derive(serde::Serialize)]

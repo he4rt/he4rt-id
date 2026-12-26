@@ -44,9 +44,9 @@ Configure `https://id.heartdevs.com` como emissor de confiança na biblioteca OI
 
 ## Confira as opções da biblioteca
 
-- Os escopos aceitos são `openid`, obrigatório, e `profile`, que [compartilha o nome](/docs/api/authorize#dados-do-membro).
+- Os escopos aceitos são `openid`, obrigatório, `profile` e `email`. Os dois últimos [compartilham dados do membro](/docs/api/authorize#dados-do-membro).
 - A autorização usa `response_type=code` e PKCE `S256`. A resposta volta nos parâmetros da URL de retorno.
 - A troca usa `grant_type=authorization_code` e autenticação `client_secret_basic`.
 - Os ID tokens usam a assinatura `RS256`.
 
-Se sua biblioteca acrescentar `email` ou `offline_access` por padrão, remova esses escopos antes de [iniciar a autorização](/docs/api/authorize).
+Se sua biblioteca acrescentar `offline_access` por padrão, remova esse escopo antes de [iniciar a autorização](/docs/api/authorize). Remova também `profile` e `email` se o clube não usa esses dados.

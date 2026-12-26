@@ -3,9 +3,11 @@ import { useState } from 'react';
 import { SubmitButton } from '@/components/forms/submit-button';
 import { Typography } from '@/components/ui/typography';
 import { urls } from '../urls';
-import type { Confirmation } from '../types';
 
-export function Decision({ tx, reauth }: Pick<Confirmation, 'tx' | 'reauth'>) {
+const labels = { deny: 'Recusar', allow: 'Permitir acesso', reauth: 'Entrar novamente' };
+
+/** Refusing is always possible. Without `accept`, it is the only choice. */
+export function Decision({ tx, accept }: { tx: string; accept?: 'allow' | 'reauth' }) {
     const [pending, setPending] = useState<string>();
     const [failed, setFailed] = useState(false);
     function failure() {
@@ -14,7 +16,7 @@ export function Decision({ tx, reauth }: Pick<Confirmation, 'tx' | 'reauth'>) {
     }
     return (
         <div className="flex flex-wrap-reverse gap-2">
-            {['deny', reauth ? 'reauth' : 'allow'].map((choice) => (
+            {(accept ? (['deny', accept] as const) : (['deny'] as const)).map((choice) => (
                 <Form
                     key={choice}
                     action={urls.decide()}
@@ -37,7 +39,7 @@ export function Decision({ tx, reauth }: Pick<Confirmation, 'tx' | 'reauth'>) {
                         processing={pending === choice}
                         isDisabled={!!pending || failed}
                     >
-                        {choice === 'deny' ? 'Recusar' : reauth ? 'Entrar novamente' : 'Permitir acesso'}
+                        {labels[choice]}
                     </SubmitButton>
                 </Form>
             ))}

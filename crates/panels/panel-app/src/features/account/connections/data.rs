@@ -24,6 +24,7 @@ pub struct Grant {
     pub profile: ProjectInfo,
     pub published: bool,
     pub shares_name: bool,
+    pub shares_email: bool,
 }
 
 #[derive(Serialize)]

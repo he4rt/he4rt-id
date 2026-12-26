@@ -12,6 +12,7 @@ use authkestra_op::handlers::{AuthorizeOutcome, AuthorizeRequest, OidcDiscovery,
 use authkestra_op::handlers::{handle_authorize, handle_token};
 use base64::prelude::{BASE64_STANDARD, Engine};
 use jsonwebtoken::{Algorithm, Validation, decode, decode_header};
+use laravel::auth::MustVerifyEmail;
 use laravel::db;
 use laravel::model::{create, update};
 use laravel::str;
@@ -49,8 +50,9 @@ fn config() -> OpConfig {
 pub fn discovery() -> Value {
     let mut metadata = OidcDiscovery::from_config(&config());
     metadata.token_endpoint_auth_methods_supported = vec!["client_secret_basic".into()];
-    metadata.claims_supported.retain(|claim| claim != "email");
-    metadata.claims_supported.extend(["nonce".into(), "auth_time".into()]);
+    metadata
+        .claims_supported
+        .extend(["email_verified", "nonce", "auth_time"].map(Into::into));
     json!(metadata)
 }
 
@@ -87,6 +89,8 @@ pub(crate) struct Approval<'a> {
     pub auth_time: i64,
     pub application: &'a Application,
     pub request: &'a Authorization,
+    /// What the application receives, which can be less than it requested.
+    pub scopes: Scopes,
 }
 
 /// Issue a code inside the transaction that spends the browser's attempt. Refusals roll both back.
@@ -96,6 +100,7 @@ pub(crate) async fn issue(approval: Approval<'_>) -> laravel::Result<String> {
         auth_time,
         application,
         request,
+        scopes,
     } = approval;
     let client = active_client(&request.client_id).await?;
     laravel::abort_unless(
@@ -114,7 +119,7 @@ pub(crate) async fn issue(approval: Approval<'_>) -> laravel::Result<String> {
         }),
     )
     .await?;
-    let allowed = grant.shared().union(request.scopes);
+    let allowed = grant.shared().union(scopes);
     if allowed != grant.shared() {
         update!(grant {
             scopes: allowed.to_string()
@@ -133,7 +138,7 @@ pub(crate) async fn issue(approval: Approval<'_>) -> laravel::Result<String> {
     };
     let mut parameters: AuthorizeRequest = serde_json::from_value(json!({
         "client_id": request.client_id, "redirect_uri": application.callback,
-        "scope": request.scopes.to_string(), "response_type": "code", "state": request.state, "nonce": request.nonce,
+        "scope": scopes.to_string(), "response_type": "code", "state": request.state, "nonce": request.nonce,
         "code_challenge": request.code_challenge, "code_challenge_method": "S256",
     }))?;
     // The panel already resolved login, freshness and consent.
@@ -296,6 +301,14 @@ pub struct Member {
     pub sub: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
+    #[serde(flatten)]
+    pub address: Option<Address>,
+}
+
+#[derive(Serialize)]
+pub struct Address {
+    pub email: String,
+    pub email_verified: bool,
 }
 
 /// The member behind an access token, or nothing when the token or its grant is no longer valid.
@@ -328,8 +341,13 @@ pub async fn userinfo(token: &str) -> laravel::Result<Option<Member>> {
     let shared = Scopes::parse(&claims.scope)
         .unwrap_or_default()
         .intersection(grant.shared());
+    let shares_email = shared.email && account.has_verified_email();
     Ok(valid.then(|| Member {
         sub: claims.sub,
+        address: shares_email.then_some(Address {
+            email: account.email,
+            email_verified: true,
+        }),
         name: shared.profile.then_some(account.name),
     }))
 }

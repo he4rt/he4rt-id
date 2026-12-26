@@ -9,6 +9,7 @@ import { SearchField } from '@/components/ui/search-field';
 import { Card } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
 import { Typography } from '@/components/ui/typography';
+import { received } from '../lib/received';
 import type { Grant, Activity } from '../types';
 import { RevokeAccess } from './revoke-access';
 
@@ -110,7 +111,9 @@ export function Applications({ grants, activity }: { grants: Grant[]; activity: 
                                             {grant.sandbox ? 'Teste' : 'Produção'} · Cadastro #{grant.id}
                                         </Typography.Paragraph>
                                         <Typography.Paragraph size="xs" color="muted">
-                                            {grant.sharesName ? 'Recebe seu nome' : 'Recebe só o identificador'}
+                                            {received(grant)
+                                                ? `Recebe seu ${received(grant)}`
+                                                : 'Recebe só o identificador'}
                                         </Typography.Paragraph>
                                         {grant.profile.description && (
                                             <Typography.Paragraph

@@ -65,6 +65,7 @@ pub async fn directory(user: User, session: &Session) -> laravel::Result<Directo
                     id: client.id,
                     sandbox: client.is_sandbox(),
                     shares_name: grant.shared().profile,
+                    shares_email: grant.shared().email,
                     generation: grant.generation,
                     client_id: grant.client_id,
                     profile: ProjectInfo::from(&client),
