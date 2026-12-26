@@ -1,0 +1,28 @@
+O cadastro identifica o seu app. A autorização registra a decisão de cada membro. A sessão do clube controla por quanto tempo aquela pessoa permanece conectada ao projeto.
+
+## Troque o segredo
+
+Se você perdeu o segredo ou ele apareceu em um repositório, troque-o. Tenha acesso à configuração do servidor antes de começar.
+
+1. Abra [He4rt Developers](/app/developers) e confira o nome do projeto e o ambiente.
+2. Se o status da aplicação for **Ativa** ou **Em revisão**, escolha **Trocar segredo**. Se o ID pedir sua senha, confirme-a e retome a ação.
+3. Guarde o novo valor assim que ele aparecer. O `client_id` continua o mesmo.
+4. Atualize o segredo no servidor e em todas as instâncias do app. Inicie um novo login pelo projeto.
+
+A troca invalida o segredo anterior e retira as autorizações concedidas à aplicação. Códigos e tokens de acesso anteriores deixam de funcionar no ID. Os membros precisarão autorizar a aplicação novamente.
+
+## Quando um membro retira o acesso
+
+A pessoa pode abrir [a conta He4rt](/app), localizar o projeto e selecionar **Retirar acesso**. A próxima consulta com o token antigo a [`/userinfo`](/docs/api/userinfo) será recusada. No próximo login, o ID voltará a pedir consentimento.
+
+Seu app controla as sessões que abriu. Ofereça **Sair** para encerrar a sessão local e defina uma política de expiração adequada ao projeto.
+
+## Desative um cadastro
+
+Em **Minhas aplicações**, selecione **Desativar** no ambiente correto e confirme. O ID bloqueia novos logins e remove os acessos concedidos ao cadastro. A troca de segredo e a desativação exigem uma senha confirmada nos últimos dez minutos.
+
+<Callout type="warning">
+
+O cadastro desativado não pode ser reativado. A URL de retorno continua reservada e o cadastro ainda conta no limite da conta.
+
+</Callout>

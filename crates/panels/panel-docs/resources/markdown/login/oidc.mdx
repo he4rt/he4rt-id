@@ -1,0 +1,39 @@
+O **OpenID Connect** (OIDC) é o protocolo que permite ao clube confirmar a identidade de um membro com a ajuda do He4rt ID. A pessoa faz login no ID. O clube recebe uma confirmação assinada e decide o que ela pode fazer no projeto.
+
+## O caminho de uma tentativa
+
+```text
+Pessoa  → Clube       Entrar com He4rt ID
+Clube   → He4rt ID   Pedido de autorização
+Pessoa  → He4rt ID   Login e consentimento
+ID      → Clube       Código de uso único pelo navegador
+Clube   → He4rt ID   Troca do código pelo servidor
+ID      → Clube       ID token e token de acesso
+Clube   → Pessoa      Sessão local e página de votação
+```
+
+Esse fluxo se chama **Authorization Code**. O navegador recebe um código de curta duração. Só o servidor do clube tem as credenciais e o verificador necessários para trocá-lo.
+
+## Três valores por tentativa
+
+Peça à biblioteca OIDC que gere valores aleatórios independentes. Guarde-os na sessão do servidor, com uma entrada por tentativa para que duas abas possam abrir o login ao mesmo tempo.
+
+### State
+
+O `state` acompanha o navegador até o ID e volta no retorno. Compare-o com o da sessão para confirmar que a resposta pertence à tentativa iniciada naquele navegador.
+
+### Nonce
+
+O `nonce` vai no pedido inicial e aparece no ID token. Verifique se ele corresponde ao valor daquela tentativa antes de reconhecer o membro.
+
+### PKCE
+
+O verificador `code_verifier` fica no servidor. A biblioteca calcula o desafio `code_challenge` aplicando SHA-256 aos bytes ASCII do verificador e codificando o resultado em Base64URL sem preenchimento. Esse é o método **S256** do [PKCE](https://www.rfc-editor.org/rfc/rfc7636.html#section-4).
+
+Envie o desafio na [autorização](/docs/api/authorize). Envie o verificador original ao [trocar o código](/docs/api/token). Descarte os valores ao concluir ou cancelar a tentativa.
+
+## Quando a pessoa já entrou na He4rt
+
+O **login único** (SSO) permite reaproveitar uma sessão válida no ID. Na primeira entrada em um app da comunidade, a pessoa ainda decide se autoriza o acesso. Ao voltar, uma sessão válida e uma autorização anterior podem permitir que o ID redirecione a pessoa ao clube sem outra tela de confirmação.
+
+Ao [retirar o acesso](/docs/apps/credenciais), a pessoa volta a decidir na próxima entrada. Se o clube precisar de uma autenticação recente, use [`max_age` ou `prompt`](/docs/api/authorize).

@@ -1,0 +1,32 @@
+Joana escolheu o apelido **Lua** no clube. Quando ela trocar o apelido, os votos precisam continuar na mesma conta. Para isso, vincule a conta do clube à identidade confirmada pelo He4rt ID.
+
+## Valide a resposta no servidor
+
+A [troca do código](/docs/api/token) devolve dois tokens. O `id_token` comprova a identidade para o seu app. O `access_token` permite consultar [`/userinfo`](/docs/api/userinfo).
+
+Use uma biblioteca OpenID Connect para [validar o ID token](https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation) antes de confiar nos campos dele.
+
+- **Assinatura** com `RS256` e as [chaves públicas do emissor](/docs/api/jwks).
+- **Emissor** `iss` igual a `https://id.heartdevs.com`, sem barra no fim.
+- **Destinatário** `aud` correspondente ao `client_id` do ambiente em uso.
+- **Tempo** com emissão `iat` e expiração `exp` válidas. Se pediu `max_age`, confira também a idade da autenticação em `auth_time`.
+- **Tentativa** com `nonce` igual ao valor que ficou guardado na sessão.
+
+Se alguma verificação falhar, encerre a tentativa sem abrir sessão. Decodificar um token para ler o conteúdo é insuficiente para confirmar a assinatura.
+
+## Guarde uma chave estável
+
+Depois da validação, extraia `iss` e `sub`. Este recorte mostra os dois campos com um identificador fictício.
+
+```json
+{
+  "iss": "https://id.heartdevs.com",
+  "sub": "b3b4bb8f-7d53-4d7d-8382-07db148fb261"
+}
+```
+
+Use os dois valores juntos como chave única no banco do clube. Trate `sub` como texto e preserve a grafia original. Na primeira visita, crie o vínculo com uma conta local. Nas próximas, recupere essa mesma conta. Se consultar `/userinfo`, exija que o `sub` da resposta coincida com o do ID token validado.
+
+## Defina as permissões no seu app
+
+O ID não envia nome, e-mail ou cargo da comunidade nesse fluxo. Peça um apelido ao membro quando ele entrar no clube pela primeira vez. Defina no clube quem pode sugerir livros, votar e moderar encontros.
