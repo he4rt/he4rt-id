@@ -9,10 +9,11 @@ function difference(expected: string, actual: string) {
     if (actual !== actual.trim()) return 'Remova os espaços antes ou depois da URL.';
     if (actual.includes('?') || actual.includes('#')) return 'Cole só a URL configurada, sem parâmetros nem fragmento.';
     const candidate = URL.parse(actual);
-    if (!candidate) return 'Informe a URL completa, incluindo https://.';
-    if (candidate.protocol !== 'https:') return 'Use HTTPS no retorno da aplicação.';
+    if (!candidate) return 'Informe a URL completa, incluindo http:// ou https://.';
     if (candidate.username || candidate.password) return 'Use um endereço sem credenciais.';
     const registered = new URL(expected);
+    if (registered.protocol !== candidate.protocol)
+        return `O cadastro usa ${registered.protocol}// no começo do endereço.`;
     if (registered.hostname !== candidate.hostname) return 'O domínio é diferente do cadastrado.';
     if (registered.port !== candidate.port) return 'A porta é diferente da cadastrada.';
     if (expected + '/' === actual || actual + '/' === expected) return 'Confira a barra no fim do endereço.';

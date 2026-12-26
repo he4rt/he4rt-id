@@ -1,11 +1,15 @@
 import { panelUrls } from '../../../lib/urls';
 
 const index = panelUrls.developers;
+const show = (id: number) => index() + '/' + id;
 
 export const urls = {
     index,
-    rotate: (id: number) => index() + '/' + id + '/secrets',
-    disable: (id: number) => index() + '/' + id,
+    create: () => index() + '/create',
+    show,
+    profile: (id: number) => index() + '/' + id + '/profile',
+    rotate: (id: number) => show(id) + '/secrets',
+    disable: show,
     discovery: (issuer: string) => new URL('/.well-known/openid-configuration', issuer).href,
     authorization: (issuer: string, params: URLSearchParams) => {
         const url = new URL('/authorize', issuer);

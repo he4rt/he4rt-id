@@ -1,14 +1,29 @@
 use crate::shared::data::{Account, ProjectInfo};
-use identity::Client;
+use identity::{Activity, Client};
 use laravel::time::Timestamp;
 use serde::Serialize;
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Directory {
+pub struct ApplicationsPage {
+    pub account: Account,
+    pub applications: Vec<Application>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CreateApplicationPage {
     pub account: Account,
     pub issuer: String,
-    pub applications: Vec<Application>,
+    pub count: usize,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ApplicationPage {
+    pub account: Account,
+    pub issuer: String,
+    pub application: Application,
     pub activity: Vec<Entry>,
 }
 
@@ -45,10 +60,21 @@ impl From<Client> for Application {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Entry {
-    pub id: u64,
-    pub client_id: String,
-    pub action: String,
-    pub occurred_at: Timestamp,
+    id: u64,
+    action: String,
+    occurred_at: Timestamp,
+}
+
+impl TryFrom<Activity> for Entry {
+    type Error = laravel::Error;
+
+    fn try_from(event: Activity) -> laravel::Result<Self> {
+        Ok(Self {
+            id: event.id,
+            action: event.action,
+            occurred_at: Timestamp::from_second(event.occurred_at)?,
+        })
+    }
 }
 
 #[derive(Serialize)]

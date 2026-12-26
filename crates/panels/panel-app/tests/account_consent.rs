@@ -25,7 +25,7 @@ impl Club {
     async fn register() -> laravel::Result<Self> {
         let owner = User::factory().create().await?;
         let admin = User::factory().admin().create().await?;
-        let credentials = actions::register_client(
+        let (_, credentials) = actions::register_client(
             &owner,
             NewClient {
                 profile: Default::default(),

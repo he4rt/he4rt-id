@@ -4,7 +4,7 @@ Você já pode consultar os [metadados públicos](/docs/api/discovery), preparar
 
 ## Posso usar localhost no retorno?
 
-Seu ambiente de desenvolvimento precisa oferecer uma URL HTTPS válida no navegador de teste. Use, por exemplo, um domínio local com certificado confiável e um caminho fixo. Um retorno como `http://localhost:3000/retorno` falha no cadastro por usar HTTP.
+Sim, no ambiente de **Teste**. Cadastre o endereço com a porta e o caminho, como `http://localhost:3000/retorno`. `http://127.0.0.1` também funciona, mas conta como outro endereço. Use no servidor o mesmo que você cadastrou. Em **Produção**, o retorno precisa de HTTPS.
 
 ## Meu app roda só no navegador. Onde guardo o segredo?
 

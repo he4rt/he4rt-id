@@ -14,7 +14,6 @@ export type Application = {
 
 export type Activity = {
     id: number;
-    clientId: string;
     action: string;
     occurredAt: string;
 };
@@ -26,8 +25,19 @@ export type Credentials = {
 
 export type ApplicationsPage = {
     account: Account;
-    issuer: string;
     applications: Application[];
+};
+
+export type CreateApplicationPage = {
+    account: Account;
+    issuer: string;
+    count: number;
+};
+
+export type ApplicationPage = {
+    account: Account;
+    issuer: string;
+    application: Application;
     activity: Activity[];
 };
 

@@ -50,6 +50,7 @@ pub fn create() -> Application {
 }
 
 /// The ID signs people in to other sites, so its pages are never framed, cached or leaked in a referrer.
+/// Its own requests keep the referrer, because Inertia visits need it to return to the form they came from.
 #[middleware]
 async fn protect_identity(request: Request, next: Next) -> laravel::Result<Response> {
     let cacheable = request.path() == "/jwks.json" || request.path().starts_with("/build/");
@@ -59,7 +60,7 @@ async fn protect_identity(request: Request, next: Next) -> laravel::Result<Respo
     }
     let response = response
         .with_header("x-frame-options", "DENY")
-        .with_header("referrer-policy", "no-referrer")
+        .with_header("referrer-policy", "same-origin")
         .with_header(
             "content-security-policy",
             "frame-ancestors 'none'; base-uri 'none'; object-src 'none'",

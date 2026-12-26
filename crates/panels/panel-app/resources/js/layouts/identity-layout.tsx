@@ -19,6 +19,12 @@ const tabs = [
     { title: 'Developers', url: panelUrls.developers(), icon: CodeXml },
 ];
 
+function currentTab(url: string, current: string) {
+    if (current === url) return 'page';
+    const isSection = url !== panelUrls.home();
+    return isSection && current.startsWith(url + '/') ? 'true' : undefined;
+}
+
 function Navigation() {
     const current = usePage().url.split(/[?#]/)[0];
     return (
@@ -28,8 +34,8 @@ function Navigation() {
                     key={url}
                     href={url}
                     prefetch
-                    aria-current={current === url ? 'page' : undefined}
-                    className="flex min-h-11 flex-auto flex-col items-center justify-center gap-1 rounded-lg px-1 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-default/60 focus-visible:outline-2 focus-visible:outline-accent aria-[current=page]:bg-accent/10 aria-[current=page]:text-accent sm:flex-row sm:gap-2 sm:px-4 sm:text-sm"
+                    aria-current={currentTab(url, current)}
+                    className="flex min-h-11 flex-auto flex-col items-center justify-center gap-1 rounded-lg px-1 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-default/60 focus-visible:outline-2 focus-visible:outline-accent aria-[current]:bg-accent/10 aria-[current]:text-accent sm:flex-row sm:gap-2 sm:px-4 sm:text-sm"
                 >
                     <Icon aria-hidden="true" className="size-4" />
                     {title}

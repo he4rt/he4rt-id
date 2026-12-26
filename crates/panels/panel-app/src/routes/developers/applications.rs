@@ -16,17 +16,17 @@ pub fn public(route: &mut Router) {
 pub fn routes(route: &mut Router) {
     route.middleware(require_identity).group(|route| {
         route.get("/developers", applications::index);
+        route.get("/developers/create", applications::create);
+        route.get("/developers/{client}", applications::show);
         route
             .middleware(Throttle::per_minute(20).bucket("application-changes"))
             .group(|route| {
                 route.post("/developers", applications::store);
                 route.put("/developers/{client}/profile", profiles::update);
-                route
-                    .post("/developers/{client}/secrets", secrets::store)
-                    .middleware(RequirePassword::within(10.minutes()));
-                route
-                    .delete("/developers/{client}", applications::destroy)
-                    .middleware(RequirePassword::within(10.minutes()));
+                route.middleware(RequirePassword::within(10.minutes())).group(|route| {
+                    route.post("/developers/{client}/secrets", secrets::store);
+                    route.delete("/developers/{client}", applications::destroy);
+                });
             });
     });
 }

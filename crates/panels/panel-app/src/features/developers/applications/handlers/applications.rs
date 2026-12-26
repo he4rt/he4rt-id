@@ -13,7 +13,25 @@ pub async fn index(Authenticated(actor): Authenticated<User>, session: Session) 
     actor.authorize(ClientPolicy::publish, ()).await?;
     let page = queries::directory(actor, &session).await?;
     head::merge(Head::new().title("He4rt Developers"));
-    let response = inertia::render("applications/index", page).without_ssr();
+    Ok(inertia::render("applications/index", page).without_ssr())
+}
+
+pub async fn create(Authenticated(actor): Authenticated<User>, session: Session) -> laravel::Result<Page> {
+    actor.authorize(ClientPolicy::publish, ()).await?;
+    let page = queries::registration(actor, &session).await?;
+    head::merge(Head::new().title("Nova aplicação"));
+    Ok(inertia::render("applications/create", page).without_ssr())
+}
+
+pub async fn show(
+    Authenticated(actor): Authenticated<User>,
+    client: Client,
+    session: Session,
+) -> laravel::Result<Page> {
+    actor.authorize(ClientPolicy::manage, &client).await?;
+    head::merge(Head::new().title(client.name.clone()));
+    let page = queries::details(actor, client, &session).await?;
+    let response = inertia::render("applications/show", page).without_ssr();
     Ok(match session.pull::<identity::Credentials>("issued_client") {
         Some(credentials) => response.flash("credentials", credentials),
         None => response,
@@ -24,8 +42,8 @@ pub async fn store(
     Authenticated(actor): Authenticated<User>,
     Valid(input): Valid<CreateApplication>,
 ) -> laravel::Result<Redirect> {
-    let credentials = actions::register_client(&actor, input.into()).await?;
-    Ok(redirect!(index).with("issued_client", credentials))
+    let (client, credentials) = actions::register_client(&actor, input.into()).await?;
+    Ok(redirect!(show, &client).with("issued_client", credentials))
 }
 
 pub async fn destroy(

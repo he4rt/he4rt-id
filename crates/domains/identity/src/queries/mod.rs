@@ -1,6 +1,6 @@
 use accounts::User;
 
-use crate::{Client, Grant, KeyStatus, Subject};
+use crate::{Activity, Client, Grant, KeyStatus, Subject};
 
 pub async fn key_status() -> laravel::Result<KeyStatus> {
     crate::issuer::status().await
@@ -27,6 +27,15 @@ pub async fn published_by(user: &User) -> laravel::Result<Vec<Client>> {
     Client::query()
         .filter(Client::owner.eq(owner))
         .order_by(Client::id.desc())
+        .get()
+        .await
+}
+
+pub async fn recent_activity(client: &Client) -> laravel::Result<Vec<Activity>> {
+    Activity::query()
+        .filter(Activity::client_id.eq(&client.client_id))
+        .order_by(Activity::id.desc())
+        .limit(30)
         .get()
         .await
 }

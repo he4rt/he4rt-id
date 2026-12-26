@@ -10,7 +10,7 @@ import { panelUrls } from '../../../../lib/urls';
 import type { GuidePage } from '../types';
 
 const steps = [
-    { marker: '01', title: 'Cadastre seu app', description: 'Informe o nome e a URL de retorno HTTPS.' },
+    { marker: '01', title: 'Cadastre seu app', description: 'Informe o nome e a URL de retorno.' },
     {
         marker: '02',
         title: 'Guarde as credenciais',
