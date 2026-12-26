@@ -2,13 +2,25 @@ use accounts::User;
 use laravel::hash::Password;
 use laravel::prelude::*;
 
+use crate::features::developers::applications;
+use crate::shared::INTENDED;
+
 #[laravel::query]
 pub struct SignInAttempt {
     #[validate(regex(r"\A[A-Za-z0-9_-]{43}\z"))]
     pub tx: Option<String>,
+    pub start: Option<String>,
 }
 
 impl SignInAttempt {
+    /// A guest who came from the landing page to build an app continues in Developers.
+    pub fn remember_start(&self, session: &Session) -> laravel::Result<()> {
+        if crate::shared::two_factor::identity_mode() && self.start.as_deref() == Some("app") {
+            session.put(INTENDED, route!(applications::index)?);
+        }
+        Ok(())
+    }
+
     pub fn continue_login(self) -> Redirect {
         let redirect = if crate::shared::two_factor::local_password_only() {
             redirect!(crate::features::home::show)

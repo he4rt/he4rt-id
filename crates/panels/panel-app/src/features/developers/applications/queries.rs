@@ -8,6 +8,7 @@ pub async fn directory(user: User, session: &Session) -> laravel::Result<Applica
     let clients = queries::published_by(&user).await?;
     Ok(ApplicationsPage {
         account: Account::from_user(user, session).await?,
+        issuer: issuer::origin(),
         applications: clients.into_iter().map(Into::into).collect(),
         limit: Client::PER_OWNER_LIMIT,
     })

@@ -30,6 +30,7 @@ pub async fn store(
         auth.attempt(&form.email, &form.password).await?
     };
     inertia::clear_history()?;
+    attempt.remember_start(&session)?;
 
     if crate::shared::two_factor::login(&user, &session, form.request()).await? {
         return Ok(attempt.continue_login());

@@ -7,6 +7,7 @@ use serde::Serialize;
 #[serde(rename_all = "camelCase")]
 pub struct ApplicationsPage {
     pub account: Account,
+    pub issuer: String,
     pub applications: Vec<Application>,
     pub limit: u64,
 }

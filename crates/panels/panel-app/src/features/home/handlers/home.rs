@@ -6,9 +6,8 @@ use laravel::prelude::*;
 
 use super::super::data::DashboardFlags;
 use crate::flags;
+use crate::shared::INTENDED;
 use crate::shared::data::Account;
-
-const INTENDED: &str = "url.intended";
 
 #[laravel::auth::page(home)]
 pub async fn show(Authenticated(user): Authenticated<User>, session: Session) -> laravel::Result<Response> {

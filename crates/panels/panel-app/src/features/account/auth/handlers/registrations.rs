@@ -23,6 +23,7 @@ pub async fn store(
     let user = create!(User { ..form }).await?;
     auth.login(&user).await?;
     inertia::clear_history()?;
+    attempt.remember_start(&session)?;
 
     if crate::shared::two_factor::after_password(&user, &session, None).await? {
         return Ok(attempt.continue_login());

@@ -40,3 +40,44 @@ async fn an_unknown_url_renders_the_error_page(app: Application) {
         .component("error/index")
         .equals("error.status", 404);
 }
+
+fn identity() -> Application {
+    app::testing::configure()
+        .with_envs([
+            ("HE4RT_ID", "true"),
+            ("HE4RT_ID_LOCAL_PASSWORD_ONLY", "true"),
+            ("APP_URL", "https://id.he4rt.test"),
+        ])
+        .with_providers(|providers| {
+            providers.add(panel_app::PanelAppServiceProvider);
+        })
+        .create()
+}
+
+#[laravel::test(app = identity)]
+async fn a_guest_who_came_to_build_an_app_continues_in_developers(app: Application) {
+    for (query, page) in [
+        ("?start=app", "/app/developers"),
+        ("?start=https://evil.example", "/app"),
+        ("", "/app"),
+    ] {
+        let email = format!("lua{}@example.com", query.len());
+        let registration = app
+            .post(format!("/register{query}"))
+            .form([
+                ("name", "Lua"),
+                ("email", &email),
+                ("password", "private-example"),
+                ("password_confirmation", "private-example"),
+            ])
+            .await;
+        registration.assert_redirect_to("/app").assert_authenticated();
+
+        let home = app.get("/app").with_cookies_from(&registration).await;
+        if page == "/app" {
+            home.assert_ok();
+        } else {
+            home.assert_redirect_to(page);
+        }
+    }
+}

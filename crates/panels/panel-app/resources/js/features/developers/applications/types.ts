@@ -26,6 +26,7 @@ export type Credentials = {
 
 export type ApplicationsPage = {
     account: Account;
+    issuer: string;
     applications: Application[];
     limit: number;
 };

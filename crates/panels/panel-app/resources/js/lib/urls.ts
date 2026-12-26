@@ -10,6 +10,8 @@ export const panelUrls = {
     identityPass: () => '/identity-pass.svg',
     login: () => '/login',
     register: () => '/register',
+    registerToBuild: () => '/register?start=app',
+    loginToBuild: () => '/login?start=app',
     home: () => '/app',
     teams: () => '/app/teams',
     createTeam: () => '/app/teams/create',
