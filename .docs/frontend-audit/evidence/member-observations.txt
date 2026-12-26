@@ -1,0 +1,39 @@
+931bd17 · Chromium / Playwright · SQLite separado. Recorte dos resultados, sem valores de formulário, cookies, códigos nem segredos.
+Medições de /app com sessão sintética, apenas senha. Após document.fonts.ready, para cada H2, Math.round(getBoundingClientRect().top + scrollY), em CSS px.
+grants viewport   scrollHeight  overflowX  Aplicações   MCP   Atividade
+     0 390x844            1306          0         366   760         984
+    88 390x844           16451          0         366 15479       15703
+     0 768x1024           1245          0         369   729         940
+    88 768x1024          11856          0         369 10893       11104
+     0 1024x768            891          0         321   681         321
+    88 1024x768          11055          0         321 10845         321
+     0 1440x900            900          0         321   681         321
+    88 1440x900          11055          0         321 10845         321
+390x844 · filtro em Buscar conexões · nenhuma-correspondencia → 0, Clube de Leitura 159 → 1.
+
+Percursos separados com segundo fator real de teste, 390x844.
+A · Criar conta, configurar TOTP, autorizar Editor de projetos com edição de apps.
+tools/list antes de sair dos outros dispositivos → HTTP 200
+Em Segurança, uma sessão, marcada Neste dispositivo. Altura total 2294. Gerenciar tokens no y=1633.8.
+Sair dos outros dispositivos → Você saiu dos outros dispositivos.
+tools/list com o mesmo cliente e o mesmo token → HTTP 401
+/app → Minha conta / Aplicações conectadas 0 / Conecte seu agente via MCP / Atividade recente
+Meu perfil → salvar sem senha → document.activeElement.name = current_password. Nome editado preservado.
+Gerenciar tokens → confirmar senha → criar CLI do notebook duas vezes → 2 linhas com mesmo texto, 0 links nav a[aria-current].
+Alterar senha → mensagem de sucesso visível, scrollY=0.
+Sair → Esqueci minha senha → Enviar link → aviso de ambiente de testes. Link inválido → Solicitar novo link → /forgot-password.
+B · Conta nova com TOTP → Segurança → Gerenciar tokens → Voltar para Segurança → /app/account/security
+Início → /app/confirm-password
+GET /app → /app/confirm-password
+C · Abrir a mesma solicitação MCP nas abas A e B da mesma sessão. Enviar A, depois B.
+POST /app/mcp/authorize A → HTTP 400 · Volte ao agente e inicie uma nova conexão.
+POST /app/mcp/authorize B → HTTP 400 · Volte ao agente e inicie uma nova conexão.
+
+Suíte tests/browser/identity.mjs executada em processo isolado, código de saída 0.
+Modo starter isolado. Criar conta → Crie sua primeira equipe → Criar equipe → Visão geral → Equipe → Salvar alterações → Excluir equipe → Crie sua primeira equipe.
+
+Complemento em servidor descartável com MAIL_MAILER=log e usuário novo.
+Solicitar link → abrir a URL gerada no log local → Redefinir senha.
+overflowX 0 em 390×844, 768×1024, 1024×768 e 1440×900.
+Preencher nova senha e confirmação → Salvar nova senha → Entrar.
+Reabrir a URL inicial → Link indisponível. Nenhuma entrega externa.
