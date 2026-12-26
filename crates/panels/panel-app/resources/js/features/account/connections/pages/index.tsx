@@ -23,7 +23,7 @@ export default function Connections({ account, agents, grants, activity, passwor
             <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
                 <div className="grid min-w-0 gap-6">
                     <Applications grants={grants} activity={activity} />
-                    {agents.length > 0 && <Agents agents={agents} />}
+                    <Agents agents={agents} />
                 </div>
                 <RecentActivity activity={activity} />
             </div>
