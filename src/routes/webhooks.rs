@@ -14,6 +14,7 @@ async fn store(request: Request) -> laravel::Result<StatusCode> {
         Err(Rejection::Disabled) => return Ok(StatusCode::SERVICE_UNAVAILABLE),
         Err(Rejection::Unauthorized) => return Ok(StatusCode::UNAUTHORIZED),
         Err(Rejection::InvalidPayload) => return Ok(StatusCode::BAD_REQUEST),
+        Ok(Some(event)) if accounts::identity::enabled() => actions::archive_tracked_event(event).await?,
         Ok(Some(event)) => actions::archive_event(event).await?,
         Ok(None) => {}
     }
