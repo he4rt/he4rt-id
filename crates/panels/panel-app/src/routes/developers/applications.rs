@@ -1,20 +1,17 @@
 use crate::features::developers::applications::handlers::{applications, profiles, secrets};
+use crate::routes::account::two_factor::require_identity_mode;
 use laravel::auth::RequirePassword;
-use laravel::http::{Next, middleware, middleware::Throttle};
+use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
 
-#[middleware]
-async fn require_identity(request: Request, next: Next) -> laravel::Result<Response> {
-    laravel::abort_unless(accounts::identity::enabled(), 404)?;
-    Ok(next.run(request).await)
-}
-
 pub fn public(route: &mut Router) {
-    route.get("/apps/{client_id}", profiles::show).middleware(require_identity);
+    route
+        .get("/apps/{client_id}", profiles::show)
+        .middleware(require_identity_mode);
 }
 
 pub fn routes(route: &mut Router) {
-    route.middleware(require_identity).group(|route| {
+    route.middleware(require_identity_mode).group(|route| {
         route.get("/developers", applications::index);
         route.get("/developers/create", applications::create);
         route.get("/developers/{client}", applications::show);

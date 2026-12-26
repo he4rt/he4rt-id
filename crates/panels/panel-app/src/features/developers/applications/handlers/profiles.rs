@@ -1,4 +1,5 @@
 use super::super::{data::PublicApplication, requests::UpdateProfile};
+use super::applications;
 use crate::shared::{data::ProjectInfo, head::public};
 use accounts::User;
 use identity::{Client, actions};
@@ -40,5 +41,5 @@ pub async fn update(
         actions::update_client_profile(&actor, &client, input.into()).await?,
         404,
     )?;
-    Ok(Redirect::back().with("status", "Informações do projeto salvas."))
+    Ok(redirect!(applications::show, &client))
 }

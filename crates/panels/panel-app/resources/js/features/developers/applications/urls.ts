@@ -7,7 +7,7 @@ export const urls = {
     index,
     create: () => index() + '/create',
     show,
-    profile: (id: number) => index() + '/' + id + '/profile',
+    profile: (id: number) => show(id) + '/profile',
     rotate: (id: number) => show(id) + '/secrets',
     disable: show,
     discovery: (issuer: string) => new URL('/.well-known/openid-configuration', issuer).href,

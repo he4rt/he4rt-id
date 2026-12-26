@@ -15,7 +15,7 @@ export default function PublicApp({ appName, profile }: PublicApplication) {
                 <Card className="min-w-0 gap-3 border border-border p-6 shadow-none md:ms-6">
                     <Typography.Heading level={2}>{links ? 'Conheça o projeto' : 'Sobre o login'}</Typography.Heading>
                     {links && (
-                        <div className="grid min-w-0 justify-items-start divide-y divide-border">
+                        <div className="grid min-w-0 grid-cols-1 divide-y divide-border">
                             <ProjectLinks {...profile} />
                         </div>
                     )}

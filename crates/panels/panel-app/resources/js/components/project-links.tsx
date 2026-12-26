@@ -15,12 +15,13 @@ export function ProjectLinks({ repositoryUrl, landingUrl }: Pick<ProjectInfo, 'r
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer nofollow ugc"
-                    className="min-h-11 min-w-0 max-w-full gap-2 text-sm text-accent"
-                    title={href}
+                    className="min-h-11 w-full min-w-0 justify-start gap-2 rounded-none text-sm text-accent"
                 >
                     <Icon className="size-4 shrink-0" aria-hidden="true" />
                     <span className="shrink-0">{label}</span>
-                    <span className="truncate text-muted">{new URL(href).host}</span>
+                    <span title={href} className="ms-auto min-w-0 text-end whitespace-normal text-muted wrap-anywhere">
+                        {new URL(href).host}
+                    </span>
                     <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
                 </Link>
             ),

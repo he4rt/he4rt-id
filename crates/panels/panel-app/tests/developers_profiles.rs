@@ -93,6 +93,7 @@ async fn only_the_owner_can_edit_publish_and_withdraw_the_profile(app: Applicati
     let client = Client::query().first_or_fail().await?;
     let profile = format!("{DIRECTORY}/{}/profile", client.id);
     let public = format!("/apps/{}", client.client_id);
+    let details = format!("{DIRECTORY}/{}", client.id);
     assert!(!client.published);
     assert!(actions::review_client(&admin, &client, Decision::Approve).await?);
     app.put(&profile).await.assert_redirect_to("/login");
@@ -118,7 +119,7 @@ async fn only_the_owner_can_edit_publish_and_withdraw_the_profile(app: Applicati
         .with_cookies_from(&login)
         .json(changes)
         .await
-        .assert_redirect();
+        .assert_redirect_to(&details);
     app.get(&public)
         .await
         .assert_inertia()

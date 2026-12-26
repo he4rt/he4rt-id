@@ -14,6 +14,7 @@ import { ApplicationActions } from './application-actions';
 import { ApplicationStatus } from './application-status';
 import { ClientSettings } from './integration-guide';
 import { Playground } from './playground';
+import { ProjectEditor } from './project-editor';
 
 export function ApplicationDetails({ application: app, issuer }: Pick<ApplicationPage, 'application' | 'issuer'>) {
     const [testing, setTesting] = useState(false);
@@ -69,6 +70,7 @@ export function ApplicationDetails({ application: app, issuer }: Pick<Applicatio
                 )}
                 <CopyValue label="Client ID" value={app.clientId} />
                 <CopyValue label="URL de retorno" value={app.callback} />
+                {manageable && <ProjectEditor app={app} issuer={issuer} />}
                 {manageable && <ClientSettings app={app} issuer={issuer} />}
                 {!stale &&
                     app.status === 'active' &&
