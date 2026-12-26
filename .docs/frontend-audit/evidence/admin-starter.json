@@ -1,0 +1,65 @@
+[
+    {
+        "name": "Equipe filtrada",
+        "route": "/admin/teams?search=nucleo-15",
+        "title": "Equipes · Starter QA",
+        "head": "Equipes",
+        "body": "Equipes\n\nBusque pelo nome da equipe, pelo identificador ou pelo e-mail do proprietário.\n\nCriar equipe\nBuscar equipes\nBuscar\nN1\nNúcleo 15\n\nnucleo-15\n\nProprietário\n\nop-starter@example.test\n\n1 membro"
+    },
+    {
+        "name": "Detalhe da equipe",
+        "route": "/admin/teams/15",
+        "title": "Núcleo 15 · Starter QA",
+        "head": "Núcleo 15",
+        "body": "N1\nNúcleo 15\nTodas as equipes\nFlags da equipe\nDados da equipe\n\nO nome, o identificador e a cor aparecem no painel dos membros.\n\nNome da equipe\nIdentificador\nUse de 2 a 63 caracteres com letras minúsculas, números e hífens.\nCor da equipe\nN1\n\nNúcleo 15\n\nnucleo-15\n\nSalvar alterações\nMembros (1)\n\nAdicione uma conta existente pelo e-mail. A pessoa terá acesso imediato à equipe.\n\nE-mail do novo membro\nAdicionar membro\n\nOperação QA\n\nop-starter@example.test\n\nPropr"
+    },
+    {
+        "name": "Retorno às equipes",
+        "route": "/admin/teams",
+        "title": "Equipes · Starter QA",
+        "head": "Equipes",
+        "body": "Equipes\n\nBusque pelo nome da equipe, pelo identificador ou pelo e-mail do proprietário.\n\nCriar equipe\nBuscar equipes\nBuscar\nN0\nNúcleo 01\n\nnucleo-01\n\nProprietário\n\nop-starter@example.test\n\n1 membro\n\nN0\nNúcleo 02\n\nnucleo-02\n\nProprietário\n\nop-starter@example.test\n\n1 membro\n\nN0\nNúcleo 03\n\nnucleo-03\n\nProprietário\n\nop-starter@example.test\n\n1 membro\n\nN0\nNúcleo 04\n\nnucleo-04\n\nProprietário\n\nop-starter@example.test\n\n1 membro\n\nN0\nNúcleo 05\n\nnucleo-05\n\nProprietário\n\no"
+    },
+    {
+        "name": "Validação de equipe",
+        "route": "/admin/teams/create",
+        "title": "Criar equipe · Starter QA",
+        "head": "Criar equipe",
+        "body": "Criar equipe\nTodas as equipes\nDados da equipe\n\nA conta indicada poderá editar a equipe e gerenciar os membros.\n\nE-mail do proprietário\nInforme o e-mail do proprietário.\nNome da equipe\nInforme o nome da equipe.\nIdentificador\nInforme o identificador.\nCor da equipe\nE\n\nSua equipe\n\nidentificador\n\nCriar equipe"
+    },
+    {
+        "name": "Histórico filtrado",
+        "route": "/admin/setup/mail?search=Convite%2025&direction=all&state=all",
+        "title": "E-mails · Starter QA",
+        "head": "E-mails",
+        "body": "E-mails\n\nHistórico global da conta de e-mail. Cada indicador conta mensagens únicas em todo o período.\n\nModelos\nEnviar teste\nEntregues\n\n30\n\nAbertos\n\n0\n\nCom clique\n\n0\n\nDevolvidos\n\n0\n\nBuscar e-mails\nDireção\nTodos\n \nTodos\nRecebidos\nEnviados\nEstado\nTodos\n \nTodos\nEm processamento\nAceito pelo provedor\nAgendado\nEnviado\nEm atraso\nEntregue\nAberto\nClique\nDevolvido\nFalha\nSuprimido\nMarcado como spam\nRecebido\nOutro evento\nBuscar\nConvite 25\n\nPara qa@example.test\n\nEntreg"
+    },
+    {
+        "name": "Detalhe do e-mail",
+        "route": "/admin/setup/mail/25",
+        "title": "Detalhes do e-mail · Starter QA",
+        "head": "Convite 25",
+        "body": "Saída\n\nConvite 25\nTodos os e-mails\nDetalhes\nEntregue\n\nDe\n\nops@example.test\n\nPara\n\nqa@example.test\n\nProvedor\n\nlog\n\nID no provedor\n\nevt-025\n\nO conteúdo ainda não está disponível. Confira o estado do envio e a conexão com o provedor.\nHistórico de eventos\nEntregue\n26/12/2026, 18:47"
+    },
+    {
+        "name": "Retorno ao histórico",
+        "route": "/admin/setup/mail",
+        "title": "E-mails · Starter QA",
+        "head": "E-mails",
+        "body": "E-mails\n\nHistórico global da conta de e-mail. Cada indicador conta mensagens únicas em todo o período.\n\nModelos\nEnviar teste\nEntregues\n\n30\n\nAbertos\n\n0\n\nCom clique\n\n0\n\nDevolvidos\n\n0\n\nBuscar e-mails\nDireção\nTodos\n \nTodos\nRecebidos\nEnviados\nEstado\nTodos\n \nTodos\nEm processamento\nAceito pelo provedor\nAgendado\nEnviado\nEm atraso\nEntregue\nAberto\nClique\nDevolvido\nFalha\nSuprimido\nMarcado como spam\nRecebido\nOutro evento\nBuscar\nConvite 40\n\nPara qa@example.test\n\nEnviad"
+    },
+    {
+        "name": "Flags em dois escopos",
+        "route": "/admin/setup/feature-flags?target=2&team=nucleo-15",
+        "title": "Feature flags · Starter QA",
+        "head": "Feature flags",
+        "body": "Feature flags\n\nControle recursos para todos, uma conta ou uma equipe. Ao restaurar o padrão, o próximo acesso recalcula a flag.\n\nFiltrar por nome\nUsuário\nEquipe\nBuscar\n\nGestão QA · admin-starter@example.test (#2)\n\nNúcleo 15 · #15\n\nLimpar\naccounts\naccounts.registration\nAtiva\n\nPermite novos cadastros públicos. Ativa por padrão.\n\nGlobal · Todos\n\nAtivar\nDesativar\nRestaurar padrão\naccounts.two_factor\nInativa\n\nExige um autenticador ou chave de acesso ao entrar c"
+    },
+    {
+        "name": "Alteração do alvo sem pesquisa",
+        "route": "/admin/setup/feature-flags?target=2&team=nucleo-15",
+        "title": "Feature flags · Starter QA",
+        "head": "Feature flags",
+        "body": "Feature flags\n\nControle recursos para todos, uma conta ou uma equipe. Ao restaurar o padrão, o próximo acesso recalcula a flag.\n\nFiltrar por nome\nUsuário\nEquipe\nBuscar\n\nGestão QA · admin-starter@example.test (#2)\n\nNúcleo 15 · #15\n\nLimpar\naccounts\naccounts.registration\nAtiva\n\nPermite novos cadastros públicos. Ativa por padrão.\n\nGlobal · Todos\n\nAtivar\nDesativar\nRestaurar padrão\naccounts.two_factor\nInativa\n\nExige um autenticador ou chave de acesso ao entrar c"
+    }
+]

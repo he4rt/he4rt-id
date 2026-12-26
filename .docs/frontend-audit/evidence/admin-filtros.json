@@ -1,0 +1,20 @@
+{
+    "attempt": {
+        "entered": "1",
+        "selected": 2,
+        "blockedBeforeServer": true,
+        "params": {
+            "name": "panel_app.compact_dashboard",
+            "operation": "activate",
+            "user_id": 2
+        }
+    },
+    "ownerCode": ["2", "34 resultados", "Clube de Leitura 152"],
+    "uuid": ["00000000-0000-4000-8000-000000000002", "20 resultados", "Clube de Leitura 020"],
+    "lostFilter": {
+        "entered": "Leitura 160",
+        "selected": "Ativas",
+        "field": "",
+        "total": "100 resultados"
+    }
+}
