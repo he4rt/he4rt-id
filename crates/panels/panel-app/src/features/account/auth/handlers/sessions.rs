@@ -27,9 +27,7 @@ pub async fn store(
     let user = if identity::enabled() {
         login_identity(&auth, &form).await?
     } else {
-        auth.attempt(&form.email, &form.password)
-            .throttle(Limit::per_minute(5))
-            .await?
+        auth.attempt(&form.email, &form.password).await?
     };
     inertia::clear_history()?;
 
@@ -47,17 +45,17 @@ pub async fn destroy(auth: Auth<User>, Valid(_): Valid<DeleteSession>) -> larave
 }
 
 async fn login_identity(auth: &Auth<User>, form: &ValidRequest<CreateSession>) -> laravel::Result<User> {
-    let key = format!("login:{}|{}", form.email, form.request().ip());
-    if rate_limit::attempt(&key, Limit::per_minute(5)).await?.is_err() {
-        invalid!(email => "Muitas tentativas. Aguarde um minuto.");
-    }
     let Some(user) = auth.validate(&form.email, &form.password).await? else {
         invalid!(email => "E-mail ou senha incorretos.");
     };
     if user.suspended_at.is_some() {
+        // Laravel clears the login limit as soon as the password matches.
+        let key = format!("suspended:{}|{}", user.id, form.request().ip_network());
+        if rate_limit::attempt(&key, Limit::per_minute(5)).await?.is_err() {
+            invalid!(email => "Muitas tentativas. Aguarde um minuto.");
+        }
         invalid!(email => "Sua conta foi suspensa. Entre em contato com a administração da He4rt.");
     }
     auth.login(&user).await?;
-    rate_limit::clear(&key).await?;
     Ok(user)
 }

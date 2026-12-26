@@ -237,6 +237,24 @@ async fn suspension_and_reactivation_never_restore_an_old_session(app: Applicati
 }
 
 #[laravel::test(app = password_only)]
+async fn failed_logins_share_a_limit_within_the_forwarded_ipv6_network(app: Application) -> laravel::Result<()> {
+    app.freeze_time();
+    let user = User::factory().create().await?;
+    let login = |ip: &'static str| {
+        app.post("/login")
+            .with_ip([127, 0, 0, 1])
+            .header("X-Forwarded-For", ip)
+            .json(json!({"email": user.email, "password": "wrong"}))
+    };
+    for _ in 0..5 {
+        login("2001:db8:1::1").await.assert_status(422).assert_guest();
+    }
+    login("2001:db8:1::2").await.assert_too_many_requests().assert_guest();
+    login("2001:db8:2::1").await.assert_status(422).assert_guest();
+    Ok(())
+}
+
+#[laravel::test(app = password_only)]
 async fn suspended_password_attempts_are_throttled(app: Application) -> laravel::Result<()> {
     let admin = User::factory().admin().create().await?;
     let user = User::factory().create().await?;
