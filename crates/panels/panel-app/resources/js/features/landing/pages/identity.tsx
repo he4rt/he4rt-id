@@ -3,26 +3,46 @@ import { ArrowRight } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { PublicLayout } from '../../../layouts/public-layout';
 import { panelUrls } from '../../../lib/urls';
-import type { LandingPage } from '../types';
+import { AgentInvite } from '../components/agent-invite';
+import { Motive } from '../components/motive';
+import { Scene } from '../components/scene';
+import type { IdentityPage } from '../types';
 
-export default function Identity({ signedIn, flags: { registrationEnabled } }: LandingPage) {
-    const main = signedIn
-        ? { label: 'Abrir minha conta', href: panelUrls.home() }
-        : registrationEnabled
-          ? { label: 'Criar conta', href: panelUrls.register() }
-          : { label: 'Entrar', href: panelUrls.login() };
+function buildLinks({ signedIn, flags: { registrationEnabled } }: IdentityPage) {
+    if (signedIn) {
+        return { href: panelUrls.developers(), start: 'Começar meu app', prompt: 'Copiar o prompt' };
+    }
+    if (registrationEnabled) {
+        return {
+            href: panelUrls.registerToBuild(),
+            start: 'Criar conta e começar meu app',
+            prompt: 'Criar conta e copiar o prompt',
+        };
+    }
+    return {
+        href: panelUrls.loginToBuild(),
+        start: 'Entrar e começar meu app',
+        prompt: 'Entrar e copiar o prompt',
+    };
+}
+
+export default function Identity(props: IdentityPage) {
+    const { signedIn, issuer, flags } = props;
+    const build = buildLinks(props);
     return (
         <PublicLayout
             eyebrow="Identidade He4rt"
-            title="Uma conta."
-            highlight="Toda a He4rt."
-            description="Use sua conta para entrar nos aplicativos da comunidade e criar os seus."
+            title="Você faz o app."
+            highlight="A He4rt faz o login."
+            description={
+                'Coloque "Entrar com He4rt ID" no seu projeto e chame a comunidade para testar. Ninguém precisa criar mais uma conta.'
+            }
             actions={
                 <>
-                    <Link href={main.href} className={buttonVariants({ size: 'lg', className: 'min-h-12' })}>
-                        {main.label} <ArrowRight aria-hidden="true" className="size-4" />
+                    <Link href={build.href} className={buttonVariants({ size: 'lg', className: 'min-h-12' })}>
+                        {build.start} <ArrowRight aria-hidden="true" className="size-4" />
                     </Link>
-                    {!signedIn && registrationEnabled && (
+                    {!signedIn && flags.registrationEnabled && (
                         <Link
                             href={panelUrls.login()}
                             className={buttonVariants({ variant: 'outline', size: 'lg', className: 'min-h-12' })}
@@ -32,15 +52,10 @@ export default function Identity({ signedIn, flags: { registrationEnabled } }: L
                     )}
                 </>
             }
-            aside={
-                <img
-                    src={panelUrls.identityPass()}
-                    alt=""
-                    width="660"
-                    height="500"
-                    className="pointer-events-none mx-auto h-auto w-full max-w-sm md:max-w-none"
-                />
-            }
-        />
+            aside={<Scene />}
+        >
+            <Motive />
+            <AgentInvite issuer={issuer} label={build.prompt} href={build.href} />
+        </PublicLayout>
     );
 }

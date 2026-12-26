@@ -55,6 +55,18 @@ fn identity() -> Application {
 }
 
 #[laravel::test(app = identity)]
+async fn the_identity_landing_page_presents_the_issuer(app: Application) {
+    app.get("/")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("landing/identity")
+        .equals("issuer", "https://id.he4rt.test")
+        .equals("signedIn", false)
+        .equals("flags.registrationEnabled", true);
+}
+
+#[laravel::test(app = identity)]
 async fn a_guest_who_came_to_build_an_app_continues_in_developers(app: Application) {
     for (query, page) in [
         ("?start=app", "/app/developers"),

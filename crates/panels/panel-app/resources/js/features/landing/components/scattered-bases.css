@@ -1,0 +1,42 @@
+.scattered-line {
+    stroke-dasharray: 1;
+}
+
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .scattered-bases {
+            view-timeline: --scattered-bases block;
+        }
+
+        .scattered-line,
+        .scattered-heart {
+            animation: linear both;
+            animation-timeline: --scattered-bases;
+        }
+
+        .scattered-line {
+            animation-name: scattered-draw;
+            animation-range: entry 40% cover 42%;
+        }
+
+        .scattered-heart {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation-name: scattered-gather;
+            animation-range: cover 30% cover 46%;
+        }
+    }
+}
+
+@keyframes scattered-draw {
+    from {
+        stroke-dashoffset: 1;
+    }
+}
+
+@keyframes scattered-gather {
+    from {
+        opacity: 0.35;
+        transform: scale(0.9);
+    }
+}

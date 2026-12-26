@@ -1,0 +1,240 @@
+.scene {
+    --scene-move: var(--ds-motion-scene-duration) var(--ds-motion-scene-timing-function);
+    --scene-enter: var(--ds-motion-surface-enter-duration) var(--ds-motion-surface-enter-timing-function);
+    --pass-width: 9rem;
+    --pass-inset: 1rem;
+    --pass-landed: 0.5;
+
+    container-type: inline-size;
+}
+
+@container (width < 26rem) {
+    .scene-stage {
+        --pass-width: 7.5rem;
+        --pass-landed: 0.6;
+    }
+}
+
+.scene-header {
+    padding-inline-end: calc(var(--pass-width) + var(--pass-inset) + 0.75rem);
+}
+
+/* Every state shares one cell, so the scene never changes height. */
+.scene-stage > .scene-window,
+.scene-stage > .scene-consent,
+.scene-panel {
+    grid-area: 1 / 1;
+}
+
+.scene-panel {
+    opacity: 0;
+}
+
+.scene-panel[data-active='true'] {
+    opacity: 1;
+}
+
+.scene-consent {
+    z-index: 1;
+}
+
+.scene[data-step$='consent'] .scene-window {
+    opacity: 0.35;
+}
+
+.scene-field:nth-child(2) {
+    --row: 1;
+}
+
+.scene-field:nth-child(3) {
+    --row: 2;
+}
+
+.scene-field:nth-child(4) {
+    --row: 3;
+}
+
+.scene[data-step='login'] .scene-field {
+    opacity: 0;
+    transform: translateY(calc((1.5 - var(--row, 0)) * 5.25rem)) scale(0.6, 0.4);
+}
+
+.scene:not([data-step='login']) .scene-login {
+    opacity: 0;
+    transform: scale(0.96);
+}
+
+.scene-pass {
+    z-index: 2;
+}
+
+.scene-pass-card {
+    top: 0.5rem;
+    right: var(--pass-inset);
+    width: var(--pass-width);
+    transform: rotate(5deg);
+    transform-origin: top left;
+    filter: drop-shadow(0 10px 18px color-mix(in srgb, var(--accent) 22%, transparent));
+}
+
+.scene-landing {
+    min-height: calc(var(--pass-width) * var(--pass-landed) * 0.625);
+    padding-inline-start: calc(var(--pass-width) * var(--pass-landed) + 0.75rem);
+}
+
+/* The stage top, the header and the padding of the window come before the landing. */
+.scene:is([data-step='arrived'], [data-step='returned'], [data-step='linked']) .scene-pass {
+    transform: translate(calc(-100% + var(--pass-width) + var(--pass-inset) + 1.25rem), 8.75rem);
+}
+
+.scene:is([data-step='arrived'], [data-step='returned'], [data-step='linked']) .scene-pass-card {
+    transform: rotate(0deg) scale(var(--pass-landed));
+}
+
+.scene-kept {
+    top: 1.25rem;
+    right: 0;
+    opacity: 0;
+}
+
+.scene:is([data-step='arrived'], [data-step='returned'], [data-step='linked']) .scene-kept {
+    opacity: 1;
+}
+
+.pass-light {
+    stop-color: var(--accent);
+}
+
+.pass-body {
+    stop-color: oklch(from var(--accent) calc(l - 0.18) calc(c + 0.08) h);
+}
+
+.pass-deep {
+    stop-color: oklch(from var(--accent) calc(l - 0.42) c h);
+}
+
+.scene-fill {
+    transform-origin: left;
+}
+
+.scene-fill[data-fill='next'] {
+    transform: scaleX(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scene-playback {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* The end of this animation moves the story to the next frame. */
+    .scene-fill[data-fill='current'] {
+        animation: scene-fill var(--frame-duration) linear both;
+    }
+
+    .scene:is([data-step='login'], [data-step$='consent']) .scene-pressed {
+        animation: scene-press var(--frame-duration) both;
+    }
+
+    .scene[data-running='false'] :is(.scene-fill, .scene-pressed) {
+        animation-play-state: paused;
+    }
+
+    .scene-typed {
+        clip-path: inset(0 100% 0 0);
+    }
+
+    .scene:is([data-step='before'], [data-step='login']) .scene-field .scene-typed,
+    .scene:is([data-step='arrived'], [data-step='returned']) .scene-typed {
+        animation: scene-type 700ms steps(11) calc(500ms + var(--row, 0) * 900ms) both;
+    }
+
+    .scene:is([data-step='before'], [data-step='login']) .scene-confirmation > * {
+        animation: scene-reveal var(--scene-enter) 3300ms both;
+    }
+
+    .scene[data-started='false'] :is(.scene-typed, .scene-confirmation > *) {
+        animation-play-state: paused;
+    }
+
+    .scene-panel,
+    .scene-window {
+        transition: opacity var(--scene-enter);
+    }
+
+    .scene-consent {
+        transform: translateY(8px);
+        transition:
+            opacity var(--scene-enter),
+            transform var(--scene-enter);
+    }
+
+    .scene-consent[data-active='true'] {
+        transform: none;
+    }
+
+    .scene-field {
+        transition:
+            opacity var(--scene-move),
+            transform var(--scene-move);
+    }
+
+    .scene-login {
+        transition:
+            opacity var(--scene-enter),
+            transform var(--scene-enter);
+    }
+
+    .scene[data-step='login'] .scene-login {
+        transition-delay: 280ms;
+    }
+
+    .scene-pass,
+    .scene-pass-card {
+        transition: transform var(--scene-move);
+    }
+
+    .scene-kept {
+        transition: opacity var(--scene-enter);
+    }
+
+    .scene:is([data-step='arrived'], [data-step='linked']) .scene-kept {
+        transition-delay: 280ms;
+    }
+}
+
+@keyframes scene-fill {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+@keyframes scene-type {
+    to {
+        clip-path: inset(0);
+    }
+}
+
+@keyframes scene-reveal {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes scene-press {
+    0%,
+    84% {
+        scale: 1;
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+    }
+
+    92% {
+        scale: 0.95;
+    }
+
+    100% {
+        scale: 1;
+        box-shadow: 0 0 0 0.75rem transparent;
+    }
+}

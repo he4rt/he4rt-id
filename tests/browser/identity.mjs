@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { chromium } from 'playwright';
 import { checkGuide, documentation } from './docs.mjs';
+import { playScene, startFromLanding } from './landing.mjs';
 import { connectAgent } from './mcp.mjs';
 
 const binary = process.env.TEST_BINARY ?? 'target/debug/he4rt-id';
@@ -410,6 +411,18 @@ async function applications(browser) {
     assert.equal(claims.iss, issuer);
     assert.deepEqual(await (await userinfo(owner, tokens)).json(), { sub: claims.sub });
 
+    step('Conferir a demonstração da entrada com os dados que os apps recebem');
+    await owner.goto(issuer + '/app/developers/create');
+    await owner.locator('input[name=name]').fill('Placar');
+    await owner.locator('input[name=callback]').fill(callback);
+    await owner.getByRole('button', { name: 'Cadastrar aplicação', exact: true }).click();
+    const other = { clientId: await owner.locator('#client-id').textContent() };
+    await owner.getByRole('button', { name: 'Mostrar', exact: true }).click();
+    other.secret = await owner.locator('#client-secret').textContent();
+    const otherTokens = await (await exchange(owner, other, await codeFor(owner, other.clientId, true))).json();
+    const otherClaims = JSON.parse(Buffer.from(otherTokens.id_token.split('.')[1], 'base64url'));
+    await playScene(browser, issuer, claims, otherClaims);
+
     step('Trocar a chave e manter válidos os tokens anteriores');
     const before = await kids(admin);
     await admin.goto(issuer + '/admin/identity?section=keys');
@@ -453,6 +466,8 @@ try {
     browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
     step('Consultar a documentação e copiar exemplos em Markdown');
     await documentation(browser, issuer);
+    step('Criar a conta a partir da entrada e chegar ao prompt');
+    await startFromLanding(browser, issuer, (page) => submitPassword(page, person('construtor'), true));
     for (const suite of [recovery, applications]) await suite(browser);
     console.log('He4rt ID, Developers e Admin verificados no Chromium.');
 } catch (error) {

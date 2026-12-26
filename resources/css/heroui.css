@@ -1,5 +1,15 @@
+/* The size of Inter, so text keeps its line breaks while the web font loads. */
+@font-face {
+    font-family: 'Inter Fallback';
+    src: local('Arial'), local('Liberation Sans'), local('Helvetica'), local('Roboto');
+    ascent-override: 90.44%;
+    descent-override: 22.52%;
+    line-gap-override: 0%;
+    size-adjust: 107.12%;
+}
+
 @theme inline {
-    --font-sans: var(--ds-typography-body-font-family), ui-sans-serif, system-ui, sans-serif;
+    --font-sans: var(--ds-typography-body-font-family), 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
 }
 
 @utility button-inset {
@@ -154,7 +164,8 @@
 
     .typography--h1,
     .ds-display {
-        font-family: var(--ds-typography-page-title-font-family), ui-sans-serif, system-ui, sans-serif;
+        font-family:
+            var(--ds-typography-page-title-font-family), 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
         font-size: clamp(1.5rem, 5vw, var(--ds-typography-page-title-font-size));
         font-weight: var(--ds-typography-page-title-font-weight);
         line-height: var(--ds-typography-page-title-line-height);
@@ -162,7 +173,8 @@
     }
 
     .ds-hero-title {
-        font-family: var(--ds-typography-hero-title-font-family), ui-sans-serif, system-ui, sans-serif;
+        font-family:
+            var(--ds-typography-hero-title-font-family), 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
         font-size: clamp(2.6rem, 6vw, var(--ds-typography-hero-title-font-size));
         font-weight: var(--ds-typography-hero-title-font-weight);
         line-height: var(--ds-typography-hero-title-line-height);

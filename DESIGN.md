@@ -144,6 +144,8 @@ rounded:
 
 Dê retorno imediato ao pressionar um controle. Em telas de toque, garanta alvos de pelo menos 44 px e mantenha o zoom disponível. Abra menus pelo teclado sem animar o conteúdo. Ao abrir um diálogo, direcione o foco para dentro dele. Ao fechar, devolva o foco ao controle de origem quando ele ainda existir. Com redução de movimento ativa, preserve o feedback de estado sem deslocamento animado.
 
+Reserve o movimento `scene` para a demonstração da entrada do ID, quando um objeto muda de lugar para explicar o que aconteceu. A história avança sozinha quando aparece na tela, oferece pausa e para no último quadro. Com redução de movimento, a pessoa avança pelas barras. Cada quadro precisa fazer sentido parado.
+
 ```yaml
 motion:
   state-change:
@@ -155,6 +157,9 @@ motion:
   surface-enter:
     duration: 180ms
     timingFunction: "cubic-bezier(0.23, 1, 0.32, 1)"
+  scene:
+    duration: 480ms
+    timingFunction: "cubic-bezier(0.65, 0, 0.35, 1)"
 ```
 
 ## Voice & Content Strategy
