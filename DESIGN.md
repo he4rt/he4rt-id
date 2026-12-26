@@ -18,7 +18,7 @@ As cores de equipe identificam os avatares nos dois painéis. Mostre também o n
 
 O painel de autenticação usa `data-panel="he4rt-id"` quando a central de identidade está ativa. Nesse modo o roxo Community Purple identifica a conta compartilhada e o fundo escuro mantém continuidade com a central.
 
-O painel de documentação usa `data-panel="docs"` com densidade confortável para leitura. No modo escuro, o roxo da comunidade identifica os links e a página ativa. No modo claro, os links usam o azul da ação principal.
+O painel de documentação usa `data-panel="docs"` com densidade confortável. Para leituras longas no modo escuro, use fundo neutro quente, texto suave e títulos mais claros. Sublinhe os links no texto e reserve a cor de destaque para a navegação ativa, o foco e os links sob o ponteiro.
 
 As páginas da Academy e da Conf usam `data-panel="academy"` e `data-panel="conf"`, sempre no modo claro. O fundo claro mostra que a pessoa saiu da conta e entrou em um produto. O roxo identifica a Academy e o laranja identifica a Conf. As cores de `art` servem só para as ilustrações dos produtos e nunca para texto ou controles.
 
@@ -31,6 +31,12 @@ colors:
   on-primary: "#FFFFFF"
   primary-dark: "#93B4FF"
   on-primary-dark: "#0D1E45"
+  docs:
+    background: "#111110"
+    heading: "#EEEEEC"
+    body: "#B8B5AE"
+    surface: "#191918"
+    border: "#393936"
   team:
     blue: "{colors.primary}"
     violet: "#6D28D9"
@@ -73,6 +79,8 @@ Use `Typography` do design system para o texto da interface. Use `Typography.Hea
 
 Reserve a classe `ds-hero-title` para o título das páginas públicas de apresentação: a entrada do ID, o guia de Developers, a Academy e a Conf.
 
+Nos artigos da documentação, use Outfit em peso regular, com entrelinha ampla. Deixe mais espaço antes de uma seção do que entre parágrafos. Mantenha os exemplos de código em fonte monoespaçada.
+
 Use `Typography.Paragraph` para o texto principal, `size="sm"` para descrições e `size="xs"` para legendas. Use `color="muted"` para texto secundário, `Typography.Code` para código e algarismos tabulares para comparar valores. Mantenha os títulos curtos e permita a quebra de linha em telas estreitas.
 
 ```yaml
@@ -106,6 +114,11 @@ typography:
   body-xs:
     fontSize: 0.75rem
     lineHeight: 1.5
+  docs-body:
+    fontFamily: "Outfit Variable"
+    fontSize: 1.125rem
+    fontWeight: 400
+    lineHeight: 1.8
 ```
 
 ## Layout
@@ -252,6 +265,17 @@ components:
   page-dark:
     backgroundColor: "{colors.dark.background}"
     textColor: "{colors.dark.on-background}"
+  docs-page-dark:
+    backgroundColor: "{colors.docs.background}"
+    textColor: "{colors.docs.heading}"
+  docs-prose-dark:
+    backgroundColor: "{colors.docs.background}"
+    textColor: "{colors.docs.body}"
+  docs-separator-dark:
+    backgroundColor: "{colors.docs.border}"
+  docs-code-dark:
+    backgroundColor: "{colors.docs.surface}"
+    textColor: "{colors.docs.heading}"
   card-light:
     backgroundColor: "{colors.light.surface}"
     textColor: "{colors.light.on-surface}"

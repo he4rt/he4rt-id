@@ -5,6 +5,11 @@
     --ds-colors-on-primary: #ffffff;
     --ds-colors-primary-dark: #93b4ff;
     --ds-colors-on-primary-dark: #0d1e45;
+    --ds-colors-docs-background: #111110;
+    --ds-colors-docs-heading: #eeeeec;
+    --ds-colors-docs-body: #b8b5ae;
+    --ds-colors-docs-surface: #191918;
+    --ds-colors-docs-border: #393936;
     --ds-colors-team-blue: #1d4ed8;
     --ds-colors-team-violet: #6d28d9;
     --ds-colors-team-rose: #be123c;
@@ -57,6 +62,10 @@
     --ds-typography-body-sm-line-height: 1.5;
     --ds-typography-body-xs-font-size: 0.75rem;
     --ds-typography-body-xs-line-height: 1.5;
+    --ds-typography-docs-body-font-family: "Outfit Variable";
+    --ds-typography-docs-body-font-weight: 400;
+    --ds-typography-docs-body-font-size: 1.125rem;
+    --ds-typography-docs-body-line-height: 1.8;
     --ds-rounded-base: 8px;
     --ds-rounded-card: 16px;
     --ds-spacing-comfortable: 24px;
@@ -117,6 +126,13 @@
     --ds-components-badge-warning-dark-text-color: #18181b;
     --ds-components-page-dark-background-color: #101012;
     --ds-components-page-dark-text-color: #fafafa;
+    --ds-components-docs-page-dark-background-color: #111110;
+    --ds-components-docs-page-dark-text-color: #eeeeec;
+    --ds-components-docs-prose-dark-background-color: #111110;
+    --ds-components-docs-prose-dark-text-color: #b8b5ae;
+    --ds-components-docs-separator-dark-background-color: #393936;
+    --ds-components-docs-code-dark-background-color: #191918;
+    --ds-components-docs-code-dark-text-color: #eeeeec;
     --ds-components-card-light-background-color: #ffffff;
     --ds-components-card-light-text-color: #18181b;
     --ds-components-card-light-rounded: 16px;

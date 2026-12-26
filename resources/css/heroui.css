@@ -60,6 +60,15 @@
         --danger-foreground: var(--ds-components-button-danger-dark-text-color);
     }
 
+    :root[data-panel='docs'][data-theme='dark'] {
+        --background: var(--ds-components-docs-page-dark-background-color);
+        --foreground: var(--ds-components-docs-page-dark-text-color);
+        --muted: var(--ds-components-docs-prose-dark-text-color);
+        --surface: var(--ds-components-docs-code-dark-background-color);
+        --surface-foreground: var(--ds-components-docs-code-dark-text-color);
+        --border: var(--ds-components-docs-separator-dark-background-color);
+    }
+
     :is(button, a, [role='button'], [role='menuitem']) {
         touch-action: manipulation;
     }
