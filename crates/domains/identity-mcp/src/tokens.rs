@@ -17,9 +17,9 @@ use crate::{
 
 #[derive(Clone)]
 pub struct Access {
-    pub user: User,
-    pub edit_apps: bool,
-    pub revoke_connections: bool,
+    pub(crate) user: User,
+    pub(crate) edit_apps: bool,
+    pub(crate) revoke_connections: bool,
 }
 
 async fn owner(grant: &Grant) -> laravel::Result<Option<User>> {

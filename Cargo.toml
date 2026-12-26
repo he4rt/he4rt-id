@@ -33,7 +33,11 @@ integration-resend = { path = "crates/integrations/integration-resend" }
 feature-flags = { path = "crates/domains/feature-flags" }
 identity = { path = "crates/domains/identity" }
 identity-mcp = { path = "crates/domains/identity-mcp" }
-rmcp = { version = "3.17", default-features = false, features = ["server", "macros", "transport-streamable-http-server"] }
+rmcp = { version = "3.17", default-features = false, features = [
+    "server",
+    "macros",
+    "transport-streamable-http-server",
+] }
 identity-admin = { path = "crates/domains/identity-admin" }
 hex = "0.4"
 rand = "0.10"

@@ -5,6 +5,10 @@ use serde_json::{Value, json};
 
 pub fn routes(route: &mut Router) {
     route.middleware(super::identity_only).group(|route| {
+        route.middleware(Throttle::per_minute(90).bucket("mcp")).group(|route| {
+            route.get("/mcp", serve);
+            route.post("/mcp", serve);
+        });
         route.get("/.well-known/oauth-protected-resource/mcp", metadata);
         route.get("/.well-known/oauth-authorization-server/oauth/mcp", discovery);
         route
@@ -68,4 +72,49 @@ async fn token(request: Request) -> laravel::Result<Response> {
         Ok(data) => Json(data).with_header("pragma", "no-cache"),
         Err(reason) => error(reason),
     })
+}
+
+async fn serve(request: Request) -> laravel::Result<Response> {
+    use laravel::context::Context;
+    use rmcp::transport::streamable_http_server::{
+        StreamableHttpServerConfig, StreamableHttpService, session::never::NeverSessionManager,
+    };
+    use std::sync::Arc;
+    use tower::ServiceExt;
+
+    let token = request
+        .header("authorization")
+        .and_then(|header| header.split_once(' '))
+        .filter(|(scheme, token)| scheme.eq_ignore_ascii_case("bearer") && token.len() == 43);
+    let access = match token {
+        Some((_, value)) => identity_mcp::authenticate(value).await?,
+        None => None,
+    };
+    let Some(access) = access else {
+        let challenge = format!(
+            "Bearer resource_metadata=\"{}/.well-known/oauth-protected-resource/mcp\", scope=\"mcp\"",
+            origin()
+        );
+        return Ok(error("invalid_token")
+            .with_status(401)
+            .with_header("www-authenticate", challenge));
+    };
+    let url = url::Url::parse(&origin())?;
+    let config = StreamableHttpServerConfig::default()
+        .with_legacy_session_mode(false)
+        .with_json_response(true)
+        .with_max_request_body_bytes(65536)
+        .with_allowed_hosts([url.host_str().or_abort(500)?])
+        .with_allowed_origins([origin()]);
+    let agent = identity_mcp::Agent::new(access, Context::current().or_abort(500)?);
+    let service = StreamableHttpService::new(
+        move || Ok(agent.clone()),
+        Arc::new(NeverSessionManager::default()),
+        config,
+    );
+    let response = service
+        .oneshot(request.into_http())
+        .await
+        .unwrap_or_else(|never| match never {});
+    Ok(Response::new(response))
 }

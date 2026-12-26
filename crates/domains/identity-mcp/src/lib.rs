@@ -1,6 +1,8 @@
 mod models;
 pub mod oauth;
 mod tokens;
+mod tools;
+pub use tools::Agent;
 
 pub use tokens::{Access, Connection, authenticate, connected, exchange, prune, revoke};
 
