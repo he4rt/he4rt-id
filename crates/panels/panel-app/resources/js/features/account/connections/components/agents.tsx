@@ -29,7 +29,7 @@ export function Agents({ agents }: { agents: AgentConnection[] }) {
                         <li className="flex flex-wrap items-center gap-3 py-3" key={agent.id}>
                             <div className="grid min-w-0 flex-1 basis-56 gap-1">
                                 <Typography.Heading level={3} className="wrap-anywhere">
-                                    <bdi>{agent.agent}</bdi>
+                                    <bdi>{agent.agent}</bdi> · #{agent.id}
                                 </Typography.Heading>
                                 <Typography.Paragraph size="sm" color="muted" className="wrap-anywhere">
                                     {agent.destination}
@@ -44,11 +44,12 @@ export function Agents({ agents }: { agents: AgentConnection[] }) {
                                 method="delete"
                                 action={urls.revokeAgent(agent.id)}
                                 title="Desconectar agente?"
-                                description={`O agente “${agent.agent}” perderá o acesso à sua conta imediatamente.`}
+                                description={`O agente “${agent.agent}” (#${agent.id}) perderá o acesso à sua conta imediatamente.`}
                                 destructive
                                 trigger={
                                     <Button variant="danger-soft" className="min-h-11 w-full sm:w-auto">
                                         Desconectar agente
+                                        <span className="sr-only">{` ${agent.agent}, #${agent.id}`}</span>
                                     </Button>
                                 }
                                 confirmLabel="Desconectar"

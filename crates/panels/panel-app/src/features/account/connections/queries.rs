@@ -62,6 +62,8 @@ pub async fn directory(user: User, session: &Session) -> laravel::Result<Directo
             .filter_map(|grant| {
                 let client = clients.remove(&grant.client_id)?;
                 Some(Grant {
+                    id: client.id,
+                    sandbox: client.is_sandbox(),
                     generation: grant.generation,
                     client_id: grant.client_id,
                     profile: ProjectInfo::from(&client),

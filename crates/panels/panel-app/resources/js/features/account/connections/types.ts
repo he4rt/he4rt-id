@@ -1,6 +1,8 @@
 import type { Account, ProjectInfo } from '../../../lib/types';
 
 export type Grant = {
+    id: number;
+    sandbox: boolean;
     generation: string;
     clientId: string;
     name: string;

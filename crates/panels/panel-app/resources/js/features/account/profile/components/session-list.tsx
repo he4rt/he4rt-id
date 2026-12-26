@@ -20,7 +20,7 @@ const activity = new Intl.DateTimeFormat('pt-BR', {
 
 function Device({ device }: { device: SessionRow }) {
     const Icon = ['Android', 'iPhone', 'iPad'].includes(device.platform) ? Smartphone : Laptop;
-    const label = `${device.browser} · ${device.platform}`;
+    const label = `${device.browser} · ${device.platform} · #${device.handle.slice(0, 8)}`;
     return (
         <li data-testid="device" className="flex min-w-0 flex-wrap items-center gap-3 py-4 first:pt-0">
             <div className="flex min-w-0 flex-1 basis-52 items-center gap-3">
@@ -46,7 +46,7 @@ function Device({ device }: { device: SessionRow }) {
                     description={`Em ${label}, o He4rt ID pedirá um novo login no próximo acesso. Outros aplicativos podem manter sessões próprias.`}
                     trigger={
                         <Button variant="secondary" className="min-h-11 w-full sm:w-auto">
-                            Encerrar sessão
+                            Encerrar sessão<span className="sr-only">{` em ${label}`}</span>
                         </Button>
                     }
                     confirmLabel="Encerrar sessão"

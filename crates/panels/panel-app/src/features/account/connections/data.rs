@@ -15,6 +15,8 @@ pub struct Directory {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Grant {
+    pub id: u64,
+    pub sandbox: bool,
     pub generation: String,
     pub client_id: String,
     pub name: String,

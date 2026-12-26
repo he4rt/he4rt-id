@@ -105,6 +105,9 @@ export function Applications({ grants, activity }: { grants: Grant[]; activity: 
                                         <Typography.Paragraph size="sm" color="muted" truncate title={grant.callback}>
                                             {new URL(grant.callback).host}
                                         </Typography.Paragraph>
+                                        <Typography.Paragraph size="xs" color="muted">
+                                            {grant.sandbox ? 'Teste' : 'Produção'} · Cadastro #{grant.id}
+                                        </Typography.Paragraph>
                                         {grant.profile.description && (
                                             <Typography.Paragraph
                                                 size="sm"
@@ -122,6 +125,7 @@ export function Applications({ grants, activity }: { grants: Grant[]; activity: 
                                                     className="inline-flex min-h-11 items-center text-sm text-accent hover:underline"
                                                 >
                                                     Página do app
+                                                    <span className="sr-only">{` ${grant.name}, cadastro #${grant.id}`}</span>
                                                 </Link>
                                             )}
                                         </div>

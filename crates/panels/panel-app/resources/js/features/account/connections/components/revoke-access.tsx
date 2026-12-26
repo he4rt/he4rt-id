@@ -12,6 +12,7 @@ export function RevokeAccess({ grant, afterRemoval }: { grant: Grant; afterRemov
     const [open, setOpen] = useState(false);
     const [failure, setFailure] = useState<string>();
     const description = useId();
+    const registration = `${grant.sandbox ? 'Teste' : 'Produção'}, cadastro #${grant.id}`;
     const title = 'Retirar o acesso de ' + grant.name + '?';
     function failed() {
         setFailure('Não foi possível confirmar a retirada. Atualize a página e tente de novo.');
@@ -43,7 +44,7 @@ export function RevokeAccess({ grant, afterRemoval }: { grant: Grant; afterRemov
                     }}
                 >
                     <Button variant="ghost" className="min-h-11 w-full text-danger sm:w-auto">
-                        Retirar acesso
+                        Retirar acesso<span className="sr-only">{` de ${grant.name}, ${registration}`}</span>
                     </Button>
                     <AlertDialog.Backdrop isKeyboardDismissDisabled={processing}>
                         <AlertDialog.Container className="max-h-dvh">
@@ -57,7 +58,7 @@ export function RevokeAccess({ grant, afterRemoval }: { grant: Grant; afterRemov
                                 <AlertDialog.Body>
                                     <Typography.Paragraph id={description} color="muted" size="sm">
                                         <strong className="mb-2 block wrap-anywhere text-foreground">
-                                            {new URL(grant.callback).host}
+                                            {new URL(grant.callback).host} · {registration}
                                         </strong>
                                         A aplicação precisará da sua autorização no próximo login. Para encerrar sessões
                                         já abertas, saia também no próprio app.
