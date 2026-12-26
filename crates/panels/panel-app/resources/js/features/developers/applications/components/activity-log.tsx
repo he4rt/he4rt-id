@@ -2,6 +2,8 @@ import { History } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Typography } from '@/components/ui/typography';
 import type { Activity } from '../types';
+import { GuideLink } from '../../../../components/guide-link';
+import { urls } from '../urls';
 
 const date = new Intl.DateTimeFormat('pt-BR', {
     dateStyle: 'short',
@@ -15,6 +17,7 @@ export function ActivityLog({ activity }: { activity: Activity[] }) {
             <Typography.Heading level={2} className="flex items-center gap-2">
                 <History aria-hidden="true" className="size-5 text-accent" /> Atividade recente
             </Typography.Heading>
+            <GuideLink href={urls.errorsGuide()}>Diagnosticar falha de integração</GuideLink>
             {activity.length ? (
                 <>
                     <Typography.Paragraph size="sm" color="muted">

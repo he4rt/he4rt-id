@@ -7,6 +7,8 @@ import { Typography } from '@/components/ui/typography';
 import { authorizationRequest } from '../playground';
 import type { Application } from '../types';
 import { CopyValue } from '../../../../components/copy-value';
+import { GuideLink } from '../../../../components/guide-link';
+import { urls } from '../urls';
 
 export function Playground({ issuer, app, close }: { issuer: string; app: Application; close: () => void }) {
     const [request, setRequest] = useState<Awaited<ReturnType<typeof authorizationRequest>>>();
@@ -46,6 +48,7 @@ export function Playground({ issuer, app, close }: { issuer: string; app: Applic
                 poderá recusar o state criado aqui. Em um login real, inicie a operação no seu backend e guarde state,
                 nonce e verificador na sessão.
             </Typography.Paragraph>
+            <GuideLink href={urls.stateGuide()}>Entender o state do teste</GuideLink>
             <div className="flex flex-wrap gap-2">
                 <Button variant="secondary" className="min-h-11" isDisabled={pending} onPress={generate}>
                     Gerar URL de teste
@@ -77,6 +80,7 @@ export function Playground({ issuer, app, close }: { issuer: string; app: Applic
                     >
                         Abrir autorização em nova aba <ExternalLink aria-hidden="true" className="size-4" />
                     </Link>
+                    <GuideLink href={urls.testGuide()}>Testar o login pelo app</GuideLink>
                 </>
             )}
         </div>

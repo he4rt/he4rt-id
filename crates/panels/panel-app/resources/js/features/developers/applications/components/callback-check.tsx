@@ -3,6 +3,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { TextField } from '@/components/ui/text-field';
 import { Typography } from '@/components/ui/typography';
+import { GuideLink } from '../../../../components/guide-link';
+import { urls } from '../urls';
 
 function difference(expected: string, actual: string) {
     if (actual === expected) return '';
@@ -47,6 +49,7 @@ export function CallbackCheck({ callback }: { callback: string }) {
                     ? 'Comparação local, sem enviar a URL. Não cole códigos ou segredos.'
                     : issue || 'A URL corresponde exatamente ao cadastro.'}
             </Typography.Paragraph>
+            <GuideLink href={urls.compareGuide()}>Comparar com a configuração local</GuideLink>
         </div>
     );
 }

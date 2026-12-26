@@ -15,6 +15,7 @@ import { ApplicationStatus } from './application-status';
 import { ClientSettings } from './integration-guide';
 import { Playground } from './playground';
 import { ProjectEditor } from './project-editor';
+import { GuideLink } from '../../../../components/guide-link';
 
 export function ApplicationDetails({ application: app, issuer }: Pick<ApplicationPage, 'application' | 'issuer'>) {
     const [testing, setTesting] = useState(false);
@@ -58,26 +59,32 @@ export function ApplicationDetails({ application: app, issuer }: Pick<Applicatio
                     </StatusAlert>
                 )}
                 {app.status === 'active' && app.environment === 'sandbox' && (
-                    <StatusAlert status="warning" title="Ambiente de teste (sandbox)">
-                        O login já funciona, sem aprovação. Quem entrar verá um aviso de que o app está em teste. Para
-                        abrir o projeto à comunidade, cadastre a versão de Produção.
-                    </StatusAlert>
+                    <div className="grid gap-1">
+                        <StatusAlert status="warning" title="Ambiente de teste (sandbox)">
+                            O login já funciona, sem aprovação. Quem entrar verá um aviso de que o app está em teste.
+                            Para abrir o projeto à comunidade, cadastre a versão de Produção.
+                        </StatusAlert>
+                        <GuideLink href={urls.productionGuide()}>Registrar a versão de produção</GuideLink>
+                    </div>
                 )}
                 {app.status === 'pending' && (
-                    <Typography.Paragraph color="muted" size="sm">
-                        O login será liberado após a aprovação pela equipe do He4rt ID.
-                    </Typography.Paragraph>
+                    <div className="grid gap-1">
+                        <Typography.Paragraph color="muted" size="sm">
+                            A equipe do He4rt ID precisa aprovar o cadastro antes de liberar o login.
+                        </Typography.Paragraph>
+                        <GuideLink href={urls.reviewGuide()}>Entender quando o login será liberado</GuideLink>
+                    </div>
                 )}
                 {closed && (
                     <Typography.Paragraph color="muted" size="sm">
-                        Este cadastro está encerrado. Para tentar de novo, use outra URL e um projeto ou ambiente
-                        disponível.
+                        Este cadastro está encerrado. Para tentar de novo, escolha outro projeto ou ambiente.
+                        {app.environment === 'production' && ' Em produção, use também outra URL de retorno.'}
                     </Typography.Paragraph>
                 )}
                 <CopyValue label="Client ID" value={app.clientId} />
                 <CopyValue label="URL de retorno" value={app.callback} />
-                {manageable && <ProjectEditor app={app} issuer={issuer} />}
                 {manageable && <ClientSettings app={app} issuer={issuer} />}
+                {manageable && <ProjectEditor app={app} issuer={issuer} />}
                 {!stale &&
                     app.status === 'active' &&
                     (testing ? (

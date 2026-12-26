@@ -14,8 +14,8 @@ export default function ShowApplication({ account, application, activity, issuer
             <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
                 <ApplicationDetails key={application.id} application={application} issuer={issuer} />
                 <div className="grid min-w-0 gap-6">
-                    <ActivityLog activity={activity} />
                     <IntegrationGuide issuer={issuer} />
+                    <ActivityLog activity={activity} />
                 </div>
             </div>
         </PanelLayout>

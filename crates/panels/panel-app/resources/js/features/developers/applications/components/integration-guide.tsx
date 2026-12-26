@@ -1,13 +1,13 @@
-import { BookOpen, ExternalLink } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Disclosure } from '@/components/ui/disclosure';
-import { Link } from '@/components/ui/link';
 import { Typography } from '@/components/ui/typography';
 import type { Application } from '../types';
 import { urls } from '../urls';
 import { CallbackCheck } from './callback-check';
 import { CopyValue } from '../../../../components/copy-value';
 import { DisclosureHeading } from '../../../../components/disclosure-heading';
+import { GuideLink } from '../../../../components/guide-link';
 
 export function IntegrationGuide({ issuer }: { issuer: string }) {
     return (
@@ -28,24 +28,31 @@ export function IntegrationGuide({ issuer }: { issuer: string }) {
                             <li>
                                 Use a configuração da aplicação com uma biblioteca OpenID Connect. Gere state, nonce e
                                 um par PKCE S256 a cada tentativa.
+                                <div>
+                                    <GuideLink href={urls.authorizationGuide()}>Montar o pedido</GuideLink>
+                                </div>
                             </li>
                             <li>
-                                No retorno, confira o state e troque o código no servidor com o verificador e
-                                autenticação Basic.
+                                No retorno, confira o state e trate uma eventual recusa.
+                                <div>
+                                    <GuideLink href={urls.responseGuide()}>Tratar o retorno</GuideLink>
+                                </div>
+                            </li>
+                            <li>
+                                Troque o código no servidor com o verificador e autenticação Basic.
+                                <div>
+                                    <GuideLink href={urls.tokenGuide()}>Trocar o código</GuideLink>
+                                </div>
                             </li>
                             <li>
                                 Valide o ID token com a biblioteca, incluindo emissor, assinatura, audiência, validade e
                                 nonce. Vincule a conta por emissor e sub. As permissões ficam no seu projeto.
+                                <div>
+                                    <GuideLink href={urls.identityGuide()}>Validar a identidade do membro</GuideLink>
+                                </div>
                             </li>
                         </ol>
-                        <Link
-                            href={urls.discovery(issuer)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm"
-                        >
-                            Metadados do emissor <ExternalLink className="size-4" aria-hidden="true" />
-                        </Link>
+                        <GuideLink href={urls.discovery(issuer)}>Metadados OIDC (JSON)</GuideLink>
                     </Disclosure.Body>
                 </Disclosure.Content>
             </Disclosure>
@@ -72,6 +79,7 @@ export function ClientSettings({ issuer, app }: { issuer: string; app: Applicati
                     <Typography.Paragraph size="sm" color="muted" className="mt-2">
                         Adicione o segredo no servidor usando uma variável de ambiente.
                     </Typography.Paragraph>
+                    <GuideLink href={urls.libraryGuide()}>Configurar a biblioteca OIDC</GuideLink>
                     <CallbackCheck callback={app.callback} />
                 </Disclosure.Body>
             </Disclosure.Content>

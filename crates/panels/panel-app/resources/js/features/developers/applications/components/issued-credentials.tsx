@@ -8,6 +8,8 @@ import type { Credentials, Application } from '../types';
 import { useCredentials } from '../hooks/use-credentials';
 import { environmentLabels } from '../labels';
 import { CopyValue } from '../../../../components/copy-value';
+import { GuideLink } from '../../../../components/guide-link';
+import { urls } from '../urls';
 
 function dismiss() {
     router.flash('credentials', null);
@@ -71,9 +73,12 @@ function IssuedSecret({ credentials, app }: { credentials: Credentials; app: App
                         {revealed ? 'Ocultar' : 'Mostrar'}
                     </Button>
                 </CopyValue>
-                <Button variant="secondary" className="min-h-11 self-start" onPress={acknowledge}>
-                    Já salvei
-                </Button>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <Button variant="secondary" className="min-h-11 self-start" onPress={acknowledge}>
+                        Já salvei
+                    </Button>
+                    <GuideLink href={urls.credentialsGuide()}>Guardar o segredo no servidor</GuideLink>
+                </div>
             </Card>
         </section>
     );
